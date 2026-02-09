@@ -4,6 +4,7 @@ import {
   Building2,
   DollarSign,
   Brain,
+  ClipboardCheck,
 } from 'lucide-react';
 import type { Persona } from '@/types';
 
@@ -16,6 +17,29 @@ export const PERSONAS: Persona[] = [
       'Star Ratings, HEDIS measures, CAHPS performance, and quality improvement initiatives',
     icon: Trophy,
     navSections: ['overview', 'quality-programs', 'population-health', 'data-quality'],
+    qualityPrograms: [
+      // Medicare
+      'ma-overall-star', 'ma-part-c-star', 'ma-part-d-star', 'ma-improvement', 'ma-cut-points',
+      'ma-hedis-current', 'ma-hedis-trending', 'ma-hedis-hybrid', 'ma-hedis-supplemental',
+      'ma-cahps-survey', 'ma-cahps-trending', 'ma-member-complaints', 'ma-cti',
+      'ma-gaps-dashboard', 'ma-gaps-by-measure', 'ma-gaps-outreach', 'ma-awa-visits',
+      // Medicaid
+      'mcaid-hedis-current', 'mcaid-hedis-trending', 'mcaid-core-set-child', 'mcaid-core-set-adult',
+      'mcaid-cahps-survey', 'mcaid-cahps-trending',
+      'mcaid-ncqa-accreditation', 'mcaid-eqro', 'mcaid-state-scorecard',
+      'mcaid-gaps-dashboard', 'mcaid-gaps-by-measure', 'mcaid-gaps-outreach',
+      // California Medi-Cal
+      'ca-mcas', 'ca-mpla', 'ca-auto-assignment', 'ca-dhcs-dashboard',
+      'ca-hedis-current', 'ca-hedis-trending', 'ca-p4p-hedis',
+      'ca-ecm', 'ca-bhqip', 'ca-qip-measures',
+      'ca-prenatal-postpartum', 'ca-well-child', 'ca-developmental-screen', 'ca-bfi',
+      'ca-equity-measures', 'ca-language-access',
+      'ca-gaps-dashboard', 'ca-gaps-by-measure', 'ca-gaps-outreach',
+      // Commercial
+      'comm-hedis-current', 'comm-hedis-trending', 'comm-qrs', 'comm-ncqa-accreditation',
+      'comm-cahps-survey', 'comm-cahps-trending',
+      'comm-gaps-dashboard', 'comm-gaps-by-measure', 'comm-gaps-outreach',
+    ],
   },
   {
     id: 'risk-director',
@@ -25,6 +49,18 @@ export const PERSONAS: Persona[] = [
       'RAF optimization, HCC capture, suspected conditions, and risk score accuracy',
     icon: ShieldAlert,
     navSections: ['overview', 'risk', 'population-health', 'sdoh', 'care-management'],
+    qualityPrograms: [
+      // Medicare Risk
+      'ma-raf-scores', 'ma-hcc-capture', 'ma-suspected-hcc', 'ma-coding-accuracy', 'ma-radv-readiness',
+      'ma-gaps-dashboard', 'ma-gaps-by-measure', 'ma-gaps-outreach',
+      // Medicaid
+      'mcaid-gaps-dashboard', 'mcaid-gaps-by-measure', 'mcaid-gaps-outreach',
+      // California Medi-Cal
+      'ca-ecm', 'ca-dsnp',
+      'ca-gaps-dashboard', 'ca-gaps-by-measure', 'ca-gaps-outreach',
+      // Commercial
+      'comm-gaps-dashboard', 'comm-gaps-by-measure', 'comm-gaps-outreach',
+    ],
   },
   {
     id: 'executive',
@@ -41,6 +77,31 @@ export const PERSONAS: Persona[] = [
       'contract-management',
       'operations',
     ],
+    qualityPrograms: [
+      // Medicare — high-level
+      'ma-overall-star', 'ma-part-c-star', 'ma-part-d-star', 'ma-improvement',
+      'ma-hedis-current', 'ma-hedis-trending',
+      'ma-cahps-survey', 'ma-cahps-trending',
+      'ma-raf-scores', 'ma-hcc-capture',
+      'ma-gaps-dashboard',
+      // Medicaid — high-level
+      'mcaid-hedis-current', 'mcaid-hedis-trending',
+      'mcaid-core-set-child', 'mcaid-core-set-adult',
+      'mcaid-ncqa-accreditation', 'mcaid-state-scorecard',
+      'mcaid-gaps-dashboard',
+      // California Medi-Cal — high-level
+      'ca-mcas', 'ca-mpla', 'ca-dhcs-dashboard', 'ca-plan-comparison',
+      'ca-hedis-current', 'ca-hedis-trending',
+      'ca-ecm', 'ca-community-supports',
+      'ca-equity-measures',
+      'ca-dsnp', 'ca-calmediconnect',
+      'ca-gaps-dashboard',
+      // Commercial — high-level
+      'comm-hedis-current', 'comm-hedis-trending', 'comm-qrs', 'comm-ncqa-accreditation',
+      'comm-cahps-survey',
+      'comm-employer-scorecard', 'comm-vbp',
+      'comm-gaps-dashboard',
+    ],
   },
   {
     id: 'cfo',
@@ -50,6 +111,20 @@ export const PERSONAS: Persona[] = [
       'Medical loss ratio, PMPM trends, contract performance, and revenue at risk',
     icon: DollarSign,
     navSections: ['overview', 'contract-management', 'risk', 'operations'],
+    qualityPrograms: [
+      // Medicare — financial-relevant
+      'ma-overall-star', 'ma-raf-scores', 'ma-hcc-capture', 'ma-radv-readiness',
+      'ma-dir', 'ma-medication-adherence',
+      // Medicaid
+      'mcaid-state-scorecard', 'mcaid-corrective-action',
+      // California Medi-Cal — financial
+      'ca-mcas', 'ca-mpla', 'ca-auto-assignment',
+      'ca-dhcs-audit', 'ca-encounter-data',
+      'ca-dsnp', 'ca-calmediconnect',
+      // Commercial
+      'comm-qrs', 'comm-employer-scorecard', 'comm-group-utilization',
+      'comm-p4p', 'comm-vbp',
+    ],
   },
   {
     id: 'analytics-director',
@@ -65,6 +140,40 @@ export const PERSONAS: Persona[] = [
       'population-health',
       'sdoh',
       'operations',
+    ],
+    qualityPrograms: [
+      // Medicare
+      'ma-hedis-current', 'ma-hedis-trending', 'ma-hedis-hybrid', 'ma-hedis-supplemental',
+      'ma-cut-points',
+      'ma-gaps-dashboard', 'ma-gaps-by-measure',
+      // Medicaid
+      'mcaid-hedis-current', 'mcaid-hedis-trending',
+      'mcaid-core-set-child', 'mcaid-core-set-adult',
+      'mcaid-gaps-dashboard', 'mcaid-gaps-by-measure',
+      // California Medi-Cal — data & analytics
+      'ca-mcas', 'ca-dhcs-dashboard',
+      'ca-hedis-current', 'ca-hedis-trending', 'ca-hedis-hybrid',
+      'ca-sdoh-screening', 'ca-equity-measures',
+      'ca-encounter-data',
+      'ca-gaps-dashboard', 'ca-gaps-by-measure',
+      // Commercial
+      'comm-hedis-current', 'comm-hedis-trending',
+      'comm-gaps-dashboard', 'comm-gaps-by-measure',
+    ],
+  },
+  {
+    id: 'care-coordinator',
+    title: 'Care Coordinator',
+    name: 'Diana Reyes',
+    description:
+      'Daily task management, patient outreach, care plan coordination, and CCM minute tracking',
+    icon: ClipboardCheck,
+    navSections: ['overview', 'care-management', 'population-health'],
+    qualityPrograms: [
+      'ma-gaps-dashboard', 'ma-gaps-by-measure', 'ma-gaps-outreach', 'ma-awa-visits',
+      'mcaid-gaps-dashboard', 'mcaid-gaps-by-measure', 'mcaid-gaps-outreach',
+      'ca-ecm', 'ca-gaps-dashboard', 'ca-gaps-outreach',
+      'comm-gaps-dashboard', 'comm-gaps-outreach',
     ],
   },
 ];

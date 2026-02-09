@@ -26,9 +26,9 @@ const qualityDirector: DashboardData = {
   greeting: 'Quality Performance Dashboard',
   subtitle: 'Star Ratings & HEDIS performance for Plan Year 2025',
   kpis: [
-    { label: 'Overall Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.blue },
-    { label: 'HEDIS Composite', value: '78.4', prev: '74.1', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'CAHPS Overall', value: '82.1', prev: '80.6', icon: MessageCircle, trend: 'up', suffix: '%', color: COLORS.violet },
+    { label: 'Overall Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
+    { label: 'HEDIS Composite', value: '78.4', prev: '74.1', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
+    { label: 'CAHPS Overall', value: '82.1', prev: '80.6', icon: MessageCircle, trend: 'up', suffix: '%', color: COLORS.emerald },
     { label: 'Measures Below Threshold', value: '7', prev: '12', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
   ],
   charts: [
@@ -43,9 +43,9 @@ const qualityDirector: DashboardData = {
         { year: '2025', 'Part C': 4.25, 'Part D': 4.0, Overall: 4.0 },
       ],
       lines: [
-        { key: 'Part C', color: '#2563eb' },
-        { key: 'Part D', color: '#7c3aed' },
-        { key: 'Overall', color: '#059669' },
+        { key: 'Part C', color: COLORS.blue },
+        { key: 'Part D', color: COLORS.cyan },
+        { key: 'Overall', color: COLORS.emerald },
       ],
     },
     {
@@ -59,7 +59,7 @@ const qualityDirector: DashboardData = {
         { domain: 'Medication', rate: 79, target: 82 },
         { domain: 'Utilization', rate: 84, target: 80 },
       ],
-      bars: [{ key: 'rate', color: '#2563eb', name: 'Current Rate' }],
+      bars: [{ key: 'rate', color: COLORS.blue, name: 'Current Rate' }],
     },
   ],
   table: {
@@ -82,10 +82,10 @@ const riskDirector: DashboardData = {
   greeting: 'Risk Adjustment Dashboard',
   subtitle: 'RAF optimization and HCC capture performance',
   kpis: [
-    { label: 'Avg RAF Score', value: '1.24', prev: '1.18', icon: Target, trend: 'up', suffix: '', color: COLORS.rose },
+    { label: 'Avg RAF Score', value: '1.24', prev: '1.18', icon: Target, trend: 'up', suffix: '', color: COLORS.blue },
     { label: 'HCC Capture Rate', value: '84.7', prev: '79.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
     { label: 'Suspected Conditions', value: '12,847', prev: '14,310', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Revenue Recaptured', value: '$18.4M', prev: '$14.1M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.blue },
+    { label: 'Revenue Recaptured', value: '$18.4M', prev: '$14.1M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.emerald },
   ],
   charts: [
     {
@@ -98,7 +98,7 @@ const riskDirector: DashboardData = {
       })),
       areas: [
         { key: 'expected', color: '#e2e8f0', name: 'Expected' },
-        { key: 'actual', color: '#dc2626', name: 'Actual RAF' },
+        { key: 'actual', color: COLORS.blue, name: 'Actual RAF' },
       ],
     },
     {
@@ -112,7 +112,7 @@ const riskDirector: DashboardData = {
         { category: 'Vascular', captured: 85 },
         { category: 'Behavioral', captured: 72 },
       ],
-      bars: [{ key: 'captured', color: '#dc2626', name: 'Capture Rate %' }],
+      bars: [{ key: 'captured', color: COLORS.emerald, name: 'Capture Rate %' }],
     },
   ],
   table: {
@@ -135,10 +135,10 @@ const executive: DashboardData = {
   greeting: 'Executive Performance Summary',
   subtitle: 'Enterprise overview — membership, quality, financial',
   kpis: [
-    { label: 'Total Members', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: COLORS.navy },
-    { label: 'Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.blue },
+    { label: 'Total Members', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: COLORS.blue },
+    { label: 'Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
     { label: 'Medical Loss Ratio', value: '84.6', prev: '86.2', icon: TrendingDown, trend: 'down', suffix: '%', color: COLORS.emerald },
-    { label: 'Net Promoter Score', value: '47', prev: '42', icon: Heart, trend: 'up', suffix: '', color: COLORS.rose },
+    { label: 'Net Promoter Score', value: '47', prev: '42', icon: Heart, trend: 'up', suffix: '', color: COLORS.blue },
   ],
   charts: [
     {
@@ -151,7 +151,7 @@ const executive: DashboardData = {
       })),
       areas: [
         { key: 'target', color: '#e2e8f0', name: 'Plan Target' },
-        { key: 'members', color: '#0f172a', name: 'Actual Members' },
+        { key: 'members', color: COLORS.blue, name: 'Actual Members' },
       ],
     },
     {
@@ -188,8 +188,8 @@ const cfo: DashboardData = {
   subtitle: 'Cost management, contract performance, and revenue optimization',
   kpis: [
     { label: 'Medical Loss Ratio', value: '84.6', prev: '86.2', icon: TrendingDown, trend: 'down', suffix: '%', color: COLORS.emerald },
-    { label: 'PMPM Cost', value: '$487', prev: '$512', icon: DollarSign, trend: 'down', suffix: '', color: COLORS.blue },
-    { label: 'Revenue at Risk', value: '$42M', prev: '$38M', icon: AlertTriangle, trend: 'up', suffix: '', color: COLORS.amber },
+    { label: 'PMPM Cost', value: '$487', prev: '$512', icon: DollarSign, trend: 'down', suffix: '', color: COLORS.emerald },
+    { label: 'Revenue at Risk', value: '$42M', prev: '$38M', icon: AlertTriangle, trend: 'up', suffix: '', color: COLORS.rose },
     { label: 'QBP Earned', value: '$28.6M', prev: '$22.1M', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
   ],
   charts: [
@@ -203,20 +203,20 @@ const cfo: DashboardData = {
       })),
       areas: [
         { key: 'budget', color: '#e2e8f0', name: 'Budget' },
-        { key: 'actual', color: '#059669', name: 'Actual PMPM' },
+        { key: 'actual', color: COLORS.emerald, name: 'Actual PMPM' },
       ],
     },
     {
       title: 'Revenue by Category ($M)',
       type: 'bar',
       data: [
-        { category: 'Premium', value: 312, color: '#0f172a' },
-        { category: 'QBP', value: 28.6, color: '#059669' },
-        { category: 'Risk Adj.', value: 18.4, color: '#2563eb' },
-        { category: 'Rebates', value: 14.2, color: '#7c3aed' },
-        { category: 'Other', value: 8.1, color: '#64748b' },
+        { category: 'Premium', value: 312, color: COLORS.blue },
+        { category: 'QBP', value: 28.6, color: COLORS.emerald },
+        { category: 'Risk Adj.', value: 18.4, color: COLORS.cyan },
+        { category: 'Rebates', value: 14.2, color: COLORS.violet },
+        { category: 'Other', value: 8.1, color: '#94a3b8' },
       ],
-      bars: [{ key: 'value', color: '#059669', name: 'Revenue $M' }],
+      bars: [{ key: 'value', color: COLORS.blue, name: 'Revenue $M' }],
     },
   ],
   table: {
@@ -239,9 +239,9 @@ const analyticsDirector: DashboardData = {
   greeting: 'Analytics & Data Intelligence',
   subtitle: 'Data quality, model performance, and operational analytics',
   kpis: [
-    { label: 'Data Completeness', value: '94.2', prev: '91.8', icon: Database, trend: 'up', suffix: '%', color: COLORS.violet },
+    { label: 'Data Completeness', value: '94.2', prev: '91.8', icon: Database, trend: 'up', suffix: '%', color: COLORS.emerald },
     { label: 'Feed Score (Avg)', value: '87.6', prev: '83.4', icon: Signal, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Model Accuracy', value: '91.3', prev: '88.7', icon: Brain, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'AI Endpoint Accuracy', value: '94.7', prev: '92.1', icon: Brain, trend: 'up', suffix: '%', color: COLORS.violet },
     { label: 'Processing Latency', value: '2.4h', prev: '3.8h', icon: Clock, trend: 'down', suffix: '', color: COLORS.cyan },
   ],
   charts: [
@@ -256,10 +256,10 @@ const analyticsDirector: DashboardData = {
         Timeliness: +(82 + i * 0.7 + Math.random() * 1.5).toFixed(1),
       })),
       lines: [
-        { key: 'Completeness', color: '#7c3aed' },
-        { key: 'Conformance', color: '#2563eb' },
-        { key: 'Validity', color: '#059669' },
-        { key: 'Timeliness', color: '#d97706' },
+        { key: 'Completeness', color: COLORS.emerald },
+        { key: 'Conformance', color: COLORS.blue },
+        { key: 'Validity', color: COLORS.violet },
+        { key: 'Timeliness', color: COLORS.cyan },
       ],
     },
     {
@@ -273,7 +273,7 @@ const analyticsDirector: DashboardData = {
         { feed: 'Pharmacy', score: 89 },
         { feed: 'Provider Dir.', score: 78 },
       ],
-      bars: [{ key: 'score', color: '#7c3aed', name: 'Feed Score' }],
+      bars: [{ key: 'score', color: COLORS.blue, name: 'Feed Score' }],
     },
   ],
   table: {

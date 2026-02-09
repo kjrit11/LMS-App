@@ -10,6 +10,8 @@ export interface Persona {
   description: string;
   icon: ComponentType<{ style?: React.CSSProperties; className?: string }>;
   navSections: string[];
+  /** Quality program IDs visible to this persona (empty array = all visible) */
+  qualityPrograms: string[];
 }
 
 export interface PersonaTheme {
@@ -95,6 +97,8 @@ export interface TableConfig {
   rows: string[][];
   drillKey?: string;
   rowDrillKeys?: string[];
+  /** Column indices that should render filter dropdowns (populated from unique values) */
+  filterableColumns?: number[];
 }
 
 export interface DashboardData {
@@ -128,6 +132,21 @@ export interface DrillChart {
   bars?: ChartBar[];
 }
 
+export interface PatientFilter {
+  /** Filter patients by condition name (substring match on patient conditions) */
+  conditions?: string[];
+  /** Filter patients by risk level */
+  riskLevels?: ('HIGH' | 'MEDIUM' | 'LOW')[];
+  /** Filter patients by program enrollment */
+  programs?: string[];
+  /** Filter patients by care gap measure code (e.g. 'BCS', 'CBP', 'CDC-A1c') */
+  careGapMeasures?: string[];
+  /** Filter patients by care gap status */
+  careGapStatus?: ('Open' | 'Closed' | 'Pending')[];
+  /** Label shown above the patient list */
+  label: string;
+}
+
 export interface DrillDetail {
   title: string;
   subtitle: string;
@@ -139,9 +158,37 @@ export interface DrillDetail {
   };
   chart?: DrillChart;
   insights: DrillInsight[];
+  /** Optional: when set, shows a filtered patient list that can drill to patient records */
+  patientFilter?: PatientFilter;
+  /** Optional: per-row patient filters — clicking a breakdown row narrows the patient list.
+   *  Index aligns with breakdownTable.rows. */
+  rowFilters?: PatientFilter[];
 }
 
 export interface DrillContext {
   type: 'kpi' | 'chart' | 'table-row';
   key: string;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AI MODEL INVENTORY TYPES
+   ═══════════════════════════════════════════════════════════════ */
+
+/** Classification: "platform" = infrastructure-level AI, "usecase" = business-specific endpoints */
+export type AIModelCategory = 'platform' | 'usecase';
+
+export interface AIModel {
+  id: string;
+  name: string;
+  type: string; // e.g. "ML Classification", "RAG Pipeline", "LLM", "Agent", etc.
+  category: AIModelCategory;
+  tier: number; // 0=Core, 1=Ingestion, 2=Quality/Transform, 3=Activation (platform only)
+  status: 'active' | 'development' | 'mvp' | 'planned';
+  description: string;
+}
+
+export interface AIModelTier {
+  tier: number;
+  label: string;
+  models: AIModel[];
 }

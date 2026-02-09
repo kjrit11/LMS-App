@@ -53,8 +53,8 @@ export function ChartCard({
       }}
       onMouseEnter={(e) => {
         if (onClick) {
-          e.currentTarget.style.borderColor = COLORS.blue;
-          e.currentTarget.style.boxShadow = '0 4px 16px rgba(37,99,235,0.08)';
+          e.currentTarget.style.borderColor = COLORS.slate;
+          e.currentTarget.style.boxShadow = '0 4px 16px rgba(51,65,85,0.08)';
         }
       }}
       onMouseLeave={(e) => {

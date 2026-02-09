@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react';
 import { ChevronRight, ChevronLeft, Search, Trophy, FileText, LogOut } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
-import { NAV_SECTIONS, QUALITY_GROUPS } from '@/config/navigation';
+import { useAppConfig } from '@/config/AppConfigContext';
 import type { Persona } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -165,8 +165,9 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
+  const { navSections: allNavSections, qualityGroups } = useAppConfig();
   const theme = PERSONA_THEMES[persona.id];
-  const filteredSections = NAV_SECTIONS.filter((s) => persona.navSections.includes(s.id));
+  const filteredSections = allNavSections.filter((s) => persona.navSections.includes(s.id));
 
   const toggleSection = (id: string) => {
     setExpandedSections((prev) => {
@@ -370,42 +371,52 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                     />
                   ))}
 
-                  {/* Dynamic Quality Programs */}
-                  {section.isQuality && (
-                    <>
-                      <NavBtn
-                        icon={Trophy}
-                        label="All Programs"
-                        depth={1}
-                        active={activePage === 'all-programs'}
-                        accentColor={theme.accent}
-                        onClick={() => onNavigate('all-programs')}
-                      />
-                      {QUALITY_GROUPS.map((group) => (
-                        <div key={group.id}>
-                          <CategoryHeader
-                            icon={group.icon}
-                            label={group.label}
-                            count={group.programs.length}
-                            isOpen={expandedGroups.has(group.id)}
-                            onClick={() => toggleGroup(group.id)}
-                          />
-                          {expandedGroups.has(group.id) &&
-                            group.programs.map((prog) => (
-                              <NavBtn
-                                key={prog.id}
-                                icon={FileText}
-                                label={prog.label}
-                                depth={2}
-                                active={activePage === prog.id}
-                                accentColor={theme.accent}
-                                onClick={() => onNavigate(prog.id)}
-                              />
-                            ))}
-                        </div>
-                      ))}
-                    </>
-                  )}
+                  {/* Dynamic Quality Programs — filtered by persona visibility */}
+                  {section.isQuality && (() => {
+                    const personaProgIds = persona.qualityPrograms;
+                    const visibleGroups = qualityGroups
+                      .map((g) => ({
+                        ...g,
+                        programs: g.programs.filter((p) => personaProgIds.includes(p.id)),
+                      }))
+                      .filter((g) => g.programs.length > 0);
+
+                    return (
+                      <>
+                        <NavBtn
+                          icon={Trophy}
+                          label="All Programs"
+                          depth={1}
+                          active={activePage === 'all-programs'}
+                          accentColor={theme.accent}
+                          onClick={() => onNavigate('all-programs')}
+                        />
+                        {visibleGroups.map((group) => (
+                          <div key={group.id}>
+                            <CategoryHeader
+                              icon={group.icon}
+                              label={group.label}
+                              count={group.programs.length}
+                              isOpen={expandedGroups.has(group.id)}
+                              onClick={() => toggleGroup(group.id)}
+                            />
+                            {expandedGroups.has(group.id) &&
+                              group.programs.map((prog) => (
+                                <NavBtn
+                                  key={prog.id}
+                                  icon={FileText}
+                                  label={prog.label}
+                                  depth={2}
+                                  active={activePage === prog.id}
+                                  accentColor={theme.accent}
+                                  onClick={() => onNavigate(prog.id)}
+                                />
+                              ))}
+                          </div>
+                        ))}
+                      </>
+                    );
+                  })()}
                 </div>
               )}
             </div>

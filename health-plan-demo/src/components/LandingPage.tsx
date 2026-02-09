@@ -1,13 +1,14 @@
 import { ArrowRight } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
-import { PERSONAS } from '@/config/personas';
-import type { Persona } from '@/types';
+import { useAppConfig } from '@/config/AppConfigContext';
 
 interface LandingPageProps {
-  onSelectPersona: (persona: Persona) => void;
+  onSelectPersona: (personaId: string) => void;
 }
 
 export default function LandingPage({ onSelectPersona }: LandingPageProps) {
+  const { personas: PERSONAS } = useAppConfig();
+
   return (
     <div
       style={{
@@ -16,7 +17,7 @@ export default function LandingPage({ onSelectPersona }: LandingPageProps) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #1e293b 50%, ${COLORS.bg} 50%)`,
+        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #334155 50%, ${COLORS.bg} 50%)`,
         fontFamily: FONTS.body,
         padding: '40px 20px',
       }}
@@ -80,7 +81,7 @@ export default function LandingPage({ onSelectPersona }: LandingPageProps) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(5, 1fr)',
+          gridTemplateColumns: 'repeat(3, 1fr)',
           gap: 16,
           maxWidth: 1200,
           width: '100%',
@@ -91,7 +92,7 @@ export default function LandingPage({ onSelectPersona }: LandingPageProps) {
           return (
             <button
               key={persona.id}
-              onClick={() => onSelectPersona(persona)}
+              onClick={() => onSelectPersona(persona.id)}
               style={{
                 background: COLORS.white,
                 borderRadius: 16,

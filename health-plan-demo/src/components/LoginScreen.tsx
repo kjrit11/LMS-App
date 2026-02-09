@@ -1,8 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield, Settings } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
-import { PERSONAS } from '@/config/personas';
-import type { Persona } from '@/types';
+import { useAppConfig } from '@/config/AppConfigContext';
 
 /* ═══════════════════════════════════════════════════════════════
    CREDENTIALS MAP
@@ -19,16 +18,19 @@ const CREDENTIALS: Credential[] = [
   { email: 'patricia.okafor@careintelligence.com',  password: 'exec2025',      personaId: 'executive' },
   { email: 'james.whitfield@careintelligence.com',  password: 'finance2025',   personaId: 'cfo' },
   { email: 'priya.sharma@careintelligence.com',     password: 'analytics2025', personaId: 'analytics-director' },
+  { email: 'diana.reyes@careintelligence.com',      password: 'care2025',      personaId: 'care-coordinator' },
 ];
 
 /* ═══════════════════════════════════════════════════════════════
    LOGIN SCREEN COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 interface LoginScreenProps {
-  onLogin: (persona: Persona) => void;
+  onLogin: (personaId: string) => void;
+  onAdminLogin: () => void;
 }
 
-export default function LoginScreen({ onLogin }: LoginScreenProps) {
+export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps) {
+  const { personas: PERSONAS } = useAppConfig();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -56,7 +58,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
       if (match) {
         const persona = PERSONAS.find((p) => p.id === match.personaId);
         if (persona) {
-          onLogin(persona);
+          onLogin(persona.id);
           return;
         }
       }
@@ -113,7 +115,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
         <div
           style={{
             flex: '0 0 45%',
-            background: 'linear-gradient(160deg, #0c1929 0%, #162d50 40%, #1e3a5f 70%, #0f2847 100%)',
+            background: 'linear-gradient(160deg, #0e0f2e 0%, #151744 35%, #1c1f52 65%, #121438 100%)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -128,7 +130,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
             style={{
               position: 'absolute',
               inset: 0,
-              backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.04) 1px, transparent 1px)',
+              backgroundImage: 'radial-gradient(circle, rgba(245,110,123,0.06) 1px, transparent 1px)',
               backgroundSize: '32px 32px',
               pointerEvents: 'none',
             }}
@@ -142,7 +144,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
               width: 400,
               height: 400,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(37,99,235,0.15) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(245,110,123,0.10) 0%, transparent 70%)',
               pointerEvents: 'none',
             }}
           />
@@ -154,7 +156,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
               width: 300,
               height: 300,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(245,110,123,0.07) 0%, transparent 70%)',
               pointerEvents: 'none',
             }}
           />
@@ -176,9 +178,9 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                   width: 48,
                   height: 48,
                   borderRadius: 14,
-                  background: 'rgba(255,255,255,0.1)',
+                  background: '#707cf1',
                   backdropFilter: 'blur(8px)',
-                  border: '1px solid rgba(255,255,255,0.12)',
+                  border: '1px solid #ffffff',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -213,11 +215,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
               Data-Driven{' '}
               <span
                 style={{
-                  background: 'linear-gradient(135deg, #60a5fa, #a78bfa, #60a5fa)',
-                  backgroundSize: '200% 200%',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  animation: 'gradientShift 4s ease infinite',
+                  color: '#f56e7b',
                 }}
               >
                 Intelligence
@@ -260,12 +258,13 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                     width: 32,
                     height: 32,
                     borderRadius: 8,
-                    background: 'rgba(255,255,255,0.07)',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: '#707cf1',
+                    border: '1px solid #ffffff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: 14,
+                    color: '#ffffff',
                   }}
                 >
                   {f.icon}
@@ -295,8 +294,8 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 20,
-                background: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.08)',
+                background: '#707cf1',
+                border: '1px solid #ffffff',
               }}
             >
               <Shield style={{ width: 12, height: 12, color: 'rgba(255,255,255,0.35)' }} />
@@ -388,7 +387,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                       background: '#fafbfc',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = COLORS.blue)}
+                    onFocus={(e) => (e.target.style.borderColor = '#151744')}
                     onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                   />
                 </div>
@@ -438,7 +437,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                       background: '#fafbfc',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = COLORS.blue)}
+                    onFocus={(e) => (e.target.style.borderColor = '#151744')}
                     onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                   />
                   <button
@@ -473,7 +472,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                     background: 'none',
                     border: 'none',
                     fontSize: 13,
-                    color: COLORS.blue,
+                    color: COLORS.slate,
                     fontWeight: 500,
                     cursor: 'pointer',
                     fontFamily: FONTS.body,
@@ -515,7 +514,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                   border: 'none',
                   background: isLoading || !email || !password
                     ? '#94a3b8'
-                    : COLORS.navy,
+                    : '#151744',
                   color: '#fff',
                   fontSize: 15,
                   fontWeight: 700,
@@ -530,11 +529,11 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                 }}
                 onMouseEnter={(e) => {
                   if (!isLoading && email && password)
-                    e.currentTarget.style.background = '#1a2740';
+                    e.currentTarget.style.background = '#1c1f52';
                 }}
                 onMouseLeave={(e) => {
                   if (!isLoading && email && password)
-                    e.currentTarget.style.background = COLORS.navy;
+                    e.currentTarget.style.background = '#151744';
                 }}
               >
                 {isLoading ? (
@@ -668,7 +667,7 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
                             {cred.email} / {cred.password}
                           </div>
                         </div>
-                        <span style={{ fontSize: 11, color: COLORS.blue, fontWeight: 600, flexShrink: 0 }}>
+                        <span style={{ fontSize: 11, color: COLORS.slate, fontWeight: 600, flexShrink: 0 }}>
                           Use →
                         </span>
                       </button>
@@ -678,10 +677,45 @@ export default function LoginScreen({ onLogin }: LoginScreenProps) {
               )}
             </div>
 
+            {/* Admin Login Link */}
+            <div style={{ marginTop: 32, textAlign: 'center' }}>
+              <button
+                onClick={onAdminLogin}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '8px 16px',
+                  border: `1px solid ${COLORS.border}`,
+                  borderRadius: 8,
+                  background: COLORS.white,
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: COLORS.slateLight,
+                  fontFamily: FONTS.body,
+                  transition: 'all 0.15s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = '#f56e7b';
+                  e.currentTarget.style.color = '#f56e7b';
+                  e.currentTarget.style.background = '#fef2f3';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = COLORS.border;
+                  e.currentTarget.style.color = COLORS.slateLight;
+                  e.currentTarget.style.background = COLORS.white;
+                }}
+              >
+                <Settings style={{ width: 12, height: 12 }} />
+                Admin Login
+              </button>
+            </div>
+
             {/* Footer */}
             <div
               style={{
-                marginTop: 40,
+                marginTop: 20,
                 textAlign: 'center',
                 fontSize: 12,
                 color: '#cbd5e1',

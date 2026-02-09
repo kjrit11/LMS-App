@@ -59,7 +59,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
   };
 
   const SortIcon = ({ field }: { field: typeof sortField }) => (
-    <span style={{ marginLeft: 4, fontSize: 10, color: sortField === field ? COLORS.blue : '#cbd5e1' }}>
+    <span style={{ marginLeft: 4, fontSize: 10, color: sortField === field ? COLORS.slate : '#cbd5e1' }}>
       {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '⇅'}
     </span>
   );
@@ -68,7 +68,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: COLORS.bg, overflow: 'hidden' }}>
       {/* Header */}
       <div style={{ padding: '20px 32px 16px', background: COLORS.white, borderBottom: `1px solid ${COLORS.border}` }}>
-        <button onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: COLORS.blue, fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, marginBottom: 12, padding: 0 }}>
+        <button onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slate, fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, marginBottom: 12, padding: 0 }}>
           <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Dashboard
         </button>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
@@ -80,7 +80,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
             {/* Search */}
             <div style={{ position: 'relative', width: 280 }}>
               <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#94a3b8' }} />
-              <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="Search name, MRN, condition..." style={{ width: '100%', padding: '9px 12px 9px 34px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#fafbfc', boxSizing: 'border-box' }} onFocus={e => e.target.style.borderColor = COLORS.blue} onBlur={e => e.target.style.borderColor = COLORS.border} />
+              <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="Search name, MRN, condition..." style={{ width: '100%', padding: '9px 12px 9px 34px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#fafbfc', boxSizing: 'border-box' }} onFocus={e => e.target.style.borderColor = COLORS.slate} onBlur={e => e.target.style.borderColor = COLORS.border} />
             </div>
             {/* Risk filter */}
             <div style={{ position: 'relative' }}>
@@ -205,7 +205,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
                 else if (page > totalPages - 4) pageNum = totalPages - 7 + i;
                 else pageNum = page - 3 + i;
                 return (
-                  <button key={pageNum} onClick={() => setPage(pageNum)} style={{ padding: '6px 10px', borderRadius: 6, border: `1px solid ${page === pageNum ? COLORS.blue : COLORS.border}`, background: page === pageNum ? COLORS.blue : COLORS.white, color: page === pageNum ? '#fff' : COLORS.slate, cursor: 'pointer', fontSize: 12, fontFamily: FONTS.body, fontWeight: page === pageNum ? 700 : 400, minWidth: 32 }}>
+                  <button key={pageNum} onClick={() => setPage(pageNum)} style={{ padding: '6px 10px', borderRadius: 6, border: `1px solid ${page === pageNum ? COLORS.slate : COLORS.border}`, background: page === pageNum ? COLORS.slate : COLORS.white, color: page === pageNum ? '#fff' : COLORS.slate, cursor: 'pointer', fontSize: 12, fontFamily: FONTS.body, fontWeight: page === pageNum ? 700 : 400, minWidth: 32 }}>
                     {pageNum + 1}
                   </button>
                 );

@@ -11,6 +11,7 @@ export const COLORS = {
   borderLight: '#f1f5f9',
   bg: '#f8fafc',
   white: '#ffffff',
+  // Clinical status colors — used only for clinically meaningful badges/indicators
   blue: '#2563eb',
   blueLight: '#dbeafe',
   emerald: '#059669',
@@ -38,28 +39,33 @@ export type PersonaThemeMap = Record<string, {
 
 export const PERSONA_THEMES: PersonaThemeMap = {
   'quality-director': {
-    accent: '#2563eb',
-    accentLight: '#dbeafe',
-    gradient: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
+    accent: '#334155',
+    accentLight: '#f1f5f9',
+    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
   },
   'risk-director': {
-    accent: '#dc2626',
-    accentLight: '#fee2e2',
-    gradient: 'linear-gradient(135deg, #991b1b 0%, #ef4444 100%)',
+    accent: '#334155',
+    accentLight: '#f1f5f9',
+    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
   },
   'executive': {
-    accent: '#0f172a',
-    accentLight: '#e2e8f0',
-    gradient: 'linear-gradient(135deg, #0f172a 0%, #334155 100%)',
+    accent: '#334155',
+    accentLight: '#f1f5f9',
+    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
   },
   'cfo': {
-    accent: '#059669',
-    accentLight: '#d1fae5',
-    gradient: 'linear-gradient(135deg, #065f46 0%, #10b981 100%)',
+    accent: '#334155',
+    accentLight: '#f1f5f9',
+    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
   },
   'analytics-director': {
-    accent: '#7c3aed',
-    accentLight: '#ede9fe',
-    gradient: 'linear-gradient(135deg, #5b21b6 0%, #8b5cf6 100%)',
+    accent: '#334155',
+    accentLight: '#f1f5f9',
+    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
+  },
+  'care-coordinator': {
+    accent: '#334155',
+    accentLight: '#f1f5f9',
+    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
   },
 };

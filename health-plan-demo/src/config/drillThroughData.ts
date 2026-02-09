@@ -10,7 +10,7 @@ const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', '
 const qd_starRating: DrillDetail = {
   title: 'Overall Star Rating — Detail',
   subtitle: 'CMS Star Ratings breakdown by category and cut-point analysis',
-  color: COLORS.blue,
+  color: COLORS.emerald,
   summaryCards: [
     { label: 'Overall Rating', value: '4.0★', subtext: '+0.25 vs PY' },
     { label: 'Part C Rating', value: '4.25★', subtext: 'Up from 4.0' },
@@ -36,7 +36,7 @@ const qd_starRating: DrillDetail = {
       { year: '2023', Rating: 3.5, 'CMS Avg': 3.6 }, { year: '2024', Rating: 3.75, 'CMS Avg': 3.65 },
       { year: '2025', Rating: 4.0, 'CMS Avg': 3.7 },
     ],
-    lines: [{ key: 'Rating', color: '#2563eb' }, { key: 'CMS Avg', color: '#94a3b8' }],
+    lines: [{ key: 'Rating', color: COLORS.blue }, { key: 'CMS Avg', color: COLORS.amber }],
   },
   insights: [
     { type: 'positive', text: 'First time achieving 4.0+ overall since plan inception — unlocks QBP bonus tier.' },
@@ -48,7 +48,7 @@ const qd_starRating: DrillDetail = {
 const qd_hedisComposite: DrillDetail = {
   title: 'HEDIS Composite Score — Detail',
   subtitle: 'Performance across all HEDIS domains vs NCQA benchmarks',
-  color: COLORS.emerald,
+  color: COLORS.blue,
   summaryCards: [
     { label: 'Composite Score', value: '78.4%', subtext: '+4.3pp vs PY' },
     { label: 'Measures at 4-Star', value: '18 / 28', subtext: '64% of measures' },
@@ -72,7 +72,7 @@ const qd_hedisComposite: DrillDetail = {
     title: 'Monthly HEDIS Composite Rate',
     type: 'area',
     data: MONTHS.map((m, i) => ({ month: m, Rate: +(74.1 + i * 0.38 + Math.random() * 0.5).toFixed(1), Target: 80 })),
-    areas: [{ key: 'Target', color: '#e2e8f0', name: 'Target' }, { key: 'Rate', color: '#059669', name: 'Composite Rate' }],
+    areas: [{ key: 'Target', color: '#e2e8f0', name: 'Target' }, { key: 'Rate', color: COLORS.emerald, name: 'Composite Rate' }],
   },
   insights: [
     { type: 'positive', text: '18 of 28 measures now at 4-star level or above, up from 14 prior year.' },
@@ -84,7 +84,7 @@ const qd_hedisComposite: DrillDetail = {
 const qd_cahps: DrillDetail = {
   title: 'CAHPS Performance — Detail',
   subtitle: 'Member experience survey results across all dimensions',
-  color: COLORS.violet,
+  color: COLORS.emerald,
   summaryCards: [
     { label: 'Overall Score', value: '82.1%', subtext: '+1.5pp vs PY' },
     { label: 'Response Rate', value: '34.2%', subtext: 'Above CMS minimum' },
@@ -110,7 +110,7 @@ const qd_cahps: DrillDetail = {
       { year: '2023', Score: 79.5, 'Nat Avg': 79.6 }, { year: '2024', Score: 80.6, 'Nat Avg': 80.0 },
       { year: '2025', Score: 82.1, 'Nat Avg': 80.3 },
     ],
-    lines: [{ key: 'Score', color: '#7c3aed' }, { key: 'Nat Avg', color: '#94a3b8' }],
+    lines: [{ key: 'Score', color: COLORS.cyan }, { key: 'Nat Avg', color: COLORS.amber }],
   },
   insights: [
     { type: 'positive', text: 'First time exceeding national average across all composites since 2021.' },
@@ -155,7 +155,7 @@ const qd_measuresBelow: DrillDetail = {
 const rd_raf: DrillDetail = {
   title: 'Average RAF Score — Detail',
   subtitle: 'Risk Adjustment Factor breakdown by population segment',
-  color: COLORS.rose,
+  color: COLORS.blue,
   summaryCards: [
     { label: 'Avg RAF Score', value: '1.24', subtext: '+0.06 vs prior' },
     { label: 'MA Population', value: '1.31', subtext: '480K members' },
@@ -177,7 +177,7 @@ const rd_raf: DrillDetail = {
     title: 'RAF Score — Monthly Progression',
     type: 'area',
     data: MONTHS.map((m, i) => ({ month: m, Actual: +(1.12 + i * 0.011).toFixed(3), Target: +(1.10 + i * 0.012).toFixed(3) })),
-    areas: [{ key: 'Target', color: '#e2e8f0', name: 'Target' }, { key: 'Actual', color: '#dc2626', name: 'Actual' }],
+    areas: [{ key: 'Target', color: '#e2e8f0', name: 'Target' }, { key: 'Actual', color: COLORS.blue, name: 'Actual' }],
   },
   insights: [
     { type: 'positive', text: 'RAF improvement of +0.06 translates to approximately $15.3M in incremental revenue.' },
@@ -211,7 +211,7 @@ const rd_hccCapture: DrillDetail = {
     title: 'Monthly Capture Rate Progression',
     type: 'line',
     data: MONTHS.map((m, i) => ({ month: m, Rate: +(72 + i * 1.1 + Math.random()).toFixed(1), Target: 85 })),
-    lines: [{ key: 'Rate', color: '#059669' }, { key: 'Target', color: '#94a3b8' }],
+    lines: [{ key: 'Rate', color: COLORS.emerald }, { key: 'Target', color: COLORS.amber }],
   },
   insights: [
     { type: 'positive', text: 'Overall capture rate improved 5.5pp — on track to exceed 85% year-end target.' },
@@ -251,7 +251,7 @@ const rd_suspected: DrillDetail = {
 const rd_revenue: DrillDetail = {
   title: 'Revenue Recaptured — Detail',
   subtitle: 'Revenue recovery from risk adjustment optimization activities',
-  color: COLORS.blue,
+  color: COLORS.emerald,
   summaryCards: [
     { label: 'Total Recaptured', value: '$18.4M', subtext: '+$4.3M vs prior' },
     { label: 'Chart Reviews', value: '$8.2M', subtext: '44.6% of total' },
@@ -271,7 +271,7 @@ const rd_revenue: DrillDetail = {
     title: 'Monthly Revenue Recovery',
     type: 'bar',
     data: MONTHS.map((m, i) => ({ month: m, Revenue: +(1.2 + i * 0.1 + Math.random() * 0.3).toFixed(1) })),
-    bars: [{ key: 'Revenue', color: '#2563eb', name: 'Revenue ($M)' }],
+    bars: [{ key: 'Revenue', color: COLORS.blue, name: 'Revenue ($M)' }],
   },
   insights: [
     { type: 'positive', text: 'Revenue recapture up 30.5% YoY — provider education showing highest growth rate.' },
@@ -287,7 +287,7 @@ const rd_revenue: DrillDetail = {
 const exec_members: DrillDetail = {
   title: 'Total Membership — Detail',
   subtitle: 'Membership growth by product line and region',
-  color: COLORS.navy,
+  color: COLORS.blue,
   summaryCards: [
     { label: 'Total Members', value: '842K', subtext: '+28K vs prior' },
     { label: 'MA Members', value: '548K', subtext: '+18K growth' },
@@ -316,7 +316,7 @@ const exec_star: DrillDetail = { ...qd_starRating, subtitle: 'Strategic view —
 const exec_mlr: DrillDetail = {
   title: 'Medical Loss Ratio — Detail',
   subtitle: 'MLR breakdown by line of business and component',
-  color: COLORS.emerald,
+  color: COLORS.blue,
   summaryCards: [
     { label: 'Overall MLR', value: '84.6%', subtext: '-1.6pp vs prior' },
     { label: 'Medical Spend', value: '$3.12B', subtext: 'Total claims' },
@@ -343,7 +343,7 @@ const exec_mlr: DrillDetail = {
 const exec_nps: DrillDetail = {
   title: 'Net Promoter Score — Detail',
   subtitle: 'Member loyalty and experience across touchpoints',
-  color: COLORS.rose,
+  color: COLORS.blue,
   summaryCards: [
     { label: 'Overall NPS', value: '47', subtext: '+5 vs prior' },
     { label: 'Promoters', value: '58%', subtext: 'Score 9-10' },
@@ -376,7 +376,7 @@ const cfo_mlr: DrillDetail = { ...exec_mlr, title: 'Medical Loss Ratio — Finan
 const cfo_pmpm: DrillDetail = {
   title: 'PMPM Cost — Detail',
   subtitle: 'Per Member Per Month cost breakdown by category of service',
-  color: COLORS.blue,
+  color: COLORS.emerald,
   summaryCards: [
     { label: 'Total PMPM', value: '$487', subtext: '-$25 vs prior' },
     { label: 'Inpatient', value: '$142', subtext: '29.2% of total' },
@@ -401,9 +401,9 @@ const cfo_pmpm: DrillDetail = {
       month: m, Inpatient: 158 - i * 1.4, Outpatient: 121 - i * 0.25, Pharmacy: 102 - i * 0.35,
     })),
     areas: [
-      { key: 'Inpatient', color: '#2563eb', name: 'Inpatient' },
-      { key: 'Outpatient', color: '#7c3aed', name: 'Outpatient' },
-      { key: 'Pharmacy', color: '#059669', name: 'Pharmacy' },
+      { key: 'Inpatient', color: COLORS.blue, name: 'Inpatient' },
+      { key: 'Outpatient', color: COLORS.cyan, name: 'Outpatient' },
+      { key: 'Pharmacy', color: COLORS.emerald, name: 'Pharmacy' },
     ],
   },
   insights: [
@@ -416,7 +416,7 @@ const cfo_pmpm: DrillDetail = {
 const cfo_revenueRisk: DrillDetail = {
   title: 'Revenue at Risk — Detail',
   subtitle: 'Revenue contingent on quality, performance, and contractual obligations',
-  color: COLORS.amber,
+  color: COLORS.emerald,
   summaryCards: [
     { label: 'Total at Risk', value: '$42M', subtext: '+$4M vs prior' },
     { label: 'Quality-Tied', value: '$28.6M', subtext: '68.1% of total' },
@@ -474,7 +474,7 @@ const cfo_qbp: DrillDetail = {
 const ad_completeness: DrillDetail = {
   title: 'Data Completeness — Detail',
   subtitle: 'Completeness scores across data domains and source feeds',
-  color: COLORS.violet,
+  color: COLORS.emerald,
   summaryCards: [
     { label: 'Overall Score', value: '94.2%', subtext: '+2.4pp vs prior' },
     { label: 'Domains Scored', value: '12', subtext: 'All domains active' },
@@ -504,8 +504,8 @@ const ad_completeness: DrillDetail = {
       Labs: +(82 + i * 0.55).toFixed(1),
     })),
     lines: [
-      { key: 'Demographics', color: '#7c3aed' }, { key: 'Clinical', color: '#2563eb' },
-      { key: 'Claims', color: '#059669' }, { key: 'Labs', color: '#d97706' },
+      { key: 'Demographics', color: COLORS.cyan }, { key: 'Clinical', color: COLORS.blue },
+      { key: 'Claims', color: COLORS.emerald }, { key: 'Labs', color: COLORS.amber },
     ],
   },
   insights: [
@@ -545,44 +545,46 @@ const ad_feedScore: DrillDetail = {
 };
 
 const ad_modelAccuracy: DrillDetail = {
-  title: 'AI Model Accuracy — Detail',
-  subtitle: 'Production model performance metrics and monitoring',
-  color: COLORS.emerald,
+  title: 'AI Endpoint Accuracy — Detail',
+  subtitle: 'Serving endpoint accuracy, drift monitoring (PSI), and retraining queue',
+  color: COLORS.violet,
   summaryCards: [
-    { label: 'Avg Accuracy', value: '91.3%', subtext: '+2.6pp vs prior' },
-    { label: 'Models in Production', value: '5', subtext: 'All active' },
-    { label: 'Avg F1 Score', value: '0.85', subtext: 'Above 0.80 threshold' },
-    { label: 'Drift Alerts', value: '1', subtext: 'Member Churn model' },
+    { label: 'Avg Accuracy', value: '94.7%', subtext: '+2.6pp vs prior' },
+    { label: 'Active Endpoints', value: '18', subtext: '4 staging' },
+    { label: 'Drift Alerts', value: '3', subtext: '2 retraining' },
+    { label: 'Avg Latency P95', value: '142ms', subtext: '-26ms vs prior' },
   ],
   breakdownTable: {
-    headers: ['Model', 'Accuracy', 'Precision', 'Recall', 'F1', 'AUC-ROC', 'Last Retrained', 'Status'],
+    headers: ['Endpoint', 'Type', 'Accuracy', 'F1', 'AUC-ROC', 'Drift (PSI)', 'Latency P95', 'Status'],
     rows: [
-      { Model: 'Readmission Predictor', Accuracy: '91.3%', Precision: '88.4%', Recall: '85.7%', F1: '0.87', 'AUC-ROC': '0.94', 'Last Retrained': '2025-12-14', Status: 'active' },
-      { Model: 'HCC Suspecting Engine', Accuracy: '88.7%', Precision: '91.2%', Recall: '78.4%', F1: '0.84', 'AUC-ROC': '0.91', 'Last Retrained': '2026-01-08', Status: 'active' },
-      { Model: 'Care Gap Prioritizer', Accuracy: '92.1%', Precision: '89.8%', Recall: '88.2%', F1: '0.89', 'AUC-ROC': '0.95', 'Last Retrained': '2026-01-15', Status: 'active' },
-      { Model: 'Cost Anomaly Detector', Accuracy: '87.4%', Precision: '85.1%', Recall: '81.6%', F1: '0.83', 'AUC-ROC': '0.90', 'Last Retrained': '2025-12-28', Status: 'active' },
-      { Model: 'Member Churn Model', Accuracy: '85.2%', Precision: '82.4%', Recall: '79.8%', F1: '0.81', 'AUC-ROC': '0.88', 'Last Retrained': '2025-11-22', Status: 'retraining' },
+      { Endpoint: 'Claims Risk Scorer', Type: 'ML Classification', Accuracy: '95.4%', F1: '0.93', 'AUC-ROC': '0.97', 'Drift (PSI)': '0.04', 'Latency P95': '89ms', Status: 'active' },
+      { Endpoint: 'Care Gap Prioritizer', Type: 'ML Classification', Accuracy: '96.2%', F1: '0.94', 'AUC-ROC': '0.98', 'Drift (PSI)': '0.03', 'Latency P95': '112ms', Status: 'active' },
+      { Endpoint: 'Fraud Detection', Type: 'ML Anomaly', Accuracy: '93.8%', F1: '0.91', 'AUC-ROC': '0.96', 'Drift (PSI)': '0.06', 'Latency P95': '45ms', Status: 'active' },
+      { Endpoint: 'Prior Auth Recommender', Type: 'ML + Rules', Accuracy: '94.1%', F1: '0.92', 'AUC-ROC': '0.96', 'Drift (PSI)': '0.05', 'Latency P95': '168ms', Status: 'active' },
+      { Endpoint: 'HCC Risk Stratifier', Type: 'ML Regression', Accuracy: '92.8%', F1: '0.89', 'AUC-ROC': '0.94', 'Drift (PSI)': '0.18', 'Latency P95': '134ms', Status: 'active' },
+      { Endpoint: 'Member Churn', Type: 'ML Classification', Accuracy: '91.2%', F1: '0.87', 'AUC-ROC': '0.93', 'Drift (PSI)': '0.24', 'Latency P95': '98ms', Status: 'retraining' },
+      { Endpoint: 'Benefits Agent', Type: 'RAG Pipeline', Accuracy: '96.8%', F1: '—', 'AUC-ROC': '—', 'Drift (PSI)': '—', 'Latency P95': '2,400ms', Status: 'active' },
+      { Endpoint: 'Note Summarizer', Type: 'LLM Serving', Accuracy: '94.2%', F1: '—', 'AUC-ROC': '—', 'Drift (PSI)': '—', 'Latency P95': '3,200ms', Status: 'active' },
     ],
   },
   chart: {
-    title: 'Model Accuracy — Weekly Monitoring',
+    title: 'Endpoint Accuracy — Weekly Monitoring',
     type: 'line',
     data: Array.from({ length: 12 }, (_, i) => ({
       week: `W${i + 1}`,
-      Readmission: +(91 + Math.random() * 1.5 - 0.5).toFixed(1),
-      HCC: +(88 + Math.random() * 2 - 0.8).toFixed(1),
-      'Care Gap': +(92 + Math.random() * 1 - 0.3).toFixed(1),
-      Churn: +(87 - i * 0.2 + Math.random()).toFixed(1),
+      'ML Avg': +(93.8 + i * 0.08).toFixed(1),
+      'RAG Avg': +(95.4 + i * 0.06).toFixed(1),
+      Threshold: 88,
     })),
     lines: [
-      { key: 'Readmission', color: '#059669' }, { key: 'HCC', color: '#dc2626' },
-      { key: 'Care Gap', color: '#2563eb' }, { key: 'Churn', color: '#d97706' },
+      { key: 'ML Avg', color: COLORS.emerald }, { key: 'RAG Avg', color: COLORS.violet },
+      { key: 'Threshold', color: COLORS.rose },
     ],
   },
   insights: [
-    { type: 'positive', text: 'Care Gap Prioritizer highest performing model with 0.95 AUC-ROC — driving targeted outreach.' },
-    { type: 'warning', text: 'Member Churn Model showing drift (accuracy declining ~0.2pp/week) — retraining initiated.' },
-    { type: 'neutral', text: 'All models except Churn above governance thresholds. Next quarterly review scheduled March 15.' },
+    { type: 'positive', text: 'Care Gap Prioritizer highest AUC-ROC at 0.98 — driving 34% gap closure rate via targeted outreach.' },
+    { type: 'warning', text: 'Member Churn PSI at 0.24 — feature store signals stale. Retraining pipeline active, ETA 36 hours.' },
+    { type: 'warning', text: 'HCC Risk Stratifier PSI at 0.18 — claims coding shift detected. Monitoring retraining trigger.' },
   ],
 };
 
@@ -701,7 +703,7 @@ const tableRow_bcs: DrillDetail = {
     title: 'BCS Rate — Monthly Progression',
     type: 'line',
     data: MONTHS.map((m, i) => ({ month: m, Rate: +(62 + i * 0.55 + Math.random() * 0.5).toFixed(1), Target: 75 })),
-    lines: [{ key: 'Rate', color: '#2563eb' }, { key: 'Target', color: '#94a3b8' }],
+    lines: [{ key: 'Rate', color: COLORS.blue }, { key: 'Target', color: COLORS.amber }],
   },
   insights: [
     { type: 'warning', text: 'Age 70-74 and Dual Eligible segments significantly below average — transportation barriers identified.' },
@@ -765,7 +767,7 @@ const tableRow_mad: DrillDetail = {
 const tableRow_fua: DrillDetail = {
   title: 'Follow-Up After ED Visit (FUA) — Measure Detail',
   subtitle: 'ED visits with follow-up within 7 days for mental health or substance use',
-  color: COLORS.rose,
+  color: COLORS.blue,
   summaryCards: [
     { label: 'Current Rate', value: '52.8%', subtext: 'Target: 60.0%' },
     { label: 'ED Visits (qual)', value: '6,840', subtext: 'MH/SUD-related' },
@@ -849,11 +851,11 @@ export const DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
     'kpi-2': exec_mlr,
     'kpi-3': exec_nps,
     'chart-0': { ...exec_members, title: 'Membership Growth — Detailed View' },
-    'chart-1': { title: 'Performance Scorecard — Breakdown', subtitle: 'Detailed scores by operational category', color: COLORS.navy, summaryCards: [{ label: 'Avg Score', value: '81.5' }, { label: 'Above Target', value: '3 / 6' }, { label: 'Biggest Gap', value: 'Ops Efficiency' }, { label: 'Most Improved', value: 'Data Quality' }], breakdownTable: { headers: ['Metric', 'Score', 'Target', 'Gap', 'Weight', 'Weighted Score', 'Trend'], rows: [{ Metric: 'Star Rating', Score: '80', Target: '85', Gap: '-5', Weight: '25%', 'Weighted Score': '20.0', Trend: 'improving' }, { Metric: 'HEDIS', Score: '78', Target: '82', Gap: '-4', Weight: '20%', 'Weighted Score': '15.6', Trend: 'improving' }, { Metric: 'Member Satisfaction', Score: '82', Target: '80', Gap: '+2', Weight: '15%', 'Weighted Score': '12.3', Trend: 'stable' }, { Metric: 'Risk Accuracy', Score: '85', Target: '80', Gap: '+5', Weight: '15%', 'Weighted Score': '12.8', Trend: 'improving' }, { Metric: 'Data Quality', Score: '88', Target: '85', Gap: '+3', Weight: '15%', 'Weighted Score': '13.2', Trend: 'improving' }, { Metric: 'Ops Efficiency', Score: '76', Target: '80', Gap: '-4', Weight: '10%', 'Weighted Score': '7.6', Trend: 'flat' }] }, insights: [{ type: 'positive', text: 'Data Quality and Risk Accuracy exceeding targets — CareIntelligence platform delivering measurable impact.' }, { type: 'warning', text: 'Ops Efficiency at 76 — claims processing backlog and prior auth turnaround dragging score.' }, { type: 'neutral', text: 'Composite weighted score: 81.5 — up from 77.2 prior year.' }] },
-    'table-0': { title: 'Star Rating Improvement Initiative — Detail', subtitle: 'Comprehensive initiative tracking', color: COLORS.emerald, summaryCards: [{ label: 'Target', value: '4.0→4.5' }, { label: 'Timeline', value: 'Dec 2026' }, { label: 'Budget', value: '$4.2M' }, { label: 'Status', value: 'On Track' }], breakdownTable: { headers: ['Workstream', 'Owner', 'Milestone', 'Due', 'Progress', 'Status'], rows: [{ Workstream: 'HEDIS Gap Closure', Owner: 'Quality', Milestone: 'Close 5 measures', Due: 'Jun 2026', Progress: '60%', Status: 'on-track' }, { Workstream: 'CAHPS Improvement', Owner: 'CX', Milestone: 'Launch new portal', Due: 'Mar 2026', Progress: '80%', Status: 'on-track' }, { Workstream: 'Med Adherence', Owner: 'Pharmacy', Milestone: '90-day conversion', Due: 'Sep 2026', Progress: '45%', Status: 'on-track' }, { Workstream: 'Provider Engagement', Owner: 'Network', Milestone: 'P4P redesign', Due: 'Dec 2026', Progress: '30%', Status: 'at-risk' }] }, insights: [{ type: 'positive', text: 'CAHPS improvement workstream ahead of schedule — new member portal launching Q1.' }, { type: 'warning', text: 'Provider Engagement P4P redesign at risk — contract negotiations delayed.' }] },
-    'table-1': { title: 'Risk Adjustment Optimization — Detail', subtitle: 'RAF accuracy and revenue recovery initiative', color: COLORS.emerald, summaryCards: [{ label: 'Timeline', value: 'Jun 2026' }, { label: 'Revenue Target', value: '$22M' }, { label: 'Current', value: '$18.4M' }, { label: 'Status', value: 'On Track' }], breakdownTable: { headers: ['Activity', 'Q1 Actual', 'Q2 Plan', 'Q3 Plan', 'Q4 Plan', 'Status'], rows: [{ Activity: 'Chart Reviews', 'Q1 Actual': '$2.1M', 'Q2 Plan': '$2.4M', 'Q3 Plan': '$2.6M', 'Q4 Plan': '$2.4M', Status: 'on-track' }, { Activity: 'Provider Education', 'Q1 Actual': '$0.8M', 'Q2 Plan': '$1.0M', 'Q3 Plan': '$1.2M', 'Q4 Plan': '$1.0M', Status: 'on-track' }, { Activity: 'In-Home Assessments', 'Q1 Actual': '$2.4M', 'Q2 Plan': '$2.6M', 'Q3 Plan': '$2.8M', 'Q4 Plan': '$2.4M', Status: 'above-target' }] }, insights: [{ type: 'positive', text: 'In-Home Assessment program exceeding targets — highest ROI activity.' }] },
-    'table-2': { title: 'FHIR Interoperability Rollout — Detail', subtitle: 'Technical interoperability initiative status', color: COLORS.amber, summaryCards: [{ label: 'Timeline', value: 'Mar 2026' }, { label: 'APIs Live', value: '12 / 18' }, { label: 'Partners Connected', value: '34' }, { label: 'Status', value: 'At Risk' }], breakdownTable: { headers: ['Milestone', 'Target Date', 'Status', 'Blocker', 'Owner'], rows: [{ Milestone: 'Patient Access API', 'Target Date': 'Complete', Status: 'done', Blocker: '—', Owner: 'Engineering' }, { Milestone: 'Provider Directory API', 'Target Date': 'Jan 2026', Status: 'done', Blocker: '—', Owner: 'Engineering' }, { Milestone: 'Payer-to-Payer Exchange', 'Target Date': 'Mar 2026', Status: 'at-risk', Blocker: 'Partner readiness', Owner: 'Interop Team' }, { Milestone: 'Prior Auth API', 'Target Date': 'Mar 2026', Status: 'at-risk', Blocker: 'CMS rule clarification', Owner: 'Engineering' }] }, insights: [{ type: 'warning', text: 'Payer-to-Payer and Prior Auth APIs at risk — dependency on partner readiness and CMS final rule.' }] },
-    'table-3': { title: 'SDOH Data Integration — Detail', subtitle: 'Social determinants data collection and utilization', color: COLORS.emerald, summaryCards: [{ label: 'Timeline', value: 'Sep 2026' }, { label: 'Members Screened', value: '124K' }, { label: 'Z-Code Capture', value: '34%' }, { label: 'Status', value: 'On Track' }], breakdownTable: { headers: ['Domain', 'Screened', 'Positive', 'Referred', 'Resolved'], rows: [{ Domain: 'Food Insecurity', Screened: '42,000', Positive: '8,400', Referred: '7,200', Resolved: '4,800' }, { Domain: 'Housing Instability', Screened: '42,000', Positive: '6,300', Referred: '5,100', Resolved: '2,900' }, { Domain: 'Transportation', Screened: '40,000', Positive: '12,000', Referred: '10,800', Resolved: '8,400' }] }, insights: [{ type: 'positive', text: 'Transportation referral resolution rate highest at 78% — ride-share partnership effective.' }] },
+    'chart-1': { title: 'Performance Scorecard — Breakdown', subtitle: 'Detailed scores by operational category', color: COLORS.blue, summaryCards: [{ label: 'Avg Score', value: '81.5' }, { label: 'Above Target', value: '3 / 6' }, { label: 'Biggest Gap', value: 'Ops Efficiency' }, { label: 'Most Improved', value: 'Data Quality' }], breakdownTable: { headers: ['Metric', 'Score', 'Target', 'Gap', 'Weight', 'Weighted Score', 'Trend'], rows: [{ Metric: 'Star Rating', Score: '80', Target: '85', Gap: '-5', Weight: '25%', 'Weighted Score': '20.0', Trend: 'improving' }, { Metric: 'HEDIS', Score: '78', Target: '82', Gap: '-4', Weight: '20%', 'Weighted Score': '15.6', Trend: 'improving' }, { Metric: 'Member Satisfaction', Score: '82', Target: '80', Gap: '+2', Weight: '15%', 'Weighted Score': '12.3', Trend: 'stable' }, { Metric: 'Risk Accuracy', Score: '85', Target: '80', Gap: '+5', Weight: '15%', 'Weighted Score': '12.8', Trend: 'improving' }, { Metric: 'Data Quality', Score: '88', Target: '85', Gap: '+3', Weight: '15%', 'Weighted Score': '13.2', Trend: 'improving' }, { Metric: 'Ops Efficiency', Score: '76', Target: '80', Gap: '-4', Weight: '10%', 'Weighted Score': '7.6', Trend: 'flat' }] }, insights: [{ type: 'positive', text: 'Data Quality and Risk Accuracy exceeding targets — CareIntelligence platform delivering measurable impact.' }, { type: 'warning', text: 'Ops Efficiency at 76 — claims processing backlog and prior auth turnaround dragging score.' }, { type: 'neutral', text: 'Composite weighted score: 81.5 — up from 77.2 prior year.' }] },
+    'table-0': { title: 'Star Rating Improvement Initiative — Detail', subtitle: 'Comprehensive initiative tracking', color: COLORS.blue, summaryCards: [{ label: 'Target', value: '4.0→4.5' }, { label: 'Timeline', value: 'Dec 2026' }, { label: 'Budget', value: '$4.2M' }, { label: 'Status', value: 'On Track' }], breakdownTable: { headers: ['Workstream', 'Owner', 'Milestone', 'Due', 'Progress', 'Status'], rows: [{ Workstream: 'HEDIS Gap Closure', Owner: 'Quality', Milestone: 'Close 5 measures', Due: 'Jun 2026', Progress: '60%', Status: 'on-track' }, { Workstream: 'CAHPS Improvement', Owner: 'CX', Milestone: 'Launch new portal', Due: 'Mar 2026', Progress: '80%', Status: 'on-track' }, { Workstream: 'Med Adherence', Owner: 'Pharmacy', Milestone: '90-day conversion', Due: 'Sep 2026', Progress: '45%', Status: 'on-track' }, { Workstream: 'Provider Engagement', Owner: 'Network', Milestone: 'P4P redesign', Due: 'Dec 2026', Progress: '30%', Status: 'at-risk' }] }, insights: [{ type: 'positive', text: 'CAHPS improvement workstream ahead of schedule — new member portal launching Q1.' }, { type: 'warning', text: 'Provider Engagement P4P redesign at risk — contract negotiations delayed.' }] },
+    'table-1': { title: 'Risk Adjustment Optimization — Detail', subtitle: 'RAF accuracy and revenue recovery initiative', color: COLORS.blue, summaryCards: [{ label: 'Timeline', value: 'Jun 2026' }, { label: 'Revenue Target', value: '$22M' }, { label: 'Current', value: '$18.4M' }, { label: 'Status', value: 'On Track' }], breakdownTable: { headers: ['Activity', 'Q1 Actual', 'Q2 Plan', 'Q3 Plan', 'Q4 Plan', 'Status'], rows: [{ Activity: 'Chart Reviews', 'Q1 Actual': '$2.1M', 'Q2 Plan': '$2.4M', 'Q3 Plan': '$2.6M', 'Q4 Plan': '$2.4M', Status: 'on-track' }, { Activity: 'Provider Education', 'Q1 Actual': '$0.8M', 'Q2 Plan': '$1.0M', 'Q3 Plan': '$1.2M', 'Q4 Plan': '$1.0M', Status: 'on-track' }, { Activity: 'In-Home Assessments', 'Q1 Actual': '$2.4M', 'Q2 Plan': '$2.6M', 'Q3 Plan': '$2.8M', 'Q4 Plan': '$2.4M', Status: 'above-target' }] }, insights: [{ type: 'positive', text: 'In-Home Assessment program exceeding targets — highest ROI activity.' }] },
+    'table-2': { title: 'FHIR Interoperability Rollout — Detail', subtitle: 'Technical interoperability initiative status', color: COLORS.blue, summaryCards: [{ label: 'Timeline', value: 'Mar 2026' }, { label: 'APIs Live', value: '12 / 18' }, { label: 'Partners Connected', value: '34' }, { label: 'Status', value: 'At Risk' }], breakdownTable: { headers: ['Milestone', 'Target Date', 'Status', 'Blocker', 'Owner'], rows: [{ Milestone: 'Patient Access API', 'Target Date': 'Complete', Status: 'done', Blocker: '—', Owner: 'Engineering' }, { Milestone: 'Provider Directory API', 'Target Date': 'Jan 2026', Status: 'done', Blocker: '—', Owner: 'Engineering' }, { Milestone: 'Payer-to-Payer Exchange', 'Target Date': 'Mar 2026', Status: 'at-risk', Blocker: 'Partner readiness', Owner: 'Interop Team' }, { Milestone: 'Prior Auth API', 'Target Date': 'Mar 2026', Status: 'at-risk', Blocker: 'CMS rule clarification', Owner: 'Engineering' }] }, insights: [{ type: 'warning', text: 'Payer-to-Payer and Prior Auth APIs at risk — dependency on partner readiness and CMS final rule.' }] },
+    'table-3': { title: 'SDOH Data Integration — Detail', subtitle: 'Social determinants data collection and utilization', color: COLORS.blue, summaryCards: [{ label: 'Timeline', value: 'Sep 2026' }, { label: 'Members Screened', value: '124K' }, { label: 'Z-Code Capture', value: '34%' }, { label: 'Status', value: 'On Track' }], breakdownTable: { headers: ['Domain', 'Screened', 'Positive', 'Referred', 'Resolved'], rows: [{ Domain: 'Food Insecurity', Screened: '42,000', Positive: '8,400', Referred: '7,200', Resolved: '4,800' }, { Domain: 'Housing Instability', Screened: '42,000', Positive: '6,300', Referred: '5,100', Resolved: '2,900' }, { Domain: 'Transportation', Screened: '40,000', Positive: '12,000', Referred: '10,800', Resolved: '8,400' }] }, insights: [{ type: 'positive', text: 'Transportation referral resolution rate highest at 78% — ride-share partnership effective.' }] },
     'table-4': { title: 'Member Experience Redesign — Detail', subtitle: 'Digital experience and satisfaction improvements', color: COLORS.blue, summaryCards: [{ label: 'Timeline', value: 'Dec 2025' }, { label: 'NPS Impact', value: '+5 pts' }, { label: 'Digital Adoption', value: '62%' }, { label: 'Status', value: 'Complete' }], breakdownTable: { headers: ['Deliverable', 'Launch Date', 'Adoption', 'NPS Impact', 'Status'], rows: [{ Deliverable: 'New Member Portal', 'Launch Date': 'Aug 2025', Adoption: '58%', 'NPS Impact': '+9', Status: 'complete' }, { Deliverable: 'Mobile App Redesign', 'Launch Date': 'Oct 2025', Adoption: '41%', 'NPS Impact': '+6', Status: 'complete' }, { Deliverable: 'Claims Transparency', 'Launch Date': 'Nov 2025', Adoption: '34%', 'NPS Impact': '+4', Status: 'complete' }] }, insights: [{ type: 'positive', text: 'All deliverables completed on time — NPS impact exceeded projections.' }] },
   },
   'cfo': {
@@ -863,11 +865,11 @@ export const DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
     'kpi-3': cfo_qbp,
     'chart-0': { ...cfo_pmpm, title: 'PMPM Cost Trend — Detailed Analysis' },
     'chart-1': { ...cfo_qbp, title: 'Revenue by Category — Detailed Breakdown' },
-    'table-0': { title: 'MA Region 1 — Contract Detail', subtitle: 'Medicare Advantage HMO — Region 1 performance', color: COLORS.emerald, summaryCards: [{ label: 'Annual Value', value: '$124M' }, { label: 'Performance', value: '103.2%' }, { label: 'QBP Earned', value: '$8.4M' }, { label: 'Members', value: '156K' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'MLR', Target: '85.0%', Actual: '83.1%', Variance: '-1.9pp', Status: 'exceeding' }, { Metric: 'HEDIS Composite', Target: '78.0%', Actual: '80.2%', Variance: '+2.2pp', Status: 'exceeding' }, { Metric: 'Star Rating', Target: '4.0', Actual: '4.25', Variance: '+0.25', Status: 'exceeding' }, { Metric: 'Member Retention', Target: '93.0%', Actual: '95.1%', Variance: '+2.1pp', Status: 'exceeding' }] }, insights: [{ type: 'positive', text: 'Top performing contract — exceeding all key performance indicators.' }] },
+    'table-0': { title: 'MA Region 1 — Contract Detail', subtitle: 'Medicare Advantage HMO — Region 1 performance', color: COLORS.blue, summaryCards: [{ label: 'Annual Value', value: '$124M' }, { label: 'Performance', value: '103.2%' }, { label: 'QBP Earned', value: '$8.4M' }, { label: 'Members', value: '156K' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'MLR', Target: '85.0%', Actual: '83.1%', Variance: '-1.9pp', Status: 'exceeding' }, { Metric: 'HEDIS Composite', Target: '78.0%', Actual: '80.2%', Variance: '+2.2pp', Status: 'exceeding' }, { Metric: 'Star Rating', Target: '4.0', Actual: '4.25', Variance: '+0.25', Status: 'exceeding' }, { Metric: 'Member Retention', Target: '93.0%', Actual: '95.1%', Variance: '+2.1pp', Status: 'exceeding' }] }, insights: [{ type: 'positive', text: 'Top performing contract — exceeding all key performance indicators.' }] },
     'table-1': { title: 'MA Region 2 — Contract Detail', subtitle: 'Medicare Advantage PPO — Region 2 performance', color: COLORS.blue, summaryCards: [{ label: 'Annual Value', value: '$98M' }, { label: 'Performance', value: '97.8%' }, { label: 'QBP Earned', value: '$5.2M' }, { label: 'Members', value: '118K' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'MLR', Target: '86.0%', Actual: '87.0%', Variance: '+1.0pp', Status: 'at-risk' }, { Metric: 'HEDIS Composite', Target: '76.0%', Actual: '75.4%', Variance: '-0.6pp', Status: 'at-risk' }, { Metric: 'Star Rating', Target: '3.75', Actual: '3.75', Variance: '0.0', Status: 'on-target' }, { Metric: 'Member Retention', Target: '92.0%', Actual: '93.8%', Variance: '+1.8pp', Status: 'exceeding' }] }, insights: [{ type: 'warning', text: 'MLR slightly above target — network optimization needed for PPO product.' }] },
-    'table-2': { title: 'Medicaid Managed Care — Contract Detail', subtitle: 'Medicaid managed care performance', color: COLORS.emerald, summaryCards: [{ label: 'Annual Value', value: '$87M' }, { label: 'Performance', value: '101.1%' }, { label: 'QBP Earned', value: '$6.8M' }, { label: 'Members', value: '187K' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'MLR', Target: '86.0%', Actual: '85.1%', Variance: '-0.9pp', Status: 'exceeding' }, { Metric: 'Quality Score', Target: '80.0%', Actual: '81.4%', Variance: '+1.4pp', Status: 'exceeding' }, { Metric: 'SDOH Screening', Target: '25.0%', Actual: '34.0%', Variance: '+9.0pp', Status: 'exceeding' }] }, insights: [{ type: 'positive', text: 'SDOH screening well above target — driving quality bonus eligibility.' }] },
-    'table-3': { title: 'Commercial ASO — Contract Detail', subtitle: 'Self-funded employer group administration', color: COLORS.amber, summaryCards: [{ label: 'Annual Value', value: '$62M' }, { label: 'Performance', value: '94.2%' }, { label: 'QBP Earned', value: '$4.1M' }, { label: 'Groups', value: '14' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'Claims Accuracy', Target: '99.0%', Actual: '98.4%', Variance: '-0.6pp', Status: 'at-risk' }, { Metric: 'Turnaround Time', Target: '14 days', Actual: '16 days', Variance: '+2 days', Status: 'at-risk' }, { Metric: 'Client NPS', Target: '40', Actual: '34', Variance: '-6', Status: 'at-risk' }] }, insights: [{ type: 'negative', text: 'Claims accuracy and turnaround below targets — driving client dissatisfaction.' }] },
-    'table-4': { title: 'D-SNP — Contract Detail', subtitle: 'Dual Eligible Special Needs Plan performance', color: COLORS.emerald, summaryCards: [{ label: 'Annual Value', value: '$41M' }, { label: 'Performance', value: '108.4%' }, { label: 'QBP Earned', value: '$4.1M' }, { label: 'Members', value: '62K' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'MLR', Target: '86.0%', Actual: '85.4%', Variance: '-0.6pp', Status: 'exceeding' }, { Metric: 'Star Rating', Target: '4.0', Actual: '4.25', Variance: '+0.25', Status: 'exceeding' }, { Metric: 'Care Coordination', Target: '85.0%', Actual: '91.2%', Variance: '+6.2pp', Status: 'exceeding' }] }, insights: [{ type: 'positive', text: 'Highest performing contract overall — integrated care model delivering exceptional results.' }] },
+    'table-2': { title: 'Medicaid Managed Care — Contract Detail', subtitle: 'Medicaid managed care performance', color: COLORS.blue, summaryCards: [{ label: 'Annual Value', value: '$87M' }, { label: 'Performance', value: '101.1%' }, { label: 'QBP Earned', value: '$6.8M' }, { label: 'Members', value: '187K' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'MLR', Target: '86.0%', Actual: '85.1%', Variance: '-0.9pp', Status: 'exceeding' }, { Metric: 'Quality Score', Target: '80.0%', Actual: '81.4%', Variance: '+1.4pp', Status: 'exceeding' }, { Metric: 'SDOH Screening', Target: '25.0%', Actual: '34.0%', Variance: '+9.0pp', Status: 'exceeding' }] }, insights: [{ type: 'positive', text: 'SDOH screening well above target — driving quality bonus eligibility.' }] },
+    'table-3': { title: 'Commercial ASO — Contract Detail', subtitle: 'Self-funded employer group administration', color: COLORS.blue, summaryCards: [{ label: 'Annual Value', value: '$62M' }, { label: 'Performance', value: '94.2%' }, { label: 'QBP Earned', value: '$4.1M' }, { label: 'Groups', value: '14' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'Claims Accuracy', Target: '99.0%', Actual: '98.4%', Variance: '-0.6pp', Status: 'at-risk' }, { Metric: 'Turnaround Time', Target: '14 days', Actual: '16 days', Variance: '+2 days', Status: 'at-risk' }, { Metric: 'Client NPS', Target: '40', Actual: '34', Variance: '-6', Status: 'at-risk' }] }, insights: [{ type: 'negative', text: 'Claims accuracy and turnaround below targets — driving client dissatisfaction.' }] },
+    'table-4': { title: 'D-SNP — Contract Detail', subtitle: 'Dual Eligible Special Needs Plan performance', color: COLORS.blue, summaryCards: [{ label: 'Annual Value', value: '$41M' }, { label: 'Performance', value: '108.4%' }, { label: 'QBP Earned', value: '$4.1M' }, { label: 'Members', value: '62K' }], breakdownTable: { headers: ['Metric', 'Target', 'Actual', 'Variance', 'Status'], rows: [{ Metric: 'MLR', Target: '86.0%', Actual: '85.4%', Variance: '-0.6pp', Status: 'exceeding' }, { Metric: 'Star Rating', Target: '4.0', Actual: '4.25', Variance: '+0.25', Status: 'exceeding' }, { Metric: 'Care Coordination', Target: '85.0%', Actual: '91.2%', Variance: '+6.2pp', Status: 'exceeding' }] }, insights: [{ type: 'positive', text: 'Highest performing contract overall — integrated care model delivering exceptional results.' }] },
   },
   'analytics-director': {
     'kpi-0': ad_completeness,

@@ -1,7 +1,10 @@
+import { useState, useRef, useCallback } from 'react';
 import { ArrowLeft, CheckCircle2, AlertTriangle, Info, XCircle } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { RenderChart } from './ChartCard';
-import type { DrillDetail, DrillInsight } from '@/types';
+import PatientDrillList from './PatientDrillList';
+import type { DrillDetail, DrillInsight, PatientFilter } from '@/types';
+import type { Patient } from '@/config/patientData';
 
 function InsightBadge({ insight }: { insight: DrillInsight }) {
   const config = {
@@ -35,9 +38,36 @@ function InsightBadge({ insight }: { insight: DrillInsight }) {
 interface DrillThroughViewProps {
   detail: DrillDetail;
   onBack: () => void;
+  onSelectPatient?: (p: Patient) => void;
 }
 
-export default function DrillThroughView({ detail, onBack }: DrillThroughViewProps) {
+export default function DrillThroughView({ detail, onBack, onSelectPatient }: DrillThroughViewProps) {
+  const [activeRowFilter, setActiveRowFilter] = useState<PatientFilter | null>(null);
+  const [selectedRowIdx, setSelectedRowIdx] = useState<number | null>(null);
+  const patientListRef = useRef<HTMLDivElement>(null);
+
+  const handleRowClick = useCallback((ri: number) => {
+    if (!detail.rowFilters || !detail.rowFilters[ri]) return;
+    const newFilter = detail.rowFilters[ri];
+    if (selectedRowIdx === ri) {
+      // Toggle off
+      setActiveRowFilter(null);
+      setSelectedRowIdx(null);
+    } else {
+      setActiveRowFilter(newFilter);
+      setSelectedRowIdx(ri);
+      // Scroll to patient list after a tick
+      setTimeout(() => {
+        patientListRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }, [detail.rowFilters, selectedRowIdx]);
+
+  const clearRowFilter = useCallback(() => {
+    setActiveRowFilter(null);
+    setSelectedRowIdx(null);
+  }, []);
+
   if (!detail) {
     onBack();
     return null;
@@ -45,6 +75,7 @@ export default function DrillThroughView({ detail, onBack }: DrillThroughViewPro
 
   const tableHeaders = detail.breakdownTable?.headers ?? [];
   const tableRows = detail.breakdownTable?.rows ?? [];
+  const hasRowFilters = !!(detail.rowFilters && detail.rowFilters.length > 0 && detail.patientFilter && onSelectPatient);
 
   const statusColor = (val: string | number) => {
     const s = String(val).toLowerCase();
@@ -225,17 +256,24 @@ export default function DrillThroughView({ detail, onBack }: DrillThroughViewPro
             animation: 'fadeSlideUp 0.4s ease 400ms both',
           }}
         >
-          <h3
-            style={{
-              fontSize: 14,
-              fontWeight: 700,
-              color: COLORS.navy,
-              fontFamily: FONTS.head,
-              marginBottom: 16,
-            }}
-          >
-            Detailed Breakdown
-          </h3>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+            <h3
+              style={{
+                fontSize: 14,
+                fontWeight: 700,
+                color: COLORS.navy,
+                fontFamily: FONTS.head,
+                margin: 0,
+              }}
+            >
+              Detailed Breakdown
+            </h3>
+            {hasRowFilters && (
+              <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, fontStyle: 'italic' }}>
+                Click a row to filter patients below
+              </span>
+            )}
+          </div>
           <div style={{ overflowX: 'auto' }}>
             <table
               style={{
@@ -268,43 +306,67 @@ export default function DrillThroughView({ detail, onBack }: DrillThroughViewPro
                 </tr>
               </thead>
               <tbody>
-                {tableRows.map((row, ri) => (
-                  <tr key={ri} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
-                    {tableHeaders.map((h, ci) => {
-                      const val = row[h];
-                      const sc = isStatusColumn(h) ? statusColor(val) : null;
-                      return (
-                        <td
-                          key={h}
-                          style={{
-                            padding: '10px 12px',
-                            color: ci === 0 ? COLORS.navy : COLORS.slate,
-                            fontWeight: ci === 0 ? 600 : 400,
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {sc ? (
-                            <span
-                              style={{
-                                display: 'inline-block',
-                                padding: '2px 10px',
-                                borderRadius: 20,
-                                fontSize: 11,
-                                fontWeight: 600,
-                                background: sc + '18',
-                                color: sc,
-                              }}
-                            >
-                              {String(val)}
-                            </span>
-                          ) : (
-                            String(val ?? '')
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
+                {tableRows.map((row, ri) => {
+                  const isClickable = hasRowFilters && detail.rowFilters![ri];
+                  const isSelected = selectedRowIdx === ri;
+                  return (
+                    <tr
+                      key={ri}
+                      onClick={isClickable ? () => handleRowClick(ri) : undefined}
+                      style={{
+                        borderBottom: `1px solid ${COLORS.borderLight}`,
+                        cursor: isClickable ? 'pointer' : 'default',
+                        transition: 'all 0.15s ease',
+                        background: isSelected ? detail.color + '0c' : 'transparent',
+                        borderLeft: isSelected ? `3px solid ${detail.color}` : '3px solid transparent',
+                      }}
+                      onMouseEnter={e => {
+                        if (isClickable && !isSelected) {
+                          e.currentTarget.style.background = '#f8fafc';
+                        }
+                      }}
+                      onMouseLeave={e => {
+                        if (isClickable && !isSelected) {
+                          e.currentTarget.style.background = 'transparent';
+                        }
+                      }}
+                    >
+                      {tableHeaders.map((h, ci) => {
+                        const val = row[h];
+                        const sc = isStatusColumn(h) ? statusColor(val) : null;
+                        return (
+                          <td
+                            key={h}
+                            style={{
+                              padding: '10px 12px',
+                              color: ci === 0 ? COLORS.navy : COLORS.slate,
+                              fontWeight: ci === 0 ? 600 : 400,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {sc ? (
+                              <span
+                                style={{
+                                  display: 'inline-block',
+                                  padding: '2px 10px',
+                                  borderRadius: 20,
+                                  fontSize: 11,
+                                  fontWeight: 600,
+                                  background: sc + '18',
+                                  color: sc,
+                                }}
+                              >
+                                {String(val)}
+                              </span>
+                            ) : (
+                              String(val ?? '')
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -315,6 +377,7 @@ export default function DrillThroughView({ detail, onBack }: DrillThroughViewPro
           <div
             style={{
               animation: 'fadeSlideUp 0.4s ease 500ms both',
+              marginBottom: detail.patientFilter && onSelectPatient ? 24 : 0,
             }}
           >
             <h3
@@ -333,6 +396,19 @@ export default function DrillThroughView({ detail, onBack }: DrillThroughViewPro
                 <InsightBadge key={i} insight={insight} />
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Patient Drill-Down List */}
+        {detail.patientFilter && onSelectPatient && (
+          <div ref={patientListRef}>
+            <PatientDrillList
+              filter={detail.patientFilter}
+              color={detail.color}
+              onSelectPatient={onSelectPatient}
+              activeRowFilter={activeRowFilter}
+              onClearRowFilter={clearRowFilter}
+            />
           </div>
         )}
       </div>

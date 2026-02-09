@@ -611,11 +611,11 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                     style={{
                       display: 'flex', alignItems: 'center', gap: 8,
                       width: '100%', padding: '7px 14px 7px 20px', border: 'none',
-                      background: isActive ? COLORS.blueLight + '60' : 'transparent',
+                      background: isActive ? '#f1f5f9' : 'transparent',
                       cursor: 'pointer', fontSize: 13, fontWeight: isActive ? 600 : 400,
-                      color: isActive ? COLORS.blue : COLORS.slate,
+                      color: isActive ? COLORS.navy : COLORS.slate,
                       fontFamily: FONTS.body, textAlign: 'left',
-                      borderLeft: isActive ? `2px solid ${COLORS.blue}` : '2px solid transparent',
+                      borderLeft: isActive ? `2px solid ${COLORS.slate}` : '2px solid transparent',
                       transition: 'all 0.1s',
                     }}
                     onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = '#f8fafc'; }}

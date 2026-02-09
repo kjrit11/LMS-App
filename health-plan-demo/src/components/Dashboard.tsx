@@ -8,14 +8,16 @@ import KpiCard from './KpiCard';
 import { ChartCard, RenderChart } from './ChartCard';
 import DataTable from './DataTable';
 import DrillThroughView from './DrillThroughView';
+import type { Patient } from '@/config/patientData';
 import type { Persona, DrillDetail, DashboardData } from '@/types';
 
 interface DashboardProps {
   persona: Persona;
   activePage: string;
+  onSelectPatient?: (p: Patient) => void;
 }
 
-export default function Dashboard({ persona, activePage }: DashboardProps) {
+export default function Dashboard({ persona, activePage, onSelectPatient }: DashboardProps) {
   const [drillDetail, setDrillDetail] = useState<DrillDetail | null>(null);
 
   // Reset drill-through when persona or page changes
@@ -58,7 +60,7 @@ export default function Dashboard({ persona, activePage }: DashboardProps) {
 
   /* -- Drill-through detail view -- */
   if (drillDetail) {
-    return <DrillThroughView detail={drillDetail} onBack={closeDrill} />;
+    return <DrillThroughView detail={drillDetail} onBack={closeDrill} onSelectPatient={onSelectPatient} />;
   }
 
   /* -- Main dashboard -- */
@@ -73,12 +75,12 @@ export default function Dashboard({ persona, activePage }: DashboardProps) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-          <div style={{ width: 6, height: 6, borderRadius: 3, background: '#22c55e' }} />
+          <div style={{ width: 6, height: 6, borderRadius: 3, background: '#94a3b8' }} />
           <span
             style={{
               fontSize: 11,
               fontWeight: 600,
-              color: '#22c55e',
+              color: '#94a3b8',
               fontFamily: FONTS.body,
               textTransform: 'uppercase',
               letterSpacing: '0.5px',
