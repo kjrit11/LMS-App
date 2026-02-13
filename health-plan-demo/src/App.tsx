@@ -10,6 +10,7 @@ import PatientRecord from '@/components/PatientRecord';
 import PatientSearchModal from '@/components/PatientSearchModal';
 import AdminSettings from '@/components/AdminSettings';
 import CareCoordinatorDashboard from '@/components/CareCoordinatorDashboard';
+import CareManagementSubPage from '@/components/CareManagementSubPage';
 import type { Patient } from '@/config/patientData';
 
 export default function App() {
@@ -151,7 +152,9 @@ export default function App() {
   }
 
   /* ═══ DASHBOARD ═══ */
-  const isCareCoordinator = activePersona.id === 'care-coordinator' && activePage === 'overview';
+  const isCareCoordinator = activePersona.id === 'care-coordinator';
+  const isCareCoordinatorOverview = isCareCoordinator && activePage === 'overview';
+  const isCareManagementSubPage = isCareCoordinator && activePage.startsWith('cm-');
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
@@ -162,8 +165,10 @@ export default function App() {
         activePage={activePage}
         onNavigate={handleNavigate}
       />
-      {isCareCoordinator ? (
+      {isCareCoordinatorOverview ? (
         <CareCoordinatorDashboard onSelectPatient={(p) => setSelectedPatient(p)} />
+      ) : isCareManagementSubPage ? (
+        <CareManagementSubPage activePage={activePage} onSelectPatient={(p) => setSelectedPatient(p)} />
       ) : (
         <Dashboard persona={activePersona} activePage={activePage} onSelectPatient={(p) => setSelectedPatient(p)} />
       )}
