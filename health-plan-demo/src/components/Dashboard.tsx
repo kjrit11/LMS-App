@@ -65,7 +65,7 @@ export default function Dashboard({ persona, activePage, onSelectPatient }: Dash
 
   /* -- Main dashboard -- */
   return (
-    <div style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
+    <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, background: COLORS.bg }}>
       {/* -- Header -- */}
       <div
         style={{

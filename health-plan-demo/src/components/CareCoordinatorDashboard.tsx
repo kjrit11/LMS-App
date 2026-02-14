@@ -454,7 +454,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
   };
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', background: COLORS.bg, fontFamily: FONTS.body }}>
+    <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, background: COLORS.bg, fontFamily: FONTS.body }}>
       {/* ═══ HEADER ═══ */}
       <div
         style={{
@@ -816,9 +816,9 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
           </div>
 
           {/* Task Table */}
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto', maxHeight: 480, overflowY: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
+              <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                 <tr>
                   {['Priority', 'Patient Name', 'Task Type', 'Due Date', 'Program', ...(activeTab === 'Outreach' ? ['Attempts', 'Outcome', 'Duration'] : []), 'Actions'].map(h => (
                     <th
@@ -1199,9 +1199,9 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
             )}
           </div>
 
-          <div style={{ overflowX: 'auto' }}>
+          <div style={{ overflowX: 'auto', maxHeight: 600, overflowY: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
+              <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                 <tr>
                   {([
                     { label: 'Name', field: 'name' as SortField },
