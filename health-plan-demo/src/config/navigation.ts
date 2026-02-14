@@ -394,7 +394,6 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: Stethoscope,
     subs: [
       { id: 'cm-timeline', label: 'Timeline', icon: Calendar },
-      { id: 'cm-care-plans', label: 'Care Plans', icon: ClipboardList },
       { id: 'cm-assessments', label: 'Assessments', icon: FileText },
       { id: 'cm-tasks', label: 'Tasks', icon: Target },
       { id: 'cm-outreaches', label: 'Outreaches', icon: Megaphone },

@@ -519,34 +519,6 @@ const cmTimeline: DashboardData = {
   ] },
 };
 
-const cmCarePlans: DashboardData = {
-  greeting: 'Care Plans',
-  subtitle: 'Active and historical care plans, goals, and interdisciplinary interventions',
-  kpis: [
-    { label: 'Active Plans', value: '14,280', prev: '12,600', icon: ClipboardList, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Goals / Plan', value: '4.2', prev: '3.8', icon: Target, trend: 'up', suffix: '', color: COLORS.cyan },
-    { label: 'On-Track Rate', value: '76.8', prev: '72.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Plans Updated (30d)', value: '8,940', prev: '7,200', icon: FileText, trend: 'up', suffix: '', color: COLORS.blue },
-  ],
-  charts: [
-    { title: 'Care Plan Volume — 12mo', type: 'area', data: M12.map((m, i) => ({
-      month: m, Active: 11400 + i * 260, New: 800 + Math.floor(i * 40),
-    })), areas: [{ key: 'Active', color: COLORS.blue, name: 'Active Plans' }, { key: 'New', color: COLORS.emerald, name: 'New Plans' }] },
-    { title: 'Plan Status Distribution', type: 'bar', data: [
-      { status: 'On Track', count: 10960 }, { status: 'Needs Review', count: 1856 },
-      { status: 'Overdue', count: 714 }, { status: 'Completed', count: 4200 },
-    ], bars: [{ key: 'count', color: COLORS.blue, name: 'Plans' }] },
-  ],
-  table: { title: 'Care Plan Summary by Program', headers: ['Program', 'Active Plans', 'Avg Goals', 'On-Track %', 'Overdue', 'Status'], rows: [
-    ['CHF Management', '3,240', '4.8', '82.4%', '42', 'exceeding'],
-    ['Diabetes Management', '4,180', '4.2', '76.8%', '118', 'on-track'],
-    ['Transition of Care', '2,810', '3.4', '84.2%', '34', 'exceeding'],
-    ['Behavioral Health', '1,420', '5.1', '68.4%', '186', 'improving'],
-    ['Complex / Palliative', '830', '6.2', '72.1%', '92', 'on-track'],
-    ['Preventive Wellness', '1,800', '2.8', '88.6%', '22', 'exceeding'],
-  ] },
-};
-
 const cmAssessments: DashboardData = {
   greeting: 'Assessments',
   subtitle: 'Health risk assessments, screening tools, and clinical evaluations',
@@ -1190,7 +1162,6 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   'care-gaps-outreach': careGapsOutreach,
   // Care Management
   'cm-timeline': cmTimeline,
-  'cm-care-plans': cmCarePlans,
   'cm-assessments': cmAssessments,
   'cm-tasks': cmTasks,
   'cm-outreaches': cmOutreaches,
