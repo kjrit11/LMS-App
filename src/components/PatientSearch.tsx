@@ -1,0 +1,220 @@
+import { useState, useMemo } from 'react';
+import { Search, ArrowLeft, ChevronDown, Filter, User } from 'lucide-react';
+import { COLORS, FONTS } from '@/config/tokens';
+import { PATIENTS, type Patient } from '@/config/patientData';
+
+interface Props { onBack: () => void; onSelectPatient: (p: Patient) => void; }
+
+const RISK_COLORS = { HIGH: '#dc2626', MEDIUM: '#d97706', LOW: '#16a34a' };
+const PROGRAM_COLORS: Record<string, { bg: string; fg: string }> = {
+  BHI: { bg: '#ede9fe', fg: '#7c3aed' }, PCM: { bg: '#cffafe', fg: '#0891b2' },
+  CCM: { bg: '#dbeafe', fg: '#2563eb' }, TCM: { bg: '#fff7ed', fg: '#ea580c' },
+  RPM: { bg: '#d1fae5', fg: '#059669' }, AWV: { bg: '#ede9fe', fg: '#8b5cf6' },
+};
+const PAGE_SIZE = 25;
+
+export default function PatientSearch({ onBack, onSelectPatient }: Props) {
+  const [query, setQuery] = useState('');
+  const [riskFilter, setRiskFilter] = useState<string>('all');
+  const [payerFilter, setPayerFilter] = useState<string>('all');
+  const [sortField, setSortField] = useState<'name'|'age'|'raf'|'risk'|'lastVisit'>('name');
+  const [sortDir, setSortDir] = useState<'asc'|'desc'>('asc');
+  const [page, setPage] = useState(0);
+
+  const payers = useMemo(() => [...new Set(PATIENTS.map(p => p.payer))].sort(), []);
+
+  const filtered = useMemo(() => {
+    let list = PATIENTS;
+    if (query) {
+      const q = query.toLowerCase();
+      list = list.filter(p =>
+        `${p.firstName} ${p.lastName}`.toLowerCase().includes(q) ||
+        p.mrn.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        p.pcp.toLowerCase().includes(q) ||
+        p.conditions.some(c => c.name.toLowerCase().includes(q))
+      );
+    }
+    if (riskFilter !== 'all') list = list.filter(p => p.riskLevel === riskFilter);
+    if (payerFilter !== 'all') list = list.filter(p => p.payer === payerFilter);
+
+    list = [...list].sort((a, b) => {
+      let cmp = 0;
+      if (sortField === 'name') cmp = `${a.lastName}${a.firstName}`.localeCompare(`${b.lastName}${b.firstName}`);
+      else if (sortField === 'age') cmp = a.age - b.age;
+      else if (sortField === 'raf') cmp = a.raf - b.raf;
+      else if (sortField === 'risk') cmp = (a.riskLevel === 'HIGH' ? 3 : a.riskLevel === 'MEDIUM' ? 2 : 1) - (b.riskLevel === 'HIGH' ? 3 : b.riskLevel === 'MEDIUM' ? 2 : 1);
+      return sortDir === 'desc' ? -cmp : cmp;
+    });
+    return list;
+  }, [query, riskFilter, payerFilter, sortField, sortDir]);
+
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const pageData = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+  const toggleSort = (field: typeof sortField) => {
+    if (sortField === field) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortField(field); setSortDir('asc'); }
+    setPage(0);
+  };
+
+  const SortIcon = ({ field }: { field: typeof sortField }) => (
+    <span style={{ marginLeft: 4, fontSize: 10, color: sortField === field ? COLORS.slate : '#cbd5e1' }}>
+      {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '⇅'}
+    </span>
+  );
+
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: COLORS.bg, overflow: 'hidden' }}>
+      {/* Header */}
+      <div style={{ padding: '20px 32px 16px', background: COLORS.white, borderBottom: `1px solid ${COLORS.border}` }}>
+        <button onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slate, fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, marginBottom: 12, padding: 0 }}>
+          <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Dashboard
+        </button>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          <div>
+            <h1 style={{ fontSize: 22, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>Patient Registry</h1>
+            <p style={{ fontSize: 13, color: COLORS.slateLight, margin: '2px 0 0', fontFamily: FONTS.body }}>{filtered.length} patients • {PATIENTS.filter(p => p.riskLevel === 'HIGH').length} high risk</p>
+          </div>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            {/* Search */}
+            <div style={{ position: 'relative', width: 280 }}>
+              <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#94a3b8' }} />
+              <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="Search name, MRN, condition..." style={{ width: '100%', padding: '9px 12px 9px 34px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#fafbfc', boxSizing: 'border-box' }} onFocus={e => e.target.style.borderColor = COLORS.slate} onBlur={e => e.target.style.borderColor = COLORS.border} />
+            </div>
+            {/* Risk filter */}
+            <div style={{ position: 'relative' }}>
+              <Filter style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#94a3b8', pointerEvents: 'none' }} />
+              <select value={riskFilter} onChange={e => { setRiskFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 28px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#fafbfc', cursor: 'pointer', appearance: 'none', outline: 'none' }}>
+                <option value="all">All Risk</option>
+                <option value="HIGH">High Risk</option>
+                <option value="MEDIUM">Medium Risk</option>
+                <option value="LOW">Low Risk</option>
+              </select>
+              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#94a3b8', pointerEvents: 'none' }} />
+            </div>
+            {/* Payer filter */}
+            <div style={{ position: 'relative' }}>
+              <select value={payerFilter} onChange={e => { setPayerFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 10px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#fafbfc', cursor: 'pointer', appearance: 'none', outline: 'none', maxWidth: 200 }}>
+                <option value="all">All Payers</option>
+                {payers.map(p => <option key={p} value={p}>{p}</option>)}
+              </select>
+              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#94a3b8', pointerEvents: 'none' }} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div style={{ flex: 1, overflow: 'auto', padding: '16px 32px 0' }}>
+        <div style={{ background: COLORS.white, borderRadius: 12, border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: FONTS.body }}>
+            <thead>
+              <tr style={{ background: '#f8fafc', borderBottom: `2px solid ${COLORS.border}` }}>
+                {[
+                  { label: 'Patient', field: 'name' as const, w: '' },
+                  { label: 'Age', field: 'age' as const, w: '60px' },
+                  { label: 'Risk', field: 'risk' as const, w: '80px' },
+                  { label: 'RAF', field: 'raf' as const, w: '70px' },
+                  { label: 'Conditions', field: undefined, w: '80px' },
+                  { label: 'Programs', field: undefined, w: '120px' },
+                  { label: 'PCP', field: undefined, w: '' },
+                  { label: 'Payer', field: undefined, w: '' },
+                  { label: 'Last Visit', field: 'lastVisit' as const, w: '100px' },
+                ].map((col) => (
+                  <th
+                    key={col.label}
+                    onClick={() => col.field && toggleSort(col.field)}
+                    style={{
+                      padding: '10px 12px', textAlign: 'left', fontWeight: 700,
+                      color: COLORS.slateLight, fontSize: 11, textTransform: 'uppercase',
+                      letterSpacing: '0.5px', cursor: col.field ? 'pointer' : 'default',
+                      width: col.w || undefined, whiteSpace: 'nowrap', userSelect: 'none',
+                    }}
+                  >
+                    {col.label}{col.field && <SortIcon field={col.field} />}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {pageData.map((p) => (
+                <tr
+                  key={p.id}
+                  onClick={() => onSelectPatient(p)}
+                  style={{ borderBottom: `1px solid ${COLORS.borderLight}`, cursor: 'pointer', transition: 'background 0.1s' }}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#f8fafc')}
+                  onMouseLeave={e => (e.currentTarget.style.background = '')}
+                >
+                  <td style={{ padding: '10px 12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <User style={{ width: 14, height: 14, color: '#94a3b8' }} />
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: 600, color: COLORS.navy }}>{p.lastName}, {p.firstName}</div>
+                        <div style={{ fontSize: 11, color: COLORS.slateLight }}>MRN: {p.mrn}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td style={{ padding: '10px 12px', color: COLORS.slate }}>{p.age}y</td>
+                  <td style={{ padding: '10px 12px' }}>
+                    <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: RISK_COLORS[p.riskLevel] + '18', color: RISK_COLORS[p.riskLevel] }}>
+                      {p.riskLevel}
+                    </span>
+                  </td>
+                  <td style={{ padding: '10px 12px', fontWeight: 600, color: COLORS.navy }}>{p.raf}</td>
+                  <td style={{ padding: '10px 12px', color: COLORS.slate }}>{p.conditions.filter(c => c.status === 'Active').length}</td>
+                  <td style={{ padding: '10px 12px' }}>
+                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {p.programs.slice(0, 3).map(pr => {
+                        const pc = PROGRAM_COLORS[pr] || { bg: '#f1f5f9', fg: '#64748b' };
+                        return (
+                          <span key={pr} style={{ padding: '1px 6px', borderRadius: 4, fontSize: 10, fontWeight: 700, background: pc.bg, color: pc.fg }}>
+                            {pr}
+                          </span>
+                        );
+                      })}
+                      {p.programs.length > 3 && <span style={{ fontSize: 10, color: COLORS.slateLight }}>+{p.programs.length - 3}</span>}
+                    </div>
+                  </td>
+                  <td style={{ padding: '10px 12px', color: COLORS.slate, fontSize: 12 }}>{p.pcp}</td>
+                  <td style={{ padding: '10px 12px', color: COLORS.slate, fontSize: 12 }}>{p.payer}</td>
+                  <td style={{ padding: '10px 12px', color: COLORS.slateLight, fontSize: 12 }}>{p.lastVisit}</td>
+                </tr>
+              ))}
+              {pageData.length === 0 && (
+                <tr><td colSpan={9} style={{ padding: 48, textAlign: 'center', color: COLORS.slateLight }}>No patients match your search criteria.</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 4px 20px' }}>
+            <span style={{ fontSize: 12, color: COLORS.slateLight }}>
+              Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}
+            </span>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ padding: '6px 12px', borderRadius: 6, border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: page === 0 ? 'not-allowed' : 'pointer', fontSize: 12, color: page === 0 ? '#cbd5e1' : COLORS.slate, fontFamily: FONTS.body }}>Prev</button>
+              {Array.from({ length: Math.min(7, totalPages) }, (_, i) => {
+                let pageNum: number;
+                if (totalPages <= 7) pageNum = i;
+                else if (page < 3) pageNum = i;
+                else if (page > totalPages - 4) pageNum = totalPages - 7 + i;
+                else pageNum = page - 3 + i;
+                return (
+                  <button key={pageNum} onClick={() => setPage(pageNum)} style={{ padding: '6px 10px', borderRadius: 6, border: `1px solid ${page === pageNum ? COLORS.slate : COLORS.border}`, background: page === pageNum ? COLORS.slate : COLORS.white, color: page === pageNum ? '#fff' : COLORS.slate, cursor: 'pointer', fontSize: 12, fontFamily: FONTS.body, fontWeight: page === pageNum ? 700 : 400, minWidth: 32 }}>
+                    {pageNum + 1}
+                  </button>
+                );
+              })}
+              <button disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)} style={{ padding: '6px 12px', borderRadius: 6, border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer', fontSize: 12, color: page >= totalPages - 1 ? '#cbd5e1' : COLORS.slate, fontFamily: FONTS.body }}>Next</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

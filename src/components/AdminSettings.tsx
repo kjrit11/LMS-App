@@ -1,0 +1,1989 @@
+import { useState, useRef, useEffect, type ComponentType } from 'react';
+import {
+  Settings,
+  Plus,
+  Trash2,
+  RotateCcw,
+  ChevronDown,
+  Check,
+  X,
+  Layers,
+  Users,
+  Trophy,
+  LogOut,
+  Pencil,
+  Cpu,
+  Sparkles,
+  ChevronRight,
+} from 'lucide-react';
+import { COLORS, FONTS } from '@/config/tokens';
+import { useAppConfig, ICON_MAP, ICON_KEYS, PLATFORM_TIER_LABELS } from '@/config/AppConfigContext';
+import { LOB_CONFIG } from '@/config/navigation';
+import type { AIModel, AIModelCategory } from '@/types';
+
+/* ═══════════════════════════════════════════════════════════════
+   SHARED UI HELPERS
+   ═══════════════════════════════════════════════════════════════ */
+type IconComp = ComponentType<{ style?: React.CSSProperties; className?: string }>;
+
+function IconPicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (key: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const SelectedIcon = ICON_MAP[value] || Settings;
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '6px 10px',
+          borderRadius: 8,
+          border: `1px solid ${COLORS.border}`,
+          background: COLORS.white,
+          cursor: 'pointer',
+          fontSize: 12,
+          fontFamily: FONTS.body,
+          color: COLORS.slate,
+        }}
+      >
+        <SelectedIcon style={{ width: 14, height: 14 }} />
+        <span>{value || 'Pick icon'}</span>
+        <ChevronDown style={{ width: 12, height: 12, color: '#94a3b8' }} />
+      </button>
+      {open && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            zIndex: 50,
+            marginTop: 4,
+            width: 280,
+            maxHeight: 240,
+            overflowY: 'auto',
+            background: COLORS.white,
+            border: `1px solid ${COLORS.border}`,
+            borderRadius: 10,
+            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+            padding: 8,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(6, 1fr)',
+            gap: 4,
+          }}
+        >
+          {ICON_KEYS.map((key) => {
+            const Ic = ICON_MAP[key];
+            const selected = key === value;
+            return (
+              <button
+                key={key}
+                type="button"
+                title={key}
+                onClick={() => {
+                  onChange(key);
+                  setOpen(false);
+                }}
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: 8,
+                  border: selected ? `2px solid ${COLORS.slate}` : '1px solid transparent',
+                  background: selected ? '#f1f5f9' : 'transparent',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ic style={{ width: 16, height: 16, color: COLORS.slate }} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SectionCard({
+  children,
+  style,
+}: {
+  children: React.ReactNode;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div
+      style={{
+        background: COLORS.white,
+        border: `1px solid ${COLORS.border}`,
+        borderRadius: 12,
+        padding: '16px 20px',
+        marginBottom: 12,
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function InlineInput({
+  placeholder,
+  value,
+  onChange,
+  onConfirm,
+  onCancel,
+}: {
+  placeholder: string;
+  value: string;
+  onChange: (v: string) => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
+      <input
+        autoFocus
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') onConfirm();
+          if (e.key === 'Escape') onCancel();
+        }}
+        style={{
+          flex: 1,
+          padding: '6px 10px',
+          borderRadius: 8,
+          border: `1px solid ${COLORS.border}`,
+          fontSize: 13,
+          fontFamily: FONTS.body,
+          outline: 'none',
+        }}
+      />
+      <button
+        onClick={onConfirm}
+        style={{
+          width: 28,
+          height: 28,
+          borderRadius: 6,
+          border: 'none',
+          background: '#059669',
+          color: '#fff',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Check style={{ width: 14, height: 14 }} />
+      </button>
+      <button
+        onClick={onCancel}
+        style={{
+          width: 28,
+          height: 28,
+          borderRadius: 6,
+          border: `1px solid ${COLORS.border}`,
+          background: COLORS.white,
+          color: '#94a3b8',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <X style={{ width: 14, height: 14 }} />
+      </button>
+    </div>
+  );
+}
+
+function DeleteBtn({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      title="Remove"
+      style={{
+        width: 24,
+        height: 24,
+        borderRadius: 6,
+        border: 'none',
+        background: 'transparent',
+        color: '#cbd5e1',
+        cursor: 'pointer',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        transition: 'all 0.15s',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = '#fef2f2';
+        e.currentTarget.style.color = '#ef4444';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = 'transparent';
+        e.currentTarget.style.color = '#cbd5e1';
+      }}
+    >
+      <Trash2 style={{ width: 13, height: 13 }} />
+    </button>
+  );
+}
+
+function EditableLabel({
+  value,
+  onSave,
+  fontSize = 13,
+  fontWeight = 500,
+  color = COLORS.slate,
+  fontFamily = FONTS.body,
+}: {
+  value: string;
+  onSave: (newVal: string) => void;
+  fontSize?: number;
+  fontWeight?: number;
+  color?: string;
+  fontFamily?: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+
+  if (editing) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1 }}>
+        <input
+          autoFocus
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              if (draft.trim()) onSave(draft.trim());
+              setEditing(false);
+            }
+            if (e.key === 'Escape') {
+              setDraft(value);
+              setEditing(false);
+            }
+          }}
+          style={{
+            flex: 1,
+            padding: '3px 8px',
+            borderRadius: 6,
+            border: `1.5px solid #f56e7b`,
+            fontSize,
+            fontWeight,
+            fontFamily,
+            color,
+            outline: 'none',
+            background: '#fef2f3',
+          }}
+        />
+        <button
+          onClick={() => {
+            if (draft.trim()) onSave(draft.trim());
+            setEditing(false);
+          }}
+          style={{
+            width: 22,
+            height: 22,
+            borderRadius: 5,
+            border: 'none',
+            background: '#059669',
+            color: '#fff',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Check style={{ width: 12, height: 12 }} />
+        </button>
+        <button
+          onClick={() => {
+            setDraft(value);
+            setEditing(false);
+          }}
+          style={{
+            width: 22,
+            height: 22,
+            borderRadius: 5,
+            border: `1px solid ${COLORS.border}`,
+            background: COLORS.white,
+            color: '#94a3b8',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <X style={{ width: 12, height: 12 }} />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        flex: 1,
+        cursor: 'pointer',
+        borderRadius: 4,
+        padding: '1px 4px',
+        margin: '-1px -4px',
+        transition: 'background 0.1s',
+      }}
+      onClick={() => {
+        setDraft(value);
+        setEditing(true);
+      }}
+      onMouseEnter={(e) => (e.currentTarget.style.background = '#fef2f3')}
+      onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+      title="Click to edit"
+    >
+      <span style={{ flex: 1, fontSize, fontWeight, color, fontFamily }}>{value}</span>
+      <Pencil style={{ width: 11, height: 11, color: '#fca5ad', flexShrink: 0 }} />
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TAB 1: COMPONENTS (Quality Groups & Programs)
+   ═══════════════════════════════════════════════════════════════ */
+function QualityProgramsTab() {
+  const {
+    qualityGroups,
+    addQualityGroup,
+    removeQualityGroup,
+    renameQualityGroup,
+    updateQualityGroupIcon,
+    addProgramToGroup,
+    removeProgramFromGroup,
+    renameProgramInGroup,
+  } = useAppConfig();
+
+  const [addingProgramTo, setAddingProgramTo] = useState<string | null>(null);
+  const [newProgramLabel, setNewProgramLabel] = useState('');
+  const [showAddGroup, setShowAddGroup] = useState(false);
+  const [newGroupLabel, setNewGroupLabel] = useState('');
+  const [newGroupIcon, setNewGroupIcon] = useState('Star');
+
+  // Reverse-lookup icon key from component for existing groups
+  const iconKeyFor = (icon: IconComp): string => {
+    for (const [k, v] of Object.entries(ICON_MAP)) {
+      if (v === icon) return k;
+    }
+    return 'Star';
+  };
+
+  const handleAddProgram = (groupId: string) => {
+    if (!newProgramLabel.trim()) return;
+    const id = newProgramLabel.trim().toLowerCase().replace(/\s+/g, '-');
+    addProgramToGroup(groupId, { id, label: newProgramLabel.trim() });
+    setNewProgramLabel('');
+    setAddingProgramTo(null);
+  };
+
+  const handleAddGroup = () => {
+    if (!newGroupLabel.trim()) return;
+    const id = newGroupLabel.trim().toLowerCase().replace(/\s+/g, '-');
+    const icon = ICON_MAP[newGroupIcon] || Settings;
+    addQualityGroup({
+      id,
+      label: newGroupLabel.trim(),
+      icon,
+      programs: [],
+    });
+    setNewGroupLabel('');
+    setNewGroupIcon('Star');
+    setShowAddGroup(false);
+  };
+
+  // Group quality groups by LOB for display
+  const groupedByLob = LOB_CONFIG.map((lob) => ({
+    lob,
+    groups: qualityGroups.filter((g) => g.id.startsWith(lob.groupPrefix)),
+  })).filter((entry) => entry.groups.length > 0);
+
+  // Any groups that don't match an LOB prefix
+  const unmappedGroups = qualityGroups.filter(
+    (g) => !LOB_CONFIG.some((lob) => g.id.startsWith(lob.groupPrefix))
+  );
+
+  const renderGroupCard = (group: typeof qualityGroups[0]) => (
+    <SectionCard key={group.id}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+        <IconPicker
+          value={iconKeyFor(group.icon)}
+          onChange={(key) => {
+            const ic = ICON_MAP[key];
+            if (ic) updateQualityGroupIcon(group.id, ic);
+          }}
+        />
+        <EditableLabel
+          value={group.label}
+          onSave={(v) => renameQualityGroup(group.id, v)}
+          fontSize={14}
+          fontWeight={700}
+          color={COLORS.navy}
+          fontFamily={FONTS.head}
+        />
+        <DeleteBtn onClick={() => removeQualityGroup(group.id)} />
+      </div>
+
+      {group.programs.map((prog) => (
+        <div
+          key={prog.id}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '5px 0 5px 24px',
+          }}
+        >
+          <span
+            style={{
+              width: 5,
+              height: 5,
+              borderRadius: '50%',
+              background: '#cbd5e1',
+              flexShrink: 0,
+            }}
+          />
+          <EditableLabel
+            value={prog.label}
+            onSave={(v) => renameProgramInGroup(group.id, prog.id, v)}
+          />
+          <DeleteBtn onClick={() => removeProgramFromGroup(group.id, prog.id)} />
+        </div>
+      ))}
+
+      {addingProgramTo === group.id ? (
+        <div style={{ paddingLeft: 24 }}>
+          <InlineInput
+            placeholder="Program name..."
+            value={newProgramLabel}
+            onChange={setNewProgramLabel}
+            onConfirm={() => handleAddProgram(group.id)}
+            onCancel={() => {
+              setAddingProgramTo(null);
+              setNewProgramLabel('');
+            }}
+          />
+        </div>
+      ) : (
+        <button
+          onClick={() => setAddingProgramTo(group.id)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            marginTop: 8,
+            marginLeft: 24,
+            padding: '4px 8px',
+            borderRadius: 6,
+            border: `1px dashed ${COLORS.border}`,
+            background: 'transparent',
+            cursor: 'pointer',
+            fontSize: 12,
+            color: '#94a3b8',
+            fontFamily: FONTS.body,
+          }}
+        >
+          <Plus style={{ width: 12, height: 12 }} />
+          Add Program
+        </button>
+      )}
+    </SectionCard>
+  );
+
+  return (
+    <div>
+      {groupedByLob.map(({ lob, groups }) => {
+        const LobIcon = lob.icon;
+        return (
+          <div key={lob.id}>
+            {/* LOB header */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '14px 0 8px',
+                marginTop: 8,
+                borderBottom: `2px solid ${lob.color}20`,
+                marginBottom: 12,
+              }}
+            >
+              <div
+                style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: 6,
+                  background: lob.colorLight,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <LobIcon style={{ width: 13, height: 13, color: lob.color }} />
+              </div>
+              <span
+                style={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: lob.color,
+                  fontFamily: FONTS.head,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.5px',
+                }}
+              >
+                {lob.label}
+              </span>
+              <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: FONTS.body }}>
+                ({groups.length} {groups.length === 1 ? 'group' : 'groups'})
+              </span>
+            </div>
+            {groups.map(renderGroupCard)}
+          </div>
+        );
+      })}
+
+      {unmappedGroups.length > 0 && (
+        <div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '14px 0 8px',
+              marginTop: 8,
+              borderBottom: `2px solid ${COLORS.border}`,
+              marginBottom: 12,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 13,
+                fontWeight: 700,
+                color: '#64748b',
+                fontFamily: FONTS.head,
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+              }}
+            >
+              Other Programs
+            </span>
+          </div>
+          {unmappedGroups.map(renderGroupCard)}
+        </div>
+      )}
+
+      {/* Add Group */}
+      {showAddGroup ? (
+        <SectionCard style={{ border: `1px dashed ${COLORS.slate}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <IconPicker value={newGroupIcon} onChange={setNewGroupIcon} />
+            <span style={{ fontSize: 13, color: '#94a3b8', fontFamily: FONTS.body }}>New Quality Group</span>
+          </div>
+          <InlineInput
+            placeholder="Group name..."
+            value={newGroupLabel}
+            onChange={setNewGroupLabel}
+            onConfirm={handleAddGroup}
+            onCancel={() => {
+              setShowAddGroup(false);
+              setNewGroupLabel('');
+            }}
+          />
+        </SectionCard>
+      ) : (
+        <button
+          onClick={() => setShowAddGroup(true)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '10px 16px',
+            borderRadius: 10,
+            border: `1px dashed ${COLORS.border}`,
+            background: 'transparent',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#64748b',
+            fontFamily: FONTS.body,
+            width: '100%',
+          }}
+        >
+          <Plus style={{ width: 14, height: 14 }} />
+          Add Quality Group
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TAB 2: NAVIGATION SECTIONS
+   ═══════════════════════════════════════════════════════════════ */
+function NavigationTab() {
+  const {
+    navSections,
+    personas,
+    addNavSection,
+    removeNavSection,
+    renameNavSection,
+    updateNavSectionIcon,
+    addNavSubItem,
+    removeNavSubItem,
+    renameNavSubItem,
+    updateNavSubItemIcon,
+  } = useAppConfig();
+
+  const [addingSubTo, setAddingSubTo] = useState<string | null>(null);
+  const [newSubLabel, setNewSubLabel] = useState('');
+  const [newSubIcon, setNewSubIcon] = useState('Activity');
+  const [showAddSection, setShowAddSection] = useState(false);
+  const [newSectionLabel, setNewSectionLabel] = useState('');
+  const [newSectionIcon, setNewSectionIcon] = useState('Layers');
+
+  const iconKeyFor = (icon: IconComp): string => {
+    for (const [k, v] of Object.entries(ICON_MAP)) {
+      if (v === icon) return k;
+    }
+    return 'Layers';
+  };
+
+  const handleAddSub = (sectionId: string) => {
+    if (!newSubLabel.trim()) return;
+    const id = newSubLabel.trim().toLowerCase().replace(/\s+/g, '-');
+    const icon = ICON_MAP[newSubIcon] || Settings;
+    addNavSubItem(sectionId, { id, label: newSubLabel.trim(), icon });
+    setNewSubLabel('');
+    setNewSubIcon('Activity');
+    setAddingSubTo(null);
+  };
+
+  const handleAddSection = () => {
+    if (!newSectionLabel.trim()) return;
+    const id = newSectionLabel.trim().toLowerCase().replace(/\s+/g, '-');
+    const icon = ICON_MAP[newSectionIcon] || Settings;
+    addNavSection({ id, label: newSectionLabel.trim(), icon });
+    setNewSectionLabel('');
+    setNewSectionIcon('Layers');
+    setShowAddSection(false);
+  };
+
+  const personasUsing = (sectionId: string) =>
+    personas.filter((p) => p.navSections.includes(sectionId)).map((p) => p.title);
+
+  return (
+    <div>
+      {navSections.map((section) => {
+        const usedBy = personasUsing(section.id);
+        return (
+          <SectionCard key={section.id}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <IconPicker
+                value={iconKeyFor(section.icon)}
+                onChange={(key) => {
+                  const ic = ICON_MAP[key];
+                  if (ic) updateNavSectionIcon(section.id, ic);
+                }}
+              />
+              <EditableLabel
+                value={section.label}
+                onSave={(v) => renameNavSection(section.id, v)}
+                fontSize={14}
+                fontWeight={700}
+                color={COLORS.navy}
+                fontFamily={FONTS.head}
+              />
+              {section.isQuality && (
+                <span
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 600,
+                    color: '#d97706',
+                    background: '#fef3c7',
+                    padding: '2px 8px',
+                    borderRadius: 10,
+                    flexShrink: 0,
+                  }}
+                >
+                  Quality
+                </span>
+              )}
+              <DeleteBtn
+                onClick={() => {
+                  if (usedBy.length > 0) {
+                    const ok = window.confirm(
+                      `This section is used by: ${usedBy.join(', ')}. Remove it from all personas and delete?`
+                    );
+                    if (!ok) return;
+                  }
+                  removeNavSection(section.id);
+                }}
+              />
+            </div>
+
+            {/* Used-by indicator */}
+            {usedBy.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 4,
+                  marginBottom: 8,
+                  paddingLeft: 24,
+                }}
+              >
+                {usedBy.map((name) => (
+                  <span
+                    key={name}
+                    style={{
+                      fontSize: 10,
+                      color: '#64748b',
+                      background: '#f1f5f9',
+                      padding: '2px 6px',
+                      borderRadius: 6,
+                      fontFamily: FONTS.body,
+                    }}
+                  >
+                    {name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Sub-items */}
+            {section.subs?.map((sub) => (
+              <div
+                key={sub.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '5px 0 5px 24px',
+                }}
+              >
+                <IconPicker
+                  value={iconKeyFor(sub.icon)}
+                  onChange={(key) => {
+                    const ic = ICON_MAP[key];
+                    if (ic) updateNavSubItemIcon(section.id, sub.id, ic);
+                  }}
+                />
+                <EditableLabel
+                  value={sub.label}
+                  onSave={(v) => renameNavSubItem(section.id, sub.id, v)}
+                />
+                <DeleteBtn onClick={() => removeNavSubItem(section.id, sub.id)} />
+              </div>
+            ))}
+
+            {addingSubTo === section.id ? (
+              <div style={{ paddingLeft: 24 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
+                  <IconPicker value={newSubIcon} onChange={setNewSubIcon} />
+                </div>
+                <InlineInput
+                  placeholder="Sub-item name..."
+                  value={newSubLabel}
+                  onChange={setNewSubLabel}
+                  onConfirm={() => handleAddSub(section.id)}
+                  onCancel={() => {
+                    setAddingSubTo(null);
+                    setNewSubLabel('');
+                  }}
+                />
+              </div>
+            ) : (
+              <button
+                onClick={() => setAddingSubTo(section.id)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  marginTop: 8,
+                  marginLeft: 24,
+                  padding: '4px 8px',
+                  borderRadius: 6,
+                  border: `1px dashed ${COLORS.border}`,
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  color: '#94a3b8',
+                  fontFamily: FONTS.body,
+                }}
+              >
+                <Plus style={{ width: 12, height: 12 }} />
+                Add Sub-Item
+              </button>
+            )}
+          </SectionCard>
+        );
+      })}
+
+      {/* Add Section */}
+      {showAddSection ? (
+        <SectionCard style={{ border: `1px dashed ${COLORS.slate}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <IconPicker value={newSectionIcon} onChange={setNewSectionIcon} />
+            <span style={{ fontSize: 13, color: '#94a3b8', fontFamily: FONTS.body }}>
+              New Navigation Section
+            </span>
+          </div>
+          <InlineInput
+            placeholder="Section name..."
+            value={newSectionLabel}
+            onChange={setNewSectionLabel}
+            onConfirm={handleAddSection}
+            onCancel={() => {
+              setShowAddSection(false);
+              setNewSectionLabel('');
+            }}
+          />
+        </SectionCard>
+      ) : (
+        <button
+          onClick={() => setShowAddSection(true)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '10px 16px',
+            borderRadius: 10,
+            border: `1px dashed ${COLORS.border}`,
+            background: 'transparent',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#64748b',
+            fontFamily: FONTS.body,
+            width: '100%',
+          }}
+        >
+          <Plus style={{ width: 14, height: 14 }} />
+          Add Navigation Section
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TAB 3: UNIFIED SECTION ACCESS (Sections + Subcategories)
+   Shows each nav section as a parent row, with its sub-items
+   (components) indented underneath. Quality Programs section
+   shows quality groups → programs as the sub-items.
+   ═══════════════════════════════════════════════════════════════ */
+
+function ToggleBtn({
+  enabled,
+  onClick,
+  size = 28,
+}: {
+  enabled: boolean;
+  onClick: () => void;
+  size?: number;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 8,
+        border: enabled ? 'none' : `1.5px solid ${COLORS.border}`,
+        background: enabled ? '#059669' : COLORS.white,
+        color: enabled ? '#fff' : '#cbd5e1',
+        cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        transition: 'all 0.15s',
+      }}
+    >
+      {enabled ? <Check style={{ width: 14, height: 14 }} /> : <span style={{ width: 14, height: 14 }} />}
+    </button>
+  );
+}
+
+function SectionAccessWithSubTabs() {
+  const {
+    navSections,
+    qualityGroups,
+    personas,
+    togglePersonaNavSection,
+    togglePersonaNavSubItem,
+    togglePersonaQualityProgram,
+  } = useAppConfig();
+
+  // Track collapsed sections
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  // Build flat row list: section header → sub-items
+  type Row =
+    | { kind: 'section'; section: typeof navSections[0] }
+    | { kind: 'sub'; parentId: string; subId: string; label: string; icon: IconComp }
+    | { kind: 'quality-group'; parentId: string; group: typeof qualityGroups[0] }
+    | { kind: 'quality-program'; parentId: string; groupId: string; programId: string; label: string };
+
+  const rows: Row[] = [];
+  for (const section of navSections) {
+    rows.push({ kind: 'section', section });
+    if (collapsed.has(section.id)) continue;
+
+    if (section.isQuality) {
+      // Quality Programs section → show quality groups + programs
+      for (const group of qualityGroups) {
+        rows.push({ kind: 'quality-group', parentId: section.id, group });
+        for (const prog of group.programs) {
+          rows.push({
+            kind: 'quality-program',
+            parentId: section.id,
+            groupId: group.id,
+            programId: prog.id,
+            label: prog.label,
+          });
+        }
+      }
+    } else if (section.subs && section.subs.length > 0) {
+      for (const sub of section.subs) {
+        rows.push({
+          kind: 'sub',
+          parentId: section.id,
+          subId: sub.id,
+          label: sub.label,
+          icon: sub.icon,
+        });
+      }
+    }
+  }
+
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 16, fontFamily: FONTS.body }}>
+        Control which sections and components each persona can access. Click a section header to expand or collapse its sub-items.
+      </p>
+      <table
+        style={{
+          width: '100%',
+          borderCollapse: 'separate',
+          borderSpacing: 0,
+          fontSize: 13,
+          fontFamily: FONTS.body,
+        }}
+      >
+        <thead>
+          <tr>
+            <th
+              style={{
+                textAlign: 'left',
+                padding: '10px 14px',
+                fontWeight: 700,
+                color: COLORS.navy,
+                fontFamily: FONTS.head,
+                borderBottom: `2px solid ${COLORS.border}`,
+                position: 'sticky',
+                left: 0,
+                background: COLORS.bg,
+                minWidth: 240,
+              }}
+            >
+              Section / Component
+            </th>
+            {personas.map((p) => (
+              <th
+                key={p.id}
+                style={{
+                  textAlign: 'center',
+                  padding: '10px 12px',
+                  fontWeight: 600,
+                  color: COLORS.slate,
+                  borderBottom: `2px solid ${COLORS.border}`,
+                  minWidth: 100,
+                  fontSize: 12,
+                }}
+              >
+                {p.title}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, ri) => {
+            if (row.kind === 'section') {
+              const SIcon = row.section.icon;
+              const isOpen = !collapsed.has(row.section.id);
+              const hasSubs =
+                row.section.isQuality
+                  ? qualityGroups.length > 0
+                  : (row.section.subs && row.section.subs.length > 0);
+              return (
+                <tr
+                  key={`s-${row.section.id}`}
+                  style={{ background: '#f0f4f8' }}
+                >
+                  <td
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '10px 14px',
+                      fontWeight: 700,
+                      color: COLORS.navy,
+                      fontFamily: FONTS.head,
+                      borderBottom: `1px solid ${COLORS.border}`,
+                      position: 'sticky',
+                      left: 0,
+                      background: '#f0f4f8',
+                      cursor: hasSubs ? 'pointer' : 'default',
+                    }}
+                    onClick={() => hasSubs && toggle(row.section.id)}
+                  >
+                    {hasSubs && (
+                      <ChevronRight
+                        style={{
+                          width: 14,
+                          height: 14,
+                          color: '#94a3b8',
+                          transform: isOpen ? 'rotate(90deg)' : 'none',
+                          transition: 'transform 0.15s',
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                    <SIcon style={{ width: 15, height: 15, color: '#64748b' }} />
+                    {row.section.label}
+                  </td>
+                  {personas.map((p) => {
+                    const enabled = p.navSections.includes(row.section.id);
+                    return (
+                      <td
+                        key={p.id}
+                        style={{
+                          textAlign: 'center',
+                          padding: '10px 12px',
+                          borderBottom: `1px solid ${COLORS.border}`,
+                          background: '#f0f4f8',
+                        }}
+                      >
+                        <ToggleBtn
+                          enabled={enabled}
+                          onClick={() => togglePersonaNavSection(p.id, row.section.id)}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            }
+
+            if (row.kind === 'sub') {
+              const SubIcon = row.icon;
+              return (
+                <tr
+                  key={`sub-${row.subId}`}
+                  style={{ background: ri % 2 === 0 ? COLORS.white : '#fafbfc' }}
+                >
+                  <td
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '8px 14px 8px 44px',
+                      fontWeight: 500,
+                      color: COLORS.slate,
+                      borderBottom: `1px solid ${COLORS.borderLight}`,
+                      position: 'sticky',
+                      left: 0,
+                      background: 'inherit',
+                    }}
+                  >
+                    <SubIcon style={{ width: 13, height: 13, color: '#94a3b8' }} />
+                    {row.label}
+                  </td>
+                  {personas.map((p) => {
+                    const enabled = (p.navSubItems || []).includes(row.subId);
+                    return (
+                      <td
+                        key={p.id}
+                        style={{
+                          textAlign: 'center',
+                          padding: '8px 12px',
+                          borderBottom: `1px solid ${COLORS.borderLight}`,
+                        }}
+                      >
+                        <ToggleBtn
+                          enabled={enabled}
+                          onClick={() => togglePersonaNavSubItem(p.id, row.subId)}
+                          size={24}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            }
+
+            if (row.kind === 'quality-group') {
+              const GIcon = row.group.icon;
+              return (
+                <tr key={`qg-${row.group.id}`}>
+                  <td
+                    colSpan={1 + personas.length}
+                    style={{
+                      padding: '8px 14px 4px 44px',
+                      fontWeight: 700,
+                      fontSize: 11,
+                      color: '#64748b',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                      fontFamily: FONTS.head,
+                      borderBottom: `1px solid ${COLORS.borderLight}`,
+                      background: '#f8fafc',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <GIcon style={{ width: 12, height: 12, color: '#94a3b8' }} />
+                      {row.group.label}
+                      <span
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 500,
+                          color: '#94a3b8',
+                          textTransform: 'none',
+                          letterSpacing: 0,
+                        }}
+                      >
+                        ({row.group.programs.length})
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              );
+            }
+
+            if (row.kind === 'quality-program') {
+              return (
+                <tr
+                  key={`qp-${row.programId}`}
+                  style={{ background: ri % 2 === 0 ? COLORS.white : '#fafbfc' }}
+                >
+                  <td
+                    style={{
+                      padding: '7px 14px 7px 60px',
+                      fontWeight: 500,
+                      color: COLORS.slate,
+                      borderBottom: `1px solid ${COLORS.borderLight}`,
+                      position: 'sticky',
+                      left: 0,
+                      background: 'inherit',
+                      fontSize: 12,
+                    }}
+                  >
+                    {row.label}
+                  </td>
+                  {personas.map((p) => {
+                    const enabled = p.qualityPrograms.includes(row.programId);
+                    return (
+                      <td
+                        key={p.id}
+                        style={{
+                          textAlign: 'center',
+                          padding: '7px 12px',
+                          borderBottom: `1px solid ${COLORS.borderLight}`,
+                        }}
+                      >
+                        <ToggleBtn
+                          enabled={enabled}
+                          onClick={() => togglePersonaQualityProgram(p.id, row.programId)}
+                          size={24}
+                        />
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            }
+
+            return null;
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TAB 4: AI INVENTORY (Platform AI vs Use Case AI)
+   ═══════════════════════════════════════════════════════════════ */
+
+const STATUS_COLORS: Record<string, { bg: string; text: string; label: string }> = {
+  active:      { bg: '#dcfce7', text: '#15803d', label: 'Active' },
+  mvp:         { bg: '#fef3c7', text: '#b45309', label: 'MVP' },
+  development: { bg: '#dbeafe', text: '#1d4ed8', label: 'In Development' },
+  planned:     { bg: '#f1f5f9', text: '#64748b', label: 'Planned' },
+};
+
+const CATEGORY_COLORS: Record<AIModelCategory, { accent: string; bg: string; label: string }> = {
+  platform: { accent: '#6366f1', bg: '#eef2ff', label: 'Platform AI' },
+  usecase:  { accent: '#059669', bg: '#ecfdf5', label: 'Use Case AI' },
+};
+
+function AIInventoryTab() {
+  const { aiModels, addAIModel, removeAIModel, updateAIModel } = useAppConfig();
+
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [newType, setNewType] = useState('');
+  const [newCategory, setNewCategory] = useState<AIModelCategory>('platform');
+  const [newTier, setNewTier] = useState(0);
+  const [newStatus, setNewStatus] = useState<AIModel['status']>('development');
+  const [newDesc, setNewDesc] = useState('');
+  const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set(['platform', 'usecase']));
+
+  const toggleSection = (key: string) => {
+    setExpandedSections((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const platformModels = aiModels.filter((m) => m.category === 'platform');
+  const usecaseModels = aiModels.filter((m) => m.category === 'usecase');
+
+  // Group platform models by tier
+  const platformByTier = [0, 1, 2, 3].map((t) => ({
+    tier: t,
+    label: PLATFORM_TIER_LABELS[t] || `Tier ${t}`,
+    models: platformModels.filter((m) => m.tier === t),
+  }));
+
+  const handleAdd = () => {
+    if (!newName.trim()) return;
+    const id = `${newCategory === 'platform' ? 'p' : 'u'}-${newName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    addAIModel({
+      id,
+      name: newName.trim(),
+      type: newType.trim() || 'ML',
+      category: newCategory,
+      tier: newCategory === 'platform' ? newTier : 0,
+      status: newStatus,
+      description: newDesc.trim(),
+    });
+    setNewName('');
+    setNewType('');
+    setNewDesc('');
+    setNewStatus('development');
+    setShowAddForm(false);
+  };
+
+  // Summary counts
+  const platformActive = platformModels.filter((m) => m.status === 'active').length;
+  const platformMvp = platformModels.filter((m) => m.status === 'mvp').length;
+  const usecaseActive = usecaseModels.filter((m) => m.status === 'active').length;
+
+  const selectStyle: React.CSSProperties = {
+    padding: '6px 10px',
+    borderRadius: 8,
+    border: `1px solid ${COLORS.border}`,
+    fontSize: 12,
+    fontFamily: FONTS.body,
+    color: COLORS.slate,
+    outline: 'none',
+    background: COLORS.white,
+  };
+
+  return (
+    <div>
+      {/* Summary Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12, marginBottom: 20 }}>
+        {[
+          { label: 'Total Models', value: aiModels.length, color: '#6366f1' },
+          { label: 'Platform AI', value: platformModels.length, color: '#6366f1' },
+          { label: 'Use Case AI', value: usecaseModels.length, color: '#059669' },
+          { label: 'Active / MVP', value: `${platformActive + usecaseActive} / ${platformMvp}`, color: '#d97706' },
+        ].map((c) => (
+          <div
+            key={c.label}
+            style={{
+              background: COLORS.white,
+              border: `1px solid ${COLORS.border}`,
+              borderRadius: 12,
+              padding: '14px 16px',
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: 22, fontWeight: 800, color: c.color, fontFamily: FONTS.head }}>{c.value}</div>
+            <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: FONTS.body, marginTop: 2 }}>{c.label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Platform AI Section ── */}
+      <SectionCard style={{ padding: 0, overflow: 'hidden' }}>
+        <button
+          onClick={() => toggleSection('platform')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            width: '100%',
+            padding: '14px 20px',
+            border: 'none',
+            background: CATEGORY_COLORS.platform.bg,
+            cursor: 'pointer',
+            textAlign: 'left',
+          }}
+        >
+          <div
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 8,
+              background: CATEGORY_COLORS.platform.accent,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Cpu style={{ width: 14, height: 14, color: '#fff' }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
+              Platform AI
+            </div>
+            <div style={{ fontSize: 11, color: '#64748b', fontFamily: FONTS.body }}>
+              Infrastructure-level AI components embedded in the data platform
+            </div>
+          </div>
+          <span style={{ fontSize: 12, fontWeight: 600, color: CATEGORY_COLORS.platform.accent, marginRight: 4 }}>
+            {platformModels.length} models
+          </span>
+          <ChevronRight
+            style={{
+              width: 16,
+              height: 16,
+              color: '#94a3b8',
+              transform: expandedSections.has('platform') ? 'rotate(90deg)' : 'none',
+              transition: 'transform 0.2s',
+            }}
+          />
+        </button>
+
+        {expandedSections.has('platform') && (
+          <div style={{ padding: '12px 20px 16px' }}>
+            {platformByTier.map((tierGroup) => (
+              <div key={tierGroup.tier} style={{ marginBottom: 16 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    marginBottom: 8,
+                    padding: '6px 10px',
+                    background: '#f8fafc',
+                    borderRadius: 8,
+                    borderLeft: `3px solid ${CATEGORY_COLORS.platform.accent}`,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: CATEGORY_COLORS.platform.accent,
+                      fontFamily: FONTS.head,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.5px',
+                    }}
+                  >
+                    Tier {tierGroup.tier}
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>
+                    {tierGroup.label}
+                  </span>
+                  <span style={{ fontSize: 10, color: '#94a3b8' }}>({tierGroup.models.length})</span>
+                </div>
+
+                {tierGroup.models.map((model) => {
+                  const st = STATUS_COLORS[model.status] || STATUS_COLORS.planned;
+                  return (
+                    <div
+                      key={model.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: '8px 12px 8px 24px',
+                        borderBottom: `1px solid ${COLORS.borderLight}`,
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <EditableLabel
+                          value={model.name}
+                          onSave={(v) => updateAIModel(model.id, { name: v })}
+                          fontSize={13}
+                          fontWeight={600}
+                          color={COLORS.slate}
+                        />
+                      </div>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          color: '#64748b',
+                          background: '#f1f5f9',
+                          padding: '2px 8px',
+                          borderRadius: 6,
+                          whiteSpace: 'nowrap',
+                          fontFamily: FONTS.body,
+                        }}
+                      >
+                        {model.type}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 600,
+                          color: st.text,
+                          background: st.bg,
+                          padding: '2px 8px',
+                          borderRadius: 10,
+                          whiteSpace: 'nowrap',
+                          fontFamily: FONTS.body,
+                        }}
+                      >
+                        {st.label}
+                      </span>
+                      <select
+                        value={model.status}
+                        onChange={(e) => updateAIModel(model.id, { status: e.target.value as AIModel['status'] })}
+                        style={{ ...selectStyle, padding: '3px 6px', fontSize: 11, width: 90 }}
+                      >
+                        <option value="active">Active</option>
+                        <option value="mvp">MVP</option>
+                        <option value="development">Dev</option>
+                        <option value="planned">Planned</option>
+                      </select>
+                      <DeleteBtn onClick={() => removeAIModel(model.id)} />
+                    </div>
+                  );
+                })}
+                {tierGroup.models.length === 0 && (
+                  <div style={{ padding: '8px 24px', fontSize: 12, color: '#94a3b8', fontStyle: 'italic' }}>
+                    No models in this tier
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </SectionCard>
+
+      {/* ── Use Case AI Section ── */}
+      <SectionCard style={{ padding: 0, overflow: 'hidden' }}>
+        <button
+          onClick={() => toggleSection('usecase')}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            width: '100%',
+            padding: '14px 20px',
+            border: 'none',
+            background: CATEGORY_COLORS.usecase.bg,
+            cursor: 'pointer',
+            textAlign: 'left',
+          }}
+        >
+          <div
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 8,
+              background: CATEGORY_COLORS.usecase.accent,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Sparkles style={{ width: 14, height: 14, color: '#fff' }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
+              Use Case AI
+            </div>
+            <div style={{ fontSize: 11, color: '#64748b', fontFamily: FONTS.body }}>
+              Business-specific serving endpoints and prediction models
+            </div>
+          </div>
+          <span style={{ fontSize: 12, fontWeight: 600, color: CATEGORY_COLORS.usecase.accent, marginRight: 4 }}>
+            {usecaseModels.length} endpoints
+          </span>
+          <ChevronRight
+            style={{
+              width: 16,
+              height: 16,
+              color: '#94a3b8',
+              transform: expandedSections.has('usecase') ? 'rotate(90deg)' : 'none',
+              transition: 'transform 0.2s',
+            }}
+          />
+        </button>
+
+        {expandedSections.has('usecase') && (
+          <div style={{ padding: '12px 20px 16px' }}>
+            {usecaseModels.map((model) => {
+              const st = STATUS_COLORS[model.status] || STATUS_COLORS.planned;
+              return (
+                <div
+                  key={model.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    padding: '8px 12px',
+                    borderBottom: `1px solid ${COLORS.borderLight}`,
+                  }}
+                >
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <EditableLabel
+                      value={model.name}
+                      onSave={(v) => updateAIModel(model.id, { name: v })}
+                      fontSize={13}
+                      fontWeight={600}
+                      color={COLORS.slate}
+                    />
+                  </div>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      color: '#64748b',
+                      background: '#f1f5f9',
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      whiteSpace: 'nowrap',
+                      fontFamily: FONTS.body,
+                    }}
+                  >
+                    {model.type}
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 600,
+                      color: st.text,
+                      background: st.bg,
+                      padding: '2px 8px',
+                      borderRadius: 10,
+                      whiteSpace: 'nowrap',
+                      fontFamily: FONTS.body,
+                    }}
+                  >
+                    {st.label}
+                  </span>
+                  <select
+                    value={model.status}
+                    onChange={(e) => updateAIModel(model.id, { status: e.target.value as AIModel['status'] })}
+                    style={{ ...selectStyle, padding: '3px 6px', fontSize: 11, width: 90 }}
+                  >
+                    <option value="active">Active</option>
+                    <option value="mvp">MVP</option>
+                    <option value="development">Dev</option>
+                    <option value="planned">Planned</option>
+                  </select>
+                  <DeleteBtn onClick={() => removeAIModel(model.id)} />
+                </div>
+              );
+            })}
+            {usecaseModels.length === 0 && (
+              <div style={{ padding: '8px 12px', fontSize: 12, color: '#94a3b8', fontStyle: 'italic' }}>
+                No use case models
+              </div>
+            )}
+          </div>
+        )}
+      </SectionCard>
+
+      {/* ── Add New Model ── */}
+      {showAddForm ? (
+        <SectionCard style={{ border: `1px dashed ${COLORS.slate}` }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 12 }}>
+            Add AI Model
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+            <input
+              autoFocus
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="Model name..."
+              style={{ ...selectStyle, padding: '8px 12px', fontSize: 13 }}
+            />
+            <input
+              value={newType}
+              onChange={(e) => setNewType(e.target.value)}
+              placeholder="Type (e.g. ML, RAG, LLM, Agent)..."
+              style={{ ...selectStyle, padding: '8px 12px', fontSize: 13 }}
+            />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 10 }}>
+            <select value={newCategory} onChange={(e) => setNewCategory(e.target.value as AIModelCategory)} style={selectStyle}>
+              <option value="platform">Platform AI</option>
+              <option value="usecase">Use Case AI</option>
+            </select>
+            {newCategory === 'platform' && (
+              <select value={newTier} onChange={(e) => setNewTier(Number(e.target.value))} style={selectStyle}>
+                <option value={0}>Tier 0 — Core</option>
+                <option value={1}>Tier 1 — Ingestion</option>
+                <option value={2}>Tier 2 — Quality</option>
+                <option value={3}>Tier 3 — Activation</option>
+              </select>
+            )}
+            <select value={newStatus} onChange={(e) => setNewStatus(e.target.value as AIModel['status'])} style={selectStyle}>
+              <option value="active">Active</option>
+              <option value="mvp">MVP</option>
+              <option value="development">In Development</option>
+              <option value="planned">Planned</option>
+            </select>
+          </div>
+          <textarea
+            value={newDesc}
+            onChange={(e) => setNewDesc(e.target.value)}
+            placeholder="Description..."
+            rows={2}
+            style={{ ...selectStyle, width: '100%', padding: '8px 12px', fontSize: 12, resize: 'vertical', marginBottom: 10, boxSizing: 'border-box' }}
+          />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              onClick={handleAdd}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 8,
+                border: 'none',
+                background: '#059669',
+                color: '#fff',
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 600,
+                fontFamily: FONTS.body,
+              }}
+            >
+              <Check style={{ width: 12, height: 12, marginRight: 4 }} />
+              Add Model
+            </button>
+            <button
+              onClick={() => { setShowAddForm(false); setNewName(''); setNewType(''); setNewDesc(''); }}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 8,
+                border: `1px solid ${COLORS.border}`,
+                background: COLORS.white,
+                color: '#64748b',
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 600,
+                fontFamily: FONTS.body,
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </SectionCard>
+      ) : (
+        <button
+          onClick={() => setShowAddForm(true)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '10px 16px',
+            borderRadius: 10,
+            border: `1px dashed ${COLORS.border}`,
+            background: 'transparent',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#64748b',
+            fontFamily: FONTS.body,
+            width: '100%',
+          }}
+        >
+          <Plus style={{ width: 14, height: 14 }} />
+          Add AI Model
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MAIN ADMIN SETTINGS COMPONENT
+   ═══════════════════════════════════════════════════════════════ */
+
+type Tab = 'components' | 'navigation' | 'section-access' | 'ai-inventory';
+
+const TABS: { id: Tab; label: string; icon: IconComp }[] = [
+  { id: 'components', label: 'Components', icon: Trophy },
+  { id: 'navigation', label: 'Navigation', icon: Layers },
+  { id: 'section-access', label: 'Section Access', icon: Users },
+  { id: 'ai-inventory', label: 'AI Inventory', icon: Cpu },
+];
+
+interface AdminSettingsProps {
+  onLogout: () => void;
+}
+
+export default function AdminSettings({ onLogout }: AdminSettingsProps) {
+  const { resetToDefaults } = useAppConfig();
+  const [activeTab, setActiveTab] = useState<Tab>('components');
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100vh',
+        background: COLORS.bg,
+        fontFamily: FONTS.body,
+      }}
+    >
+      {/* ── Top Bar ── */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 24px',
+          height: 56,
+          background: COLORS.white,
+          borderBottom: `1px solid ${COLORS.border}`,
+          flexShrink: 0,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 8,
+              background: '#151744',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Settings style={{ width: 15, height: 15, color: '#fff' }} />
+          </div>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#151744', fontFamily: FONTS.head }}>
+            CareIntelligence Admin
+          </span>
+        </div>
+        <button
+          onClick={onLogout}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '7px 14px',
+            borderRadius: 8,
+            border: `1px solid ${COLORS.border}`,
+            background: COLORS.white,
+            cursor: 'pointer',
+            fontSize: 12,
+            fontWeight: 600,
+            color: '#64748b',
+            fontFamily: FONTS.body,
+            transition: 'all 0.15s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = '#fef2f2';
+            e.currentTarget.style.color = '#ef4444';
+            e.currentTarget.style.borderColor = '#fca5a5';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = COLORS.white;
+            e.currentTarget.style.color = '#64748b';
+            e.currentTarget.style.borderColor = COLORS.border;
+          }}
+        >
+          <LogOut style={{ width: 13, height: 13 }} />
+          Sign Out
+        </button>
+      </div>
+
+      {/* ── Content Area ── */}
+      <div
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '28px 32px',
+          maxWidth: 900,
+          width: '100%',
+          margin: '0 auto',
+        }}
+      >
+        {/* Header */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: 24,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                background: 'linear-gradient(135deg, #f56e7b 0%, #f8969f 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Settings style={{ width: 20, height: 20, color: '#fff' }} />
+            </div>
+            <div>
+              <h1
+                style={{
+                  fontSize: 22,
+                  fontWeight: 800,
+                  color: COLORS.navy,
+                  fontFamily: FONTS.head,
+                  margin: 0,
+                }}
+              >
+                Platform Configuration
+              </h1>
+              <p style={{ fontSize: 13, color: COLORS.slateLight, margin: 0 }}>
+                Manage navigation, quality programs, and persona access
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              if (window.confirm('Reset all settings to defaults? This cannot be undone.')) {
+                resetToDefaults();
+              }
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '8px 14px',
+              borderRadius: 8,
+              border: `1px solid ${COLORS.border}`,
+              background: COLORS.white,
+              cursor: 'pointer',
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#64748b',
+              fontFamily: FONTS.body,
+              transition: 'all 0.15s',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = '#fca5a5';
+              e.currentTarget.style.color = '#ef4444';
+              e.currentTarget.style.background = '#fef2f2';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = COLORS.border;
+              e.currentTarget.style.color = '#64748b';
+              e.currentTarget.style.background = COLORS.white;
+            }}
+          >
+            <RotateCcw style={{ width: 13, height: 13 }} />
+            Reset to Defaults
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div
+          style={{
+            display: 'flex',
+            gap: 4,
+            marginBottom: 24,
+            background: COLORS.white,
+            borderRadius: 12,
+            padding: 4,
+            border: `1px solid ${COLORS.border}`,
+          }}
+        >
+          {TABS.map((tab) => {
+            const TIcon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                style={{
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  padding: '10px 16px',
+                  borderRadius: 10,
+                  border: 'none',
+                  background: active ? '#f56e7b' : 'transparent',
+                  color: active ? '#fff' : '#64748b',
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  fontWeight: active ? 700 : 500,
+                  fontFamily: FONTS.body,
+                  transition: 'all 0.2s',
+                }}
+              >
+                <TIcon style={{ width: 14, height: 14 }} />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab Content */}
+        {activeTab === 'components' && <QualityProgramsTab />}
+        {activeTab === 'navigation' && <NavigationTab />}
+        {activeTab === 'section-access' && <SectionAccessWithSubTabs />}
+        {activeTab === 'ai-inventory' && <AIInventoryTab />}
+      </div>
+    </div>
+  );
+}
