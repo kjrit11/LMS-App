@@ -1,4 +1,5 @@
 import type { AssessmentInstrument } from '@/types';
+import { CHART_COLORS } from './tokens';
 
 /* ═══════════════════════════════════════════════════════════════
    ASSESSMENT INSTRUMENTS — 10 clinical instruments with questions,
@@ -29,11 +30,11 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'phq9', text: 'Thoughts that you would be better off dead, or of hurting yourself', options: LIKERT_0_3 },
     ],
     scoringBands: [
-      { min: 0, max: 4, label: 'None-Minimal', severity: 'none', color: '#059669' },
-      { min: 5, max: 9, label: 'Mild', severity: 'mild', color: '#0891b2' },
-      { min: 10, max: 14, label: 'Moderate', severity: 'moderate', color: '#d97706' },
-      { min: 15, max: 19, label: 'Moderately Severe', severity: 'moderately-severe', color: '#ea580c' },
-      { min: 20, max: 27, label: 'Severe', severity: 'severe', color: '#e11d48' },
+      { min: 0, max: 4, label: 'None-Minimal', severity: 'none', color: CHART_COLORS.chart1 },
+      { min: 5, max: 9, label: 'Mild', severity: 'mild', color: CHART_COLORS.chart3 },
+      { min: 10, max: 14, label: 'Moderate', severity: 'moderate', color: CHART_COLORS.chart4 },
+      { min: 15, max: 19, label: 'Moderately Severe', severity: 'moderately-severe', color: CHART_COLORS.chart5 },
+      { min: 20, max: 27, label: 'Severe', severity: 'severe', color: CHART_COLORS.chart6 },
     ],
     recommendedActions: [
       { minScore: 10, action: 'Consider referral to behavioral health' },
@@ -57,10 +58,10 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'gad7', text: 'Feeling afraid, as if something awful might happen', options: LIKERT_0_3 },
     ],
     scoringBands: [
-      { min: 0, max: 4, label: 'Minimal Anxiety', severity: 'minimal', color: '#059669' },
-      { min: 5, max: 9, label: 'Mild Anxiety', severity: 'mild', color: '#0891b2' },
-      { min: 10, max: 14, label: 'Moderate Anxiety', severity: 'moderate', color: '#d97706' },
-      { min: 15, max: 21, label: 'Severe Anxiety', severity: 'severe', color: '#e11d48' },
+      { min: 0, max: 4, label: 'Minimal Anxiety', severity: 'minimal', color: CHART_COLORS.chart1 },
+      { min: 5, max: 9, label: 'Mild Anxiety', severity: 'mild', color: CHART_COLORS.chart3 },
+      { min: 10, max: 14, label: 'Moderate Anxiety', severity: 'moderate', color: CHART_COLORS.chart4 },
+      { min: 15, max: 21, label: 'Severe Anxiety', severity: 'severe', color: CHART_COLORS.chart6 },
     ],
     recommendedActions: [
       { minScore: 10, action: 'Consider referral to behavioral health' },
@@ -81,9 +82,9 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'hba5', text: 'Complicating comorbidities', options: [{ value: 0, label: 'None' }, { value: 2, label: '1–2 comorbidities' }, { value: 4, label: '3+ comorbidities' }] },
     ],
     scoringBands: [
-      { min: 0, max: 6, label: 'Low Risk', severity: 'low', color: '#059669' },
-      { min: 7, max: 12, label: 'Moderate Risk', severity: 'moderate', color: '#d97706' },
-      { min: 13, max: 20, label: 'High Risk', severity: 'high', color: '#e11d48' },
+      { min: 0, max: 6, label: 'Low Risk', severity: 'low', color: CHART_COLORS.chart1 },
+      { min: 7, max: 12, label: 'Moderate Risk', severity: 'moderate', color: CHART_COLORS.chart4 },
+      { min: 13, max: 20, label: 'High Risk', severity: 'high', color: CHART_COLORS.chart6 },
     ],
     recommendedActions: [
       { minScore: 7, action: 'Schedule endocrinology follow-up' },
@@ -110,10 +111,10 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'hf10', text: 'I have a support system to help manage my condition', options: [{ value: 0, label: 'None' }, { value: 1, label: 'Minimal' }, { value: 2, label: 'Some' }, { value: 3, label: 'Good' }, { value: 4, label: 'Excellent' }] },
     ],
     scoringBands: [
-      { min: 0, max: 15, label: 'Poor Self-Management', severity: 'poor', color: '#e11d48' },
-      { min: 16, max: 25, label: 'Fair Self-Management', severity: 'fair', color: '#d97706' },
-      { min: 26, max: 35, label: 'Good Self-Management', severity: 'good', color: '#0891b2' },
-      { min: 36, max: 40, label: 'Excellent Self-Management', severity: 'excellent', color: '#059669' },
+      { min: 0, max: 15, label: 'Poor Self-Management', severity: 'poor', color: CHART_COLORS.chart6 },
+      { min: 16, max: 25, label: 'Fair Self-Management', severity: 'fair', color: CHART_COLORS.chart4 },
+      { min: 26, max: 35, label: 'Good Self-Management', severity: 'good', color: CHART_COLORS.chart3 },
+      { min: 36, max: 40, label: 'Excellent Self-Management', severity: 'excellent', color: CHART_COLORS.chart1 },
     ],
     recommendedActions: [
       { minScore: 0, action: 'Enroll in heart failure education program' },
@@ -135,9 +136,9 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'fr6', text: 'Mental status', options: [{ value: 0, label: 'Oriented to own ability' }, { value: 15, label: 'Overestimates or forgets limitations' }] },
     ],
     scoringBands: [
-      { min: 0, max: 24, label: 'Low Risk', severity: 'low', color: '#059669' },
-      { min: 25, max: 44, label: 'Moderate Risk', severity: 'moderate', color: '#d97706' },
-      { min: 45, max: 125, label: 'High Risk', severity: 'high', color: '#e11d48' },
+      { min: 0, max: 24, label: 'Low Risk', severity: 'low', color: CHART_COLORS.chart1 },
+      { min: 25, max: 44, label: 'Moderate Risk', severity: 'moderate', color: CHART_COLORS.chart4 },
+      { min: 45, max: 125, label: 'High Risk', severity: 'high', color: CHART_COLORS.chart6 },
     ],
     recommendedActions: [
       { minScore: 25, action: 'Implement fall prevention protocol' },
@@ -164,10 +165,10 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'sdoh10', text: 'Do you need help with childcare or eldercare responsibilities?', options: [{ value: 0, label: 'No' }, { value: 1, label: 'Yes' }] },
     ],
     scoringBands: [
-      { min: 0, max: 0, label: 'No Needs Identified', severity: 'none', color: '#059669' },
-      { min: 1, max: 2, label: '1–2 Needs', severity: 'low', color: '#0891b2' },
-      { min: 3, max: 5, label: '3–5 Needs', severity: 'moderate', color: '#d97706' },
-      { min: 6, max: 10, label: '6+ Needs', severity: 'high', color: '#e11d48' },
+      { min: 0, max: 0, label: 'No Needs Identified', severity: 'none', color: CHART_COLORS.chart1 },
+      { min: 1, max: 2, label: '1–2 Needs', severity: 'low', color: CHART_COLORS.chart3 },
+      { min: 3, max: 5, label: '3–5 Needs', severity: 'moderate', color: CHART_COLORS.chart4 },
+      { min: 6, max: 10, label: '6+ Needs', severity: 'high', color: CHART_COLORS.chart6 },
     ],
     recommendedActions: [
       { minScore: 1, action: 'Create community resource referrals for identified needs' },
@@ -191,9 +192,9 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'mr8', text: 'Medication access/affordability confirmed', options: [{ value: 0, label: 'Issues identified' }, { value: 1, label: 'No issues' }] },
     ],
     scoringBands: [
-      { min: 0, max: 4, label: 'Needs Intervention', severity: 'needs-intervention', color: '#e11d48' },
-      { min: 5, max: 6, label: 'Partially Reconciled', severity: 'partial', color: '#d97706' },
-      { min: 7, max: 8, label: 'Fully Reconciled', severity: 'complete', color: '#059669' },
+      { min: 0, max: 4, label: 'Needs Intervention', severity: 'needs-intervention', color: CHART_COLORS.chart6 },
+      { min: 5, max: 6, label: 'Partially Reconciled', severity: 'partial', color: CHART_COLORS.chart4 },
+      { min: 7, max: 8, label: 'Fully Reconciled', severity: 'complete', color: CHART_COLORS.chart1 },
     ],
     recommendedActions: [
       { minScore: 0, action: 'Schedule MTM (Medication Therapy Management) consult' },
@@ -221,10 +222,10 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'hra12', text: 'Caregiver support available', options: [{ value: 0, label: 'Strong support' }, { value: 2, label: 'Limited support' }, { value: 4, label: 'No support / Lives alone' }] },
     ],
     scoringBands: [
-      { min: 0, max: 12, label: 'Low Risk', severity: 'low', color: '#059669' },
-      { min: 13, max: 24, label: 'Moderate Risk', severity: 'moderate', color: '#d97706' },
-      { min: 25, max: 36, label: 'High Risk', severity: 'high', color: '#ea580c' },
-      { min: 37, max: 48, label: 'Very High Risk', severity: 'very-high', color: '#e11d48' },
+      { min: 0, max: 12, label: 'Low Risk', severity: 'low', color: CHART_COLORS.chart1 },
+      { min: 13, max: 24, label: 'Moderate Risk', severity: 'moderate', color: CHART_COLORS.chart4 },
+      { min: 25, max: 36, label: 'High Risk', severity: 'high', color: CHART_COLORS.chart5 },
+      { min: 37, max: 48, label: 'Very High Risk', severity: 'very-high', color: CHART_COLORS.chart6 },
     ],
     recommendedActions: [
       { minScore: 13, action: 'Enroll in care management program' },
@@ -244,10 +245,10 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'ctm3', text: 'When I left the hospital, I clearly understood the purpose for taking each of my medications', options: [{ value: 1, label: 'Strongly Disagree' }, { value: 2, label: 'Disagree' }, { value: 3, label: 'Agree' }, { value: 4, label: 'Strongly Agree' }] },
     ],
     scoringBands: [
-      { min: 3, max: 5, label: 'Poor Transition', severity: 'poor', color: '#e11d48' },
-      { min: 6, max: 8, label: 'Fair Transition', severity: 'fair', color: '#d97706' },
-      { min: 9, max: 10, label: 'Good Transition', severity: 'good', color: '#0891b2' },
-      { min: 11, max: 12, label: 'Excellent Transition', severity: 'excellent', color: '#059669' },
+      { min: 3, max: 5, label: 'Poor Transition', severity: 'poor', color: CHART_COLORS.chart6 },
+      { min: 6, max: 8, label: 'Fair Transition', severity: 'fair', color: CHART_COLORS.chart4 },
+      { min: 9, max: 10, label: 'Good Transition', severity: 'good', color: CHART_COLORS.chart3 },
+      { min: 11, max: 12, label: 'Excellent Transition', severity: 'excellent', color: CHART_COLORS.chart1 },
     ],
     recommendedActions: [
       { minScore: 3, action: 'Intensify post-discharge follow-up plan' },
@@ -273,10 +274,10 @@ export const ASSESSMENT_INSTRUMENTS: AssessmentInstrument[] = [
       { id: 'pg10', text: 'In general, please rate how well you carry out your usual social activities and roles', options: [{ value: 5, label: 'Excellent' }, { value: 4, label: 'Very Good' }, { value: 3, label: 'Good' }, { value: 2, label: 'Fair' }, { value: 1, label: 'Poor' }] },
     ],
     scoringBands: [
-      { min: 10, max: 20, label: 'Poor Global Health', severity: 'poor', color: '#e11d48' },
-      { min: 21, max: 30, label: 'Fair Global Health', severity: 'fair', color: '#d97706' },
-      { min: 31, max: 40, label: 'Good Global Health', severity: 'good', color: '#0891b2' },
-      { min: 41, max: 50, label: 'Very Good/Excellent Global Health', severity: 'excellent', color: '#059669' },
+      { min: 10, max: 20, label: 'Poor Global Health', severity: 'poor', color: CHART_COLORS.chart6 },
+      { min: 21, max: 30, label: 'Fair Global Health', severity: 'fair', color: CHART_COLORS.chart4 },
+      { min: 31, max: 40, label: 'Good Global Health', severity: 'good', color: CHART_COLORS.chart3 },
+      { min: 41, max: 50, label: 'Very Good/Excellent Global Health', severity: 'excellent', color: CHART_COLORS.chart1 },
     ],
     recommendedActions: [
       { minScore: 10, action: 'Comprehensive care plan review' },

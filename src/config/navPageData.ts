@@ -9,7 +9,7 @@ import {
   HeartPulse, Building2, ScanLine, Wrench, Trophy,
   Network, Shield, Bot, Cpu, Calendar, ClipboardList,
 } from 'lucide-react';
-import { COLORS } from './tokens';
+import { COLORS, CHART_COLORS } from './tokens';
 import type { DashboardData } from '@/types';
 import { MEDICARE_PROGRAM_DATA } from './_medicare_programs';
 import { MEDICAID_PAGE_DATA } from './_medicaid_programs';
@@ -26,10 +26,10 @@ const allPrograms: DashboardData = {
   greeting: 'All Quality Programs',
   subtitle: 'Consolidated view of Star Ratings, HEDIS, CAHPS, and member experience',
   kpis: [
-    { label: 'Programs Tracked', value: '7', prev: '7', icon: Trophy, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Above Target', value: '4', prev: '3', icon: CheckCircle2, trend: 'up', suffix: '/7', color: COLORS.emerald },
-    { label: 'Below Target', value: '2', prev: '3', icon: AlertTriangle, trend: 'down', suffix: '/7', color: COLORS.amber },
-    { label: 'Avg Performance', value: '84.1', prev: '80.6', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
+    { label: 'Programs Tracked', value: '7', prev: '7', icon: Trophy, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Above Target', value: '4', prev: '3', icon: CheckCircle2, trend: 'up', suffix: '/7', color: CHART_COLORS.chart1 },
+    { label: 'Below Target', value: '2', prev: '3', icon: AlertTriangle, trend: 'down', suffix: '/7', color: CHART_COLORS.chart4 },
+    { label: 'Avg Performance', value: '84.1', prev: '80.6', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Program Performance vs Target', type: 'bar', data: [
@@ -37,11 +37,11 @@ const allPrograms: DashboardData = {
       { program: 'Part D', score: 80, target: 82 }, { program: 'HEDIS', score: 78, target: 80 },
       { program: 'CAHPS', score: 82, target: 80 }, { program: 'Complaints', score: 91, target: 85 },
       { program: 'HOS', score: 76, target: 78 },
-    ], bars: [{ key: 'score', color: COLORS.blue, name: 'Score' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Score' }] },
     { title: 'Program Improvement — YoY', type: 'line', data: [
       { year: '2022', Stars: 70, HEDIS: 72, CAHPS: 74 }, { year: '2023', Stars: 73, HEDIS: 74, CAHPS: 76 },
       { year: '2024', Stars: 77, HEDIS: 76, CAHPS: 79 }, { year: '2025', Stars: 80, HEDIS: 78, CAHPS: 82 },
-    ], lines: [{ key: 'Stars', color: COLORS.blue }, { key: 'HEDIS', color: COLORS.emerald }, { key: 'CAHPS', color: COLORS.cyan }] },
+    ], lines: [{ key: 'Stars', color: CHART_COLORS.chart2 }, { key: 'HEDIS', color: CHART_COLORS.chart1 }, { key: 'CAHPS', color: CHART_COLORS.chart3 }] },
   ],
   table: { title: 'Program Summary', headers: ['Program', 'Score', 'Target', 'Gap', 'Trend', 'Status'], rows: [
     ['Overall Star Rating', '4.0★', '4.5★', '-0.5', '↑ +0.25', 'improving'],
@@ -58,22 +58,22 @@ const overallStar: DashboardData = {
   greeting: 'Overall Star Rating',
   subtitle: 'CMS Star Rating composite — current 4.0★ targeting 4.5★',
   kpis: [
-    { label: 'Overall Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
-    { label: 'Categories at 4+', value: '4', prev: '2', icon: CheckCircle2, trend: 'up', suffix: '/6', color: COLORS.emerald },
-    { label: 'Cut-Point Buffer', value: '+0.12', prev: '+0.04', icon: Target, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'QBP Tier Impact', value: '$18.4M', prev: '$12.2M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Overall Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
+    { label: 'Categories at 4+', value: '4', prev: '2', icon: CheckCircle2, trend: 'up', suffix: '/6', color: CHART_COLORS.chart1 },
+    { label: 'Cut-Point Buffer', value: '+0.12', prev: '+0.04', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'QBP Tier Impact', value: '$18.4M', prev: '$12.2M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: '5-Year Star Rating Trajectory', type: 'line', data: [
       { year: '2021', Rating: 3.25, 'CMS Avg': 3.5 }, { year: '2022', Rating: 3.5, 'CMS Avg': 3.55 },
       { year: '2023', Rating: 3.5, 'CMS Avg': 3.6 }, { year: '2024', Rating: 3.75, 'CMS Avg': 3.65 },
       { year: '2025', Rating: 4.0, 'CMS Avg': 3.7 },
-    ], lines: [{ key: 'Rating', color: COLORS.blue }, { key: 'CMS Avg', color: COLORS.amber }] },
+    ], lines: [{ key: 'Rating', color: CHART_COLORS.chart2 }, { key: 'CMS Avg', color: CHART_COLORS.chart4 }] },
     { title: 'Category Scores — Current Year', type: 'bar', data: [
       { cat: 'C01 Staying Healthy', score: 90, target: 84 }, { cat: 'C02 Chronic', score: 80, target: 76 },
       { cat: 'C03 Experience', score: 75, target: 74 }, { cat: 'C04 Complaints', score: 80, target: 72 },
       { cat: 'D01 Drug Safety', score: 90, target: 80 }, { cat: 'D02 Adherence', score: 75, target: 72 },
-    ], bars: [{ key: 'score', color: COLORS.blue, name: 'Score' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Score' }] },
   ],
   table: { title: 'Star Category Detail', headers: ['Category', 'Current', 'Prior Year', 'Change', 'Cut Point', 'Status'], rows: [
     ['C01 — Staying Healthy', '4.5★', '4.0★', '+0.5', '4.2', 'above'],
@@ -89,20 +89,20 @@ const partCStar: DashboardData = {
   greeting: 'Part C Stars',
   subtitle: 'Medicare Advantage Part C (Medical) star rating components',
   kpis: [
-    { label: 'Part C Rating', value: '4.25', prev: '4.0', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
-    { label: 'Measures at 4+', value: '22', prev: '18', icon: CheckCircle2, trend: 'up', suffix: '/28', color: COLORS.emerald },
-    { label: 'Improvement Measures', value: '6', prev: '4', icon: TrendingUp, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Weighted Score', value: '82.4', prev: '78.1', icon: Gauge, trend: 'up', suffix: '', color: COLORS.blue },
+    { label: 'Part C Rating', value: '4.25', prev: '4.0', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
+    { label: 'Measures at 4+', value: '22', prev: '18', icon: CheckCircle2, trend: 'up', suffix: '/28', color: CHART_COLORS.chart1 },
+    { label: 'Improvement Measures', value: '6', prev: '4', icon: TrendingUp, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Weighted Score', value: '82.4', prev: '78.1', icon: Gauge, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Part C Category Performance', type: 'bar', data: [
       { cat: 'Staying Healthy', score: 88, target: 85 }, { cat: 'Managing Chronic', score: 79, target: 80 },
       { cat: 'Member Experience', score: 76, target: 78 }, { cat: 'Access & Complaints', score: 84, target: 80 },
-    ], bars: [{ key: 'score', color: COLORS.blue, name: 'Score' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Score' }] },
     { title: 'Part C Rating — 5yr Trend', type: 'line', data: [
       { year: '2021', 'Part C': 3.5 }, { year: '2022', 'Part C': 3.5 }, { year: '2023', 'Part C': 3.75 },
       { year: '2024', 'Part C': 4.0 }, { year: '2025', 'Part C': 4.25 },
-    ], lines: [{ key: 'Part C', color: COLORS.blue }] },
+    ], lines: [{ key: 'Part C', color: CHART_COLORS.chart2 }] },
   ],
   table: { title: 'Part C Measure Detail', headers: ['Measure', 'Rate', 'Star Level', 'Weight', 'Trend', 'Status'], rows: [
     ['Breast Cancer Screening', '68.2%', '3★', 'Triple', 'Improving', 'at-risk'],
@@ -118,20 +118,20 @@ const partDStar: DashboardData = {
   greeting: 'Part D Stars',
   subtitle: 'Medicare Part D (Pharmacy) star rating components',
   kpis: [
-    { label: 'Part D Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
-    { label: 'Adherence Composite', value: '77.8', prev: '74.2', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'MTM Completion', value: '92.1', prev: '88.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Drug Safety Score', value: '4.5', prev: '4.25', icon: ShieldCheck, trend: 'up', suffix: '★', color: COLORS.emerald },
+    { label: 'Part D Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
+    { label: 'Adherence Composite', value: '77.8', prev: '74.2', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'MTM Completion', value: '92.1', prev: '88.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Drug Safety Score', value: '4.5', prev: '4.25', icon: ShieldCheck, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Medication Adherence — 3 Classes', type: 'bar', data: [
       { med: 'Diabetes', rate: 77, target: 82 }, { med: 'RAS Antag', rate: 79, target: 82 },
       { med: 'Statins', rate: 78, target: 82 },
-    ], bars: [{ key: 'rate', color: COLORS.cyan, name: 'Adherence %' }] },
+    ], bars: [{ key: 'rate', color: CHART_COLORS.chart3, name: 'Adherence %' }] },
     { title: 'Part D Rating — 5yr Trend', type: 'line', data: [
       { year: '2021', 'Part D': 3.0 }, { year: '2022', 'Part D': 3.5 }, { year: '2023', 'Part D': 3.5 },
       { year: '2024', 'Part D': 3.75 }, { year: '2025', 'Part D': 4.0 },
-    ], lines: [{ key: 'Part D', color: COLORS.cyan }] },
+    ], lines: [{ key: 'Part D', color: CHART_COLORS.chart3 }] },
   ],
   table: { title: 'Part D Measure Detail', headers: ['Measure', 'Rate', 'Star Level', 'Prior Year', 'Change', 'Status'], rows: [
     ['Med Adherence — Diabetes', '77.1%', '3★', '74.6%', '+2.5pp', 'improving'],
@@ -147,20 +147,20 @@ const hedisMy2025: DashboardData = {
   greeting: 'HEDIS MY2025',
   subtitle: 'Measurement Year 2025 — current rates and gap closure progress',
   kpis: [
-    { label: 'Composite Rate', value: '78.4', prev: '74.1', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Measures at 4-Star', value: '18', prev: '14', icon: Star, trend: 'up', suffix: '/28', color: COLORS.emerald },
-    { label: 'Open Care Gaps', value: '42.8K', prev: '58.2K', icon: CircleDot, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Closure Rate', value: '34.2', prev: '28.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Composite Rate', value: '78.4', prev: '74.1', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Measures at 4-Star', value: '18', prev: '14', icon: Star, trend: 'up', suffix: '/28', color: CHART_COLORS.chart1 },
+    { label: 'Open Care Gaps', value: '42.8K', prev: '58.2K', icon: CircleDot, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Closure Rate', value: '34.2', prev: '28.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'HEDIS Composite — Monthly Progression', type: 'area', data: M12.map((m, i) => ({
       month: m, Rate: +(74 + i * 0.4).toFixed(1), Target: 80,
-    })), areas: [{ key: 'Target', color: '#e2e8f0', name: 'Target' }, { key: 'Rate', color: COLORS.emerald, name: 'Rate' }] },
+    })), areas: [{ key: 'Target', color: CHART_COLORS.target, name: 'Target' }, { key: 'Rate', color: CHART_COLORS.chart1, name: 'Rate' }] },
     { title: 'Performance by Domain', type: 'bar', data: [
       { domain: 'Prevention', rate: 82, target: 85 }, { domain: 'Chronic', rate: 76, target: 80 },
       { domain: 'Behavioral', rate: 71, target: 75 }, { domain: 'Access', rate: 88, target: 85 },
       { domain: 'Medication', rate: 79, target: 82 }, { domain: 'Utilization', rate: 84, target: 80 },
-    ], bars: [{ key: 'rate', color: COLORS.emerald, name: 'Rate' }] },
+    ], bars: [{ key: 'rate', color: CHART_COLORS.chart1, name: 'Rate' }] },
   ],
   table: { title: 'Key HEDIS Measures — MY2025', headers: ['Measure', 'Rate', 'Target', 'Gap', 'Open Gaps', 'Status'], rows: [
     ['BCS — Breast Cancer Screening', '68.2%', '75.0%', '-6.8pp', '4,490', 'at-risk'],
@@ -178,21 +178,21 @@ const hedisTrending: DashboardData = {
   greeting: 'HEDIS Trending',
   subtitle: 'Year-over-year HEDIS measure trending and improvement velocity',
   kpis: [
-    { label: 'Avg YoY Improvement', value: '+4.3', prev: '+2.8', icon: TrendingUp, trend: 'up', suffix: 'pp', color: COLORS.emerald },
-    { label: 'Measures Improving', value: '22', prev: '18', icon: ArrowUpRight, trend: 'up', suffix: '/28', color: COLORS.emerald },
-    { label: 'Measures Declining', value: '2', prev: '4', icon: ArrowDownRight, trend: 'down', suffix: '/28', color: COLORS.rose },
-    { label: 'Velocity to 4-Star', value: '~8mo', prev: '~14mo', icon: Clock, trend: 'down', suffix: '', color: COLORS.blue },
+    { label: 'Avg YoY Improvement', value: '+4.3', prev: '+2.8', icon: TrendingUp, trend: 'up', suffix: 'pp', color: CHART_COLORS.chart1 },
+    { label: 'Measures Improving', value: '22', prev: '18', icon: ArrowUpRight, trend: 'up', suffix: '/28', color: CHART_COLORS.chart1 },
+    { label: 'Measures Declining', value: '2', prev: '4', icon: ArrowDownRight, trend: 'down', suffix: '/28', color: CHART_COLORS.chart5 },
+    { label: 'Velocity to 4-Star', value: '~8mo', prev: '~14mo', icon: Clock, trend: 'down', suffix: '', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Composite Rate — 4yr Trend', type: 'line', data: [
       { year: '2022', Rate: 68.4, Target: 75 }, { year: '2023', Rate: 71.2, Target: 77 },
       { year: '2024', Rate: 74.1, Target: 79 }, { year: '2025', Rate: 78.4, Target: 80 },
-    ], lines: [{ key: 'Rate', color: COLORS.emerald }, { key: 'Target', color: COLORS.amber }] },
+    ], lines: [{ key: 'Rate', color: CHART_COLORS.chart1 }, { key: 'Target', color: CHART_COLORS.chart4 }] },
     { title: 'Improvement by Domain (pp)', type: 'bar', data: [
       { domain: 'Prevention', change: 4.2 }, { domain: 'Chronic', change: 3.8 },
       { domain: 'Behavioral', change: 2.1 }, { domain: 'Access', change: 5.4 },
       { domain: 'Medication', change: 3.6 }, { domain: 'Utilization', change: 4.8 },
-    ], bars: [{ key: 'change', color: COLORS.emerald, name: 'YoY Change (pp)' }] },
+    ], bars: [{ key: 'change', color: CHART_COLORS.chart1, name: 'YoY Change (pp)' }] },
   ],
   table: { title: 'Measure Trending — 3yr View', headers: ['Measure', '2023', '2024', '2025', '3yr Δ', 'Velocity', 'Status'], rows: [
     ['BCS', '62.1%', '65.4%', '68.2%', '+6.1pp', '+2.0/yr', 'improving'],
@@ -208,22 +208,22 @@ const cahpsSurvey: DashboardData = {
   greeting: 'CAHPS Survey',
   subtitle: 'Consumer Assessment of Healthcare Providers & Systems results',
   kpis: [
-    { label: 'Overall Score', value: '82.1', prev: '80.6', icon: MessageCircle, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Response Rate', value: '34.2', prev: '31.8', icon: Users, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Promoters', value: '58', prev: '54', icon: Heart, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'National Percentile', value: '72nd', prev: '64th', icon: TrendingUp, trend: 'up', suffix: '', color: COLORS.blue },
+    { label: 'Overall Score', value: '82.1', prev: '80.6', icon: MessageCircle, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Response Rate', value: '34.2', prev: '31.8', icon: Users, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Promoters', value: '58', prev: '54', icon: Heart, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'National Percentile', value: '72nd', prev: '64th', icon: TrendingUp, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'CAHPS by Dimension', type: 'bar', data: [
       { dim: 'Getting Care', score: 86, natAvg: 82 }, { dim: 'Care Quickly', score: 84, natAvg: 80 },
       { dim: 'Customer Svc', score: 82, natAvg: 81 }, { dim: 'Coordination', score: 80, natAvg: 79 },
       { dim: 'Rating of Plan', score: 81, natAvg: 79 }, { dim: 'Admin', score: 75, natAvg: 76 },
-    ], bars: [{ key: 'score', color: COLORS.cyan, name: 'Score' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart3, name: 'Score' }] },
     { title: 'CAHPS Trend — 5yr', type: 'line', data: [
       { year: '2021', Score: 76.2, 'Nat Avg': 78.4 }, { year: '2022', Score: 78.8, 'Nat Avg': 79.1 },
       { year: '2023', Score: 79.5, 'Nat Avg': 79.6 }, { year: '2024', Score: 80.6, 'Nat Avg': 80.0 },
       { year: '2025', Score: 82.1, 'Nat Avg': 80.3 },
-    ], lines: [{ key: 'Score', color: COLORS.cyan }, { key: 'Nat Avg', color: COLORS.amber }] },
+    ], lines: [{ key: 'Score', color: CHART_COLORS.chart3 }, { key: 'Nat Avg', color: CHART_COLORS.chart4 }] },
   ],
   table: { title: 'CAHPS Dimension Detail', headers: ['Dimension', 'Score', 'Prior Year', 'Change', 'Nat Avg', 'Status'], rows: [
     ['Getting Needed Care', '86.4%', '84.2%', '+2.2pp', '82.1%', 'exceeding'],
@@ -239,20 +239,20 @@ const memberComplaints: DashboardData = {
   greeting: 'Member Complaints',
   subtitle: 'CTM (Complaint Tracking Module) performance and resolution',
   kpis: [
-    { label: 'Complaint Rate', value: '1.2', prev: '1.5', icon: MessageCircle, trend: 'down', suffix: '/1K', color: COLORS.emerald },
-    { label: 'Total Complaints', value: '1,010', prev: '1,221', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Avg Resolution', value: '4.2', prev: '6.1', icon: Clock, trend: 'down', suffix: ' days', color: COLORS.emerald },
-    { label: 'First Contact Res.', value: '78.4', prev: '72.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Complaint Rate', value: '1.2', prev: '1.5', icon: MessageCircle, trend: 'down', suffix: '/1K', color: CHART_COLORS.chart1 },
+    { label: 'Total Complaints', value: '1,010', prev: '1,221', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Avg Resolution', value: '4.2', prev: '6.1', icon: Clock, trend: 'down', suffix: ' days', color: CHART_COLORS.chart1 },
+    { label: 'First Contact Res.', value: '78.4', prev: '72.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Complaint Volume — Monthly', type: 'area', data: M12.map((m, i) => ({
       month: m, Complaints: Math.max(60, 110 - i * 4 + Math.floor(Math.random() * 10)),
-    })), areas: [{ key: 'Complaints', color: COLORS.amber, name: 'Complaints' }] },
+    })), areas: [{ key: 'Complaints', color: CHART_COLORS.chart4, name: 'Complaints' }] },
     { title: 'Complaints by Category', type: 'bar', data: [
       { cat: 'Benefits/Coverage', count: 280 }, { cat: 'Prior Auth', count: 240 },
       { cat: 'Claims', count: 190 }, { cat: 'Access', count: 150 },
       { cat: 'Customer Svc', count: 90 }, { cat: 'Other', count: 60 },
-    ], bars: [{ key: 'count', color: COLORS.amber, name: 'Count' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart4, name: 'Count' }] },
   ],
   table: { title: 'Top Complaint Categories', headers: ['Category', 'Count', '% of Total', 'Avg Resolution', 'Repeat Rate', 'Status'], rows: [
     ['Benefits/Coverage', '280', '27.7%', '5.2 days', '12%', 'at-risk'],
@@ -272,21 +272,21 @@ const chronicDisease: DashboardData = {
   greeting: 'Chronic Disease Management',
   subtitle: 'Disease prevalence, control rates, and intervention outcomes',
   kpis: [
-    { label: 'Chronic Members', value: '412K', prev: '398K', icon: HeartPulse, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Conditions/Member', value: '2.8', prev: '2.7', icon: Activity, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'Control Rate', value: '68.4', prev: '64.2', icon: Target, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'ER Avoidance Rate', value: '72.1', prev: '68.8', icon: TrendingDown, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Chronic Members', value: '412K', prev: '398K', icon: HeartPulse, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Avg Conditions/Member', value: '2.8', prev: '2.7', icon: Activity, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Control Rate', value: '68.4', prev: '64.2', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'ER Avoidance Rate', value: '72.1', prev: '68.8', icon: TrendingDown, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Chronic Condition Prevalence', type: 'bar', data: [
       { condition: 'Hypertension', pct: 38 }, { condition: 'Diabetes', pct: 28 },
       { condition: 'Heart Failure', pct: 14 }, { condition: 'COPD', pct: 12 },
       { condition: 'CKD', pct: 11 }, { condition: 'Depression', pct: 22 },
-    ], bars: [{ key: 'pct', color: COLORS.blue, name: 'Prevalence %' }] },
+    ], bars: [{ key: 'pct', color: CHART_COLORS.chart2, name: 'Prevalence %' }] },
     { title: 'Disease Control Rates — 12mo Trend', type: 'line', data: M12.map((m, i) => ({
       month: m, Diabetes: +(62 + i * 0.6).toFixed(1), HTN: +(58 + i * 0.5).toFixed(1),
       CHF: +(64 + i * 0.4).toFixed(1),
-    })), lines: [{ key: 'Diabetes', color: COLORS.blue }, { key: 'HTN', color: COLORS.blue }, { key: 'CHF', color: COLORS.cyan }] },
+    })), lines: [{ key: 'Diabetes', color: CHART_COLORS.chart2 }, { key: 'HTN', color: CHART_COLORS.chart2 }, { key: 'CHF', color: CHART_COLORS.chart3 }] },
   ],
   table: { title: 'Chronic Disease Programs', headers: ['Condition', 'Members', 'Enrolled', 'Control Rate', 'Readmit Rate', 'Status'], filterableColumns: [0, 5], rows: [
     ['Diabetes Type 2', '118,200', '89,400 (75.6%)', '72.8%', '8.4%', 'on-track'],
@@ -302,20 +302,20 @@ const cohorts: DashboardData = {
   greeting: 'Patient Cohorts',
   subtitle: 'Population segmentation by risk tier, age, and clinical profile',
   kpis: [
-    { label: 'Total Population', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'High-Risk Tier', value: '84.2K', prev: '82.1K', icon: AlertTriangle, trend: 'up', suffix: '', color: COLORS.rose },
-    { label: 'Rising Risk', value: '168K', prev: '172K', icon: TrendingUp, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Low Risk/Healthy', value: '589K', prev: '560K', icon: Heart, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Total Population', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'High-Risk Tier', value: '84.2K', prev: '82.1K', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Rising Risk', value: '168K', prev: '172K', icon: TrendingUp, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Low Risk/Healthy', value: '589K', prev: '560K', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Risk Tier Distribution', type: 'bar', data: [
-      { tier: 'Healthy', members: 589, color: COLORS.emerald }, { tier: 'Rising Risk', members: 168, color: COLORS.amber },
-      { tier: 'High Risk', members: 84, color: COLORS.blue },
-    ], bars: [{ key: 'members', color: COLORS.blue, name: 'Members (K)' }] },
+      { tier: 'Healthy', members: 589, color: CHART_COLORS.chart1 }, { tier: 'Rising Risk', members: 168, color: CHART_COLORS.chart4 },
+      { tier: 'High Risk', members: 84, color: CHART_COLORS.chart2 },
+    ], bars: [{ key: 'members', color: CHART_COLORS.chart2, name: 'Members (K)' }] },
     { title: 'Age Distribution', type: 'bar', data: [
       { age: '<40', members: 42 }, { age: '40-54', members: 86 }, { age: '55-64', members: 124 },
       { age: '65-74', members: 318 }, { age: '75-84', members: 198 }, { age: '85+', members: 74 },
-    ], bars: [{ key: 'members', color: COLORS.cyan, name: 'Members (K)' }] },
+    ], bars: [{ key: 'members', color: CHART_COLORS.chart3, name: 'Members (K)' }] },
   ],
   table: { title: 'Cohort Summary', headers: ['Cohort', 'Members', 'Avg RAF', 'Avg Age', 'PMPM', 'Status'], filterableColumns: [0, 5], rows: [
     ['Healthy / Low Risk', '589,400', '0.72', '58', '$218', 'on-track'],
@@ -335,19 +335,19 @@ const adjustment: DashboardData = {
   greeting: 'Risk Adjustment',
   subtitle: 'RAF optimization, coding accuracy, and revenue recovery',
   kpis: [
-    { label: 'Avg RAF Score', value: '1.24', prev: '1.18', icon: Target, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Coding Accuracy', value: '94.2', prev: '91.8', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Revenue Impact', value: '$18.4M', prev: '$14.1M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Provider Compliance', value: '87.6', prev: '82.4', icon: UserCheck, trend: 'up', suffix: '%', color: COLORS.blue },
+    { label: 'Avg RAF Score', value: '1.24', prev: '1.18', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Coding Accuracy', value: '94.2', prev: '91.8', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Revenue Impact', value: '$18.4M', prev: '$14.1M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Provider Compliance', value: '87.6', prev: '82.4', icon: UserCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'RAF Distribution by Population', type: 'bar', data: [
       { pop: 'MA <65', raf: 0.87 }, { pop: 'MA 65-74', raf: 1.12 }, { pop: 'MA 75-84', raf: 1.48 },
       { pop: 'MA 85+', raf: 1.92 }, { pop: 'D-SNP', raf: 1.82 }, { pop: 'ESRD', raf: 3.21 },
-    ], bars: [{ key: 'raf', color: COLORS.blue, name: 'Avg RAF' }] },
+    ], bars: [{ key: 'raf', color: CHART_COLORS.chart2, name: 'Avg RAF' }] },
     { title: 'Monthly Revenue Recovery ($M)', type: 'area', data: M12.map((m, i) => ({
       month: m, Revenue: +(1.2 + i * 0.1 + Math.random() * 0.2).toFixed(1),
-    })), areas: [{ key: 'Revenue', color: COLORS.blue, name: 'Recovery ($M)' }] },
+    })), areas: [{ key: 'Revenue', color: CHART_COLORS.chart2, name: 'Recovery ($M)' }] },
   ],
   table: { title: 'Risk Adjustment by LOB', headers: ['Line of Business', 'Members', 'Avg RAF', 'Δ vs Prior', 'Revenue Impact', 'Status'], rows: [
     ['MA — HMO', '312,000', '1.18', '+0.05', '+$8.4M', 'on-track'],
@@ -362,19 +362,19 @@ const stratification: DashboardData = {
   greeting: 'Risk Stratification',
   subtitle: 'Population risk tiering and predictive risk scoring — filter by cohort to drill to patient level',
   kpis: [
-    { label: 'High-Risk Members', value: '84.2K', prev: '82.1K', icon: AlertTriangle, trend: 'up', suffix: '', color: COLORS.rose },
-    { label: 'Rising Risk', value: '168K', prev: '172K', icon: TrendingUp, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Model Accuracy', value: '91.3', prev: '88.7', icon: Brain, trend: 'up', suffix: '%', color: COLORS.violet },
-    { label: 'Impactability Score', value: '72.4', prev: '68.1', icon: Target, trend: 'up', suffix: '%', color: COLORS.blue },
+    { label: 'High-Risk Members', value: '84.2K', prev: '82.1K', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Rising Risk', value: '168K', prev: '172K', icon: TrendingUp, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Model Accuracy', value: '91.3', prev: '88.7', icon: Brain, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
+    { label: 'Impactability Score', value: '72.4', prev: '68.1', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Risk Score Distribution', type: 'area', data: M12.map((m, i) => ({
       month: m, 'High Risk': 84000 + i * 200, 'Rising Risk': 172000 - i * 350,
-    })), areas: [{ key: 'Rising Risk', color: COLORS.amber, name: 'Rising Risk' }, { key: 'High Risk', color: COLORS.blue, name: 'High Risk' }] },
+    })), areas: [{ key: 'Rising Risk', color: CHART_COLORS.chart4, name: 'Rising Risk' }, { key: 'High Risk', color: CHART_COLORS.chart2, name: 'High Risk' }] },
     { title: 'Risk Tier Transitions (Last 6mo)', type: 'bar', data: [
       { direction: 'Low→Rising', members: 4200 }, { direction: 'Rising→High', members: 1800 },
       { direction: 'High→Rising', members: 2400 }, { direction: 'Rising→Low', members: 5800 },
-    ], bars: [{ key: 'members', color: COLORS.cyan, name: 'Members' }] },
+    ], bars: [{ key: 'members', color: CHART_COLORS.chart3, name: 'Members' }] },
   ],
   table: { title: 'Risk Stratification — Cohort Detail', headers: ['Cohort', 'Risk Tier', 'Members', 'Avg Risk Score', 'Top Condition', 'Intervention', 'Status'], filterableColumns: [0, 1, 6], rows: [
     ['Multi-chronic (3+)', 'High', '32,400', '2.14', 'DM + HTN + CHF', 'Care Management', 'active'],
@@ -399,19 +399,19 @@ const careGaps: DashboardData = {
   greeting: 'Care Gaps',
   subtitle: 'Open care gaps by measure, member, and closure progress',
   kpis: [
-    { label: 'Total Open Gaps', value: '42.8K', prev: '58.2K', icon: CircleDot, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Closure Rate', value: '34.2', prev: '28.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Gaps/Member (Avg)', value: '1.4', prev: '1.7', icon: Target, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Revenue at Risk', value: '$12.8M', prev: '$16.4M', icon: DollarSign, trend: 'down', suffix: '', color: COLORS.rose },
+    { label: 'Total Open Gaps', value: '42.8K', prev: '58.2K', icon: CircleDot, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Closure Rate', value: '34.2', prev: '28.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Gaps/Member (Avg)', value: '1.4', prev: '1.7', icon: Target, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Revenue at Risk', value: '$12.8M', prev: '$16.4M', icon: DollarSign, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
   ],
   charts: [
     { title: 'Gap Closure Progress — Monthly', type: 'area', data: M12.map((m, i) => ({
       month: m, Open: Math.max(38000, 58200 - i * 1800), Closed: i * 1800,
-    })), areas: [{ key: 'Open', color: COLORS.amber, name: 'Open' }, { key: 'Closed', color: COLORS.emerald, name: 'Closed' }] },
+    })), areas: [{ key: 'Open', color: CHART_COLORS.chart4, name: 'Open' }, { key: 'Closed', color: CHART_COLORS.chart1, name: 'Closed' }] },
     { title: 'Gaps by Measure', type: 'bar', data: [
       { measure: 'CBP', gaps: 8677 }, { measure: 'BCS', gaps: 4490 }, { measure: 'SPC', gaps: 4811 },
       { measure: 'MAD', gaps: 4269 }, { measure: 'FUA', gaps: 3228 }, { measure: 'CDC', gaps: 3120 },
-    ], bars: [{ key: 'gaps', color: COLORS.amber, name: 'Open Gaps' }] },
+    ], bars: [{ key: 'gaps', color: CHART_COLORS.chart4, name: 'Open Gaps' }] },
   ],
   table: { title: 'Care Gap Priority List', headers: ['Measure', 'Open Gaps', 'Revenue Impact', 'Outreach Sent', 'Closed (MTD)', 'Status'], rows: [
     ['CBP — Blood Pressure', '8,677', '$3.2M', '6,400', '420', 'at-risk'],
@@ -427,25 +427,25 @@ const careGapsMeasures: DashboardData = {
   greeting: 'Gaps by Measure',
   subtitle: 'HEDIS care gap performance by individual measure — star-level impact and closure velocity',
   kpis: [
-    { label: 'Measures Tracked', value: '13', prev: '12', icon: Clipboard, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'At 4-Star Target', value: '7', prev: '5', icon: Star, trend: 'up', suffix: '/13', color: COLORS.emerald },
-    { label: 'Highest Gap', value: 'CBP', prev: 'CBP', icon: AlertTriangle, trend: 'up', suffix: ' 8.7K', color: COLORS.rose },
-    { label: 'Best Closure', value: 'CDC', prev: 'AWV', icon: CheckCircle2, trend: 'up', suffix: ' 8.3%', color: COLORS.emerald },
+    { label: 'Measures Tracked', value: '13', prev: '12', icon: Clipboard, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'At 4-Star Target', value: '7', prev: '5', icon: Star, trend: 'up', suffix: '/13', color: CHART_COLORS.chart1 },
+    { label: 'Highest Gap', value: 'CBP', prev: 'CBP', icon: AlertTriangle, trend: 'up', suffix: ' 8.7K', color: CHART_COLORS.chart5 },
+    { label: 'Best Closure', value: 'CDC', prev: 'AWV', icon: CheckCircle2, trend: 'up', suffix: ' 8.3%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Open Gaps by Measure Category', type: 'bar', data: [
       { measure: 'Chronic', gaps: 15917 }, { measure: 'Prevention', gaps: 8710 },
       { measure: 'Medication', gaps: 9080 }, { measure: 'Behavioral', gaps: 3228 },
       { measure: 'Access', gaps: 5873 },
-    ], bars: [{ key: 'gaps', color: COLORS.amber, name: 'Open Gaps' }] },
+    ], bars: [{ key: 'gaps', color: CHART_COLORS.chart4, name: 'Open Gaps' }] },
     { title: 'Closure Rate by Measure — 12mo', type: 'area', data: M12.map((m, i) => ({
       month: m, CBP: 28 + i * 1.4, BCS: 32 + i * 1.2, CDC: 38 + i * 1.8, MAD: 30 + i * 1.6, FUA: 22 + i * 0.8,
     })), areas: [
-      { key: 'CBP', color: COLORS.rose, name: 'CBP' },
-      { key: 'BCS', color: COLORS.amber, name: 'BCS' },
-      { key: 'CDC', color: COLORS.emerald, name: 'CDC' },
-      { key: 'MAD', color: COLORS.blue, name: 'MAD' },
-      { key: 'FUA', color: COLORS.violet, name: 'FUA' },
+      { key: 'CBP', color: CHART_COLORS.chart5, name: 'CBP' },
+      { key: 'BCS', color: CHART_COLORS.chart4, name: 'BCS' },
+      { key: 'CDC', color: CHART_COLORS.chart1, name: 'CDC' },
+      { key: 'MAD', color: CHART_COLORS.chart2, name: 'MAD' },
+      { key: 'FUA', color: CHART_COLORS.chart6, name: 'FUA' },
     ] },
   ],
   table: { title: 'Measure-Level Gap Detail', headers: ['Measure', 'Domain', 'Open', 'Closure Rate', 'Star Impact', 'Revenue at Risk', 'Status'], rows: [
@@ -469,23 +469,23 @@ const careGapsOutreach: DashboardData = {
   greeting: 'Outreach & Campaigns',
   subtitle: 'Gap closure campaign performance, outreach pipeline, and member engagement',
   kpis: [
-    { label: 'Active Campaigns', value: '8', prev: '6', icon: Megaphone, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Members Contacted', value: '28.4K', prev: '22.1K', icon: Phone, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Engagement Rate', value: '42.8', prev: '38.4', icon: UserCheck, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Closures from Outreach', value: '4,280', prev: '3,100', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Active Campaigns', value: '8', prev: '6', icon: Megaphone, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Members Contacted', value: '28.4K', prev: '22.1K', icon: Phone, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Engagement Rate', value: '42.8', prev: '38.4', icon: UserCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Closures from Outreach', value: '4,280', prev: '3,100', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Campaign Funnel — All Measures', type: 'bar', data: [
       { stage: 'Identified', count: 42800 }, { stage: 'Outreach Sent', count: 28400 },
       { stage: 'Engaged', count: 12160 }, { stage: 'Scheduled', count: 8200 },
       { stage: 'Closed', count: 4280 },
-    ], bars: [{ key: 'count', color: COLORS.blue, name: 'Members' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Members' }] },
     { title: 'Outreach Engagement — Monthly', type: 'area', data: M12.map((m, i) => ({
       month: m, Contacted: 18000 + i * 900, Engaged: 7200 + i * 440, Closed: 2400 + i * 160,
     })), areas: [
-      { key: 'Contacted', color: COLORS.amber, name: 'Contacted' },
-      { key: 'Engaged', color: COLORS.blue, name: 'Engaged' },
-      { key: 'Closed', color: COLORS.emerald, name: 'Closed' },
+      { key: 'Contacted', color: CHART_COLORS.chart4, name: 'Contacted' },
+      { key: 'Engaged', color: CHART_COLORS.chart2, name: 'Engaged' },
+      { key: 'Closed', color: CHART_COLORS.chart1, name: 'Closed' },
     ] },
   ],
   table: { title: 'Campaign Performance', headers: ['Campaign', 'Measure', 'Target Pop', 'Contacted', 'Engaged', 'Closed', 'Status'], rows: [
@@ -508,20 +508,20 @@ const cmTimeline: DashboardData = {
   greeting: 'Member Timeline',
   subtitle: 'Longitudinal view of member care events, interactions, and milestones',
   kpis: [
-    { label: 'Active Members', value: '18,420', prev: '16,800', icon: Stethoscope, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Events Logged', value: '142K', prev: '118K', icon: Calendar, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Events / Member', value: '7.7', prev: '7.0', icon: Activity, trend: 'up', suffix: '', color: COLORS.cyan },
-    { label: 'Engagement Score', value: '82.4', prev: '78.1', icon: Heart, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Active Members', value: '18,420', prev: '16,800', icon: Stethoscope, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Events Logged', value: '142K', prev: '118K', icon: Calendar, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Avg Events / Member', value: '7.7', prev: '7.0', icon: Activity, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'Engagement Score', value: '82.4', prev: '78.1', icon: Heart, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Care Events — 12mo Trend', type: 'area', data: M12.map((m, i) => ({
       month: m, Events: 10200 + i * 480, Interactions: 4800 + i * 320,
-    })), areas: [{ key: 'Events', color: COLORS.blue, name: 'Care Events' }, { key: 'Interactions', color: COLORS.cyan, name: 'Member Interactions' }] },
+    })), areas: [{ key: 'Events', color: CHART_COLORS.chart2, name: 'Care Events' }, { key: 'Interactions', color: CHART_COLORS.chart3, name: 'Member Interactions' }] },
     { title: 'Event Types', type: 'bar', data: [
       { type: 'Clinical Visit', count: 42800 }, { type: 'Phone Call', count: 31200 },
       { type: 'Lab / Rx', count: 28400 }, { type: 'Referral', count: 18600 },
       { type: 'ER / Inpatient', count: 8200 },
-    ], bars: [{ key: 'count', color: COLORS.blue, name: 'Event Count' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Event Count' }] },
   ],
   table: { title: 'Recent Care Events', headers: ['Member', 'Event Type', 'Date', 'Provider', 'Program', 'Status'], rows: [
     ['Charles Hall', 'Clinical Visit', '06/12/2025', 'Dr. Chen', 'CHF Mgmt', 'completed'],
@@ -537,19 +537,19 @@ const cmCarePlans: DashboardData = {
   greeting: 'Care Plans',
   subtitle: 'Active and historical care plans, goals, and interdisciplinary interventions',
   kpis: [
-    { label: 'Active Plans', value: '14,280', prev: '12,600', icon: ClipboardList, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Goals / Plan', value: '4.2', prev: '3.8', icon: Target, trend: 'up', suffix: '', color: COLORS.cyan },
-    { label: 'On-Track Rate', value: '76.8', prev: '72.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Plans Updated (30d)', value: '8,940', prev: '7,200', icon: FileText, trend: 'up', suffix: '', color: COLORS.blue },
+    { label: 'Active Plans', value: '14,280', prev: '12,600', icon: ClipboardList, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Avg Goals / Plan', value: '4.2', prev: '3.8', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'On-Track Rate', value: '76.8', prev: '72.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Plans Updated (30d)', value: '8,940', prev: '7,200', icon: FileText, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Care Plan Volume — 12mo', type: 'area', data: M12.map((m, i) => ({
       month: m, Active: 11400 + i * 260, New: 800 + Math.floor(i * 40),
-    })), areas: [{ key: 'Active', color: COLORS.blue, name: 'Active Plans' }, { key: 'New', color: COLORS.emerald, name: 'New Plans' }] },
+    })), areas: [{ key: 'Active', color: CHART_COLORS.chart2, name: 'Active Plans' }, { key: 'New', color: CHART_COLORS.chart1, name: 'New Plans' }] },
     { title: 'Plan Status Distribution', type: 'bar', data: [
       { status: 'On Track', count: 10960 }, { status: 'Needs Review', count: 1856 },
       { status: 'Overdue', count: 714 }, { status: 'Completed', count: 4200 },
-    ], bars: [{ key: 'count', color: COLORS.blue, name: 'Plans' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Plans' }] },
   ],
   table: { title: 'Care Plan Summary by Program', headers: ['Program', 'Active Plans', 'Avg Goals', 'On-Track %', 'Overdue', 'Status'], rows: [
     ['CHF Management', '3,240', '4.8', '82.4%', '42', 'exceeding'],
@@ -565,20 +565,20 @@ const cmAssessments: DashboardData = {
   greeting: 'Assessments',
   subtitle: 'Health risk assessments, screening tools, and clinical evaluations',
   kpis: [
-    { label: 'Assessments (YTD)', value: '34,680', prev: '28,400', icon: FileText, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Completion Rate', value: '91.2', prev: '86.8', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'High Risk Identified', value: '4,210', prev: '3,600', icon: ShieldAlert, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'Avg Score', value: '68.4', prev: '65.2', icon: Gauge, trend: 'up', suffix: '/100', color: COLORS.blue },
+    { label: 'Assessments (YTD)', value: '34,680', prev: '28,400', icon: FileText, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Completion Rate', value: '91.2', prev: '86.8', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'High Risk Identified', value: '4,210', prev: '3,600', icon: ShieldAlert, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Avg Score', value: '68.4', prev: '65.2', icon: Gauge, trend: 'up', suffix: '/100', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Assessments Completed — Monthly', type: 'area', data: M12.map((m, i) => ({
       month: m, Completed: 2400 + i * 180, Pending: 800 - i * 30,
-    })), areas: [{ key: 'Completed', color: COLORS.emerald, name: 'Completed' }, { key: 'Pending', color: COLORS.amber, name: 'Pending' }] },
+    })), areas: [{ key: 'Completed', color: CHART_COLORS.chart1, name: 'Completed' }, { key: 'Pending', color: CHART_COLORS.chart4, name: 'Pending' }] },
     { title: 'Assessment Types', type: 'bar', data: [
       { type: 'HRA', count: 12400 }, { type: 'PHQ-9', count: 8200 },
       { type: 'Fall Risk', count: 4800 }, { type: 'Functional', count: 3600 },
       { type: 'Nutritional', count: 2800 }, { type: 'SDOH Screen', count: 2880 },
-    ], bars: [{ key: 'count', color: COLORS.cyan, name: 'Count' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart3, name: 'Count' }] },
   ],
   table: { title: 'Assessment Completion by Type', headers: ['Assessment', 'Total', 'Completed', 'Rate', 'High Risk', 'Status'], rows: [
     ['Health Risk Assessment (HRA)', '13,200', '12,400', '93.9%', '1,480', 'exceeding'],
@@ -594,19 +594,19 @@ const cmTasks: DashboardData = {
   greeting: 'Tasks',
   subtitle: 'Care team task management, assignments, and completion tracking',
   kpis: [
-    { label: 'Open Tasks', value: '8,240', prev: '9,100', icon: Target, trend: 'down', suffix: '', color: COLORS.blue },
-    { label: 'Completed (30d)', value: '12,680', prev: '10,400', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Overdue', value: '1,420', prev: '1,840', icon: Clock, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Avg Time to Close', value: '3.2', prev: '4.1', icon: Timer, trend: 'down', suffix: ' days', color: COLORS.cyan },
+    { label: 'Open Tasks', value: '8,240', prev: '9,100', icon: Target, trend: 'down', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Completed (30d)', value: '12,680', prev: '10,400', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Overdue', value: '1,420', prev: '1,840', icon: Clock, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Avg Time to Close', value: '3.2', prev: '4.1', icon: Timer, trend: 'down', suffix: ' days', color: CHART_COLORS.chart3 },
   ],
   charts: [
     { title: 'Task Volume — 12mo', type: 'area', data: M12.map((m, i) => ({
       month: m, Created: 1800 + Math.floor(i * 80), Completed: 1600 + Math.floor(i * 100),
-    })), areas: [{ key: 'Created', color: COLORS.blue, name: 'Created' }, { key: 'Completed', color: COLORS.emerald, name: 'Completed' }] },
+    })), areas: [{ key: 'Created', color: CHART_COLORS.chart2, name: 'Created' }, { key: 'Completed', color: CHART_COLORS.chart1, name: 'Completed' }] },
     { title: 'Tasks by Priority', type: 'bar', data: [
       { priority: 'Critical', count: 820 }, { priority: 'High', count: 2140 },
       { priority: 'Medium', count: 3480 }, { priority: 'Low', count: 1800 },
-    ], bars: [{ key: 'count', color: COLORS.blue, name: 'Open Tasks' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Open Tasks' }] },
   ],
   table: { title: 'Task Summary by Category', headers: ['Category', 'Open', 'In Progress', 'Completed', 'Overdue', 'Status'], rows: [
     ['Follow-Up Calls', '1,840', '620', '4,200', '280', 'on-track'],
@@ -622,20 +622,20 @@ const cmOutreaches: DashboardData = {
   greeting: 'Outreaches',
   subtitle: 'Member outreach campaigns, contact rates, and engagement outcomes',
   kpis: [
-    { label: 'Campaigns Active', value: '14', prev: '11', icon: Megaphone, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Members Contacted', value: '124K', prev: '98K', icon: Phone, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Contact Rate', value: '68.4', prev: '62.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Conversion Rate', value: '34.2', prev: '28.6', icon: Target, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Campaigns Active', value: '14', prev: '11', icon: Megaphone, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Members Contacted', value: '124K', prev: '98K', icon: Phone, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Contact Rate', value: '68.4', prev: '62.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Conversion Rate', value: '34.2', prev: '28.6', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Outreach Volume — Monthly', type: 'area', data: M12.map((m, i) => ({
       month: m, Contacted: 8200 + i * 800, Engaged: 2800 + i * 400,
-    })), areas: [{ key: 'Contacted', color: COLORS.cyan, name: 'Contacted' }, { key: 'Engaged', color: COLORS.emerald, name: 'Engaged' }] },
+    })), areas: [{ key: 'Contacted', color: CHART_COLORS.chart3, name: 'Contacted' }, { key: 'Engaged', color: CHART_COLORS.chart1, name: 'Engaged' }] },
     { title: 'Channel Effectiveness', type: 'bar', data: [
       { channel: 'Phone', rate: 42 }, { channel: 'Text/SMS', rate: 68 },
       { channel: 'Email', rate: 24 }, { channel: 'Mail', rate: 12 },
       { channel: 'In-Person', rate: 78 },
-    ], bars: [{ key: 'rate', color: COLORS.cyan, name: 'Engagement %' }] },
+    ], bars: [{ key: 'rate', color: CHART_COLORS.chart3, name: 'Engagement %' }] },
   ],
   table: { title: 'Active Campaigns', headers: ['Campaign', 'Target', 'Contacted', 'Engaged', 'Conversion', 'Status'], rows: [
     ['HEDIS Gap Closure — BCS', '4,490', '3,200', '1,840', '34.2%', 'active'],
@@ -651,20 +651,20 @@ const cmGoals: DashboardData = {
   greeting: 'Goals',
   subtitle: 'Member care goals, progress tracking, and outcome measurements',
   kpis: [
-    { label: 'Active Goals', value: '48,200', prev: '42,600', icon: Star, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Met (YTD)', value: '18,400', prev: '14,200', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Achievement Rate', value: '74.2', prev: '68.8', icon: TrendingUp, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Avg Time to Goal', value: '62', prev: '78', icon: Clock, trend: 'down', suffix: ' days', color: COLORS.cyan },
+    { label: 'Active Goals', value: '48,200', prev: '42,600', icon: Star, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Met (YTD)', value: '18,400', prev: '14,200', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Achievement Rate', value: '74.2', prev: '68.8', icon: TrendingUp, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Avg Time to Goal', value: '62', prev: '78', icon: Clock, trend: 'down', suffix: ' days', color: CHART_COLORS.chart3 },
   ],
   charts: [
     { title: 'Goal Achievement — 12mo', type: 'area', data: M12.map((m, i) => ({
       month: m, Set: 3200 + i * 140, Met: 2100 + i * 160,
-    })), areas: [{ key: 'Set', color: COLORS.blue, name: 'Goals Set' }, { key: 'Met', color: COLORS.emerald, name: 'Goals Met' }] },
+    })), areas: [{ key: 'Set', color: CHART_COLORS.chart2, name: 'Goals Set' }, { key: 'Met', color: CHART_COLORS.chart1, name: 'Goals Met' }] },
     { title: 'Goals by Domain', type: 'bar', data: [
       { domain: 'Clinical', count: 18200 }, { domain: 'Behavioral', count: 8400 },
       { domain: 'Medication', count: 7800 }, { domain: 'Lifestyle', count: 6400 },
       { domain: 'Social', count: 4200 }, { domain: 'Functional', count: 3200 },
-    ], bars: [{ key: 'count', color: COLORS.blue, name: 'Active Goals' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Active Goals' }] },
   ],
   table: { title: 'Goal Progress by Category', headers: ['Category', 'Active', 'On Track', 'Met', 'Achievement %', 'Status'], rows: [
     ['A1c Control (<7%)', '8,400', '6,200', '4,800', '78.4%', 'exceeding'],
@@ -684,22 +684,22 @@ const contractManagement: DashboardData = {
   greeting: 'Contract Management',
   subtitle: 'Payer contract performance, quality bonus payments, and SLA tracking',
   kpis: [
-    { label: 'Total Contract Value', value: '$412M', prev: '$388M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Performance', value: '101.2', prev: '98.4', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'QBP Earned', value: '$28.6M', prev: '$22.1M', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'At-Risk Amount', value: '$42M', prev: '$38M', icon: AlertTriangle, trend: 'up', suffix: '', color: COLORS.rose },
+    { label: 'Total Contract Value', value: '$412M', prev: '$388M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Avg Performance', value: '101.2', prev: '98.4', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'QBP Earned', value: '$28.6M', prev: '$22.1M', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'At-Risk Amount', value: '$42M', prev: '$38M', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
   ],
   charts: [
     { title: 'Contract Performance by LOB', type: 'bar', data: [
-      { lob: 'MA Region 1', pct: 103.2, color: COLORS.emerald }, { lob: 'MA Region 2', pct: 97.8, color: COLORS.amber },
-      { lob: 'Medicaid', pct: 101.1, color: COLORS.emerald }, { lob: 'Commercial', pct: 94.2, color: COLORS.blue },
-      { lob: 'D-SNP', pct: 108.4, color: COLORS.emerald },
-    ], bars: [{ key: 'pct', color: COLORS.emerald, name: 'Performance %' }] },
+      { lob: 'MA Region 1', pct: 103.2, color: CHART_COLORS.chart1 }, { lob: 'MA Region 2', pct: 97.8, color: CHART_COLORS.chart4 },
+      { lob: 'Medicaid', pct: 101.1, color: CHART_COLORS.chart1 }, { lob: 'Commercial', pct: 94.2, color: CHART_COLORS.chart2 },
+      { lob: 'D-SNP', pct: 108.4, color: CHART_COLORS.chart1 },
+    ], bars: [{ key: 'pct', color: CHART_COLORS.chart1, name: 'Performance %' }] },
     { title: 'QBP Earned vs Available ($M)', type: 'bar', data: [
       { contract: 'MA R1', earned: 8.4, available: 12.4 }, { contract: 'MA R2', earned: 5.2, available: 8.8 },
       { contract: 'Medicaid', earned: 6.8, available: 9.2 }, { contract: 'D-SNP', earned: 4.1, available: 3.8 },
       { contract: 'ASO', earned: 4.1, available: 2.0 },
-    ], bars: [{ key: 'earned', color: COLORS.emerald, name: 'Earned ($M)' }] },
+    ], bars: [{ key: 'earned', color: CHART_COLORS.chart1, name: 'Earned ($M)' }] },
   ],
   table: { title: 'Contract Detail', headers: ['Contract', 'Annual Value', 'Performance', 'QBP Earned', 'SLAs Met', 'Status'], rows: [
     ['MA — Region 1 (HMO)', '$124M', '103.2%', '$8.4M', '12/12', 'exceeding'],
@@ -717,10 +717,10 @@ const physicianPerformance: DashboardData = {
   greeting: 'Physician Performance',
   subtitle: 'Provider-level quality measure performance — sortable by specialty and practice',
   kpis: [
-    { label: 'Physicians Tracked', value: '1,247', prev: '1,184', icon: Stethoscope, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Composite Score', value: '78.4', prev: '74.2', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Meeting All Targets', value: '412', prev: '328', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Below Threshold', value: '186', prev: '224', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.rose },
+    { label: 'Physicians Tracked', value: '1,247', prev: '1,184', icon: Stethoscope, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Avg Composite Score', value: '78.4', prev: '74.2', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Meeting All Targets', value: '412', prev: '328', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Below Threshold', value: '186', prev: '224', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
   ],
   charts: [
     { title: 'Avg Quality Score by Specialty', type: 'bar', data: [
@@ -728,12 +728,12 @@ const physicianPerformance: DashboardData = {
       { specialty: 'Pediatrics', score: 84.6 }, { specialty: 'Cardiology', score: 76.2 },
       { specialty: 'Endocrinology', score: 81.8 }, { specialty: 'OB/GYN', score: 80.3 },
       { specialty: 'Pulmonology', score: 73.4 }, { specialty: 'Nephrology', score: 71.2 },
-    ], bars: [{ key: 'score', color: COLORS.blue, name: 'Quality Score %' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Quality Score %' }] },
     { title: 'Quality Score Distribution — All Physicians', type: 'bar', data: [
       { range: '90-100%', count: 148 }, { range: '80-89%', count: 312 },
       { range: '70-79%', count: 418 }, { range: '60-69%', count: 246 },
       { range: '<60%', count: 123 },
-    ], bars: [{ key: 'count', color: COLORS.cyan, name: 'Physicians' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart3, name: 'Physicians' }] },
   ],
   table: { title: 'Top Physicians by Composite Score', headers: ['Physician', 'Specialty', 'Practice', 'Panel Size', 'Composite', 'HEDIS', 'Gaps Closed', 'Status'], rows: [
     ['Dr. Angela Torres', 'Family Medicine', 'Bay Area Primary Care', '2,140', '94.2%', '92.1%', '88/94', 'exceeding'],
@@ -753,19 +753,19 @@ const practiceScorecard: DashboardData = {
   greeting: 'Practice Scorecard',
   subtitle: 'Practice-level aggregated quality performance and measure compliance',
   kpis: [
-    { label: 'Practices Tracked', value: '184', prev: '172', icon: Building2, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Practice Score', value: '76.8', prev: '72.4', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'P4P Qualifying', value: '88', prev: '72', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Corrective Action', value: '14', prev: '22', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.rose },
+    { label: 'Practices Tracked', value: '184', prev: '172', icon: Building2, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Avg Practice Score', value: '76.8', prev: '72.4', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'P4P Qualifying', value: '88', prev: '72', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Corrective Action', value: '14', prev: '22', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
   ],
   charts: [
     { title: 'Practice Score by Size Tier', type: 'bar', data: [
       { tier: 'Large (50+ MDs)', score: 80.4 }, { tier: 'Mid (20-49)', score: 77.8 },
       { tier: 'Small (5-19)', score: 74.2 }, { tier: 'Solo/Micro (<5)', score: 68.6 },
-    ], bars: [{ key: 'score', color: COLORS.blue, name: 'Avg Score %' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Avg Score %' }] },
     { title: 'Practice Score Trend — 12mo', type: 'line', data: M12.map((m, i) => ({
       month: m, Score: +(72.4 + i * 0.37).toFixed(1),
-    })), lines: [{ key: 'Score', color: COLORS.emerald }] },
+    })), lines: [{ key: 'Score', color: CHART_COLORS.chart1 }] },
   ],
   table: { title: 'Practice Rankings', headers: ['Practice', 'Type', 'Physicians', 'Members', 'Score', 'HEDIS', 'Gaps Open', 'Status'], rows: [
     ['Bay Area Primary Care', 'Multi-Specialty', '48', '42,800', '88.4%', '86.2%', '824', 'exceeding'],
@@ -789,10 +789,10 @@ const networkLeakage: DashboardData = {
   greeting: 'Network Leakage',
   subtitle: 'Out-of-network utilization, financial impact, and steerage opportunities',
   kpis: [
-    { label: 'Leakage Rate', value: '8.7', prev: '10.2', icon: Network, trend: 'down', suffix: '%', color: COLORS.rose },
-    { label: 'OON Spend', value: '$64.2M', prev: '$72.8M', icon: DollarSign, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Steerable Volume', value: '42,600', prev: '38,400', icon: Target, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'Recovery Opportunity', value: '$18.4M', prev: '$14.2M', icon: TrendingUp, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Leakage Rate', value: '8.7', prev: '10.2', icon: Network, trend: 'down', suffix: '%', color: CHART_COLORS.chart5 },
+    { label: 'OON Spend', value: '$64.2M', prev: '$72.8M', icon: DollarSign, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Steerable Volume', value: '42,600', prev: '38,400', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Recovery Opportunity', value: '$18.4M', prev: '$14.2M', icon: TrendingUp, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Leakage Rate by Service Category', type: 'bar', data: [
@@ -800,10 +800,10 @@ const networkLeakage: DashboardData = {
       { category: 'Surgical', rate: 9.4 }, { category: 'Behavioral Health', rate: 8.6 },
       { category: 'Specialty Consults', rate: 7.2 }, { category: 'ED/Urgent', rate: 5.8 },
       { category: 'Primary Care', rate: 3.1 },
-    ], bars: [{ key: 'rate', color: COLORS.rose, name: 'Leakage %' }] },
+    ], bars: [{ key: 'rate', color: CHART_COLORS.chart5, name: 'Leakage %' }] },
     { title: 'Monthly Leakage Trend', type: 'area', data: M12.map((m, i) => ({
       month: m, Rate: +(10.2 - i * 0.13 + Math.random() * 0.3).toFixed(1),
-    })), areas: [{ key: 'Rate', color: COLORS.rose, name: 'Leakage %' }] },
+    })), areas: [{ key: 'Rate', color: CHART_COLORS.chart5, name: 'Leakage %' }] },
   ],
   table: { title: 'Leakage by LOB & Service Type', headers: ['Service Category', 'In-Network Claims', 'OON Claims', 'Leakage %', 'OON Spend', 'Avg Cost Δ', 'Status'], rows: [
     ['Imaging — Advanced', '42,800', '7,100', '14.2%', '$18.6M', '+62%', 'at-risk'],
@@ -824,10 +824,10 @@ const referralAnalysis: DashboardData = {
   greeting: 'Referral Analysis',
   subtitle: 'Referral patterns, specialist utilization, and authorization efficiency',
   kpis: [
-    { label: 'Total Referrals', value: '148,200', prev: '134,600', icon: GitMerge, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'In-Network Rate', value: '91.3', prev: '88.6', icon: Network, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Auth Approval Rate', value: '94.8', prev: '92.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Avg Days to Appt', value: '8.4', prev: '11.2', icon: Clock, trend: 'down', suffix: ' days', color: COLORS.blue },
+    { label: 'Total Referrals', value: '148,200', prev: '134,600', icon: GitMerge, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'In-Network Rate', value: '91.3', prev: '88.6', icon: Network, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Auth Approval Rate', value: '94.8', prev: '92.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Avg Days to Appt', value: '8.4', prev: '11.2', icon: Clock, trend: 'down', suffix: ' days', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Referral Volume by Specialty', type: 'bar', data: [
@@ -835,10 +835,10 @@ const referralAnalysis: DashboardData = {
       { specialty: 'Dermatology', volume: 18600 }, { specialty: 'Gastro', volume: 16200 },
       { specialty: 'Neurology', volume: 14800 }, { specialty: 'Endocrine', volume: 12400 },
       { specialty: 'Behavioral Health', volume: 11200 }, { specialty: 'Pulmonology', volume: 9800 },
-    ], bars: [{ key: 'volume', color: COLORS.blue, name: 'Referrals' }] },
+    ], bars: [{ key: 'volume', color: CHART_COLORS.chart2, name: 'Referrals' }] },
     { title: 'Referral-to-Appointment Trend (Days)', type: 'line', data: M12.map((m, i) => ({
       month: m, Days: +(11.2 - i * 0.23 + Math.random() * 0.4).toFixed(1),
-    })), lines: [{ key: 'Days', color: COLORS.amber }] },
+    })), lines: [{ key: 'Days', color: CHART_COLORS.chart4 }] },
   ],
   table: { title: 'Top Referral Patterns', headers: ['Referring Specialty', 'Receiving Specialty', 'Volume', 'In-Network %', 'Avg Wait (days)', 'Completion Rate', 'Status'], rows: [
     ['PCP', 'Cardiology', '18,400', '93.2%', '6.8', '88.4%', 'on-track'],
@@ -860,10 +860,10 @@ const completeness: DashboardData = {
   greeting: 'Data Completeness',
   subtitle: 'Field-level completeness scoring across all data domains',
   kpis: [
-    { label: 'Overall Score', value: '94.2', prev: '91.8', icon: PieChart, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Critical Fields', value: '98.1', prev: '97.2', icon: ShieldCheck, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Domains Passing', value: '10', prev: '8', icon: CheckCircle2, trend: 'up', suffix: '/12', color: COLORS.emerald },
-    { label: 'Records/30d', value: '48.2M', prev: '44.1M', icon: Database, trend: 'up', suffix: '', color: COLORS.blue },
+    { label: 'Overall Score', value: '94.2', prev: '91.8', icon: PieChart, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Critical Fields', value: '98.1', prev: '97.2', icon: ShieldCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Domains Passing', value: '10', prev: '8', icon: CheckCircle2, trend: 'up', suffix: '/12', color: CHART_COLORS.chart1 },
+    { label: 'Records/30d', value: '48.2M', prev: '44.1M', icon: Database, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Completeness by Domain', type: 'bar', data: [
@@ -871,10 +871,10 @@ const completeness: DashboardData = {
       { domain: 'Claims Prof', score: 97 }, { domain: 'Claims Inst', score: 95 },
       { domain: 'Pharmacy', score: 97 }, { domain: 'Lab Results', score: 88 },
       { domain: 'Provider Dir', score: 86 },
-    ], bars: [{ key: 'score', color: COLORS.cyan, name: 'Completeness %' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart3, name: 'Completeness %' }] },
     { title: 'Completeness Trend — 12mo', type: 'line', data: M12.map((m, i) => ({
       month: m, Score: +(90.5 + i * 0.33).toFixed(1),
-    })), lines: [{ key: 'Score', color: COLORS.cyan }] },
+    })), lines: [{ key: 'Score', color: CHART_COLORS.chart3 }] },
   ],
   table: { title: 'Domain Detail', headers: ['Domain', 'Source System', 'Score', 'Critical Fields', 'Null Rate', 'Top Gap', 'Status'], filterableColumns: [0, 1, 6], rows: [
     ['Demographics', 'Epic EHR', '98.4%', '99.2%', '1.6%', 'Email (12% null)', 'passing'],
@@ -898,19 +898,19 @@ const conformance: DashboardData = {
   greeting: 'Conformance',
   subtitle: 'Data format compliance, code set validation, and schema adherence',
   kpis: [
-    { label: 'Conformance Score', value: '93.8', prev: '91.4', icon: Ruler, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Schema Violations', value: '0.4', prev: '0.8', icon: AlertTriangle, trend: 'down', suffix: '%', color: COLORS.amber },
-    { label: 'Code Set Validity', value: '97.2', prev: '95.8', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Format Compliance', value: '98.4', prev: '97.1', icon: FileText, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Conformance Score', value: '93.8', prev: '91.4', icon: Ruler, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Schema Violations', value: '0.4', prev: '0.8', icon: AlertTriangle, trend: 'down', suffix: '%', color: CHART_COLORS.chart4 },
+    { label: 'Code Set Validity', value: '97.2', prev: '95.8', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Format Compliance', value: '98.4', prev: '97.1', icon: FileText, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Conformance by Feed Type', type: 'bar', data: [
       { feed: '837P', score: 96 }, { feed: '837I', score: 94 }, { feed: '834', score: 97 },
       { feed: 'NCPDP', score: 93 }, { feed: 'ADT', score: 90 }, { feed: 'ORU', score: 86 },
-    ], bars: [{ key: 'score', color: COLORS.blue, name: 'Conformance %' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Conformance %' }] },
     { title: 'Violation Rate — 12mo Trend', type: 'line', data: M12.map((m, i) => ({
       month: m, Rate: +(1.2 - i * 0.07).toFixed(2),
-    })), lines: [{ key: 'Rate', color: COLORS.blue }] },
+    })), lines: [{ key: 'Rate', color: CHART_COLORS.chart2 }] },
   ],
   table: { title: 'Top Conformance Issues', headers: ['Issue', 'Source System', 'Feed', 'Occurrence', 'Impact', 'Resolution', 'Status'], filterableColumns: [1, 2, 6], rows: [
     ['Invalid ICD-10 Code', 'Facets', 'Claims 837', '0.3%', 'Medium', 'Code mapping update', 'in-progress'],
@@ -930,20 +930,20 @@ const validity: DashboardData = {
   greeting: 'Data Validity',
   subtitle: 'Logical consistency, cross-field validation, and business rule compliance',
   kpis: [
-    { label: 'Validity Score', value: '91.6', prev: '88.4', icon: ShieldCheck, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Business Rule Pass', value: '96.8', prev: '94.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Cross-Field Errors', value: '0.8', prev: '1.4', icon: AlertTriangle, trend: 'down', suffix: '%', color: COLORS.amber },
-    { label: 'Orphan Records', value: '0.2', prev: '0.5', icon: CircleDot, trend: 'down', suffix: '%', color: COLORS.amber },
+    { label: 'Validity Score', value: '91.6', prev: '88.4', icon: ShieldCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Business Rule Pass', value: '96.8', prev: '94.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Cross-Field Errors', value: '0.8', prev: '1.4', icon: AlertTriangle, trend: 'down', suffix: '%', color: CHART_COLORS.chart4 },
+    { label: 'Orphan Records', value: '0.2', prev: '0.5', icon: CircleDot, trend: 'down', suffix: '%', color: CHART_COLORS.chart4 },
   ],
   charts: [
     { title: 'Validity by Domain', type: 'bar', data: [
       { domain: 'Demographics', score: 97 }, { domain: 'Claims', score: 94 },
       { domain: 'Clinical', score: 91 }, { domain: 'Pharmacy', score: 93 },
       { domain: 'Eligibility', score: 96 }, { domain: 'Provider', score: 84 },
-    ], bars: [{ key: 'score', color: COLORS.emerald, name: 'Validity %' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart1, name: 'Validity %' }] },
     { title: 'Validation Error Trend', type: 'line', data: M12.map((m, i) => ({
       month: m, Errors: +(2.4 - i * 0.14).toFixed(1),
-    })), lines: [{ key: 'Errors', color: COLORS.blue }] },
+    })), lines: [{ key: 'Errors', color: CHART_COLORS.chart2 }] },
   ],
   table: { title: 'Validation Rule Results', headers: ['Rule', 'Source System', 'Domain', 'Pass Rate', 'Failures', 'Severity', 'Status'], filterableColumns: [1, 2, 6], rows: [
     ['DOB > Claim Date', 'Facets', 'Claims', '99.9%', '184', 'Critical', 'passing'],
@@ -963,20 +963,20 @@ const timeliness: DashboardData = {
   greeting: 'Timeliness',
   subtitle: 'Data freshness, processing latency, and SLA performance',
   kpis: [
-    { label: 'Timeliness Score', value: '89.4', prev: '84.2', icon: Timer, trend: 'up', suffix: '%', color: COLORS.cyan },
-    { label: 'Avg Latency', value: '2.4', prev: '3.8', icon: Clock, trend: 'down', suffix: 'h', color: COLORS.cyan },
-    { label: 'SLAs Met', value: '98.2', prev: '94.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Stale Data %', value: '1.8', prev: '4.2', icon: AlertTriangle, trend: 'down', suffix: '%', color: COLORS.amber },
+    { label: 'Timeliness Score', value: '89.4', prev: '84.2', icon: Timer, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+    { label: 'Avg Latency', value: '2.4', prev: '3.8', icon: Clock, trend: 'down', suffix: 'h', color: CHART_COLORS.chart3 },
+    { label: 'SLAs Met', value: '98.2', prev: '94.1', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Stale Data %', value: '1.8', prev: '4.2', icon: AlertTriangle, trend: 'down', suffix: '%', color: CHART_COLORS.chart4 },
   ],
   charts: [
     { title: 'Processing Latency — 12mo', type: 'line', data: M12.map((m, i) => ({
       month: m, Latency: +(3.8 - i * 0.12).toFixed(1), SLA: 4.0,
-    })), lines: [{ key: 'Latency', color: COLORS.amber }, { key: 'SLA', color: COLORS.amber }] },
+    })), lines: [{ key: 'Latency', color: CHART_COLORS.chart4 }, { key: 'SLA', color: CHART_COLORS.chart4 }] },
     { title: 'Latency by Pipeline', type: 'bar', data: [
       { pipeline: 'Claims', hours: 1.2 }, { pipeline: 'Eligibility', hours: 0.8 },
       { pipeline: 'Clinical', hours: 3.4 }, { pipeline: 'Quality', hours: 2.8 },
       { pipeline: 'Risk Score', hours: 4.2 }, { pipeline: 'Analytics', hours: 1.8 },
-    ], bars: [{ key: 'hours', color: COLORS.amber, name: 'Hours' }] },
+    ], bars: [{ key: 'hours', color: CHART_COLORS.chart4, name: 'Hours' }] },
   ],
   table: { title: 'Pipeline Performance', headers: ['Pipeline', 'Source System', 'Avg Latency', 'P95', 'SLA', 'Breaches (30d)', 'Status'], filterableColumns: [0, 1, 6], rows: [
     ['Claims Ingestion', 'Facets', '1.0h', '2.1h', '3h', '0', 'passing'],
@@ -997,10 +997,10 @@ const feedScores: DashboardData = {
   greeting: 'Data Feed Scores',
   subtitle: 'Composite quality scores for all active data feeds',
   kpis: [
-    { label: 'Avg Feed Score', value: '87.6', prev: '83.4', icon: Signal, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Active Feeds', value: '24', prev: '22', icon: Cable, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Feeds Above 90', value: '14', prev: '10', icon: CheckCircle2, trend: 'up', suffix: '/24', color: COLORS.emerald },
-    { label: 'Feeds Below 80', value: '3', prev: '6', icon: AlertTriangle, trend: 'down', suffix: '/24', color: COLORS.amber },
+    { label: 'Avg Feed Score', value: '87.6', prev: '83.4', icon: Signal, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Active Feeds', value: '24', prev: '22', icon: Cable, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Feeds Above 90', value: '14', prev: '10', icon: CheckCircle2, trend: 'up', suffix: '/24', color: CHART_COLORS.chart1 },
+    { label: 'Feeds Below 80', value: '3', prev: '6', icon: AlertTriangle, trend: 'down', suffix: '/24', color: CHART_COLORS.chart4 },
   ],
   charts: [
     { title: 'Feed Score Distribution', type: 'bar', data: [
@@ -1008,10 +1008,10 @@ const feedScores: DashboardData = {
       { feed: 'Eligibility', score: 91 }, { feed: 'Pharmacy', score: 89 },
       { feed: 'Clinical ADT', score: 87 }, { feed: 'Lab ORU', score: 82 },
       { feed: 'Provider Dir', score: 78 },
-    ], bars: [{ key: 'score', color: COLORS.blue, name: 'Score' }] },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Score' }] },
     { title: 'Avg Feed Score — 12mo Trend', type: 'line', data: M12.map((m, i) => ({
       month: m, Score: +(82 + i * 0.5).toFixed(1),
-    })), lines: [{ key: 'Score', color: COLORS.blue }] },
+    })), lines: [{ key: 'Score', color: CHART_COLORS.chart2 }] },
   ],
   table: { title: 'Feed Detail', headers: ['Feed', 'Source System', 'Score', 'Latency', 'Error Rate', 'Volume/Day', 'SLA', 'Status'], filterableColumns: [0, 1, 7], rows: [
     ['Claims 837P', 'Facets', '95', '1.0h', '0.2%', '86K', 'Met', 'passing'],
@@ -1039,20 +1039,20 @@ const sdohCoverage: DashboardData = {
   greeting: 'SDOH Data Coverage',
   subtitle: 'Social determinants screening rates and data capture across domains',
   kpis: [
-    { label: 'Screening Rate', value: '34.2', prev: '22.1', icon: Eye, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Members Screened', value: '124K', prev: '86K', icon: Users, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Z-Code Capture', value: '28.4', prev: '18.2', icon: Clipboard, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Positive Screen Rate', value: '42.1', prev: '38.4', icon: AlertTriangle, trend: 'up', suffix: '%', color: COLORS.amber },
+    { label: 'Screening Rate', value: '34.2', prev: '22.1', icon: Eye, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Members Screened', value: '124K', prev: '86K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Z-Code Capture', value: '28.4', prev: '18.2', icon: Clipboard, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Positive Screen Rate', value: '42.1', prev: '38.4', icon: AlertTriangle, trend: 'up', suffix: '%', color: CHART_COLORS.chart4 },
   ],
   charts: [
     { title: 'Screening Volume — Monthly', type: 'area', data: M12.map((m, i) => ({
       month: m, Screened: 6000 + i * 800, Positive: 2400 + i * 350,
-    })), areas: [{ key: 'Screened', color: COLORS.blue, name: 'Screened' }, { key: 'Positive', color: COLORS.amber, name: 'Positive' }] },
+    })), areas: [{ key: 'Screened', color: CHART_COLORS.chart2, name: 'Screened' }, { key: 'Positive', color: CHART_COLORS.chart4, name: 'Positive' }] },
     { title: 'Coverage by Domain', type: 'bar', data: [
       { domain: 'Food Insecurity', pct: 38 }, { domain: 'Housing', pct: 32 },
       { domain: 'Transportation', pct: 42 }, { domain: 'Financial Strain', pct: 28 },
       { domain: 'Social Isolation', pct: 18 }, { domain: 'Education', pct: 22 },
-    ], bars: [{ key: 'pct', color: COLORS.blue, name: 'Coverage %' }] },
+    ], bars: [{ key: 'pct', color: CHART_COLORS.chart2, name: 'Coverage %' }] },
   ],
   table: { title: 'SDOH Domain Detail', headers: ['Domain', 'Screened', 'Positive', 'Referred', 'Resolved', 'Status'], rows: [
     ['Food Insecurity', '42,000', '8,400 (20%)', '7,200', '4,800 (67%)', 'on-track'],
@@ -1068,19 +1068,19 @@ const hotspots: DashboardData = {
   greeting: 'Hotspot Density',
   subtitle: 'Geographic concentration of SDOH risk factors',
   kpis: [
-    { label: 'Hotspot ZIPs', value: '48', prev: '52', icon: Flame, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Members in Hotspots', value: '142K', prev: '156K', icon: Users, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Avg Risk Score', value: '1.62', prev: '1.58', icon: Target, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'Resource Deployed', value: '82', prev: '64', icon: Building2, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Hotspot ZIPs', value: '48', prev: '52', icon: Flame, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Members in Hotspots', value: '142K', prev: '156K', icon: Users, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Avg Risk Score', value: '1.62', prev: '1.58', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Resource Deployed', value: '82', prev: '64', icon: Building2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Top Hotspot ZIPs — Risk Density', type: 'bar', data: [
       { zip: '30312', density: 4.8 }, { zip: '30314', density: 4.2 }, { zip: '30318', density: 3.9 },
       { zip: '30331', density: 3.6 }, { zip: '30344', density: 3.2 },
-    ], bars: [{ key: 'density', color: COLORS.blue, name: 'Risk Density Score' }] },
+    ], bars: [{ key: 'density', color: CHART_COLORS.chart2, name: 'Risk Density Score' }] },
     { title: 'Hotspot Members — 12mo Trend', type: 'line', data: M12.map((m, i) => ({
       month: m, Members: 156000 - i * 1200,
-    })), lines: [{ key: 'Members', color: COLORS.blue }] },
+    })), lines: [{ key: 'Members', color: CHART_COLORS.chart2 }] },
   ],
   table: { title: 'Hotspot Detail', headers: ['ZIP Code', 'Members', 'Risk Density', 'Top SDOH Factor', 'Resources', 'Status'], rows: [
     ['30312', '8,420', '4.8', 'Food + Housing', '3 CBOs deployed', 'active'],
@@ -1095,19 +1095,19 @@ const riskConcentration: DashboardData = {
   greeting: 'Risk Concentration',
   subtitle: 'Concentration of clinical + social risk factors by geography and cohort',
   kpis: [
-    { label: 'High Concentration', value: '12', prev: '14', icon: Focus, trend: 'down', suffix: ' ZIPs', color: COLORS.rose },
-    { label: 'Dual Risk Members', value: '48.2K', prev: '52.1K', icon: Users, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Avg Combined Score', value: '3.4', prev: '3.2', icon: Target, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'Intervention Coverage', value: '68', prev: '54', icon: Stethoscope, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'High Concentration', value: '12', prev: '14', icon: Focus, trend: 'down', suffix: ' ZIPs', color: CHART_COLORS.chart5 },
+    { label: 'Dual Risk Members', value: '48.2K', prev: '52.1K', icon: Users, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Avg Combined Score', value: '3.4', prev: '3.2', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Intervention Coverage', value: '68', prev: '54', icon: Stethoscope, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Clinical vs Social Risk Quadrant', type: 'bar', data: [
       { quadrant: 'Low Clin + Low Soc', members: 480 }, { quadrant: 'Low Clin + High Soc', members: 124 },
       { quadrant: 'High Clin + Low Soc', members: 98 }, { quadrant: 'High Clin + High Soc', members: 48 },
-    ], bars: [{ key: 'members', color: COLORS.blue, name: 'Members (K)' }] },
+    ], bars: [{ key: 'members', color: CHART_COLORS.chart2, name: 'Members (K)' }] },
     { title: 'Combined Risk Score Trend', type: 'line', data: M12.map((m, i) => ({
       month: m, Score: +(3.6 - i * 0.02).toFixed(2),
-    })), lines: [{ key: 'Score', color: COLORS.blue }] },
+    })), lines: [{ key: 'Score', color: CHART_COLORS.chart2 }] },
   ],
   table: { title: 'High-Concentration Cohorts', headers: ['Cohort', 'Members', 'Clinical Risk', 'Social Risk', 'Combined', 'Status'], rows: [
     ['DM + Food Insecurity', '14,200', '1.42', '2.1', '3.52', 'active'],
@@ -1122,19 +1122,19 @@ const disparity: DashboardData = {
   greeting: 'Disparity Delta',
   subtitle: 'Health equity metrics — outcome disparities by race, ethnicity, geography',
   kpis: [
-    { label: 'Max Disparity Gap', value: '14.2', prev: '16.8', icon: Scale, trend: 'down', suffix: 'pp', color: COLORS.rose },
-    { label: 'Measures with Gap >5pp', value: '8', prev: '11', icon: AlertTriangle, trend: 'down', suffix: '/28', color: COLORS.rose },
-    { label: 'Equity Index', value: '74.2', prev: '70.8', icon: Target, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Targeted Programs', value: '6', prev: '4', icon: Heart, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Max Disparity Gap', value: '14.2', prev: '16.8', icon: Scale, trend: 'down', suffix: 'pp', color: CHART_COLORS.chart5 },
+    { label: 'Measures with Gap >5pp', value: '8', prev: '11', icon: AlertTriangle, trend: 'down', suffix: '/28', color: CHART_COLORS.chart5 },
+    { label: 'Equity Index', value: '74.2', prev: '70.8', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Targeted Programs', value: '6', prev: '4', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'HEDIS Disparity — Key Measures', type: 'bar', data: [
       { measure: 'BCS', gap: 12.4 }, { measure: 'CBP', gap: 14.2 }, { measure: 'CDC', gap: 8.6 },
       { measure: 'MAD', gap: 6.8 }, { measure: 'FUA', gap: 11.4 },
-    ], bars: [{ key: 'gap', color: COLORS.blue, name: 'Max Disparity Gap (pp)' }] },
+    ], bars: [{ key: 'gap', color: CHART_COLORS.chart2, name: 'Max Disparity Gap (pp)' }] },
     { title: 'Equity Index — 12mo Trend', type: 'line', data: M12.map((m, i) => ({
       month: m, Index: +(70 + i * 0.38).toFixed(1),
-    })), lines: [{ key: 'Index', color: COLORS.emerald }] },
+    })), lines: [{ key: 'Index', color: CHART_COLORS.chart1 }] },
   ],
   table: { title: 'Disparity Analysis', headers: ['Measure', 'Highest Group', 'Lowest Group', 'Gap', 'Targeted Program', 'Status'], rows: [
     ['CBP — Blood Pressure', 'Asian (72.1%)', 'Black (57.9%)', '14.2pp', 'Community HTN Program', 'active'],
@@ -1153,20 +1153,20 @@ const dataFeeds: DashboardData = {
   greeting: 'Data Feeds',
   subtitle: 'Feed ingestion monitoring, error tracking, and throughput metrics',
   kpis: [
-    { label: 'Active Feeds', value: '24', prev: '22', icon: Cable, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Daily Volume', value: '4.2M', prev: '3.8M', icon: Database, trend: 'up', suffix: ' rec', color: COLORS.blue },
-    { label: 'Error Rate', value: '0.6', prev: '1.1', icon: AlertTriangle, trend: 'down', suffix: '%', color: COLORS.amber },
-    { label: 'Uptime', value: '99.7', prev: '99.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Active Feeds', value: '24', prev: '22', icon: Cable, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Daily Volume', value: '4.2M', prev: '3.8M', icon: Database, trend: 'up', suffix: ' rec', color: CHART_COLORS.chart2 },
+    { label: 'Error Rate', value: '0.6', prev: '1.1', icon: AlertTriangle, trend: 'down', suffix: '%', color: CHART_COLORS.chart4 },
+    { label: 'Uptime', value: '99.7', prev: '99.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Daily Ingestion Volume (M records)', type: 'area', data: M12.map((m, i) => ({
       month: m, Volume: +(3.6 + i * 0.05 + Math.random() * 0.2).toFixed(1),
-    })), areas: [{ key: 'Volume', color: COLORS.blue, name: 'Volume (M)' }] },
+    })), areas: [{ key: 'Volume', color: CHART_COLORS.chart2, name: 'Volume (M)' }] },
     { title: 'Error Rate by Feed', type: 'bar', data: [
       { feed: '837P', rate: 0.3 }, { feed: '837I', rate: 0.5 }, { feed: '834', rate: 0.4 },
       { feed: 'NCPDP', rate: 0.8 }, { feed: 'ADT', rate: 1.2 }, { feed: 'ORU', rate: 2.1 },
       { feed: 'Provider', rate: 3.4 },
-    ], bars: [{ key: 'rate', color: COLORS.blue, name: 'Error %' }] },
+    ], bars: [{ key: 'rate', color: CHART_COLORS.chart2, name: 'Error %' }] },
   ],
   table: { title: 'Feed Operations', headers: ['Feed', 'Status', 'Last Run', 'Volume', 'Errors', 'Latency', 'Status'], rows: [
     ['Claims 837P (Professional)', 'Running', '12 min ago', '142,000/day', '426 (0.3%)', '1.2h', 'passing'],
@@ -1183,20 +1183,20 @@ const audit: DashboardData = {
   greeting: 'Audit',
   subtitle: 'Data governance audit trail, access logs, and compliance tracking',
   kpis: [
-    { label: 'Audit Events (30d)', value: '2.4M', prev: '2.1M', icon: FileSearch, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Policy Violations', value: '12', prev: '28', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Access Reviews Due', value: '4', prev: '8', icon: Clock, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Compliance Score', value: '96.8', prev: '94.2', icon: ShieldCheck, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'Audit Events (30d)', value: '2.4M', prev: '2.1M', icon: FileSearch, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Policy Violations', value: '12', prev: '28', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Access Reviews Due', value: '4', prev: '8', icon: Clock, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Compliance Score', value: '96.8', prev: '94.2', icon: ShieldCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Audit Events — Monthly', type: 'area', data: M12.map((m, i) => ({
       month: m, Events: 180000 + i * 15000,
-    })), areas: [{ key: 'Events', color: COLORS.blue, name: 'Events' }] },
+    })), areas: [{ key: 'Events', color: CHART_COLORS.chart2, name: 'Events' }] },
     { title: 'Violations by Category', type: 'bar', data: [
       { cat: 'Unauthorized Access', count: 3 }, { cat: 'Data Export', count: 2 },
       { cat: 'PHI Exposure', count: 1 }, { cat: 'Policy Override', count: 4 },
       { cat: 'Retention Violation', count: 2 },
-    ], bars: [{ key: 'count', color: COLORS.blue, name: 'Count' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Count' }] },
   ],
   table: { title: 'Recent Audit Findings', headers: ['Finding', 'Severity', 'Date', 'Owner', 'Remediation', 'Status'], rows: [
     ['Excessive data export — analyst', 'Medium', 'Jan 28', 'IT Security', 'Access revoked', 'resolved'],
@@ -1215,10 +1215,10 @@ const aiInsights: DashboardData = {
   greeting: 'CareIntelligence AI Foundry',
   subtitle: 'Platform infrastructure AI, Semantic OS, serving endpoints, prediction pipelines, RAG agents, drift monitoring, and governance',
   kpis: [
-    { label: 'Total AI Models', value: '50', prev: '33', icon: Cpu, trend: 'up', suffix: '', color: COLORS.violet },
-    { label: 'Predictions/Day', value: '2.4M', prev: '1.8M', icon: Zap, trend: 'up', suffix: '', color: COLORS.violet },
-    { label: 'Avg Accuracy', value: '95.8', prev: '94.7', icon: Target, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Platform Uptime', value: '99.97', prev: '99.91', icon: Shield, trend: 'up', suffix: '%', color: COLORS.blue },
+    { label: 'Total AI Models', value: '50', prev: '33', icon: Cpu, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Predictions/Day', value: '2.4M', prev: '1.8M', icon: Zap, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Avg Accuracy', value: '95.8', prev: '94.7', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Platform Uptime', value: '99.97', prev: '99.91', icon: Shield, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Endpoint Accuracy — Weekly Trend', type: 'line', data: Array.from({ length: 12 }, (_, i) => ({
@@ -1226,12 +1226,12 @@ const aiInsights: DashboardData = {
       'Claims Risk': +(93.8 + i * 0.08).toFixed(1),
       'Care Gap': +(95.2 + i * 0.06).toFixed(1),
       'RAG Agent': +(91.4 + i * 0.12).toFixed(1),
-    })), lines: [{ key: 'Claims Risk', color: COLORS.emerald }, { key: 'Care Gap', color: COLORS.blue }, { key: 'RAG Agent', color: COLORS.violet }] },
+    })), lines: [{ key: 'Claims Risk', color: CHART_COLORS.chart1 }, { key: 'Care Gap', color: CHART_COLORS.chart2 }, { key: 'RAG Agent', color: CHART_COLORS.chart6 }] },
     { title: 'AI Model Inventory by Tier', type: 'bar', data: [
       { tier: 'Core', Platform: 9, UseCase: 0 }, { tier: 'Ingestion', Platform: 2, UseCase: 0 },
       { tier: 'Quality', Platform: 4, UseCase: 0 }, { tier: 'Semantic OS', Platform: 20, UseCase: 0 },
       { tier: 'Activation', Platform: 5, UseCase: 0 }, { tier: 'Endpoints', Platform: 0, UseCase: 10 },
-    ], bars: [{ key: 'Platform', color: '#6366f1', name: 'Platform AI' }, { key: 'UseCase', color: COLORS.emerald, name: 'Use Case AI' }] },
+    ], bars: [{ key: 'Platform', color: CHART_COLORS.chart6, name: 'Platform AI' }, { key: 'UseCase', color: CHART_COLORS.chart1, name: 'Use Case AI' }] },
   ],
   table: {
     title: 'AI Model Inventory — All Components',
@@ -1302,10 +1302,10 @@ const aiCore: DashboardData = {
   greeting: 'Core Infrastructure',
   subtitle: 'Foundational AI platform components — audit tables, LLM judges, guardrails, vector stores, and toolkit',
   kpis: [
-    { label: 'Core Components', value: '9', prev: '7', icon: Cpu, trend: 'up', suffix: '', color: COLORS.violet },
-    { label: 'Avg Uptime', value: '99.8', prev: '99.5', icon: Shield, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'LLM Judge Accuracy', value: '97.2', prev: '95.8', icon: Target, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Guardrail Block Rate', value: '99.8', prev: '99.4', icon: ShieldAlert, trend: 'up', suffix: '%', color: COLORS.amber },
+    { label: 'Core Components', value: '9', prev: '7', icon: Cpu, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Avg Uptime', value: '99.8', prev: '99.5', icon: Shield, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'LLM Judge Accuracy', value: '97.2', prev: '95.8', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Guardrail Block Rate', value: '99.8', prev: '99.4', icon: ShieldAlert, trend: 'up', suffix: '%', color: CHART_COLORS.chart4 },
   ],
   charts: [
     { title: 'Core Component Uptime — Weekly Trend', type: 'line', data: Array.from({ length: 12 }, (_, i) => ({
@@ -1313,11 +1313,11 @@ const aiCore: DashboardData = {
       'MCP Server': +(99.90 + i * 0.006).toFixed(2),
       'Guard Rails': +(99.70 + i * 0.008).toFixed(2),
       'Vector Stores': +(99.50 + i * 0.01).toFixed(2),
-    })), lines: [{ key: 'MCP Server', color: '#6366f1' }, { key: 'Guard Rails', color: COLORS.emerald }, { key: 'Vector Stores', color: COLORS.amber }] },
+    })), lines: [{ key: 'MCP Server', color: CHART_COLORS.chart6 }, { key: 'Guard Rails', color: CHART_COLORS.chart1 }, { key: 'Vector Stores', color: CHART_COLORS.chart4 }] },
     { title: 'Core Components by Type', type: 'bar', data: [
       { type: 'Tables', count: 2 }, { type: 'LLM', count: 2 }, { type: 'Protocol', count: 1 },
       { type: 'Functions', count: 1 }, { type: 'Code Repo', count: 1 }, { type: 'Interpreter', count: 1 }, { type: 'Vector', count: 1 },
-    ], bars: [{ key: 'count', color: '#6366f1', name: 'Components' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart6, name: 'Components' }] },
   ],
   table: {
     title: 'Core Infrastructure Components',
@@ -1342,21 +1342,21 @@ const aiIngestion: DashboardData = {
   greeting: 'Ingestion & Ingress',
   subtitle: 'AI-powered anomaly detection and semantic validation at the data ingestion layer',
   kpis: [
-    { label: 'Ingestion Models', value: '2', prev: '1', icon: Cpu, trend: 'up', suffix: '', color: COLORS.violet },
-    { label: 'Anomalies Caught/Day', value: '1,847', prev: '1,204', icon: Zap, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'Anomaly Accuracy', value: '93.4', prev: '90.1', icon: Target, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Semantic Check Pass', value: '96.1', prev: '93.8', icon: ShieldAlert, trend: 'up', suffix: '%', color: COLORS.blue },
+    { label: 'Ingestion Models', value: '2', prev: '1', icon: Cpu, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Anomalies Caught/Day', value: '1,847', prev: '1,204', icon: Zap, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Anomaly Accuracy', value: '93.4', prev: '90.1', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Semantic Check Pass', value: '96.1', prev: '93.8', icon: ShieldAlert, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Anomalies Detected — Weekly Trend', type: 'line', data: Array.from({ length: 12 }, (_, i) => ({
       week: `W${i + 1}`,
       'Anomaly Detection': +(1200 + i * 55).toFixed(0),
       'Semantic Checks': +(340 + i * 18).toFixed(0),
-    })), lines: [{ key: 'Anomaly Detection', color: COLORS.amber }, { key: 'Semantic Checks', color: COLORS.blue }] },
+    })), lines: [{ key: 'Anomaly Detection', color: CHART_COLORS.chart4 }, { key: 'Semantic Checks', color: CHART_COLORS.chart2 }] },
     { title: 'Ingestion Volume by Feed', type: 'bar', data: [
       { feed: 'Claims', records: 2400000 }, { feed: 'Clinical', records: 980000 },
       { feed: 'Eligibility', records: 1500000 }, { feed: 'Pharmacy', records: 870000 },
-    ], bars: [{ key: 'records', color: '#6366f1', name: 'Records/Day' }] },
+    ], bars: [{ key: 'records', color: CHART_COLORS.chart6, name: 'Records/Day' }] },
   ],
   table: {
     title: 'Ingestion Layer Models',
@@ -1374,10 +1374,10 @@ const aiQuality: DashboardData = {
   greeting: 'Quality & Transformation',
   subtitle: 'CareIntelligence data quality and Semantic OS — 24 AI models and agents spanning data quality, semantic mapping, schema discovery, normalization, enrichment, measures, and governance',
   kpis: [
-    { label: 'Total Models', value: '24', prev: '7', icon: Cpu, trend: 'up', suffix: '', color: COLORS.violet },
-    { label: 'Records Processed/Day', value: '18.6M', prev: '4.2M', icon: Zap, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Avg Accuracy', value: '96.1', prev: '93.2', icon: Target, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'In Development', value: '2', prev: '3', icon: Clock, trend: 'down', suffix: '', color: COLORS.amber },
+    { label: 'Total Models', value: '24', prev: '7', icon: Cpu, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Records Processed/Day', value: '18.6M', prev: '4.2M', icon: Zap, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Avg Accuracy', value: '96.1', prev: '93.2', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'In Development', value: '2', prev: '3', icon: Clock, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
   ],
   charts: [
     { title: 'Semantic OS Agent Accuracy — Weekly Trend', type: 'line', data: Array.from({ length: 12 }, (_, i) => ({
@@ -1386,13 +1386,13 @@ const aiQuality: DashboardData = {
       'Terminology Norm.': +(94.6 + i * 0.04).toFixed(1),
       'FHIR Standardizer': +(96.2 + i * 0.05).toFixed(1),
       'Measure Engine': +(96.8 + i * 0.05).toFixed(1),
-    })), lines: [{ key: 'DQ Monitor', color: '#6366f1' }, { key: 'Terminology Norm.', color: COLORS.emerald }, { key: 'FHIR Standardizer', color: COLORS.amber }, { key: 'Measure Engine', color: COLORS.blue }] },
+    })), lines: [{ key: 'DQ Monitor', color: CHART_COLORS.chart6 }, { key: 'Terminology Norm.', color: CHART_COLORS.chart1 }, { key: 'FHIR Standardizer', color: CHART_COLORS.chart4 }, { key: 'Measure Engine', color: CHART_COLORS.chart2 }] },
     { title: 'Models by Category', type: 'bar', data: [
       { category: 'Data Quality', count: 4 }, { category: 'Semantic Mapping', count: 3 },
       { category: 'Schema & Discovery', count: 3 }, { category: 'Validation', count: 2 },
       { category: 'Normalization', count: 4 }, { category: 'Enrichment', count: 3 },
       { category: 'Measure & Std', count: 2 }, { category: 'Governance', count: 3 },
-    ], bars: [{ key: 'count', color: '#6366f1', name: 'Models' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart6, name: 'Models' }] },
   ],
   table: {
     title: 'Semantic OS — All Models & Agents',
@@ -1439,20 +1439,20 @@ const aiActivation: DashboardData = {
   greeting: 'Activation',
   subtitle: 'AI-driven quality measure readiness, PII/PHI governance, evidence generation, and gap closure',
   kpis: [
-    { label: 'Activation Models', value: '5', prev: '2', icon: Cpu, trend: 'up', suffix: '', color: COLORS.violet },
-    { label: 'Active / MVP', value: '2', prev: '1', icon: Zap, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'In Development', value: '2', prev: '1', icon: Clock, trend: 'up', suffix: '', color: COLORS.amber },
-    { label: 'Planned', value: '1', prev: '2', icon: Calendar, trend: 'down', suffix: '', color: COLORS.blue },
+    { label: 'Activation Models', value: '5', prev: '2', icon: Cpu, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Active / MVP', value: '2', prev: '1', icon: Zap, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'In Development', value: '2', prev: '1', icon: Clock, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Planned', value: '1', prev: '2', icon: Calendar, trend: 'down', suffix: '', color: CHART_COLORS.chart2 },
   ],
   charts: [
     { title: 'Activation Model Maturity', type: 'bar', data: [
       { status: 'MVP', count: 2 }, { status: 'Development', count: 2 }, { status: 'Planned', count: 1 },
-    ], bars: [{ key: 'count', color: '#6366f1', name: 'Models' }] },
+    ], bars: [{ key: 'count', color: CHART_COLORS.chart6, name: 'Models' }] },
     { title: 'PII/PHI Governance — Detection Rate', type: 'line', data: Array.from({ length: 12 }, (_, i) => ({
       week: `W${i + 1}`,
       'Safety Score': +(98.4 + i * 0.07).toFixed(1),
       'Leakage Prevention': +(94.0 + i * 0.15).toFixed(1),
-    })), lines: [{ key: 'Safety Score', color: COLORS.emerald }, { key: 'Leakage Prevention', color: COLORS.amber }] },
+    })), lines: [{ key: 'Safety Score', color: CHART_COLORS.chart1 }, { key: 'Leakage Prevention', color: CHART_COLORS.chart4 }] },
   ],
   table: {
     title: 'Activation Layer Models',
@@ -1473,10 +1473,10 @@ const aiEndpoints: DashboardData = {
   greeting: 'Serving Endpoints',
   subtitle: 'Production ML and RAG endpoints — claims risk, care gaps, fraud detection, clinical NLP, and member-facing agents',
   kpis: [
-    { label: 'Active Endpoints', value: '10', prev: '7', icon: Network, trend: 'up', suffix: '', color: COLORS.violet },
-    { label: 'Predictions/Day', value: '2.4M', prev: '1.8M', icon: Zap, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Avg Accuracy', value: '94.0', prev: '92.4', icon: Target, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Monthly Cost', value: '$163K', prev: '$198K', icon: DollarSign, trend: 'down', suffix: '', color: COLORS.amber },
+    { label: 'Active Endpoints', value: '10', prev: '7', icon: Network, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Predictions/Day', value: '2.4M', prev: '1.8M', icon: Zap, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Avg Accuracy', value: '94.0', prev: '92.4', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Monthly Cost', value: '$163K', prev: '$198K', icon: DollarSign, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
   ],
   charts: [
     { title: 'Endpoint Accuracy — Weekly Trend', type: 'line', data: Array.from({ length: 12 }, (_, i) => ({
@@ -1484,12 +1484,12 @@ const aiEndpoints: DashboardData = {
       'Claims Risk': +(93.8 + i * 0.08).toFixed(1),
       'Care Gap': +(95.2 + i * 0.06).toFixed(1),
       'Fraud Detection': +(92.4 + i * 0.10).toFixed(1),
-    })), lines: [{ key: 'Claims Risk', color: COLORS.emerald }, { key: 'Care Gap', color: COLORS.blue }, { key: 'Fraud Detection', color: COLORS.amber }] },
+    })), lines: [{ key: 'Claims Risk', color: CHART_COLORS.chart1 }, { key: 'Care Gap', color: CHART_COLORS.chart2 }, { key: 'Fraud Detection', color: CHART_COLORS.chart4 }] },
     { title: 'Daily Prediction Volume by Endpoint', type: 'bar', data: [
       { endpoint: 'Claims Risk', volume: 520000 }, { endpoint: 'Care Gap', volume: 480000 },
       { endpoint: 'Fraud', volume: 380000 }, { endpoint: 'Prior Auth', volume: 310000 },
       { endpoint: 'HCC Risk', volume: 280000 }, { endpoint: 'Churn', volume: 210000 },
-    ], bars: [{ key: 'volume', color: '#6366f1', name: 'Predictions/Day' }] },
+    ], bars: [{ key: 'volume', color: CHART_COLORS.chart6, name: 'Predictions/Day' }] },
   ],
   table: {
     title: 'Serving Endpoints — All Use Case AI',

@@ -1,5 +1,6 @@
 import { ALL_CM_DATA, FULL_WORK_QUEUE, TEAM_WORKLOADS } from '@/config/careManagementData';
 import type { ChartConfig } from '@/types';
+import { CHART_COLORS } from './tokens';
 
 /* ═══════════════════════════════════════════════════════════════
    CHART DATA FOR ALL 8 CM SUBPAGES
@@ -11,8 +12,8 @@ export function getWorkQueueCharts(): { chart1: ChartConfig; chart2: ChartConfig
   // Chart 1: Items by Source
   const sourceCounts: Record<string, number> = {};
   const sourceColors: Record<string, string> = {
-    assessment: '#6C2BD9', outreach: '#1e40af', 'care-plan': '#046C4E',
-    referral: '#9B6F12', transition: '#C81E1E',
+    assessment: CHART_COLORS.chart6, outreach: CHART_COLORS.chart2, 'care-plan': CHART_COLORS.chart1,
+    referral: CHART_COLORS.chart4, transition: CHART_COLORS.chart5,
   };
   const sourceLabels: Record<string, string> = {
     assessment: 'Assessment', outreach: 'Outreach', 'care-plan': 'Care Plan',
@@ -25,15 +26,15 @@ export function getWorkQueueCharts(): { chart1: ChartConfig; chart2: ChartConfig
     title: 'Items by Source',
     type: 'bar',
     data: Object.entries(sourceCounts).map(([src, count]) => ({
-      name: sourceLabels[src] || src, count, color: sourceColors[src] || '#2563eb',
+      name: sourceLabels[src] || src, count, color: sourceColors[src] || CHART_COLORS.chart2,
     })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Items' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Items' }],
   };
 
   // Chart 2: Items by Priority
   const prioCounts: Record<string, number> = {};
   const prioColors: Record<string, string> = {
-    Critical: '#991b1b', High: '#e11d48', Medium: '#d97706', Low: '#2563eb',
+    Critical: CHART_COLORS.chart6, High: CHART_COLORS.chart5, Medium: CHART_COLORS.chart4, Low: CHART_COLORS.chart2,
   };
   for (const item of FULL_WORK_QUEUE) {
     prioCounts[item.priority] = (prioCounts[item.priority] || 0) + 1;
@@ -44,7 +45,7 @@ export function getWorkQueueCharts(): { chart1: ChartConfig; chart2: ChartConfig
     data: ['Critical', 'High', 'Medium', 'Low'].map(p => ({
       name: p, count: prioCounts[p] || 0, color: prioColors[p],
     })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Items' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Items' }],
   };
 
   return { chart1, chart2 };
@@ -62,8 +63,8 @@ export function getTeamQueueCharts(): { chart1: ChartConfig; chart2: ChartConfig
       name: shortName(m.name), Open: m.openItems, Overdue: m.overdueItems,
     })),
     bars: [
-      { key: 'Open', color: '#2563eb', name: 'Open' },
-      { key: 'Overdue', color: '#e11d48', name: 'Overdue' },
+      { key: 'Open', color: CHART_COLORS.chart2, name: 'Open' },
+      { key: 'Overdue', color: CHART_COLORS.chart5, name: 'Overdue' },
     ],
   };
 
@@ -72,9 +73,9 @@ export function getTeamQueueCharts(): { chart1: ChartConfig; chart2: ChartConfig
     type: 'bar',
     data: TEAM_WORKLOADS.map(m => ({
       name: shortName(m.name), compliance: m.slaCompliance,
-      color: m.slaCompliance >= 90 ? '#059669' : m.slaCompliance >= 75 ? '#d97706' : '#e11d48',
+      color: m.slaCompliance >= 90 ? CHART_COLORS.chart1 : m.slaCompliance >= 75 ? CHART_COLORS.chart4 : CHART_COLORS.chart5,
     })),
-    bars: [{ key: 'compliance', color: '#059669', name: 'SLA %' }],
+    bars: [{ key: 'compliance', color: CHART_COLORS.chart1, name: 'SLA %' }],
   };
 
   return { chart1, chart2 };
@@ -100,16 +101,16 @@ export function getCarePlansCharts(): { chart1: ChartConfig; chart2: ChartConfig
       Active: counts.Active || 0, Draft: counts.Draft || 0, Completed: counts.Completed || 0,
     })),
     bars: [
-      { key: 'Active', color: '#2563eb', name: 'Active' },
-      { key: 'Draft', color: '#64748b', name: 'Draft' },
-      { key: 'Completed', color: '#059669', name: 'Completed' },
+      { key: 'Active', color: CHART_COLORS.chart2, name: 'Active' },
+      { key: 'Draft', color: CHART_COLORS.muted, name: 'Draft' },
+      { key: 'Completed', color: CHART_COLORS.chart1, name: 'Completed' },
     ],
   };
 
   // Chart 2: Goal Status Distribution
   const goalCounts: Record<string, number> = { Met: 0, 'In Progress': 0, 'At Risk': 0, 'Not Started': 0 };
   const goalColors: Record<string, string> = {
-    Met: '#059669', 'In Progress': '#2563eb', 'At Risk': '#e11d48', 'Not Started': '#94a3b8',
+    Met: CHART_COLORS.chart1, 'In Progress': CHART_COLORS.chart2, 'At Risk': CHART_COLORS.chart5, 'Not Started': CHART_COLORS.muted,
   };
   for (const d of ALL_CM_DATA) {
     for (const cp of d.carePlans) {
@@ -124,7 +125,7 @@ export function getCarePlansCharts(): { chart1: ChartConfig; chart2: ChartConfig
     data: Object.entries(goalCounts).map(([status, count]) => ({
       name: status, count, color: goalColors[status],
     })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Goals' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Goals' }],
   };
 
   return { chart1, chart2 };
@@ -149,10 +150,10 @@ export function getAssessmentsCharts(): { chart1: ChartConfig; chart2: ChartConf
       Overdue: counts.Overdue || 0, 'In Progress': counts['In Progress'] || 0,
     })),
     bars: [
-      { key: 'Completed', color: '#059669', name: 'Completed' },
-      { key: 'Due', color: '#d97706', name: 'Due' },
-      { key: 'Overdue', color: '#e11d48', name: 'Overdue' },
-      { key: 'In Progress', color: '#2563eb', name: 'In Progress' },
+      { key: 'Completed', color: CHART_COLORS.chart1, name: 'Completed' },
+      { key: 'Due', color: CHART_COLORS.chart4, name: 'Due' },
+      { key: 'Overdue', color: CHART_COLORS.chart5, name: 'Overdue' },
+      { key: 'In Progress', color: CHART_COLORS.chart2, name: 'In Progress' },
     ],
   };
 
@@ -160,7 +161,7 @@ export function getAssessmentsCharts(): { chart1: ChartConfig; chart2: ChartConf
   const riskData: Record<string, { total: number; completed: number }> = {
     HIGH: { total: 0, completed: 0 }, MEDIUM: { total: 0, completed: 0 }, LOW: { total: 0, completed: 0 },
   };
-  const riskColors: Record<string, string> = { HIGH: '#e11d48', MEDIUM: '#d97706', LOW: '#059669' };
+  const riskColors: Record<string, string> = { HIGH: CHART_COLORS.chart5, MEDIUM: CHART_COLORS.chart4, LOW: CHART_COLORS.chart1 };
   for (const d of ALL_CM_DATA) {
     for (const a of d.assessments) {
       riskData[d.patient.riskLevel].total++;
@@ -174,7 +175,7 @@ export function getAssessmentsCharts(): { chart1: ChartConfig; chart2: ChartConf
       name: r, rate: riskData[r].total > 0 ? Math.round((riskData[r].completed / riskData[r].total) * 100) : 0,
       color: riskColors[r],
     })),
-    bars: [{ key: 'rate', color: '#2563eb', name: 'Completion %' }],
+    bars: [{ key: 'rate', color: CHART_COLORS.chart2, name: 'Completion %' }],
   };
 
   return { chart1, chart2 };
@@ -202,10 +203,10 @@ export function getOutreachCharts(): { chart1: ChartConfig; chart2: ChartConfig 
       'No Answer': channelMap[c]?.['No Answer'] || 0, Other: channelMap[c]?.Other || 0,
     })),
     bars: [
-      { key: 'Reached', color: '#059669', name: 'Reached' },
-      { key: 'Voicemail', color: '#d97706', name: 'Voicemail' },
-      { key: 'No Answer', color: '#e11d48', name: 'No Answer' },
-      { key: 'Other', color: '#64748b', name: 'Other' },
+      { key: 'Reached', color: CHART_COLORS.chart1, name: 'Reached' },
+      { key: 'Voicemail', color: CHART_COLORS.chart4, name: 'Voicemail' },
+      { key: 'No Answer', color: CHART_COLORS.chart5, name: 'No Answer' },
+      { key: 'Other', color: CHART_COLORS.muted, name: 'Other' },
     ],
   };
 
@@ -222,7 +223,7 @@ export function getOutreachCharts(): { chart1: ChartConfig; chart2: ChartConfig 
     data: ['0–20', '21–40', '41–60', '61–80', '81–100'].map((label, i) => ({
       name: label, patients: bins[i],
     })),
-    bars: [{ key: 'patients', color: '#2563eb', name: 'Patients' }],
+    bars: [{ key: 'patients', color: CHART_COLORS.chart2, name: 'Patients' }],
   };
 
   return { chart1, chart2 };
@@ -247,16 +248,16 @@ export function getReferralsCharts(): { chart1: ChartConfig; chart2: ChartConfig
       Accepted: (counts.Accepted || 0) + (counts.Completed || 0), Rejected: counts.Rejected || 0,
     })),
     bars: [
-      { key: 'Pending', color: '#d97706', name: 'Pending' },
-      { key: 'Sent', color: '#2563eb', name: 'Sent' },
-      { key: 'Accepted', color: '#059669', name: 'Accepted' },
-      { key: 'Rejected', color: '#e11d48', name: 'Rejected' },
+      { key: 'Pending', color: CHART_COLORS.chart4, name: 'Pending' },
+      { key: 'Sent', color: CHART_COLORS.chart2, name: 'Sent' },
+      { key: 'Accepted', color: CHART_COLORS.chart1, name: 'Accepted' },
+      { key: 'Rejected', color: CHART_COLORS.chart5, name: 'Rejected' },
     ],
   };
 
   // Chart 2: Referral Urgency Distribution
   const urgCounts: Record<string, number> = {};
-  const urgColors: Record<string, string> = { Critical: '#991b1b', High: '#e11d48', Medium: '#d97706', Low: '#2563eb' };
+  const urgColors: Record<string, string> = { Critical: CHART_COLORS.chart6, High: CHART_COLORS.chart5, Medium: CHART_COLORS.chart4, Low: CHART_COLORS.chart2 };
   for (const d of ALL_CM_DATA) {
     for (const r of d.referrals) {
       urgCounts[r.urgency] = (urgCounts[r.urgency] || 0) + 1;
@@ -268,7 +269,7 @@ export function getReferralsCharts(): { chart1: ChartConfig; chart2: ChartConfig
     data: ['Critical', 'High', 'Medium', 'Low'].map(u => ({
       name: u, count: urgCounts[u] || 0, color: urgColors[u],
     })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Referrals' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Referrals' }],
   };
 
   return { chart1, chart2 };
@@ -284,19 +285,19 @@ export function getTransitionsCharts(): { chart1: ChartConfig; chart2: ChartConf
     const short = t.transitionType.replace(' → ', '→').replace('Inpatient', 'IP').replace('Outpatient', 'OP');
     typeCounts[short] = (typeCounts[short] || 0) + 1;
   }
-  const typeColors = ['#2563eb', '#0891b2', '#7c3aed', '#059669', '#d97706'];
+  const typeColors = [CHART_COLORS.chart2, CHART_COLORS.chart3, CHART_COLORS.chart6, CHART_COLORS.chart1, CHART_COLORS.chart4];
   const chart1: ChartConfig = {
     title: 'Transitions by Type',
     type: 'bar',
     data: Object.entries(typeCounts).map(([type, count], i) => ({
       name: type, count, color: typeColors[i % typeColors.length],
     })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Transitions' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Transitions' }],
   };
 
   // Chart 2: Readmission Risk Distribution
   const riskCounts: Record<string, number> = { High: 0, Medium: 0, Low: 0 };
-  const riskColors: Record<string, string> = { High: '#e11d48', Medium: '#d97706', Low: '#059669' };
+  const riskColors: Record<string, string> = { High: CHART_COLORS.chart5, Medium: CHART_COLORS.chart4, Low: CHART_COLORS.chart1 };
   for (const t of allTrans) {
     riskCounts[t.readmissionRisk] = (riskCounts[t.readmissionRisk] || 0) + 1;
   }
@@ -306,7 +307,7 @@ export function getTransitionsCharts(): { chart1: ChartConfig; chart2: ChartConf
     data: ['High', 'Medium', 'Low'].map(r => ({
       name: r, count: riskCounts[r], color: riskColors[r],
     })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Transitions' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Transitions' }],
   };
 
   return { chart1, chart2 };
@@ -318,8 +319,8 @@ export function getDocumentationCharts(): { chart1: ChartConfig; chart2: ChartCo
 
   // Chart 1: Notes by Type
   const typeColors: Record<string, string> = {
-    'Progress Note': '#1e40af', 'Phone Note': '#046C4E',
-    'Care Coordination Note': '#6C2BD9', 'Assessment Summary': '#9B6F12',
+    'Progress Note': CHART_COLORS.chart2, 'Phone Note': CHART_COLORS.chart1,
+    'Care Coordination Note': CHART_COLORS.chart6, 'Assessment Summary': CHART_COLORS.chart4,
   };
   const typeCounts: Record<string, number> = {};
   for (const n of allNotes) {
@@ -329,9 +330,9 @@ export function getDocumentationCharts(): { chart1: ChartConfig; chart2: ChartCo
     title: 'Notes by Type',
     type: 'bar',
     data: Object.entries(typeCounts).map(([type, count]) => ({
-      name: type.replace(' Note', '').replace(' Summary', ''), count, color: typeColors[type] || '#2563eb',
+      name: type.replace(' Note', '').replace(' Summary', ''), count, color: typeColors[type] || CHART_COLORS.chart2,
     })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Notes' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Notes' }],
   };
 
   // Chart 2: Notes by Author (top 8)
@@ -344,7 +345,7 @@ export function getDocumentationCharts(): { chart1: ChartConfig; chart2: ChartCo
     title: 'Notes by Author',
     type: 'bar',
     data: topAuthors.map(([author, count]) => ({ name: author, count })),
-    bars: [{ key: 'count', color: '#2563eb', name: 'Notes' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Notes' }],
   };
 
   return { chart1, chart2 };
@@ -365,8 +366,8 @@ export function getBillingCharts(): { chart1: ChartConfig; chart2: ChartConfig }
       { name: 'Feb', Projected: 5800, Actual: 0 },
     ],
     bars: [
-      { key: 'Projected', color: '#94a3b8', name: 'Projected' },
-      { key: 'Actual', color: '#2563eb', name: 'Actual' },
+      { key: 'Projected', color: CHART_COLORS.muted, name: 'Projected' },
+      { key: 'Actual', color: CHART_COLORS.chart2, name: 'Actual' },
     ],
   };
 
@@ -382,7 +383,7 @@ export function getBillingCharts(): { chart1: ChartConfig; chart2: ChartConfig }
       { name: '40-59 min', count: 10 },
       { name: '60+ min', count: 6 },
     ],
-    bars: [{ key: 'count', color: '#2563eb', name: 'Members' }],
+    bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Members' }],
   };
 
   return { chart1, chart2 };

@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import type { ChronicDiseaseProgram, ChronicDiseaseAlert, DiseaseCategory } from '@/types';
-import { COLORS } from '@/config/tokens';
+import { COLORS, CHART_COLORS } from '@/config/tokens';
 
 /* ─── Seeded random (same pattern as patientData.ts) ─── */
 function sr(seed: number) {
@@ -27,11 +27,11 @@ function generateControlTrend(base: number, r: () => number): { month: string; r
    ═══════════════════════════════════════════════════════════════ */
 
 export const CATEGORY_COLORS: Record<DiseaseCategory, string> = {
-  Cardiovascular: '#e11d48',
-  Respiratory: '#06b6d4',
-  Renal: '#2563eb',
-  Metabolic: '#f59e0b',
-  Behavioral: '#10b981',
+  Cardiovascular: CHART_COLORS.chart5,
+  Respiratory: CHART_COLORS.chart3,
+  Renal: CHART_COLORS.chart2,
+  Metabolic: CHART_COLORS.chart4,
+  Behavioral: CHART_COLORS.chart1,
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -46,7 +46,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Diabetes Type 2',
     description: 'A1c monitoring, medication adherence, retinal screening, and kidney function tracking',
     category: 'Metabolic',
-    color: '#f59e0b',
+    color: CHART_COLORS.chart4,
     memberCount: 118200,
     controlRate: 72.8,
     controlTarget: 80.0,
@@ -55,9 +55,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 75.6,
     trendData: generateControlTrend(70, r1),
     severityDistribution: [
-      { level: 'Severe', count: 17730, color: COLORS.rose },
-      { level: 'Moderate', count: 47280, color: COLORS.amber },
-      { level: 'Mild', count: 53190, color: COLORS.emerald },
+      { level: 'Severe', count: 17730, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 47280, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 53190, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'A1c Testing', enrolled: 89400, adherenceRate: 82.1 },
@@ -72,7 +72,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Hypertension',
     description: 'Blood pressure management with medication adherence, lifestyle coaching, and CVD risk reduction',
     category: 'Cardiovascular',
-    color: '#e11d48',
+    color: CHART_COLORS.chart5,
     memberCount: 160400,
     controlRate: 61.4,
     controlTarget: 72.0,
@@ -81,9 +81,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 70.3,
     trendData: generateControlTrend(58, r1),
     severityDistribution: [
-      { level: 'Severe', count: 19248, color: COLORS.rose },
-      { level: 'Moderate', count: 64160, color: COLORS.amber },
-      { level: 'Mild', count: 76992, color: COLORS.emerald },
+      { level: 'Severe', count: 19248, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 64160, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 76992, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'BP Monitoring', enrolled: 112800, adherenceRate: 78.4 },
@@ -98,7 +98,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Heart Failure',
     description: 'CHF management with readmission prevention, daily weight monitoring, and fluid management',
     category: 'Cardiovascular',
-    color: '#8b5cf6',
+    color: CHART_COLORS.chart6,
     memberCount: 59100,
     controlRate: 64.2,
     controlTarget: 75.0,
@@ -107,9 +107,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 81.6,
     trendData: generateControlTrend(62, r1),
     severityDistribution: [
-      { level: 'Severe', count: 14775, color: COLORS.rose },
-      { level: 'Moderate', count: 23640, color: COLORS.amber },
-      { level: 'Mild', count: 20685, color: COLORS.emerald },
+      { level: 'Severe', count: 14775, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 23640, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 20685, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'Daily Weight Monitor', enrolled: 48200, adherenceRate: 74.2 },
@@ -124,7 +124,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'COPD',
     description: 'Exacerbation tracking, inhaler technique coaching, pulmonary rehab, and smoking cessation',
     category: 'Respiratory',
-    color: '#06b6d4',
+    color: CHART_COLORS.chart3,
     memberCount: 50600,
     controlRate: 58.4,
     controlTarget: 70.0,
@@ -133,9 +133,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 75.9,
     trendData: generateControlTrend(55, r1),
     severityDistribution: [
-      { level: 'Severe', count: 12650, color: COLORS.rose },
-      { level: 'Moderate', count: 22770, color: COLORS.amber },
-      { level: 'Mild', count: 15180, color: COLORS.emerald },
+      { level: 'Severe', count: 12650, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 22770, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 15180, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'Spirometry Testing', enrolled: 38400, adherenceRate: 72.4 },
@@ -150,7 +150,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'CKD (Stage 3+)',
     description: 'Chronic kidney disease progression monitoring with nephrology coordination and dialysis prep',
     category: 'Renal',
-    color: '#2563eb',
+    color: CHART_COLORS.chart2,
     memberCount: 46400,
     controlRate: 66.1,
     controlTarget: 78.0,
@@ -159,9 +159,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 75.0,
     trendData: generateControlTrend(64, r1),
     severityDistribution: [
-      { level: 'Severe', count: 9280, color: COLORS.rose },
-      { level: 'Moderate', count: 20880, color: COLORS.amber },
-      { level: 'Mild', count: 16240, color: COLORS.emerald },
+      { level: 'Severe', count: 9280, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 20880, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 16240, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'eGFR Monitoring', enrolled: 34800, adherenceRate: 79.6 },
@@ -176,7 +176,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Major Depression',
     description: 'Integrated behavioral health with medication management, therapy access, and PHQ-9 monitoring',
     category: 'Behavioral',
-    color: '#10b981',
+    color: CHART_COLORS.chart1,
     memberCount: 92800,
     controlRate: 54.8,
     controlTarget: 68.0,
@@ -185,9 +185,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 62.7,
     trendData: generateControlTrend(52, r1),
     severityDistribution: [
-      { level: 'Severe', count: 18560, color: COLORS.rose },
-      { level: 'Moderate', count: 41760, color: COLORS.amber },
-      { level: 'Mild', count: 32480, color: COLORS.emerald },
+      { level: 'Severe', count: 18560, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 41760, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 32480, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'PHQ-9 Screening', enrolled: 58200, adherenceRate: 71.4 },
@@ -202,7 +202,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Asthma',
     description: 'Asthma action plans, controller medication adherence, trigger avoidance, and exacerbation prevention',
     category: 'Respiratory',
-    color: '#0891b2',
+    color: CHART_COLORS.chart3,
     memberCount: 84600,
     controlRate: 68.2,
     controlTarget: 78.0,
@@ -211,9 +211,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 69.4,
     trendData: generateControlTrend(66, r1),
     severityDistribution: [
-      { level: 'Severe', count: 10152, color: COLORS.rose },
-      { level: 'Moderate', count: 33840, color: COLORS.amber },
-      { level: 'Mild', count: 40608, color: COLORS.emerald },
+      { level: 'Severe', count: 10152, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 33840, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 40608, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'Controller Med Review', enrolled: 62400, adherenceRate: 74.8 },
@@ -228,7 +228,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Coronary Artery Disease',
     description: 'Secondary prevention with statin therapy, antiplatelet management, cardiac rehab, and lifestyle modification',
     category: 'Cardiovascular',
-    color: '#be123c',
+    color: CHART_COLORS.chart5,
     memberCount: 72400,
     controlRate: 65.8,
     controlTarget: 76.0,
@@ -237,9 +237,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 78.2,
     trendData: generateControlTrend(63, r1),
     severityDistribution: [
-      { level: 'Severe', count: 15804, color: COLORS.rose },
-      { level: 'Moderate', count: 31646, color: COLORS.amber },
-      { level: 'Mild', count: 24950, color: COLORS.emerald },
+      { level: 'Severe', count: 15804, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 31646, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 24950, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'Statin Therapy', enrolled: 61200, adherenceRate: 78.6 },
@@ -254,7 +254,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Obesity (BMI 30+)',
     description: 'Weight management with nutritional counseling, physical activity programs, and bariatric surgery evaluation',
     category: 'Metabolic',
-    color: '#d97706',
+    color: CHART_COLORS.chart4,
     memberCount: 142800,
     controlRate: 42.6,
     controlTarget: 55.0,
@@ -263,9 +263,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 48.2,
     trendData: generateControlTrend(40, r1),
     severityDistribution: [
-      { level: 'Severe', count: 28560, color: COLORS.rose },
-      { level: 'Moderate', count: 57120, color: COLORS.amber },
-      { level: 'Mild', count: 57120, color: COLORS.emerald },
+      { level: 'Severe', count: 28560, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 57120, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 57120, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'Nutritional Counseling', enrolled: 68800, adherenceRate: 52.4 },
@@ -280,7 +280,7 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     name: 'Anxiety Disorders',
     description: 'GAD-7 screening, medication management, CBT access, and integrated behavioral health coordination',
     category: 'Behavioral',
-    color: '#059669',
+    color: CHART_COLORS.chart1,
     memberCount: 78400,
     controlRate: 51.2,
     controlTarget: 65.0,
@@ -289,9 +289,9 @@ export const CHRONIC_DISEASES: ChronicDiseaseProgram[] = [
     enrolledPct: 58.4,
     trendData: generateControlTrend(49, r1),
     severityDistribution: [
-      { level: 'Severe', count: 13328, color: COLORS.rose },
-      { level: 'Moderate', count: 33712, color: COLORS.amber },
-      { level: 'Mild', count: 31360, color: COLORS.emerald },
+      { level: 'Severe', count: 13328, color: CHART_COLORS.chart5},
+      { level: 'Moderate', count: 33712, color: CHART_COLORS.chart4},
+      { level: 'Mild', count: 31360, color: CHART_COLORS.chart1},
     ],
     topInterventions: [
       { name: 'GAD-7 Screening', enrolled: 48200, adherenceRate: 68.4 },

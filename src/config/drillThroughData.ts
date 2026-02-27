@@ -1,4 +1,4 @@
-import { COLORS } from './tokens';
+import { COLORS, CHART_COLORS } from './tokens';
 import type { DrillDetail } from '@/types';
 
 const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
@@ -10,7 +10,7 @@ const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', '
 const qd_starRating: DrillDetail = {
   title: 'Overall Star Rating — Detail',
   subtitle: 'CMS Star Ratings breakdown by category and cut-point analysis',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Overall Rating', value: '4.0★', subtext: '+0.25 vs PY' },
     { label: 'Part C Rating', value: '4.25★', subtext: 'Up from 4.0' },
@@ -36,7 +36,7 @@ const qd_starRating: DrillDetail = {
       { year: '2023', Rating: 3.5, 'CMS Avg': 3.6 }, { year: '2024', Rating: 3.75, 'CMS Avg': 3.65 },
       { year: '2025', Rating: 4.0, 'CMS Avg': 3.7 },
     ],
-    lines: [{ key: 'Rating', color: COLORS.blue }, { key: 'CMS Avg', color: COLORS.amber }],
+    lines: [{ key: 'Rating', color: CHART_COLORS.chart2 }, { key: 'CMS Avg', color: CHART_COLORS.chart4 }],
   },
   insights: [
     { type: 'positive', text: 'First time achieving 4.0+ overall since plan inception — unlocks QBP bonus tier.' },
@@ -72,7 +72,7 @@ const qd_hedisComposite: DrillDetail = {
     title: 'Monthly HEDIS Composite Rate',
     type: 'area',
     data: MONTHS.map((m, i) => ({ month: m, Rate: +(74.1 + i * 0.38 + Math.random() * 0.5).toFixed(1), Target: 80 })),
-    areas: [{ key: 'Target', color: '#e2e8f0', name: 'Target' }, { key: 'Rate', color: COLORS.emerald, name: 'Composite Rate' }],
+    areas: [{ key: 'Target', color: CHART_COLORS.target, name: 'Target' }, { key: 'Rate', color: CHART_COLORS.chart1, name: 'Composite Rate' }],
   },
   insights: [
     { type: 'positive', text: '18 of 28 measures now at 4-star level or above, up from 14 prior year.' },
@@ -84,7 +84,7 @@ const qd_hedisComposite: DrillDetail = {
 const qd_cahps: DrillDetail = {
   title: 'CAHPS Performance — Detail',
   subtitle: 'Member experience survey results across all dimensions',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Overall Score', value: '82.1%', subtext: '+1.5pp vs PY' },
     { label: 'Response Rate', value: '34.2%', subtext: 'Above CMS minimum' },
@@ -110,7 +110,7 @@ const qd_cahps: DrillDetail = {
       { year: '2023', Score: 79.5, 'Nat Avg': 79.6 }, { year: '2024', Score: 80.6, 'Nat Avg': 80.0 },
       { year: '2025', Score: 82.1, 'Nat Avg': 80.3 },
     ],
-    lines: [{ key: 'Score', color: COLORS.cyan }, { key: 'Nat Avg', color: COLORS.amber }],
+    lines: [{ key: 'Score', color: CHART_COLORS.chart3 }, { key: 'Nat Avg', color: CHART_COLORS.chart4 }],
   },
   insights: [
     { type: 'positive', text: 'First time exceeding national average across all composites since 2021.' },
@@ -122,7 +122,7 @@ const qd_cahps: DrillDetail = {
 const qd_measuresBelow: DrillDetail = {
   title: 'Measures Below Threshold — Detail',
   subtitle: '7 measures currently below their target star cut-points',
-  color: COLORS.amber,
+  color: CHART_COLORS.chart4,
   summaryCards: [
     { label: 'Below Threshold', value: '7', subtext: 'Down from 12 prior year' },
     { label: 'Critical (>5pp gap)', value: '3', subtext: 'FUA, CBP, SPC' },
@@ -177,7 +177,7 @@ const rd_raf: DrillDetail = {
     title: 'RAF Score — Monthly Progression',
     type: 'area',
     data: MONTHS.map((m, i) => ({ month: m, Actual: +(1.12 + i * 0.011).toFixed(3), Target: +(1.10 + i * 0.012).toFixed(3) })),
-    areas: [{ key: 'Target', color: '#e2e8f0', name: 'Target' }, { key: 'Actual', color: COLORS.blue, name: 'Actual' }],
+    areas: [{ key: 'Target', color: CHART_COLORS.target, name: 'Target' }, { key: 'Actual', color: CHART_COLORS.chart2, name: 'Actual' }],
   },
   insights: [
     { type: 'positive', text: 'RAF improvement of +0.06 translates to approximately $15.3M in incremental revenue.' },
@@ -189,7 +189,7 @@ const rd_raf: DrillDetail = {
 const rd_hccCapture: DrillDetail = {
   title: 'HCC Capture Rate — Detail',
   subtitle: 'Hierarchical Condition Category recapture performance by condition',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Overall Capture', value: '84.7%', subtext: '+5.5pp vs prior' },
     { label: 'Conditions Tracked', value: '86', subtext: 'Active HCC codes' },
@@ -211,7 +211,7 @@ const rd_hccCapture: DrillDetail = {
     title: 'Monthly Capture Rate Progression',
     type: 'line',
     data: MONTHS.map((m, i) => ({ month: m, Rate: +(72 + i * 1.1 + Math.random()).toFixed(1), Target: 85 })),
-    lines: [{ key: 'Rate', color: COLORS.emerald }, { key: 'Target', color: COLORS.amber }],
+    lines: [{ key: 'Rate', color: CHART_COLORS.chart1 }, { key: 'Target', color: CHART_COLORS.chart4 }],
   },
   insights: [
     { type: 'positive', text: 'Overall capture rate improved 5.5pp — on track to exceed 85% year-end target.' },
@@ -223,7 +223,7 @@ const rd_hccCapture: DrillDetail = {
 const rd_suspected: DrillDetail = {
   title: 'Suspected Conditions — Detail',
   subtitle: 'Unconfirmed conditions identified by predictive models awaiting clinical validation',
-  color: COLORS.amber,
+  color: CHART_COLORS.chart4,
   summaryCards: [
     { label: 'Total Suspected', value: '12,847', subtext: 'Down from 14,310' },
     { label: 'In Outreach', value: '4,230', subtext: '32.9% of total' },
@@ -251,7 +251,7 @@ const rd_suspected: DrillDetail = {
 const rd_revenue: DrillDetail = {
   title: 'Revenue Recaptured — Detail',
   subtitle: 'Revenue recovery from risk adjustment optimization activities',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Total Recaptured', value: '$18.4M', subtext: '+$4.3M vs prior' },
     { label: 'Chart Reviews', value: '$8.2M', subtext: '44.6% of total' },
@@ -271,7 +271,7 @@ const rd_revenue: DrillDetail = {
     title: 'Monthly Revenue Recovery',
     type: 'bar',
     data: MONTHS.map((m, i) => ({ month: m, Revenue: +(1.2 + i * 0.1 + Math.random() * 0.3).toFixed(1) })),
-    bars: [{ key: 'Revenue', color: COLORS.blue, name: 'Revenue ($M)' }],
+    bars: [{ key: 'Revenue', color: CHART_COLORS.chart2, name: 'Revenue ($M)' }],
   },
   insights: [
     { type: 'positive', text: 'Revenue recapture up 30.5% YoY — provider education showing highest growth rate.' },
@@ -376,7 +376,7 @@ const cfo_mlr: DrillDetail = { ...exec_mlr, title: 'Medical Loss Ratio — Finan
 const cfo_pmpm: DrillDetail = {
   title: 'PMPM Cost — Detail',
   subtitle: 'Per Member Per Month cost breakdown by category of service',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Total PMPM', value: '$487', subtext: '-$25 vs prior' },
     { label: 'Inpatient', value: '$142', subtext: '29.2% of total' },
@@ -401,9 +401,9 @@ const cfo_pmpm: DrillDetail = {
       month: m, Inpatient: 158 - i * 1.4, Outpatient: 121 - i * 0.25, Pharmacy: 102 - i * 0.35,
     })),
     areas: [
-      { key: 'Inpatient', color: COLORS.blue, name: 'Inpatient' },
-      { key: 'Outpatient', color: COLORS.cyan, name: 'Outpatient' },
-      { key: 'Pharmacy', color: COLORS.emerald, name: 'Pharmacy' },
+      { key: 'Inpatient', color: CHART_COLORS.chart2, name: 'Inpatient' },
+      { key: 'Outpatient', color: CHART_COLORS.chart3, name: 'Outpatient' },
+      { key: 'Pharmacy', color: CHART_COLORS.chart1, name: 'Pharmacy' },
     ],
   },
   insights: [
@@ -416,7 +416,7 @@ const cfo_pmpm: DrillDetail = {
 const cfo_revenueRisk: DrillDetail = {
   title: 'Revenue at Risk — Detail',
   subtitle: 'Revenue contingent on quality, performance, and contractual obligations',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Total at Risk', value: '$42M', subtext: '+$4M vs prior' },
     { label: 'Quality-Tied', value: '$28.6M', subtext: '68.1% of total' },
@@ -443,7 +443,7 @@ const cfo_revenueRisk: DrillDetail = {
 const cfo_qbp: DrillDetail = {
   title: 'Quality Bonus Payments — Detail',
   subtitle: 'QBP earned by contract and performance tier',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Total QBP Earned', value: '$28.6M', subtext: '+$6.5M vs prior' },
     { label: 'Max Available', value: '$36.2M', subtext: '79% capture rate' },
@@ -474,7 +474,7 @@ const cfo_qbp: DrillDetail = {
 const ad_completeness: DrillDetail = {
   title: 'Data Completeness — Detail',
   subtitle: 'Completeness scores across data domains and source feeds',
-  color: COLORS.emerald,
+  color: CHART_COLORS.chart1,
   summaryCards: [
     { label: 'Overall Score', value: '94.2%', subtext: '+2.4pp vs prior' },
     { label: 'Domains Scored', value: '12', subtext: 'All domains active' },
@@ -504,8 +504,8 @@ const ad_completeness: DrillDetail = {
       Labs: +(82 + i * 0.55).toFixed(1),
     })),
     lines: [
-      { key: 'Demographics', color: COLORS.cyan }, { key: 'Clinical', color: COLORS.blue },
-      { key: 'Claims', color: COLORS.emerald }, { key: 'Labs', color: COLORS.amber },
+      { key: 'Demographics', color: CHART_COLORS.chart3 }, { key: 'Clinical', color: CHART_COLORS.chart2 },
+      { key: 'Claims', color: CHART_COLORS.chart1 }, { key: 'Labs', color: CHART_COLORS.chart4 },
     ],
   },
   insights: [
@@ -547,7 +547,7 @@ const ad_feedScore: DrillDetail = {
 const ad_modelAccuracy: DrillDetail = {
   title: 'AI Endpoint Accuracy — Detail',
   subtitle: 'Serving endpoint accuracy, drift monitoring (PSI), and retraining queue',
-  color: COLORS.violet,
+  color: CHART_COLORS.chart6,
   summaryCards: [
     { label: 'Avg Accuracy', value: '94.7%', subtext: '+2.6pp vs prior' },
     { label: 'Active Endpoints', value: '18', subtext: '4 staging' },
@@ -577,8 +577,8 @@ const ad_modelAccuracy: DrillDetail = {
       Threshold: 88,
     })),
     lines: [
-      { key: 'ML Avg', color: COLORS.emerald }, { key: 'RAG Avg', color: COLORS.violet },
-      { key: 'Threshold', color: COLORS.rose },
+      { key: 'ML Avg', color: CHART_COLORS.chart1 }, { key: 'RAG Avg', color: CHART_COLORS.chart6 },
+      { key: 'Threshold', color: CHART_COLORS.chart5 },
     ],
   },
   insights: [
@@ -591,7 +591,7 @@ const ad_modelAccuracy: DrillDetail = {
 const ad_latency: DrillDetail = {
   title: 'Processing Latency — Detail',
   subtitle: 'End-to-end data processing pipeline performance',
-  color: COLORS.cyan,
+  color: CHART_COLORS.chart3,
   summaryCards: [
     { label: 'Avg Latency', value: '2.4h', subtext: '-1.4h vs prior' },
     { label: 'P95 Latency', value: '4.8h', subtext: 'Below 6h SLA' },
@@ -703,7 +703,7 @@ const tableRow_bcs: DrillDetail = {
     title: 'BCS Rate — Monthly Progression',
     type: 'line',
     data: MONTHS.map((m, i) => ({ month: m, Rate: +(62 + i * 0.55 + Math.random() * 0.5).toFixed(1), Target: 75 })),
-    lines: [{ key: 'Rate', color: COLORS.blue }, { key: 'Target', color: COLORS.amber }],
+    lines: [{ key: 'Rate', color: CHART_COLORS.chart2 }, { key: 'Target', color: CHART_COLORS.chart4 }],
   },
   insights: [
     { type: 'warning', text: 'Age 70-74 and Dual Eligible segments significantly below average — transportation barriers identified.' },
