@@ -1,13 +1,24 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppConfigProvider } from '@/config/AppConfigContext';
+import { CCMTimerProvider } from '@/context/CCMTimerContext';
+import { CareManagementDataProvider } from '@/context/CareManagementDataContext';
+import { ToastProvider } from '@/context/ToastContext';
+import CMToastContainer from '@/components/care-management/shared/CMToast';
 import App from './App';
 import './styles/index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppConfigProvider>
-      <App />
+      <CCMTimerProvider>
+        <CareManagementDataProvider>
+          <ToastProvider>
+            <App />
+            <CMToastContainer />
+          </ToastProvider>
+        </CareManagementDataProvider>
+      </CCMTimerProvider>
     </AppConfigProvider>
   </StrictMode>
 );

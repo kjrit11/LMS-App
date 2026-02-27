@@ -4,10 +4,12 @@ import {
   AlertTriangle, Heart, Pill, Syringe, FlaskConical, Activity,
   CircleDot, ShieldAlert, TriangleAlert as Gap, Star, Home,
   CalendarDays, Building2, FileText, Users, ClipboardList,
-  ChevronDown, ChevronRight,
+  ChevronDown, ChevronRight, Timer, Play, Pause, Square,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import { useCCMTimer } from '@/hooks/useCCMTimer';
 import type { Patient } from '@/config/patientData';
+import type { CCMBillableStatus } from '@/types';
 
 interface Props { patient: Patient; onBack: () => void; }
 
@@ -40,6 +42,9 @@ const NAV_SECTIONS = [
   { id: 'care-coord', label: 'CARE COORDINATION', items: [
     { id: 'care-team', label: 'Active Care Team', icon: Users },
     { id: 'assessments', label: 'Assessments', icon: ClipboardList },
+  ]},
+  { id: 'ccm-nav', label: 'CCM', items: [
+    { id: 'ccm', label: 'CCM', icon: Timer },
   ]},
 ];
 
@@ -142,6 +147,20 @@ const PROGRAM_COLORS: Record<string, { bg: string; fg: string }> = {
   AWV: { bg: '#ede9fe', fg: '#8b5cf6' },
 };
 
+/* ─── CCM formatting helpers ─── */
+function fmtMinSec(totalMin: number): string {
+  const m = Math.floor(totalMin);
+  const s = Math.round((totalMin - m) * 60);
+  return `${m}m ${s < 10 ? '0' : ''}${s}s`;
+}
+
+const CCM_STATUS_COLORS: Record<CCMBillableStatus, string> = {
+  'Not Started': '#64748b',
+  'In Progress': '#d97706',
+  'Eligible': '#059669',
+  'Eligible 60+': '#2563eb',
+};
+
 function Badge({ text, color }: { text: string; color: string }) {
   // Critical items get a bolder background for clinical emphasis
   const isCritical = color === CLR.critical;
@@ -192,6 +211,18 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
   const [activeSection, setActiveSection] = useState('summary');
   const [collapsedNav, setCollapsedNav] = useState<Set<string>>(new Set());
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { activeSession, elapsedSeconds, entries, rollups, startTimer, pauseTimer, resumeTimer, stopTimer } = useCCMTimer();
+
+  /* ── CCM derived data ── */
+  const ccmRollup = rollups.find(r => r.memberId === p.id);
+  const totalMinutes = ccmRollup?.totalMinutes ?? 0;
+  const billableStatus: CCMBillableStatus = ccmRollup?.billableStatus ?? 'Not Started';
+  const patientEntries = entries
+    .filter(e => e.memberId === p.id)
+    .sort((a, b) => new Date(b.endTime).getTime() - new Date(a.endTime).getTime())
+    .slice(0, 5);
+  const timerActiveForThisPatient = activeSession?.memberId === p.id;
+  const timerActiveForOther = activeSession !== null && !timerActiveForThisPatient;
 
   const scrollTo = useCallback((id: string) => {
     setActiveSection(id);
@@ -572,6 +603,147 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                 </tr>
               ))}</tbody>
             </table>
+          </SectionCard>
+
+          {/* ── CCM This Month ── */}
+          <SectionCard id="ccm" title="CCM This Month" icon={Timer} count={patientEntries.length} countColor={CLR.info}>
+            <div style={{ padding: '16px 20px' }}>
+              {/* Summary stats */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 16 }}>
+                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Tracked Time</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{fmtMinSec(totalMinutes)}</div>
+                </div>
+                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Remaining to 20 min</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: totalMinutes >= 20 ? CLR.normal : CLR.warning, fontFamily: FONTS.head }}>{fmtMinSec(Math.max(0, 20 - totalMinutes))}</div>
+                </div>
+                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Status</div>
+                  <Badge text={billableStatus} color={CCM_STATUS_COLORS[billableStatus]} />
+                </div>
+                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Entry Count</div>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{ccmRollup?.entryCount ?? 0}</div>
+                </div>
+              </div>
+
+              {/* Progress bar */}
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Progress to 20 min target</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: totalMinutes >= 20 ? CLR.normal : CLR.info }}>
+                    {totalMinutes.toFixed(1)} / 20.0 min ({Math.min(100, Math.round((totalMinutes / 20) * 100))}%)
+                  </span>
+                </div>
+                <div style={{ height: 8, borderRadius: 4, background: '#e2e8f0', overflow: 'hidden' }}>
+                  <div style={{
+                    height: '100%', borderRadius: 4,
+                    width: `${Math.min(100, (totalMinutes / 20) * 100)}%`,
+                    background: totalMinutes >= 20 ? CLR.normal : CLR.info,
+                    transition: 'width 0.3s ease',
+                  }} />
+                </div>
+              </div>
+
+              {/* Timer controls */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, padding: '12px 16px', borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                {!activeSession && (
+                  <button
+                    onClick={() => startTimer(p.id, `${p.lastName}, ${p.firstName}`, p.mrn, 'Care Coordination')}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: 6, padding: '8px 18px', borderRadius: 7,
+                      background: CLR.info, color: '#fff', border: 'none', cursor: 'pointer',
+                      fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+                    }}
+                  >
+                    <Play style={{ width: 14, height: 14 }} /> Start Timer
+                  </button>
+                )}
+                {timerActiveForThisPatient && (
+                  <>
+                    <div style={{ fontSize: 22, fontWeight: 800, fontFamily: 'monospace', color: COLORS.navy, minWidth: 70 }}>
+                      {(() => {
+                        const hrs = Math.floor(elapsedSeconds / 3600);
+                        const mins = Math.floor((elapsedSeconds % 3600) / 60);
+                        const secs = elapsedSeconds % 60;
+                        const pad = (n: number) => String(n).padStart(2, '0');
+                        return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+                      })()}
+                    </div>
+                    {activeSession?.paused ? (
+                      <button
+                        onClick={resumeTimer}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: 6, padding: '8px 18px', borderRadius: 7,
+                          background: CLR.info, color: '#fff', border: 'none', cursor: 'pointer',
+                          fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+                        }}
+                      >
+                        <Play style={{ width: 14, height: 14 }} /> Resume
+                      </button>
+                    ) : (
+                      <button
+                        onClick={pauseTimer}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 7,
+                          background: CLR.warning, color: '#fff', border: 'none', cursor: 'pointer',
+                          fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+                        }}
+                      >
+                        <Pause style={{ width: 14, height: 14 }} /> Pause
+                      </button>
+                    )}
+                    <button
+                      onClick={stopTimer}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 7,
+                        background: CLR.critical, color: '#fff', border: 'none', cursor: 'pointer',
+                        fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+                      }}
+                    >
+                      <Square style={{ width: 14, height: 14 }} /> Stop
+                    </button>
+                  </>
+                )}
+                {timerActiveForOther && (
+                  <span style={{ fontSize: 13, color: COLORS.slateLight, fontStyle: 'italic' }}>
+                    Timer active for {activeSession?.memberName}
+                  </span>
+                )}
+              </div>
+
+              {/* Recent sessions table */}
+              {patientEntries.length > 0 ? (
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8 }}>Recent Sessions</div>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Activity</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Modality</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Duration</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Note</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {patientEntries.map(entry => (
+                        <tr key={entry.id} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
+                          <td style={{ padding: '6px 8px', fontSize: 12, color: COLORS.slate, whiteSpace: 'nowrap' }}>{new Date(entry.endTime).toLocaleDateString()}</td>
+                          <td style={{ padding: '6px 8px', fontSize: 12, color: COLORS.slate }}>{entry.activityType}</td>
+                          <td style={{ padding: '6px 8px', fontSize: 12, color: COLORS.slate }}>{entry.modality}</td>
+                          <td style={{ padding: '6px 8px', fontSize: 12, fontWeight: 600, color: COLORS.navy }}>{fmtMinSec(entry.durationMinutes)}</td>
+                          <td style={{ padding: '6px 8px', fontSize: 12, color: COLORS.slateLight, maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.note || '\u2014'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div style={{ textAlign: 'center', color: COLORS.slateLight, fontSize: 13, padding: '8px 0' }}>No CCM sessions recorded this month</div>
+              )}
+            </div>
           </SectionCard>
         </div>
       </div>

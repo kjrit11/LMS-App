@@ -11,9 +11,13 @@ import PatientSearchModal from '@/components/PatientSearchModal';
 import AdminSettings from '@/components/AdminSettings';
 import CareCoordinatorDashboard from '@/components/CareCoordinatorDashboard';
 import CareManagementDashboard from '@/components/CareManagementDashboard';
+import PatientCohorts from '@/components/PatientCohorts';
+import ChronicDiseaseManagement from '@/components/ChronicDiseaseManagement';
+import CCMFloatingTimer from '@/components/ccm/CCMFloatingTimer';
+import CCMStopModal from '@/components/ccm/CCMStopModal';
 import type { Patient } from '@/config/patientData';
 
-const CM_PAGES = new Set(['cm-timeline', 'cm-care-plans', 'cm-assessments', 'cm-tasks', 'cm-outreaches', 'cm-goals']);
+const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
 
 export default function App() {
   const { personas } = useAppConfig();
@@ -129,6 +133,8 @@ export default function App() {
           onBack={() => setSelectedPatient(null)}
         />
         {searchModal}
+        <CCMFloatingTimer />
+        <CCMStopModal />
       </div>
     );
   }
@@ -149,13 +155,17 @@ export default function App() {
           onSelectPatient={(p) => setSelectedPatient(p)}
         />
         {searchModal}
+        <CCMFloatingTimer />
+        <CCMStopModal />
       </div>
     );
   }
 
   /* ═══ DASHBOARD ═══ */
   const isCareCoordinator = activePersona.id === 'care-coordinator' && activePage === 'overview';
-  const isCareCoordinatorCM = activePersona.id === 'care-coordinator' && CM_PAGES.has(activePage);
+  const isCMPage = CM_PAGES.has(activePage);
+  const isCohortPage = activePage === 'cohorts';
+  const isChronicDiseasePage = activePage === 'chronic-disease';
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
@@ -168,12 +178,18 @@ export default function App() {
       />
       {isCareCoordinator ? (
         <CareCoordinatorDashboard onSelectPatient={(p) => setSelectedPatient(p)} />
-      ) : isCareCoordinatorCM ? (
+      ) : isCMPage ? (
         <CareManagementDashboard activePage={activePage} onSelectPatient={(p) => setSelectedPatient(p)} onNavigate={handleNavigate} />
+      ) : isChronicDiseasePage ? (
+        <ChronicDiseaseManagement onSelectPatient={(p) => setSelectedPatient(p)} />
+      ) : isCohortPage ? (
+        <PatientCohorts />
       ) : (
         <Dashboard persona={activePersona} activePage={activePage} onNavigate={handleNavigate} onSelectPatient={(p) => setSelectedPatient(p)} />
       )}
       {searchModal}
+      <CCMFloatingTimer />
+      <CCMStopModal />
     </div>
   );
 }
