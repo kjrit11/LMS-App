@@ -5,8 +5,13 @@ import {
   Bell, Calendar, Search, Filter, X, HeartPulse, Activity,
   RotateCcw,
 } from 'lucide-react';
+import {
+  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  BarChart, Bar,
+} from 'recharts';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
+import { useCCMTimer } from '@/hooks/useCCMTimer';
 
 /* ═══════════════════════════════════════════════════════════════
    TYPES
@@ -276,6 +281,9 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
   const tasks = useMemo(() => generateTasks(assignedPatients), [assignedPatients]);
   const patientList = useMemo(() => generateAssignedPatients(assignedPatients), [assignedPatients]);
 
+  /* ── CCM timer integration ── */
+  const { rollups, entries, activeSession } = useCCMTimer();
+
   const [activeTab, setActiveTab] = useState<FilterTab>('All');
   const [taskSearch, setTaskSearch] = useState('');
   const [sortField, setSortField] = useState<SortField>('riskTier');
@@ -295,7 +303,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
   const overdue = activeTasks.filter(t => t.priority === 'Overdue').length;
   const todayCount = activeTasks.filter(t => t.priority === 'Today').length;
   const outreachPending = activeTasks.filter(t => t.taskType === 'Outreach').length;
-  const ccmMinutes = 847;
+  const ccmMinutes = rollups.reduce((sum, r) => sum + r.totalMinutes, 0);
 
   /* ── Cohort stats (computed from full patient list) ── */
   const cohortStats = useMemo(() => {
@@ -588,6 +596,113 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
             </div>
           ))}
         </div>
+
+        {/* ── CCM Stats Row ── */}
+        {(() => {
+          const ccmWithEntries = rollups.filter(r => r.entryCount > 0).length;
+          const ccmEligible = rollups.filter(r => r.billableStatus === 'Eligible' || r.billableStatus === 'Eligible 60+').length;
+          const ccmAtRisk = rollups.filter(r => r.billableStatus === 'In Progress').length;
+          const ccmAvgMin = ccmWithEntries > 0 ? (ccmMinutes / ccmWithEntries).toFixed(1) : '0.0';
+
+          const ccmStats = [
+            { label: 'CCM Members', value: String(ccmWithEntries), color: COLORS.navy },
+            { label: 'Eligible', value: String(ccmEligible), color: COLORS.emerald },
+            { label: 'At Risk', value: String(ccmAtRisk), color: COLORS.amber },
+            { label: 'Avg Min/Member', value: ccmAvgMin, color: COLORS.blue },
+          ];
+
+          return (
+            <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
+              {ccmStats.map((s, i) => (
+                <div key={i} style={{
+                  background: COLORS.white,
+                  border: `1px solid ${COLORS.border}`,
+                  borderRadius: 8,
+                  padding: '10px 14px',
+                  minWidth: 120,
+                }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.slateLight, marginBottom: 2 }}>{s.label}</div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: s.color, fontFamily: FONTS.head }}>{s.value}</div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+
+        {/* ── CCM Charts Row ── */}
+        {(() => {
+          // Chart A: CCM Minutes by Week (aggregate entries into 4 weeks of Feb 2026)
+          const weekData = [
+            { name: 'Week 1', minutes: 0 },
+            { name: 'Week 2', minutes: 0 },
+            { name: 'Week 3', minutes: 0 },
+            { name: 'Week 4', minutes: 0 },
+          ];
+          entries.forEach(e => {
+            const d = new Date(e.startTime);
+            if (d.getFullYear() === 2026 && d.getMonth() === 1) {
+              const day = d.getDate();
+              if (day <= 7) weekData[0].minutes += e.durationMinutes;
+              else if (day <= 14) weekData[1].minutes += e.durationMinutes;
+              else if (day <= 21) weekData[2].minutes += e.durationMinutes;
+              else weekData[3].minutes += e.durationMinutes;
+            }
+          });
+          const weekChartData = weekData.map(w => ({ ...w, minutes: Math.round(w.minutes) }));
+
+          // Chart B: Minutes by Care Manager (top 8)
+          const managerMap: Record<string, number> = {};
+          rollups.forEach(r => {
+            managerMap[r.careManager] = (managerMap[r.careManager] || 0) + r.totalMinutes;
+          });
+          const managerData = Object.entries(managerMap)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 8)
+            .map(([name, minutes]) => ({
+              name: name.length > 12 ? name.slice(0, 11) + '\u2026' : name,
+              minutes: Math.round(minutes),
+            }));
+
+          return (
+            <div style={{ display: 'flex', gap: 16, marginBottom: 20, flexWrap: 'wrap' }}>
+              {/* Chart A */}
+              <div style={{
+                flex: 1, minWidth: 300,
+                background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`, padding: 16,
+              }}>
+                <div style={{ fontFamily: FONTS.head, fontSize: 14, fontWeight: 700, color: COLORS.navy, marginBottom: 12 }}>
+                  CCM Minutes by Week
+                </div>
+                <ResponsiveContainer width="100%" height={200}>
+                  <LineChart data={weekChartData}>
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} width={40} />
+                    <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: `1px solid ${COLORS.border}` }} />
+                    <Line type="monotone" dataKey="minutes" stroke={COLORS.blue} strokeWidth={2} dot={{ r: 4, fill: COLORS.blue }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Chart B */}
+              <div style={{
+                flex: 1, minWidth: 300,
+                background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`, padding: 16,
+              }}>
+                <div style={{ fontFamily: FONTS.head, fontSize: 14, fontWeight: 700, color: COLORS.navy, marginBottom: 12 }}>
+                  Minutes by Care Manager
+                </div>
+                <ResponsiveContainer width="100%" height={200}>
+                  <BarChart data={managerData}>
+                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} width={40} />
+                    <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: `1px solid ${COLORS.border}` }} />
+                    <Bar dataKey="minutes" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ── Chronic Disease Cohort Cards ── */}
         <div style={{ marginBottom: 28, animation: 'fadeSlideUp 0.5s ease 350ms both' }}>

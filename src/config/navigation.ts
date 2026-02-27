@@ -51,6 +51,10 @@ import {
   Sun,
   Briefcase,
   Cpu,
+  Inbox,
+  ArrowRightLeft,
+  FileEdit,
+  Receipt,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { NavSection, QualityGroup } from '@/types';
@@ -454,12 +458,15 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Care Management',
     icon: Stethoscope,
     subs: [
-      { id: 'cm-timeline', label: 'Timeline', icon: Calendar },
+      { id: 'cm-work-queue', label: 'My Work Queue', icon: Inbox },
+      { id: 'cm-team-queue', label: 'Team Queue', icon: Users },
       { id: 'cm-care-plans', label: 'Care Plans', icon: ClipboardList },
       { id: 'cm-assessments', label: 'Assessments', icon: FileText },
-      { id: 'cm-tasks', label: 'Tasks', icon: Target },
-      { id: 'cm-outreaches', label: 'Outreaches', icon: Megaphone },
-      { id: 'cm-goals', label: 'Goals', icon: Star },
+      { id: 'cm-outreach', label: 'Outreach & Engagement', icon: Megaphone },
+      { id: 'cm-referrals', label: 'Referrals', icon: ArrowRightLeft },
+      { id: 'cm-transitions', label: 'Transitions of Care', icon: Building2 },
+      { id: 'cm-documentation', label: 'Documentation', icon: FileEdit },
+      { id: 'cm-ccm-billing', label: 'CCM Billing', icon: Receipt },
     ],
   },
   {

@@ -144,7 +144,7 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(4, 1fr)',
+            gridTemplateColumns: 'repeat(2, 1fr)',
             gap: 20,
             marginBottom: 28,
           }}
