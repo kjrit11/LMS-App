@@ -18,7 +18,7 @@ import {
   Cell,
   Legend,
 } from 'recharts';
-import { COLORS, FONTS } from '@/config/tokens';
+import { COLORS, CHART_COLORS, FONTS } from '@/config/tokens';
 import type { ChartConfig } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -156,7 +156,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
               dataKey={a.key}
               stroke={a.color}
               fill={a.color}
-              fillOpacity={a.color === '#e2e8f0' ? 0.5 : 0.15}
+              fillOpacity={a.color === CHART_COLORS.target ? 0.5 : 0.15}
               strokeWidth={2}
             />
           ))}
@@ -178,7 +178,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
           <YAxis tick={axisTickStyle} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={tooltipStyle} />
           {(chart.data[0] as Record<string, unknown>).target !== undefined && (
-            <Bar dataKey="target" fill="#e2e8f0" radius={[4, 4, 0, 0]} name="Target" />
+            <Bar dataKey="target" fill={CHART_COLORS.target} radius={[4, 4, 0, 0]} name="Target" />
           )}
           {chart.bars.map((b) => (
             <Bar key={b.key} dataKey={b.key} radius={[4, 4, 0, 0]} name={b.name}>
@@ -197,18 +197,18 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
     return (
       <ResponsiveContainer width="100%" height={280}>
         <RadarChart data={chart.data} cx="50%" cy="50%" outerRadius="70%">
-          <PolarGrid stroke="#e2e8f0" />
+          <PolarGrid stroke={CHART_COLORS.target} />
           <PolarAngleAxis
             dataKey="metric"
             tick={{ fontSize: 11, fill: '#64748b', fontFamily: FONTS.body }}
           />
           <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 9, fill: '#94a3b8' }} />
-          <Radar name="Target" dataKey="target" stroke="#e2e8f0" fill="#e2e8f0" fillOpacity={0.4} />
+          <Radar name="Target" dataKey="target" stroke={CHART_COLORS.target} fill={CHART_COLORS.target} fillOpacity={0.4} />
           <Radar
             name="Score"
             dataKey="score"
-            stroke="#0f172a"
-            fill="#0f172a"
+            stroke={CHART_COLORS.chart1}
+            fill={CHART_COLORS.chart1}
             fillOpacity={0.15}
             strokeWidth={2}
           />

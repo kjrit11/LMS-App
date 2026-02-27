@@ -1,4 +1,4 @@
-import { COLORS } from './tokens';
+import { COLORS, CHART_COLORS } from './tokens';
 import type { DrillDetail } from '@/types';
 
 /* helper to build a quick drill detail */
@@ -28,7 +28,7 @@ const caManagedCareDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'MCAS Scorecard — Summary',
     'Managed Care Accountability Set composite performance for CA Medi-Cal',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'MCAS Measures', value: '28' },
       { label: 'Meeting MPL', value: '22/28' },
@@ -52,7 +52,7 @@ const caManagedCareDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'Measures Above MPL — Detail',
     '22 MCAS measures exceeding DHCS Minimum Performance Levels',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Above MPL', value: '22/28' },
       { label: 'Avg Surplus', value: '+6.8pp' },
@@ -75,7 +75,7 @@ const caManagedCareDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'Measures Below MPL — Corrective Action',
     '6 MCAS measures requiring focused improvement plans',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Below MPL', value: '6/28' },
       { label: 'Biggest Gap', value: 'FUH -2.4pp' },
@@ -98,7 +98,7 @@ const caManagedCareDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'DHCS Composite Performance — Overview',
     'Weighted composite score across all MCAS domains',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Composite', value: '72.6%' },
       { label: 'State Avg', value: '68.3%' },
@@ -121,7 +121,7 @@ const caManagedCareDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'Auto-Assignment Score Trends',
     'DHCS auto-assignment eligibility and scoring by quarter',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Current Score', value: '87.4' },
       { label: 'Threshold', value: '75.0' },
@@ -144,7 +144,7 @@ const caManagedCareDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'Plan-to-Plan Comparison — Key Measures',
     'Performance comparison across top CA Medi-Cal managed care plans',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Plans Compared', value: '6' },
       { label: 'Measures Compared', value: '12' },
@@ -167,7 +167,7 @@ const caManagedCareDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'DHCS Quality Dashboard — Full Detail',
     'Official DHCS quality dashboard metrics for current reporting year',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Total Metrics', value: '34' },
       { label: 'Green Status', value: '26' },
@@ -197,7 +197,7 @@ const caCalaimDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'Enhanced Care Management — Enrollment',
     'ECM program enrollment and engagement for CalAIM populations of focus',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'ECM Enrolled', value: '8,420' },
       { label: 'Engagement Rate', value: '74.6%' },
@@ -221,7 +221,7 @@ const caCalaimDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'Community Supports Utilization',
     'CalAIM Community Supports service utilization and referral pipeline',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Services Active', value: '14' },
       { label: 'Members Served', value: '6,240' },
@@ -244,7 +244,7 @@ const caCalaimDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'Population Health Management — Stratification',
     'Risk stratification and care management tier distribution',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Total Members', value: '412K' },
       { label: 'Stratified', value: '98.2%' },
@@ -267,7 +267,7 @@ const caCalaimDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'BHQIP — Behavioral Health Incentive',
     'Behavioral Health Quality Incentive Program performance summary',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'BHQIP Measures', value: '8' },
       { label: 'Meeting Target', value: '5/8' },
@@ -291,7 +291,7 @@ const caCalaimDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'QIP Measure Performance — Trends',
     'Quality Improvement Project measure trending over time',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'QIP Measures', value: '6' },
       { label: 'Improving', value: '5/6' },
@@ -314,7 +314,7 @@ const caCalaimDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'CalAIM Program ROI — Cost Avoidance',
     'Return on investment analysis for CalAIM ECM and Community Supports',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Total Investment', value: '$18.6M' },
       { label: 'Cost Avoided', value: '$32.4M' },
@@ -337,7 +337,7 @@ const caCalaimDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'CalAIM Program Status — Full Overview',
     'Comprehensive CalAIM program inventory and performance status',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Programs', value: '14' },
       { label: 'Fully Operational', value: '11' },
@@ -367,7 +367,7 @@ const caHedisDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'HEDIS MY2025 — Composite Performance',
     'HEDIS Measurement Year 2025 results for CA Medi-Cal line of business',
-    COLORS.violet,
+    CHART_COLORS.chart6,
     [
       { label: 'Measures Reported', value: '42' },
       { label: 'Above 50th %ile', value: '31/42' },
@@ -391,7 +391,7 @@ const caHedisDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'HEDIS Trending — Year-over-Year',
     'Multi-year HEDIS performance trends for key measures',
-    COLORS.violet,
+    CHART_COLORS.chart6,
     [
       { label: 'Measures Improving', value: '36/42' },
       { label: 'Avg YoY Gain', value: '+2.4pp' },
@@ -414,7 +414,7 @@ const caHedisDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'Hybrid Chart Review — Status',
     'HEDIS hybrid measure chart chase and medical record review progress',
-    COLORS.violet,
+    CHART_COLORS.chart6,
     [
       { label: 'Charts Needed', value: '4,800' },
       { label: 'Retrieved', value: '4,120' },
@@ -437,7 +437,7 @@ const caHedisDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'P4P HEDIS Measures — Incentive Tracking',
     'Pay-for-Performance HEDIS measure targets and incentive attainment',
-    COLORS.violet,
+    CHART_COLORS.chart6,
     [
       { label: 'P4P Measures', value: '12' },
       { label: 'Meeting Target', value: '9/12' },
@@ -461,7 +461,7 @@ const caHedisDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'HEDIS Percentile Distribution',
     'Distribution of HEDIS measures by NCQA national percentile',
-    COLORS.violet,
+    CHART_COLORS.chart6,
     [
       { label: 'Above 90th', value: '4' },
       { label: '75th-90th', value: '10' },
@@ -484,7 +484,7 @@ const caHedisDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'HEDIS Rate vs State Average — Comparison',
     'Plan HEDIS rates compared to California Medi-Cal statewide averages',
-    COLORS.violet,
+    CHART_COLORS.chart6,
     [
       { label: 'Above State Avg', value: '34/42' },
       { label: 'Avg Surplus', value: '+4.2pp' },
@@ -508,7 +508,7 @@ const caHedisDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'HEDIS Full Measure Inventory',
     'Complete HEDIS measure set with rates, targets, and status for MY2025',
-    COLORS.violet,
+    CHART_COLORS.chart6,
     [
       { label: 'Total Measures', value: '42' },
       { label: 'Admin Only', value: '28' },
@@ -539,7 +539,7 @@ const caMaternalDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'Prenatal & Postpartum Care — Overview',
     'Comprehensive prenatal/postpartum (PPC) measure performance for Medi-Cal',
-    COLORS.rose,
+    CHART_COLORS.chart5,
     [
       { label: 'Timeliness Rate', value: '84.2%' },
       { label: 'Postpartum Rate', value: '74.8%' },
@@ -563,7 +563,7 @@ const caMaternalDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'CA Children\'s Services (CCS) — Performance',
     'CCS program quality and coordination metrics for children with special health care needs',
-    COLORS.rose,
+    CHART_COLORS.chart5,
     [
       { label: 'CCS Enrolled', value: '6,840' },
       { label: 'Care Plan Rate', value: '92.4%' },
@@ -586,7 +586,7 @@ const caMaternalDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'Well-Child Visits 0-30 Months',
     'Well-child visit rates for children from birth through 30 months of age',
-    COLORS.rose,
+    CHART_COLORS.chart5,
     [
       { label: 'W30 Rate', value: '68.9%' },
       { label: 'State Avg', value: '63.2%' },
@@ -609,7 +609,7 @@ const caMaternalDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'Adolescent Well-Care Visits',
     'Annual well-care visit rates for adolescents ages 12-21',
-    COLORS.rose,
+    CHART_COLORS.chart5,
     [
       { label: 'AWC Rate', value: '54.8%' },
       { label: 'State Avg', value: '50.2%' },
@@ -632,7 +632,7 @@ const caMaternalDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'Developmental Screening — Performance',
     'Developmental screening rates for children using validated tools',
-    COLORS.rose,
+    CHART_COLORS.chart5,
     [
       { label: 'Screening Rate', value: '58.4%' },
       { label: 'State Avg', value: '52.8%' },
@@ -655,7 +655,7 @@ const caMaternalDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'Birth Equity / Black Infant Health (BFI)',
     'Birth equity initiative performance metrics and disparity reduction',
-    COLORS.rose,
+    CHART_COLORS.chart5,
     [
       { label: 'BFI Enrolled', value: '1,240' },
       { label: 'LBW Disparity Gap', value: '-2.1pp' },
@@ -678,7 +678,7 @@ const caMaternalDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'Maternal & Child Health — Full Dashboard',
     'Complete maternal/child health quality metrics for CA Medi-Cal',
-    COLORS.rose,
+    CHART_COLORS.chart5,
     [
       { label: 'Total Metrics', value: '18' },
       { label: 'Above Target', value: '15' },
@@ -709,7 +709,7 @@ const caBhDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'Specialty Mental Health Services (SMHS)',
     'SMHS referral, access, and coordination with county MHPs',
-    COLORS.amber,
+    CHART_COLORS.chart4,
     [
       { label: 'SMHS Referrals', value: '4,820' },
       { label: 'Connected to MHP', value: '3,640' },
@@ -732,7 +732,7 @@ const caBhDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'DMC-ODS (SUD Waiver) — Performance',
     'Drug Medi-Cal Organized Delivery System substance use disorder treatment metrics',
-    COLORS.amber,
+    CHART_COLORS.chart4,
     [
       { label: 'SUD Members', value: '12,400' },
       { label: 'Initiation Rate', value: '44.2%' },
@@ -755,7 +755,7 @@ const caBhDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'BH Incentive Program — Composite',
     'Behavioral health incentive program composite performance and payout',
-    COLORS.amber,
+    CHART_COLORS.chart4,
     [
       { label: 'BH Incentive Total', value: '$3.8M' },
       { label: 'Earned', value: '$2.6M' },
@@ -779,7 +779,7 @@ const caBhDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'MHP Performance — County Coordination',
     'Mental Health Plan performance and plan-county coordination metrics',
-    COLORS.amber,
+    CHART_COLORS.chart4,
     [
       { label: 'MHP Partners', value: '8 counties' },
       { label: 'Shared Members', value: '6,240' },
@@ -802,7 +802,7 @@ const caBhDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'Screening & Referral Rates — BH',
     'Behavioral health screening completion and referral follow-through',
-    COLORS.amber,
+    CHART_COLORS.chart4,
     [
       { label: 'PHQ-9 Rate', value: '68.4%' },
       { label: 'SBIRT Rate', value: '42.6%' },
@@ -825,7 +825,7 @@ const caBhDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'BH Measure Trends — Multi-Year',
     'Behavioral health quality measure improvement trajectories',
-    COLORS.amber,
+    CHART_COLORS.chart4,
     [
       { label: 'Measures Tracked', value: '10' },
       { label: 'Improving', value: '8/10' },
@@ -848,7 +848,7 @@ const caBhDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'Behavioral Health — Full Program Dashboard',
     'Comprehensive behavioral health quality metrics for CA Medi-Cal',
-    COLORS.amber,
+    CHART_COLORS.chart4,
     [
       { label: 'BH Measures', value: '16' },
       { label: 'Above Target', value: '12' },
@@ -879,7 +879,7 @@ const caLtssDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'D-SNP Alignment — Enrollment & Integration',
     'Dual-eligible Special Needs Plan alignment and integration metrics',
-    COLORS.cyan,
+    CHART_COLORS.chart3,
     [
       { label: 'D-SNP Enrolled', value: '42,600' },
       { label: 'Aligned', value: '38,400' },
@@ -903,7 +903,7 @@ const caLtssDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'Cal MediConnect — Transition & Performance',
     'Cal MediConnect demonstration metrics and transition to D-SNP',
-    COLORS.cyan,
+    CHART_COLORS.chart3,
     [
       { label: 'Transitioned', value: '28,400' },
       { label: 'Retained', value: '24,600' },
@@ -926,7 +926,7 @@ const caLtssDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'IHSS Coordination — Performance',
     'In-Home Supportive Services coordination and quality indicators',
-    COLORS.cyan,
+    CHART_COLORS.chart3,
     [
       { label: 'IHSS Members', value: '18,600' },
       { label: 'Care Plan Integration', value: '68.4%' },
@@ -949,7 +949,7 @@ const caLtssDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'LTSS Needs Assessment — Completion',
     'Long-term services and supports needs assessment completion and outcomes',
-    COLORS.cyan,
+    CHART_COLORS.chart3,
     [
       { label: 'Assessments Due', value: '14,200' },
       { label: 'Completed', value: '11,800' },
@@ -972,7 +972,7 @@ const caLtssDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'Nursing Facility Diversion — Outcomes',
     'Nursing facility diversion program enrollment and community-based outcomes',
-    COLORS.cyan,
+    CHART_COLORS.chart3,
     [
       { label: 'NF Diverted', value: '2,840' },
       { label: 'Diversion Rate', value: '72.4%' },
@@ -996,7 +996,7 @@ const caLtssDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'Dual-Eligible Integration — Trends',
     'Multi-year integration progress for dually eligible members',
-    COLORS.cyan,
+    CHART_COLORS.chart3,
     [
       { label: 'Total Duals', value: '52,400' },
       { label: 'Integrated', value: '42,600' },
@@ -1019,7 +1019,7 @@ const caLtssDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'LTSS & Duals — Complete Dashboard',
     'Full LTSS and dual-eligible program performance dashboard',
-    COLORS.cyan,
+    CHART_COLORS.chart3,
     [
       { label: 'Total Metrics', value: '22' },
       { label: 'Above Target', value: '19' },
@@ -1049,7 +1049,7 @@ const caSdohDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'SDOH Screening Rates — Overview',
     'Social determinants of health screening completion across Medi-Cal population',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'SDOH Screen Rate', value: '48.6%' },
       { label: 'Positive Screen', value: '34.2%' },
@@ -1073,7 +1073,7 @@ const caSdohDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'Health Equity Measures — Disparity Analysis',
     'Health equity performance metrics and disparity reduction tracking',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Equity Measures', value: '12' },
       { label: 'Gaps Narrowing', value: '9/12' },
@@ -1097,7 +1097,7 @@ const caSdohDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'Language Access — Performance',
     'Language access compliance and linguistic services utilization',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Languages Served', value: '18' },
       { label: 'Interpreter Avail', value: '98.4%' },
@@ -1121,7 +1121,7 @@ const caSdohDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'SDOH Resource Inventory — Capacity',
     'Community-based organization capacity and referral network for SDOH needs',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'CBO Partners', value: '142' },
       { label: 'Active Referrals', value: '18,400' },
@@ -1144,7 +1144,7 @@ const caSdohDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'Equity Stratified Outcomes — Key Measures',
     'Performance stratified by race/ethnicity for DHCS equity reporting',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'R/E Groups Tracked', value: '7' },
       { label: 'Measures Stratified', value: '12' },
@@ -1168,7 +1168,7 @@ const caSdohDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'SDOH Screening Trend — Quarterly',
     'Quarterly SDOH screening completion rates as DHCS mandate ramps',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Current Rate', value: '48.6%' },
       { label: 'DHCS Target', value: '60.0%' },
@@ -1191,7 +1191,7 @@ const caSdohDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'SDOH & Equity — Complete Dashboard',
     'Full SDOH screening and health equity performance dashboard',
-    COLORS.emerald,
+    CHART_COLORS.chart1,
     [
       { label: 'Total Metrics', value: '24' },
       { label: 'On Track', value: '16' },
@@ -1221,7 +1221,7 @@ const caRegDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'Network Adequacy (CA) — Compliance',
     'DHCS/DMHC network adequacy standards compliance status',
-    COLORS.slate,
+    CHART_COLORS.muted,
     [
       { label: 'Provider Types', value: '18' },
       { label: 'Meeting Standard', value: '16/18' },
@@ -1245,7 +1245,7 @@ const caRegDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'Geographic Access — Analysis',
     'Member geographic access to providers across CA service areas',
-    COLORS.slate,
+    CHART_COLORS.muted,
     [
       { label: 'Service Areas', value: '24 counties' },
       { label: 'Urban Compliance', value: '100%' },
@@ -1268,7 +1268,7 @@ const caRegDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'DHCS Medical Audit — Results',
     'DHCS medical audit findings and corrective action plan status',
-    COLORS.slate,
+    CHART_COLORS.muted,
     [
       { label: 'Audit Period', value: 'FY2024-25' },
       { label: 'Findings', value: '8' },
@@ -1292,7 +1292,7 @@ const caRegDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'DMHC Routine Survey — Status',
     'Department of Managed Health Care routine survey compliance and results',
-    COLORS.slate,
+    CHART_COLORS.muted,
     [
       { label: 'Last Survey', value: 'Jun 2024' },
       { label: 'Deficiencies', value: '4' },
@@ -1314,7 +1314,7 @@ const caRegDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'TAT Compliance — Turnaround Times',
     'Turnaround time compliance for key operational processes',
-    COLORS.slate,
+    CHART_COLORS.muted,
     [
       { label: 'Overall TAT', value: '94.2%' },
       { label: 'UM Decisions', value: '96.8%' },
@@ -1338,7 +1338,7 @@ const caRegDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'Grievance & Appeal Rates — Trends',
     'Member grievance and appeal rate trending and root cause analysis',
-    COLORS.slate,
+    CHART_COLORS.muted,
     [
       { label: 'Grievance Rate', value: '4.2/1K' },
       { label: 'Appeal Rate', value: '1.8/1K' },
@@ -1361,7 +1361,7 @@ const caRegDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'Regulatory & Compliance — Full Dashboard',
     'Complete regulatory compliance status across DHCS, DMHC, and CMS requirements',
-    COLORS.slate,
+    CHART_COLORS.muted,
     [
       { label: 'Total Requirements', value: '48' },
       { label: 'Compliant', value: '44' },
@@ -1391,7 +1391,7 @@ const caGapsDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
     'Gap Closure Dashboard — Summary',
     'Medi-Cal quality care gap closure overview and tracking',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Total Open Gaps', value: '184,200' },
       { label: 'Closed YTD', value: '92,400' },
@@ -1414,7 +1414,7 @@ const caGapsDrill: Record<string, DrillDetail> = {
   'kpi-1': d(
     'Gaps by Measure — Prioritized List',
     'Individual measure gap counts and closure tracking',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Measures Tracked', value: '28' },
       { label: 'Avg Closure', value: '33.4%' },
@@ -1438,7 +1438,7 @@ const caGapsDrill: Record<string, DrillDetail> = {
   'kpi-2': d(
     'Outreach & Campaigns — Effectiveness',
     'Gap closure outreach campaign performance and member engagement',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Campaigns Active', value: '14' },
       { label: 'Members Reached', value: '124,600' },
@@ -1461,7 +1461,7 @@ const caGapsDrill: Record<string, DrillDetail> = {
   'kpi-3': d(
     'IRA / Annual Visit Outreach — Performance',
     'Initiation and engagement of alcohol/drug dependence treatment and annual visit outreach',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'IRA Eligible', value: '82,400' },
       { label: 'Visits Completed', value: '48,600' },
@@ -1484,7 +1484,7 @@ const caGapsDrill: Record<string, DrillDetail> = {
   'chart-0': d(
     'CHW & Promotora Outreach — Impact',
     'Community health worker and promotora program outreach effectiveness',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'CHW Staff', value: '86' },
       { label: 'Members Engaged', value: '12,400' },
@@ -1507,7 +1507,7 @@ const caGapsDrill: Record<string, DrillDetail> = {
   'chart-1': d(
     'Gap Closure Velocity — Monthly Trend',
     'Monthly gap closure rate trending and seasonal patterns',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Monthly Avg', value: '12,600' },
       { label: 'Best Month', value: 'Oct — 16,400' },
@@ -1530,7 +1530,7 @@ const caGapsDrill: Record<string, DrillDetail> = {
   'table-0': d(
     'Care Gaps — Full Inventory',
     'Complete care gap inventory with closure status by measure and priority',
-    COLORS.blue,
+    CHART_COLORS.chart2,
     [
       { label: 'Total Measures', value: '28' },
       { label: 'Total Open Gaps', value: '184,200' },

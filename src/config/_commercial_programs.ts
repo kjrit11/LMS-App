@@ -45,7 +45,7 @@ import {
   ClipboardList,
   Pill,
 } from 'lucide-react';
-import { COLORS } from './tokens';
+import { COLORS, CHART_COLORS } from './tokens';
 import type { DashboardData } from '@/types';
 
 const M12 = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
@@ -62,10 +62,10 @@ const commHedisCurrent: DashboardData = {
   greeting: 'HEDIS MY2025',
   subtitle: 'Commercial HEDIS performance rates — Measurement Year 2025',
   kpis: [
-    { label: 'HEDIS Composite', value: '81.2', prev: '78.6', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Measures at Goal', value: '28', prev: '24', icon: CheckCircle2, trend: 'up', suffix: '/36', color: COLORS.emerald },
-    { label: 'Measures Below 50th', value: '4', prev: '7', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Commercial Members', value: '241K', prev: '234K', icon: Users, trend: 'up', suffix: '', color: COLORS.cyan },
+    { label: 'HEDIS Composite', value: '81.2', prev: '78.6', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Measures at Goal', value: '28', prev: '24', icon: CheckCircle2, trend: 'up', suffix: '/36', color: CHART_COLORS.chart1 },
+    { label: 'Measures Below 50th', value: '4', prev: '7', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Commercial Members', value: '241K', prev: '234K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -80,8 +80,8 @@ const commHedisCurrent: DashboardData = {
         { domain: 'Utilization', rate: 82.7, target: 83, benchmark: 80 },
       ],
       bars: [
-        { key: 'rate', color: COLORS.blue, name: 'Current Rate' },
-        { key: 'benchmark', color: COLORS.cyan, name: 'NCQA 75th' },
+        { key: 'rate', color: CHART_COLORS.chart2, name: 'Current Rate' },
+        { key: 'benchmark', color: CHART_COLORS.chart3, name: 'NCQA 75th' },
       ],
     },
     {
@@ -95,8 +95,8 @@ const commHedisCurrent: DashboardData = {
         { year: '2025', Composite: 81.2, Target: 82 },
       ],
       lines: [
-        { key: 'Composite', color: COLORS.blue, name: 'HEDIS Composite' },
-        { key: 'Target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'Composite', color: CHART_COLORS.chart2, name: 'HEDIS Composite' },
+        { key: 'Target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
   ],
@@ -122,10 +122,10 @@ const commHedisTrending: DashboardData = {
   greeting: 'HEDIS Trending',
   subtitle: 'Multi-year Commercial HEDIS trend analysis and projections',
   kpis: [
-    { label: '3-Yr Improvement', value: '+4.8', prev: '+3.2', icon: TrendingUp, trend: 'up', suffix: 'pts', color: COLORS.emerald },
-    { label: 'Measures Improving', value: '29', prev: '25', icon: ArrowUpRight, trend: 'up', suffix: '/36', color: COLORS.blue },
-    { label: 'Measures Declining', value: '3', prev: '5', icon: ArrowDownRight, trend: 'down', suffix: '/36', color: COLORS.rose },
-    { label: 'Projected MY2026', value: '83.1', prev: '81.2', icon: Target, trend: 'up', suffix: '%', color: COLORS.violet },
+    { label: '3-Yr Improvement', value: '+4.8', prev: '+3.2', icon: TrendingUp, trend: 'up', suffix: 'pts', color: CHART_COLORS.chart1 },
+    { label: 'Measures Improving', value: '29', prev: '25', icon: ArrowUpRight, trend: 'up', suffix: '/36', color: CHART_COLORS.chart2 },
+    { label: 'Measures Declining', value: '3', prev: '5', icon: ArrowDownRight, trend: 'down', suffix: '/36', color: CHART_COLORS.chart5 },
+    { label: 'Projected MY2026', value: '83.1', prev: '81.2', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
   ],
   charts: [
     {
@@ -139,10 +139,10 @@ const commHedisTrending: DashboardData = {
         { year: '2025', BCS: 79.1, CCS: 72.4, CHL: 64.8, WCV: 73.4 },
       ],
       lines: [
-        { key: 'BCS', color: COLORS.blue, name: 'Breast Cancer Screening' },
-        { key: 'CCS', color: COLORS.emerald, name: 'Cervical Cancer Screening' },
-        { key: 'CHL', color: COLORS.violet, name: 'Chlamydia Screening' },
-        { key: 'WCV', color: COLORS.cyan, name: 'Well-Child Visits' },
+        { key: 'BCS', color: CHART_COLORS.chart2, name: 'Breast Cancer Screening' },
+        { key: 'CCS', color: CHART_COLORS.chart1, name: 'Cervical Cancer Screening' },
+        { key: 'CHL', color: CHART_COLORS.chart6, name: 'Chlamydia Screening' },
+        { key: 'WCV', color: CHART_COLORS.chart3, name: 'Well-Child Visits' },
       ],
     },
     {
@@ -156,9 +156,9 @@ const commHedisTrending: DashboardData = {
         { year: '2025', Diabetes: 77.6, Hypertension: 75.2, Asthma: 77.5 },
       ],
       areas: [
-        { key: 'Diabetes', color: COLORS.blue, name: 'Diabetes Mgmt' },
-        { key: 'Hypertension', color: COLORS.emerald, name: 'BP Control' },
-        { key: 'Asthma', color: COLORS.amber, name: 'Asthma Mgmt' },
+        { key: 'Diabetes', color: CHART_COLORS.chart2, name: 'Diabetes Mgmt' },
+        { key: 'Hypertension', color: CHART_COLORS.chart1, name: 'BP Control' },
+        { key: 'Asthma', color: CHART_COLORS.chart4, name: 'Asthma Mgmt' },
       ],
     },
   ],
@@ -184,10 +184,10 @@ const commQrs: DashboardData = {
   greeting: 'QHP Quality Rating (QRS)',
   subtitle: 'Qualified Health Plan Quality Rating System — Exchange performance',
   kpis: [
-    { label: 'QRS Overall Rating', value: '3.5', prev: '3.0', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
-    { label: 'Clinical Quality', value: '78.4', prev: '74.8', icon: Stethoscope, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Member Experience', value: '76.2', prev: '73.1', icon: Heart, trend: 'up', suffix: '%', color: COLORS.violet },
-    { label: 'Plan Efficiency', value: '81.7', prev: '79.4', icon: Zap, trend: 'up', suffix: '%', color: COLORS.cyan },
+    { label: 'QRS Overall Rating', value: '3.5', prev: '3.0', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
+    { label: 'Clinical Quality', value: '78.4', prev: '74.8', icon: Stethoscope, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Member Experience', value: '76.2', prev: '73.1', icon: Heart, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
+    { label: 'Plan Efficiency', value: '81.7', prev: '79.4', icon: Zap, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -201,8 +201,8 @@ const commQrs: DashboardData = {
         { domain: 'Care Coordination', score: 72.8, benchmark: 70.0 },
       ],
       bars: [
-        { key: 'score', color: COLORS.blue, name: 'Plan Score' },
-        { key: 'benchmark', color: COLORS.cyan, name: 'National Avg' },
+        { key: 'score', color: CHART_COLORS.chart2, name: 'Plan Score' },
+        { key: 'benchmark', color: CHART_COLORS.chart3, name: 'National Avg' },
       ],
     },
     {
@@ -216,9 +216,9 @@ const commQrs: DashboardData = {
         { year: '2025', Overall: 3.5, Clinical: 3.5, Experience: 3.5 },
       ],
       lines: [
-        { key: 'Overall', color: COLORS.emerald, name: 'Overall Rating' },
-        { key: 'Clinical', color: COLORS.blue, name: 'Clinical Quality' },
-        { key: 'Experience', color: COLORS.violet, name: 'Member Experience' },
+        { key: 'Overall', color: CHART_COLORS.chart1, name: 'Overall Rating' },
+        { key: 'Clinical', color: CHART_COLORS.chart2, name: 'Clinical Quality' },
+        { key: 'Experience', color: CHART_COLORS.chart6, name: 'Member Experience' },
       ],
     },
   ],
@@ -245,10 +245,10 @@ const commNcqaAccreditation: DashboardData = {
   greeting: 'NCQA Accreditation',
   subtitle: 'Commercial NCQA accreditation status and standards compliance',
   kpis: [
-    { label: 'Accreditation Status', value: 'Excellent', prev: 'Commendable', icon: ShieldCheck, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Standards Met', value: '57', prev: '54', icon: CheckCircle2, trend: 'up', suffix: '/60', color: COLORS.blue },
-    { label: 'Overall Score', value: '92.4', prev: '88.7', icon: Star, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Next Survey Due', value: 'Mar 2027', prev: 'Mar 2024', icon: Calendar, trend: 'up', suffix: '', color: COLORS.cyan },
+    { label: 'Accreditation Status', value: 'Excellent', prev: 'Commendable', icon: ShieldCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Standards Met', value: '57', prev: '54', icon: CheckCircle2, trend: 'up', suffix: '/60', color: CHART_COLORS.chart2 },
+    { label: 'Overall Score', value: '92.4', prev: '88.7', icon: Star, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Next Survey Due', value: 'Mar 2027', prev: 'Mar 2024', icon: Calendar, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -263,8 +263,8 @@ const commNcqaAccreditation: DashboardData = {
         { category: 'Population Health', score: 90.3, threshold: 85 },
       ],
       bars: [
-        { key: 'score', color: COLORS.blue, name: 'Plan Score' },
-        { key: 'threshold', color: COLORS.amber, name: 'Threshold' },
+        { key: 'score', color: CHART_COLORS.chart2, name: 'Plan Score' },
+        { key: 'threshold', color: CHART_COLORS.chart4, name: 'Threshold' },
       ],
     },
     {
@@ -277,8 +277,8 @@ const commNcqaAccreditation: DashboardData = {
         { cycle: '2024', Score: 92.4, Threshold: 85 },
       ],
       lines: [
-        { key: 'Score', color: COLORS.blue, name: 'Overall Score' },
-        { key: 'Threshold', color: COLORS.amber, name: 'Excellent Threshold' },
+        { key: 'Score', color: CHART_COLORS.chart2, name: 'Overall Score' },
+        { key: 'Threshold', color: CHART_COLORS.chart4, name: 'Excellent Threshold' },
       ],
     },
   ],
@@ -307,10 +307,10 @@ const commCahpsSurvey: DashboardData = {
   greeting: 'CAHPS Survey Results',
   subtitle: 'Commercial member satisfaction survey performance — MY2025',
   kpis: [
-    { label: 'Overall Satisfaction', value: '82.1', prev: '79.4', icon: Star, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Getting Needed Care', value: '84.7', prev: '82.1', icon: Stethoscope, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Getting Care Quickly', value: '78.3', prev: '76.8', icon: Timer, trend: 'up', suffix: '%', color: COLORS.cyan },
-    { label: 'Customer Service', value: '85.2', prev: '82.6', icon: Phone, trend: 'up', suffix: '%', color: COLORS.violet },
+    { label: 'Overall Satisfaction', value: '82.1', prev: '79.4', icon: Star, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Getting Needed Care', value: '84.7', prev: '82.1', icon: Stethoscope, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Getting Care Quickly', value: '78.3', prev: '76.8', icon: Timer, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+    { label: 'Customer Service', value: '85.2', prev: '82.6', icon: Phone, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
   ],
   charts: [
     {
@@ -325,8 +325,8 @@ const commCahpsSurvey: DashboardData = {
         { composite: 'Coordination of Care', score: 76.9, benchmark: 74.2 },
       ],
       bars: [
-        { key: 'score', color: COLORS.blue, name: 'Plan Score' },
-        { key: 'benchmark', color: COLORS.cyan, name: 'NCQA 75th' },
+        { key: 'score', color: CHART_COLORS.chart2, name: 'Plan Score' },
+        { key: 'benchmark', color: CHART_COLORS.chart3, name: 'NCQA 75th' },
       ],
     },
     {
@@ -338,8 +338,8 @@ const commCahpsSurvey: DashboardData = {
         Target: 82,
       })),
       lines: [
-        { key: 'Satisfaction', color: COLORS.blue, name: 'Overall Satisfaction' },
-        { key: 'Target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'Satisfaction', color: CHART_COLORS.chart2, name: 'Overall Satisfaction' },
+        { key: 'Target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
   ],
@@ -365,10 +365,10 @@ const commCahpsTrending: DashboardData = {
   greeting: 'CAHPS Trending',
   subtitle: 'Multi-year Commercial CAHPS trend analysis and benchmarking',
   kpis: [
-    { label: '3-Yr Satisfaction Gain', value: '+5.2', prev: '+3.8', icon: TrendingUp, trend: 'up', suffix: 'pts', color: COLORS.emerald },
-    { label: 'Composites Improving', value: '7', prev: '5', icon: ArrowUpRight, trend: 'up', suffix: '/8', color: COLORS.blue },
-    { label: 'Composites Declining', value: '1', prev: '2', icon: ArrowDownRight, trend: 'down', suffix: '/8', color: COLORS.rose },
-    { label: 'Projected MY2026', value: '83.8', prev: '82.1', icon: Target, trend: 'up', suffix: '%', color: COLORS.violet },
+    { label: '3-Yr Satisfaction Gain', value: '+5.2', prev: '+3.8', icon: TrendingUp, trend: 'up', suffix: 'pts', color: CHART_COLORS.chart1 },
+    { label: 'Composites Improving', value: '7', prev: '5', icon: ArrowUpRight, trend: 'up', suffix: '/8', color: CHART_COLORS.chart2 },
+    { label: 'Composites Declining', value: '1', prev: '2', icon: ArrowDownRight, trend: 'down', suffix: '/8', color: CHART_COLORS.chart5 },
+    { label: 'Projected MY2026', value: '83.8', prev: '82.1', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
   ],
   charts: [
     {
@@ -382,9 +382,9 @@ const commCahpsTrending: DashboardData = {
         { year: '2025', Plan: 82.1, 'NCQA 50th': 78.0, 'NCQA 75th': 82.0 },
       ],
       lines: [
-        { key: 'Plan', color: COLORS.blue, name: 'Plan Score' },
-        { key: 'NCQA 50th', color: COLORS.amber, name: 'NCQA 50th %ile' },
-        { key: 'NCQA 75th', color: COLORS.emerald, name: 'NCQA 75th %ile' },
+        { key: 'Plan', color: CHART_COLORS.chart2, name: 'Plan Score' },
+        { key: 'NCQA 50th', color: CHART_COLORS.chart4, name: 'NCQA 50th %ile' },
+        { key: 'NCQA 75th', color: CHART_COLORS.chart1, name: 'NCQA 75th %ile' },
       ],
     },
     {
@@ -399,7 +399,7 @@ const commCahpsTrending: DashboardData = {
         { composite: 'Coordination', change: 1.2 },
         { composite: 'Shared Decisions', change: -0.4 },
       ],
-      bars: [{ key: 'change', color: COLORS.blue, name: 'YoY Change (pts)' }],
+      bars: [{ key: 'change', color: CHART_COLORS.chart2, name: 'YoY Change (pts)' }],
     },
   ],
   table: {
@@ -424,10 +424,10 @@ const commNps: DashboardData = {
   greeting: 'Net Promoter Score',
   subtitle: 'Commercial NPS tracking, segmentation, and driver analysis',
   kpis: [
-    { label: 'Current NPS', value: '42', prev: '36', icon: Heart, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Promoters', value: '58.4', prev: '54.1', icon: UserCheck, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Detractors', value: '16.2', prev: '18.4', icon: TrendingDown, trend: 'down', suffix: '%', color: COLORS.rose },
-    { label: 'Response Rate', value: '34.8', prev: '31.2', icon: MessageCircle, trend: 'up', suffix: '%', color: COLORS.cyan },
+    { label: 'Current NPS', value: '42', prev: '36', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Promoters', value: '58.4', prev: '54.1', icon: UserCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Detractors', value: '16.2', prev: '18.4', icon: TrendingDown, trend: 'down', suffix: '%', color: CHART_COLORS.chart5 },
+    { label: 'Response Rate', value: '34.8', prev: '31.2', icon: MessageCircle, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -439,8 +439,8 @@ const commNps: DashboardData = {
         Target: 45,
       })),
       lines: [
-        { key: 'NPS', color: COLORS.blue, name: 'NPS Score' },
-        { key: 'Target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'NPS', color: CHART_COLORS.chart2, name: 'NPS Score' },
+        { key: 'Target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
     {
@@ -453,7 +453,7 @@ const commNps: DashboardData = {
         { segment: 'Exchange', nps: 32 },
         { segment: 'Self-Insured', nps: 46 },
       ],
-      bars: [{ key: 'nps', color: COLORS.blue, name: 'NPS Score' }],
+      bars: [{ key: 'nps', color: CHART_COLORS.chart2, name: 'NPS Score' }],
     },
   ],
   table: {
@@ -479,10 +479,10 @@ const commMemberComplaints: DashboardData = {
   greeting: 'Complaints & Appeals',
   subtitle: 'Commercial member complaint tracking, appeals, and resolution analysis',
   kpis: [
-    { label: 'Complaint Rate', value: '1.82', prev: '2.14', icon: ShieldAlert, trend: 'down', suffix: '/1K', color: COLORS.emerald },
-    { label: 'Avg Resolution Time', value: '8.4', prev: '11.2', icon: Timer, trend: 'down', suffix: 'days', color: COLORS.blue },
-    { label: 'Appeals Overturned', value: '22.1', prev: '26.8', icon: Scale, trend: 'down', suffix: '%', color: COLORS.emerald },
-    { label: 'Open Complaints', value: '347', prev: '412', icon: FileText, trend: 'down', suffix: '', color: COLORS.amber },
+    { label: 'Complaint Rate', value: '1.82', prev: '2.14', icon: ShieldAlert, trend: 'down', suffix: '/1K', color: CHART_COLORS.chart1 },
+    { label: 'Avg Resolution Time', value: '8.4', prev: '11.2', icon: Timer, trend: 'down', suffix: 'days', color: CHART_COLORS.chart2 },
+    { label: 'Appeals Overturned', value: '22.1', prev: '26.8', icon: Scale, trend: 'down', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Open Complaints', value: '347', prev: '412', icon: FileText, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
   ],
   charts: [
     {
@@ -494,8 +494,8 @@ const commMemberComplaints: DashboardData = {
         Appeals: Math.round(185 - i * 6 + Math.random() * 15),
       })),
       areas: [
-        { key: 'Complaints', color: COLORS.rose, name: 'Complaints' },
-        { key: 'Appeals', color: COLORS.amber, name: 'Appeals' },
+        { key: 'Complaints', color: CHART_COLORS.chart5, name: 'Complaints' },
+        { key: 'Appeals', color: CHART_COLORS.chart4, name: 'Appeals' },
       ],
     },
     {
@@ -509,7 +509,7 @@ const commMemberComplaints: DashboardData = {
         { category: 'Rx Coverage', count: 58 },
         { category: 'Quality of Care', count: 41 },
       ],
-      bars: [{ key: 'count', color: COLORS.rose, name: 'Open Complaints' }],
+      bars: [{ key: 'count', color: CHART_COLORS.chart5, name: 'Open Complaints' }],
     },
   ],
   table: {
@@ -538,10 +538,10 @@ const commEmployerScorecard: DashboardData = {
   greeting: 'Employer Scorecards',
   subtitle: 'Commercial employer group performance and engagement metrics',
   kpis: [
-    { label: 'Avg Employer Score', value: '84.2', prev: '81.6', icon: Building2, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Groups Above Goal', value: '72', prev: '64', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Employer Retention', value: '94.8', prev: '93.1', icon: UserCheck, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Active Employer Groups', value: '1,247', prev: '1,189', icon: Building2, trend: 'up', suffix: '', color: COLORS.cyan },
+    { label: 'Avg Employer Score', value: '84.2', prev: '81.6', icon: Building2, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Groups Above Goal', value: '72', prev: '64', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Employer Retention', value: '94.8', prev: '93.1', icon: UserCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Active Employer Groups', value: '1,247', prev: '1,189', icon: Building2, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -554,7 +554,7 @@ const commEmployerScorecard: DashboardData = {
         { tier: '90-95%', groups: 348 },
         { tier: '>95%', groups: 120 },
       ],
-      bars: [{ key: 'groups', color: COLORS.blue, name: 'Employer Groups' }],
+      bars: [{ key: 'groups', color: CHART_COLORS.chart2, name: 'Employer Groups' }],
     },
     {
       title: 'Avg Employer Score Trend — Monthly',
@@ -565,8 +565,8 @@ const commEmployerScorecard: DashboardData = {
         Target: 85,
       })),
       lines: [
-        { key: 'Score', color: COLORS.blue, name: 'Avg Score' },
-        { key: 'Target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'Score', color: CHART_COLORS.chart2, name: 'Avg Score' },
+        { key: 'Target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
   ],
@@ -593,10 +593,10 @@ const commGroupUtilization: DashboardData = {
   greeting: 'Group Utilization',
   subtitle: 'Utilization patterns and cost analysis by employer group',
   kpis: [
-    { label: 'Avg PMPM', value: '$412', prev: '$428', icon: DollarSign, trend: 'down', suffix: '', color: COLORS.emerald },
-    { label: 'ER Rate (per 1K)', value: '128', prev: '141', icon: Activity, trend: 'down', suffix: '', color: COLORS.blue },
-    { label: 'Admit Rate (per 1K)', value: '42.1', prev: '45.8', icon: HeartPulse, trend: 'down', suffix: '', color: COLORS.emerald },
-    { label: 'Rx PMPM', value: '$124', prev: '$131', icon: Pill, trend: 'down', suffix: '', color: COLORS.cyan },
+    { label: 'Avg PMPM', value: '$412', prev: '$428', icon: DollarSign, trend: 'down', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'ER Rate (per 1K)', value: '128', prev: '141', icon: Activity, trend: 'down', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Admit Rate (per 1K)', value: '42.1', prev: '45.8', icon: HeartPulse, trend: 'down', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Rx PMPM', value: '$124', prev: '$131', icon: Pill, trend: 'down', suffix: '', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -610,10 +610,10 @@ const commGroupUtilization: DashboardData = {
         Pharmacy: Math.round(124 - i * 0.6 + Math.random() * 4),
       })),
       areas: [
-        { key: 'Inpatient', color: COLORS.rose, name: 'Inpatient' },
-        { key: 'Outpatient', color: COLORS.blue, name: 'Outpatient' },
-        { key: 'Professional', color: COLORS.emerald, name: 'Professional' },
-        { key: 'Pharmacy', color: COLORS.violet, name: 'Pharmacy' },
+        { key: 'Inpatient', color: CHART_COLORS.chart5, name: 'Inpatient' },
+        { key: 'Outpatient', color: CHART_COLORS.chart2, name: 'Outpatient' },
+        { key: 'Professional', color: CHART_COLORS.chart1, name: 'Professional' },
+        { key: 'Pharmacy', color: CHART_COLORS.chart6, name: 'Pharmacy' },
       ],
     },
     {
@@ -627,7 +627,7 @@ const commGroupUtilization: DashboardData = {
         { size: '>5K', pmpm: 372, erRate: 108 },
       ],
       bars: [
-        { key: 'pmpm', color: COLORS.blue, name: 'PMPM ($)' },
+        { key: 'pmpm', color: CHART_COLORS.chart2, name: 'PMPM ($)' },
       ],
     },
   ],
@@ -653,10 +653,10 @@ const commWellnessPrograms: DashboardData = {
   greeting: 'Wellness Programs',
   subtitle: 'Employer wellness program participation, outcomes, and ROI analysis',
   kpis: [
-    { label: 'Program Participation', value: '64.2', prev: '58.7', icon: Users, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Wellness ROI', value: '2.8', prev: '2.4', icon: DollarSign, trend: 'up', suffix: ':1', color: COLORS.emerald },
-    { label: 'Health Risk Reduction', value: '18.4', prev: '14.2', icon: TrendingDown, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Programs Active', value: '12', prev: '9', icon: Sparkles, trend: 'up', suffix: '', color: COLORS.violet },
+    { label: 'Program Participation', value: '64.2', prev: '58.7', icon: Users, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Wellness ROI', value: '2.8', prev: '2.4', icon: DollarSign, trend: 'up', suffix: ':1', color: CHART_COLORS.chart1 },
+    { label: 'Health Risk Reduction', value: '18.4', prev: '14.2', icon: TrendingDown, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Programs Active', value: '12', prev: '9', icon: Sparkles, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
   ],
   charts: [
     {
@@ -668,8 +668,8 @@ const commWellnessPrograms: DashboardData = {
         Target: 65,
       })),
       lines: [
-        { key: 'Participation', color: COLORS.blue, name: 'Participation Rate' },
-        { key: 'Target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'Participation', color: CHART_COLORS.chart2, name: 'Participation Rate' },
+        { key: 'Target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
     {
@@ -684,7 +684,7 @@ const commWellnessPrograms: DashboardData = {
         { program: 'Flu Vaccination', roi: 3.8, participation: 68 },
       ],
       bars: [
-        { key: 'roi', color: COLORS.emerald, name: 'ROI Ratio' },
+        { key: 'roi', color: CHART_COLORS.chart1, name: 'ROI Ratio' },
       ],
     },
   ],
@@ -711,10 +711,10 @@ const commDiseaseMgmt: DashboardData = {
   greeting: 'Disease Management',
   subtitle: 'Commercial disease management program outcomes and enrollment',
   kpis: [
-    { label: 'DM Enrollment', value: '28,412', prev: '24,847', icon: ClipboardList, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Engagement Rate', value: '72.4', prev: '68.1', icon: UserCheck, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'ER Avoidance', value: '1,847', prev: '1,424', icon: Activity, trend: 'up', suffix: 'visits', color: COLORS.emerald },
-    { label: 'Cost Savings', value: '$14.2M', prev: '$11.8M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.cyan },
+    { label: 'DM Enrollment', value: '28,412', prev: '24,847', icon: ClipboardList, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Engagement Rate', value: '72.4', prev: '68.1', icon: UserCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'ER Avoidance', value: '1,847', prev: '1,424', icon: Activity, trend: 'up', suffix: 'visits', color: CHART_COLORS.chart1 },
+    { label: 'Cost Savings', value: '$14.2M', prev: '$11.8M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -729,8 +729,8 @@ const commDiseaseMgmt: DashboardData = {
         { condition: 'COPD', enrolled: 1850, eligible: 2810 },
       ],
       bars: [
-        { key: 'enrolled', color: COLORS.blue, name: 'Enrolled' },
-        { key: 'eligible', color: COLORS.cyan, name: 'Eligible' },
+        { key: 'enrolled', color: CHART_COLORS.chart2, name: 'Enrolled' },
+        { key: 'eligible', color: CHART_COLORS.chart3, name: 'Eligible' },
       ],
     },
     {
@@ -742,8 +742,8 @@ const commDiseaseMgmt: DashboardData = {
         Investment: +(0.42 + Math.random() * 0.04).toFixed(2),
       })),
       areas: [
-        { key: 'Savings', color: COLORS.emerald, name: 'Cost Savings ($M)' },
-        { key: 'Investment', color: COLORS.blue, name: 'Program Cost ($M)' },
+        { key: 'Savings', color: CHART_COLORS.chart1, name: 'Cost Savings ($M)' },
+        { key: 'Investment', color: CHART_COLORS.chart2, name: 'Program Cost ($M)' },
       ],
     },
   ],
@@ -773,10 +773,10 @@ const commPreventiveScreen: DashboardData = {
   greeting: 'Preventive Screenings',
   subtitle: 'Commercial preventive screening rates, gaps, and completion analysis',
   kpis: [
-    { label: 'Overall Screening Rate', value: '74.8', prev: '71.2', icon: Eye, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Members Fully Current', value: '142K', prev: '131K', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Screenings This Month', value: '18,247', prev: '16,412', icon: Clipboard, trend: 'up', suffix: '', color: COLORS.cyan },
-    { label: 'Overdue Screenings', value: '38,412', prev: '44,820', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
+    { label: 'Overall Screening Rate', value: '74.8', prev: '71.2', icon: Eye, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Members Fully Current', value: '142K', prev: '131K', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Screenings This Month', value: '18,247', prev: '16,412', icon: Clipboard, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'Overdue Screenings', value: '38,412', prev: '44,820', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
   ],
   charts: [
     {
@@ -791,8 +791,8 @@ const commPreventiveScreen: DashboardData = {
         { screening: 'Diabetes (A1c)', rate: 76.8, target: 80 },
       ],
       bars: [
-        { key: 'rate', color: COLORS.blue, name: 'Current Rate' },
-        { key: 'target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'rate', color: CHART_COLORS.chart2, name: 'Current Rate' },
+        { key: 'target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
     {
@@ -804,8 +804,8 @@ const commPreventiveScreen: DashboardData = {
         Target: 16500,
       })),
       areas: [
-        { key: 'Completed', color: COLORS.blue, name: 'Completed' },
-        { key: 'Target', color: '#e2e8f0', name: 'Monthly Target' },
+        { key: 'Completed', color: CHART_COLORS.chart2, name: 'Completed' },
+        { key: 'Target', color: CHART_COLORS.target, name: 'Monthly Target' },
       ],
     },
   ],
@@ -831,10 +831,10 @@ const commImmunizations: DashboardData = {
   greeting: 'Adult Immunizations',
   subtitle: 'Commercial adult immunization rates and vaccination campaign tracking',
   kpis: [
-    { label: 'Flu Vaccination Rate', value: '52.4', prev: '48.1', icon: Shield, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Tdap Up-to-Date', value: '68.2', prev: '64.8', icon: ShieldCheck, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'COVID Booster', value: '38.4', prev: '32.1', icon: Pill, trend: 'up', suffix: '%', color: COLORS.violet },
-    { label: 'Shingles (50+)', value: '44.8', prev: '41.2', icon: HeartPulse, trend: 'up', suffix: '%', color: COLORS.cyan },
+    { label: 'Flu Vaccination Rate', value: '52.4', prev: '48.1', icon: Shield, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Tdap Up-to-Date', value: '68.2', prev: '64.8', icon: ShieldCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'COVID Booster', value: '38.4', prev: '32.1', icon: Pill, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
+    { label: 'Shingles (50+)', value: '44.8', prev: '41.2', icon: HeartPulse, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -849,8 +849,8 @@ const commImmunizations: DashboardData = {
         { vaccine: 'Hepatitis B', rate: 62.4, target: 70 },
       ],
       bars: [
-        { key: 'rate', color: COLORS.blue, name: 'Current Rate' },
-        { key: 'target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'rate', color: CHART_COLORS.chart2, name: 'Current Rate' },
+        { key: 'target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
     {
@@ -865,7 +865,7 @@ const commImmunizations: DashboardData = {
         };
       }),
       areas: [
-        { key: 'Vaccinations', color: COLORS.blue, name: 'Flu Shots Administered' },
+        { key: 'Vaccinations', color: CHART_COLORS.chart2, name: 'Flu Shots Administered' },
       ],
     },
   ],
@@ -890,10 +890,10 @@ const commPha: DashboardData = {
   greeting: 'Health Assessments',
   subtitle: 'Personal health assessment completion rates and risk identification',
   kpis: [
-    { label: 'PHA Completion Rate', value: '48.2', prev: '42.8', icon: ClipboardList, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Completed This Year', value: '116K', prev: '101K', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'High-Risk Identified', value: '14,247', prev: '12,412', icon: AlertTriangle, trend: 'up', suffix: '', color: COLORS.rose },
-    { label: 'Referred to Programs', value: '8,412', prev: '6,847', icon: Stethoscope, trend: 'up', suffix: '', color: COLORS.cyan },
+    { label: 'PHA Completion Rate', value: '48.2', prev: '42.8', icon: ClipboardList, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Completed This Year', value: '116K', prev: '101K', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'High-Risk Identified', value: '14,247', prev: '12,412', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Referred to Programs', value: '8,412', prev: '6,847', icon: Stethoscope, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -905,8 +905,8 @@ const commPha: DashboardData = {
         Target: 50,
       })),
       lines: [
-        { key: 'Rate', color: COLORS.blue, name: 'Completion Rate' },
-        { key: 'Target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'Rate', color: CHART_COLORS.chart2, name: 'Completion Rate' },
+        { key: 'Target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
     {
@@ -918,7 +918,7 @@ const commPha: DashboardData = {
         { risk: 'High Risk', members: 14247 },
         { risk: 'Very High Risk', members: 5412 },
       ],
-      bars: [{ key: 'members', color: COLORS.blue, name: 'Members' }],
+      bars: [{ key: 'members', color: CHART_COLORS.chart2, name: 'Members' }],
     },
   ],
   table: {
@@ -944,10 +944,10 @@ const commChronicMgmt: DashboardData = {
   greeting: 'Chronic Condition Mgmt',
   subtitle: 'Commercial chronic disease management quality and outcomes tracking',
   kpis: [
-    { label: 'Chronic Condition Rate', value: '22.4', prev: '21.8', icon: HeartPulse, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'In Active Mgmt', value: '38,412', prev: '34,247', icon: UserCheck, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Control Rate (A1c/BP)', value: '74.2', prev: '71.4', icon: Target, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'ER Utilization (Chronic)', value: '84', prev: '98', icon: Activity, trend: 'down', suffix: '/1K', color: COLORS.cyan },
+    { label: 'Chronic Condition Rate', value: '22.4', prev: '21.8', icon: HeartPulse, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'In Active Mgmt', value: '38,412', prev: '34,247', icon: UserCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Control Rate (A1c/BP)', value: '74.2', prev: '71.4', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'ER Utilization (Chronic)', value: '84', prev: '98', icon: Activity, trend: 'down', suffix: '/1K', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -962,8 +962,8 @@ const commChronicMgmt: DashboardData = {
         { condition: 'Obesity', prevalence: 9.4, controlled: 42.1 },
       ],
       bars: [
-        { key: 'prevalence', color: COLORS.blue, name: 'Prevalence (%)' },
-        { key: 'controlled', color: COLORS.emerald, name: 'Control Rate (%)' },
+        { key: 'prevalence', color: CHART_COLORS.chart2, name: 'Prevalence (%)' },
+        { key: 'controlled', color: CHART_COLORS.chart1, name: 'Control Rate (%)' },
       ],
     },
     {
@@ -976,9 +976,9 @@ const commChronicMgmt: DashboardData = {
         'Med Adherence': +(74.8 + i * 0.28 + Math.random() * 0.8).toFixed(1),
       })),
       lines: [
-        { key: 'A1c Control', color: COLORS.blue, name: 'Diabetes A1c <8' },
-        { key: 'BP Control', color: COLORS.emerald, name: 'BP <140/90' },
-        { key: 'Med Adherence', color: COLORS.violet, name: 'Medication Adherence' },
+        { key: 'A1c Control', color: CHART_COLORS.chart2, name: 'Diabetes A1c <8' },
+        { key: 'BP Control', color: CHART_COLORS.chart1, name: 'BP <140/90' },
+        { key: 'Med Adherence', color: CHART_COLORS.chart6, name: 'Medication Adherence' },
       ],
     },
   ],
@@ -1008,10 +1008,10 @@ const commProviderScorecard: DashboardData = {
   greeting: 'Provider Scorecards',
   subtitle: 'Commercial provider quality scores, outcomes, and network rankings',
   kpis: [
-    { label: 'Avg Provider Score', value: '82.4', prev: '79.8', icon: Trophy, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'Providers in Network', value: '14,247', prev: '13,412', icon: Network, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Top Tier (>90%)', value: '3,412', prev: '2,847', icon: Star, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Below Threshold', value: '824', prev: '1,042', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
+    { label: 'Avg Provider Score', value: '82.4', prev: '79.8', icon: Trophy, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Providers in Network', value: '14,247', prev: '13,412', icon: Network, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Top Tier (>90%)', value: '3,412', prev: '2,847', icon: Star, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Below Threshold', value: '824', prev: '1,042', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
   ],
   charts: [
     {
@@ -1024,7 +1024,7 @@ const commProviderScorecard: DashboardData = {
         { tier: '80-89%', count: 6169 },
         { tier: '90-100%', count: 3412 },
       ],
-      bars: [{ key: 'count', color: COLORS.blue, name: 'Providers' }],
+      bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Providers' }],
     },
     {
       title: 'Avg Provider Score Trend — Monthly',
@@ -1036,9 +1036,9 @@ const commProviderScorecard: DashboardData = {
         Facility: +(82.1 + i * 0.24 + Math.random() * 0.6).toFixed(1),
       })),
       lines: [
-        { key: 'PCP', color: COLORS.blue, name: 'Primary Care' },
-        { key: 'Specialist', color: COLORS.violet, name: 'Specialists' },
-        { key: 'Facility', color: COLORS.emerald, name: 'Facilities' },
+        { key: 'PCP', color: CHART_COLORS.chart2, name: 'Primary Care' },
+        { key: 'Specialist', color: CHART_COLORS.chart6, name: 'Specialists' },
+        { key: 'Facility', color: CHART_COLORS.chart1, name: 'Facilities' },
       ],
     },
   ],
@@ -1065,10 +1065,10 @@ const commNetworkAdequacy: DashboardData = {
   greeting: 'Network Adequacy',
   subtitle: 'Commercial network access standards, geo-access, and provider availability',
   kpis: [
-    { label: 'Adequacy Score', value: '94.2', prev: '91.8', icon: MapPin, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Standards Met', value: '42', prev: '39', icon: CheckCircle2, trend: 'up', suffix: '/45', color: COLORS.blue },
-    { label: 'Avg Distance PCP', value: '4.2', prev: '4.8', icon: Ruler, trend: 'down', suffix: 'mi', color: COLORS.emerald },
-    { label: 'Appt Wait (PCP)', value: '6.8', prev: '8.2', icon: Timer, trend: 'down', suffix: 'days', color: COLORS.cyan },
+    { label: 'Adequacy Score', value: '94.2', prev: '91.8', icon: MapPin, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Standards Met', value: '42', prev: '39', icon: CheckCircle2, trend: 'up', suffix: '/45', color: CHART_COLORS.chart2 },
+    { label: 'Avg Distance PCP', value: '4.2', prev: '4.8', icon: Ruler, trend: 'down', suffix: 'mi', color: CHART_COLORS.chart1 },
+    { label: 'Appt Wait (PCP)', value: '6.8', prev: '8.2', icon: Timer, trend: 'down', suffix: 'days', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -1083,8 +1083,8 @@ const commNetworkAdequacy: DashboardData = {
         { specialty: 'Orthopedics', adequacy: 92.1, standard: 90 },
       ],
       bars: [
-        { key: 'adequacy', color: COLORS.blue, name: 'Adequacy %' },
-        { key: 'standard', color: COLORS.amber, name: 'Standard' },
+        { key: 'adequacy', color: CHART_COLORS.chart2, name: 'Adequacy %' },
+        { key: 'standard', color: CHART_COLORS.chart4, name: 'Standard' },
       ],
     },
     {
@@ -1097,9 +1097,9 @@ const commNetworkAdequacy: DashboardData = {
         Behavioral: +(24.1 - i * 0.18 + Math.random() * 1.5).toFixed(1),
       })),
       lines: [
-        { key: 'PCP', color: COLORS.blue, name: 'Primary Care' },
-        { key: 'Specialist', color: COLORS.violet, name: 'Specialist' },
-        { key: 'Behavioral', color: COLORS.rose, name: 'Behavioral Health' },
+        { key: 'PCP', color: CHART_COLORS.chart2, name: 'Primary Care' },
+        { key: 'Specialist', color: CHART_COLORS.chart6, name: 'Specialist' },
+        { key: 'Behavioral', color: CHART_COLORS.chart5, name: 'Behavioral Health' },
       ],
     },
   ],
@@ -1124,10 +1124,10 @@ const commP4p: DashboardData = {
   greeting: 'Pay for Performance',
   subtitle: 'Commercial P4P incentive program performance and provider payouts',
   kpis: [
-    { label: 'P4P Pool', value: '$18.4M', prev: '$15.2M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Providers Earning', value: '68.4', prev: '62.1', icon: Percent, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Avg Payout/Provider', value: '$12,847', prev: '$10,412', icon: Trophy, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Quality Improvement', value: '+4.2', prev: '+2.8', icon: TrendingUp, trend: 'up', suffix: 'pts', color: COLORS.cyan },
+    { label: 'P4P Pool', value: '$18.4M', prev: '$15.2M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Providers Earning', value: '68.4', prev: '62.1', icon: Percent, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Avg Payout/Provider', value: '$12,847', prev: '$10,412', icon: Trophy, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Quality Improvement', value: '+4.2', prev: '+2.8', icon: TrendingUp, trend: 'up', suffix: 'pts', color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -1140,7 +1140,7 @@ const commP4p: DashboardData = {
         { tier: '$15K-$30K', providers: 2148 },
         { tier: '>$30K', providers: 1362 },
       ],
-      bars: [{ key: 'providers', color: COLORS.blue, name: 'Providers' }],
+      bars: [{ key: 'providers', color: CHART_COLORS.chart2, name: 'Providers' }],
     },
     {
       title: 'P4P Quality Score Trend',
@@ -1151,8 +1151,8 @@ const commP4p: DashboardData = {
         'Non-P4P Avg': +(68.1 + i * 0.18 + Math.random() * 0.8).toFixed(1),
       })),
       lines: [
-        { key: 'P4P Avg', color: COLORS.blue, name: 'P4P Providers' },
-        { key: 'Non-P4P Avg', color: COLORS.amber, name: 'Non-P4P Providers' },
+        { key: 'P4P Avg', color: CHART_COLORS.chart2, name: 'P4P Providers' },
+        { key: 'Non-P4P Avg', color: CHART_COLORS.chart4, name: 'Non-P4P Providers' },
       ],
     },
   ],
@@ -1178,10 +1178,10 @@ const commVbp: DashboardData = {
   greeting: 'Value-Based Programs',
   subtitle: 'Commercial value-based payment contract performance and outcomes',
   kpis: [
-    { label: 'VBP Lives', value: '124K', prev: '108K', icon: Users, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Shared Savings', value: '$8.4M', prev: '$6.2M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'VBP Contracts', value: '42', prev: '36', icon: FileText, trend: 'up', suffix: '', color: COLORS.cyan },
-    { label: 'Quality Score (Avg)', value: '84.2', prev: '81.4', icon: Star, trend: 'up', suffix: '%', color: COLORS.emerald },
+    { label: 'VBP Lives', value: '124K', prev: '108K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Shared Savings', value: '$8.4M', prev: '$6.2M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'VBP Contracts', value: '42', prev: '36', icon: FileText, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'Quality Score (Avg)', value: '84.2', prev: '81.4', icon: Star, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
   ],
   charts: [
     {
@@ -1193,8 +1193,8 @@ const commVbp: DashboardData = {
         Target: 108000 + i * 1500,
       })),
       areas: [
-        { key: 'Target', color: '#e2e8f0', name: 'Target' },
-        { key: 'Lives', color: COLORS.blue, name: 'VBP Lives' },
+        { key: 'Target', color: CHART_COLORS.target, name: 'Target' },
+        { key: 'Lives', color: CHART_COLORS.chart2, name: 'VBP Lives' },
       ],
     },
     {
@@ -1208,7 +1208,7 @@ const commVbp: DashboardData = {
         { type: 'P4P Only', contracts: 2, quality: 78.4 },
       ],
       bars: [
-        { key: 'quality', color: COLORS.emerald, name: 'Quality Score (%)' },
+        { key: 'quality', color: CHART_COLORS.chart1, name: 'Quality Score (%)' },
       ],
     },
   ],
@@ -1239,10 +1239,10 @@ const commGapsDashboard: DashboardData = {
   greeting: 'Gap Closure Dashboard',
   subtitle: 'Commercial care gap overview — open gaps, closure rates, and trends',
   kpis: [
-    { label: 'Open Gaps', value: '84,247', prev: '98,412', icon: CircleDot, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Closure Rate', value: '68.4', prev: '62.1', icon: Target, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Gaps Closed (YTD)', value: '182K', prev: '148K', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Members w/ 3+ Gaps', value: '12,847', prev: '16,412', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.rose },
+    { label: 'Open Gaps', value: '84,247', prev: '98,412', icon: CircleDot, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Closure Rate', value: '68.4', prev: '62.1', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Gaps Closed (YTD)', value: '182K', prev: '148K', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Members w/ 3+ Gaps', value: '12,847', prev: '16,412', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
   ],
   charts: [
     {
@@ -1254,8 +1254,8 @@ const commGapsDashboard: DashboardData = {
         Opened: Math.round(8200 - i * 120 + Math.random() * 400),
       })),
       areas: [
-        { key: 'Closed', color: COLORS.emerald, name: 'Gaps Closed' },
-        { key: 'Opened', color: COLORS.rose, name: 'New Gaps Opened' },
+        { key: 'Closed', color: CHART_COLORS.chart1, name: 'Gaps Closed' },
+        { key: 'Opened', color: CHART_COLORS.chart5, name: 'New Gaps Opened' },
       ],
     },
     {
@@ -1269,8 +1269,8 @@ const commGapsDashboard: DashboardData = {
         { domain: 'Immunizations', rate: 62.8, target: 72 },
       ],
       bars: [
-        { key: 'rate', color: COLORS.blue, name: 'Closure Rate' },
-        { key: 'target', color: COLORS.emerald, name: 'Goal' },
+        { key: 'rate', color: CHART_COLORS.chart2, name: 'Closure Rate' },
+        { key: 'target', color: CHART_COLORS.chart1, name: 'Goal' },
       ],
     },
   ],
@@ -1297,10 +1297,10 @@ const commGapsByMeasure: DashboardData = {
   greeting: 'Gaps by Measure',
   subtitle: 'Measure-level Commercial care gap analysis and provider attribution',
   kpis: [
-    { label: 'Active Measures', value: '36', prev: '32', icon: Layers, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Avg Gap Rate', value: '31.6', prev: '37.9', icon: Percent, trend: 'down', suffix: '%', color: COLORS.emerald },
-    { label: 'Highest Gap Measure', value: 'DSF', prev: 'CCS', icon: Focus, trend: 'down', suffix: '', color: COLORS.rose },
-    { label: 'Most Improved', value: 'BCS', prev: 'ABA', icon: Flame, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Active Measures', value: '36', prev: '32', icon: Layers, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Avg Gap Rate', value: '31.6', prev: '37.9', icon: Percent, trend: 'down', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Highest Gap Measure', value: 'DSF', prev: 'CCS', icon: Focus, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Most Improved', value: 'BCS', prev: 'ABA', icon: Flame, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     {
@@ -1316,7 +1316,7 @@ const commGapsByMeasure: DashboardData = {
         { measure: 'BCS', gapRate: 28.4, members: 8412 },
         { measure: 'CDC', gapRate: 24.2, members: 6412 },
       ],
-      bars: [{ key: 'gapRate', color: COLORS.rose, name: 'Gap Rate (%)' }],
+      bars: [{ key: 'gapRate', color: CHART_COLORS.chart5, name: 'Gap Rate (%)' }],
     },
     {
       title: 'Gap Closure Velocity — Top 5 Measures',
@@ -1330,11 +1330,11 @@ const commGapsByMeasure: DashboardData = {
         COL: +(54.2 - i * 0.64 + Math.random() * 1.2).toFixed(1),
       })),
       lines: [
-        { key: 'BCS', color: COLORS.blue, name: 'Breast Cancer Screening' },
-        { key: 'CCS', color: COLORS.emerald, name: 'Cervical Cancer' },
-        { key: 'CDC', color: COLORS.violet, name: 'Diabetes Care' },
-        { key: 'CBP', color: COLORS.amber, name: 'BP Control' },
-        { key: 'COL', color: COLORS.rose, name: 'Colorectal' },
+        { key: 'BCS', color: CHART_COLORS.chart2, name: 'Breast Cancer Screening' },
+        { key: 'CCS', color: CHART_COLORS.chart1, name: 'Cervical Cancer' },
+        { key: 'CDC', color: CHART_COLORS.chart6, name: 'Diabetes Care' },
+        { key: 'CBP', color: CHART_COLORS.chart4, name: 'BP Control' },
+        { key: 'COL', color: CHART_COLORS.chart5, name: 'Colorectal' },
       ],
     },
   ],
@@ -1360,10 +1360,10 @@ const commGapsOutreach: DashboardData = {
   greeting: 'Outreach & Campaigns',
   subtitle: 'Commercial care gap outreach campaigns and member engagement tracking',
   kpis: [
-    { label: 'Active Campaigns', value: '14', prev: '11', icon: Megaphone, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Members Reached', value: '68,412', prev: '54,247', icon: Users, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Response Rate', value: '24.8', prev: '21.2', icon: MessageCircle, trend: 'up', suffix: '%', color: COLORS.cyan },
-    { label: 'Gaps Closed via Outreach', value: '12,847', prev: '9,412', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Active Campaigns', value: '14', prev: '11', icon: Megaphone, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Members Reached', value: '68,412', prev: '54,247', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Response Rate', value: '24.8', prev: '21.2', icon: MessageCircle, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+    { label: 'Gaps Closed via Outreach', value: '12,847', prev: '9,412', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     {
@@ -1376,9 +1376,9 @@ const commGapsOutreach: DashboardData = {
         Completed: Math.round(580 + i * 62 + Math.random() * 80),
       })),
       areas: [
-        { key: 'Sent', color: COLORS.blue, name: 'Outreach Sent' },
-        { key: 'Responded', color: COLORS.cyan, name: 'Member Responded' },
-        { key: 'Completed', color: COLORS.emerald, name: 'Gap Closed' },
+        { key: 'Sent', color: CHART_COLORS.chart2, name: 'Outreach Sent' },
+        { key: 'Responded', color: CHART_COLORS.chart3, name: 'Member Responded' },
+        { key: 'Completed', color: CHART_COLORS.chart1, name: 'Gap Closed' },
       ],
     },
     {
@@ -1393,8 +1393,8 @@ const commGapsOutreach: DashboardData = {
         { channel: 'Provider Alert', responseRate: 42.1, closureRate: 28.4 },
       ],
       bars: [
-        { key: 'responseRate', color: COLORS.blue, name: 'Response Rate (%)' },
-        { key: 'closureRate', color: COLORS.emerald, name: 'Closure Rate (%)' },
+        { key: 'responseRate', color: CHART_COLORS.chart2, name: 'Response Rate (%)' },
+        { key: 'closureRate', color: CHART_COLORS.chart1, name: 'Closure Rate (%)' },
       ],
     },
   ],

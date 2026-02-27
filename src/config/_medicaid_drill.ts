@@ -1,4 +1,4 @@
-import { COLORS } from './tokens';
+import { COLORS, CHART_COLORS } from './tokens';
 import type { DrillDetail } from '@/types';
 
 /* helper to build a quick drill detail — mirrors navDrillData.ts */
@@ -26,7 +26,7 @@ function d(
    ═══════════════════════════════════════════════════════════════ */
 const mcaidHedisDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
-    'Medicaid HEDIS Composite Rate', 'MY2025 weighted composite across 24 measures — 187K members', COLORS.blue,
+    'Medicaid HEDIS Composite Rate', 'MY2025 weighted composite across 24 measures — 187K members', CHART_COLORS.chart2,
     [{ label: 'Composite Rate', value: '64.8%' }, { label: 'NCQA 50th', value: '61.4%' }, { label: 'Above 50th By', value: '+3.4pp' }, { label: 'Measures Reported', value: '24' }],
     ['Measure', 'Current Rate', 'NCQA 50th', 'Gap', 'Trend', 'Status'],
     [
@@ -40,7 +40,7 @@ const mcaidHedisDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Composite rate of 64.8% exceeds NCQA 50th percentile by 3.4pp — strongest Medicaid HEDIS performance in 3 years.' }, { type: 'warning', text: 'FUH 30-Day and W30 remain largest gaps; targeted outreach campaigns launched Q2.' }],
   ),
   'kpi-1': d(
-    'Measures at Goal', 'Measures meeting or exceeding NCQA 50th percentile benchmarks', COLORS.emerald,
+    'Measures at Goal', 'Measures meeting or exceeding NCQA 50th percentile benchmarks', CHART_COLORS.chart1,
     [{ label: 'At Goal', value: '14/24' }, { label: 'Near Goal (within 2pp)', value: '4' }, { label: 'Below Goal', value: '6' }, { label: 'Improved YoY', value: '18' }],
     ['Measure', 'Rate', 'Goal', 'Surplus', 'Domain', 'Status'],
     [
@@ -54,7 +54,7 @@ const mcaidHedisDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: '14 of 24 measures now at or above NCQA 50th — up from 11 in prior year.' }, { type: 'neutral', text: '4 additional measures within 2pp of goal, indicating further momentum.' }],
   ),
   'kpi-2': d(
-    'Open Care Gaps — Medicaid HEDIS', 'Total open gaps across all reported measures', COLORS.rose,
+    'Open Care Gaps — Medicaid HEDIS', 'Total open gaps across all reported measures', CHART_COLORS.chart5,
     [{ label: 'Total Open Gaps', value: '68.4K' }, { label: 'Prior Year', value: '81.2K' }, { label: 'Reduction', value: '-15.8%' }, { label: 'Closure Rate', value: '28.6%' }],
     ['Domain', 'Open Gaps', 'Prior Yr', 'Change', 'Top Measure', 'Status'],
     [
@@ -67,7 +67,7 @@ const mcaidHedisDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Total open gaps down 15.8% YoY — strongest year-over-year reduction on record for Medicaid.' }, { type: 'warning', text: 'Behavioral Health domain shows slowest gap closure at 9.3% — FUH driving most of the gap.' }],
   ),
   'kpi-3': d(
-    'Gap Closure Rate — Medicaid', 'Percentage of eligible gaps closed to date in MY2025', COLORS.emerald,
+    'Gap Closure Rate — Medicaid', 'Percentage of eligible gaps closed to date in MY2025', CHART_COLORS.chart1,
     [{ label: 'Closure Rate', value: '28.6%' }, { label: 'Prior Year', value: '22.4%' }, { label: 'YoY Gain', value: '+6.2pp' }, { label: 'Projected EOY', value: '48.2%' }],
     ['Domain', 'Closure Rate', 'Prior Yr', 'Improvement', 'Best Measure', 'Status'],
     [
@@ -80,7 +80,7 @@ const mcaidHedisDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Overall closure rate up 6.2pp from prior year — driven by expanded CHW outreach and IVR campaigns.' }, { type: 'warning', text: 'BH domain closure rate lags at 18.4%; workflow automation and warm handoff protocols in deployment.' }],
   ),
   'chart-0': d(
-    'HEDIS Rate by Domain — Medicaid', 'Current year domain-level rates vs NCQA benchmarks', COLORS.blue,
+    'HEDIS Rate by Domain — Medicaid', 'Current year domain-level rates vs NCQA benchmarks', CHART_COLORS.chart2,
     [{ label: 'Domains', value: '6' }, { label: 'Above Benchmark', value: '4' }, { label: 'Below Benchmark', value: '2' }, { label: 'Avg Surplus', value: '+2.1pp' }],
     ['Domain', 'Current Rate', 'NCQA 50th', 'Gap', 'Measures', 'Trajectory'],
     [
@@ -94,7 +94,7 @@ const mcaidHedisDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Access domain strongest at 78% — 4pp above NCQA 50th percentile.' }, { type: 'warning', text: 'Behavioral Health domain 4pp below benchmark — largest domain-level gap.' }],
   ),
   'chart-1': d(
-    'Monthly Gap Closure — Rolling 12mo', 'Gaps closed vs opened per month across all Medicaid HEDIS measures', COLORS.emerald,
+    'Monthly Gap Closure — Rolling 12mo', 'Gaps closed vs opened per month across all Medicaid HEDIS measures', CHART_COLORS.chart1,
     [{ label: 'Net Closed (12mo)', value: '12.8K' }, { label: 'Avg Monthly Close', value: '2,400' }, { label: 'Avg Monthly Open', value: '1,330' }, { label: 'Net Rate', value: '+1,070/mo' }],
     ['Month', 'Gaps Closed', 'Gaps Opened', 'Net', 'Cumulative Net', 'Status'],
     [
@@ -108,7 +108,7 @@ const mcaidHedisDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Gap closure accelerating — May closures 83% higher than July baseline.' }, { type: 'neutral', text: 'New gap openings declining as preventive outreach reduces first-time gaps.' }],
   ),
   'table-0': d(
-    'Measures Requiring Attention — Medicaid HEDIS', 'Measures more than 3pp below NCQA 50th percentile', COLORS.amber,
+    'Measures Requiring Attention — Medicaid HEDIS', 'Measures more than 3pp below NCQA 50th percentile', CHART_COLORS.chart4,
     [{ label: 'Below 50th', value: '6' }, { label: 'Avg Gap', value: '-5.3pp' }, { label: 'Members Affected', value: '34.2K' }, { label: 'Interventions Active', value: '8' }],
     ['Measure', 'Rate', 'NCQA 50th', 'Gap', 'Root Cause', 'Intervention', 'Status'],
     [
@@ -127,7 +127,7 @@ const mcaidHedisDrill: Record<string, DrillDetail> = {
    ═══════════════════════════════════════════════════════════════ */
 const mcaidCoreDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
-    'Core Set Composite — Overview', 'Combined child + adult core set compliance rates for state reporting', COLORS.violet,
+    'Core Set Composite — Overview', 'Combined child + adult core set compliance rates for state reporting', CHART_COLORS.chart6,
     [{ label: 'Child Core %', value: '72.4%' }, { label: 'Adult Core %', value: '68.1%' }, { label: 'EPSDT Screen Rate', value: '81.6%' }, { label: 'Measures Reported', value: '36' }],
     ['Core Set', 'Measures', 'Compliant', 'Rate', 'State Target', 'Status'],
     [
@@ -140,7 +140,7 @@ const mcaidCoreDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Child and Adult Core Sets both exceeding state minimum targets — strong state reporting position.' }, { type: 'warning', text: 'BH subset at 62.5% falls short of 65% state target — corrective improvement plan filed.' }],
   ),
   'kpi-1': d(
-    'Child Core Set — Detail', 'CMS-mandated child core measures for Medicaid reporting', COLORS.violet,
+    'Child Core Set — Detail', 'CMS-mandated child core measures for Medicaid reporting', CHART_COLORS.chart6,
     [{ label: 'Total Measures', value: '18' }, { label: 'At Target', value: '13' }, { label: 'Below Target', value: '5' }, { label: 'Avg Rate', value: '72.4%' }],
     ['Measure', 'Rate', 'State Target', 'Gap', 'Population', 'Status'],
     [
@@ -154,7 +154,7 @@ const mcaidCoreDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: '13 of 18 child core measures meeting state targets — best compliance in 4 years.' }, { type: 'warning', text: 'W30 and CIS-10 remain furthest below target; both included in state corrective plan.' }],
   ),
   'kpi-2': d(
-    'Adult Core Set — Detail', 'CMS-mandated adult core measures for Medicaid reporting', COLORS.violet,
+    'Adult Core Set — Detail', 'CMS-mandated adult core measures for Medicaid reporting', CHART_COLORS.chart6,
     [{ label: 'Total Measures', value: '18' }, { label: 'At Target', value: '12' }, { label: 'Below Target', value: '6' }, { label: 'Avg Rate', value: '68.1%' }],
     ['Measure', 'Rate', 'State Target', 'Gap', 'Population', 'Status'],
     [
@@ -168,7 +168,7 @@ const mcaidCoreDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: '12 of 18 adult measures at target — statin therapy and prenatal care strongest performers.' }, { type: 'warning', text: 'FUH 30-Day is the biggest adult core gap at -7.9pp; state has flagged for corrective action.' }],
   ),
   'kpi-3': d(
-    'EPSDT Screening Rate', 'Early & Periodic Screening Diagnostic and Treatment participation', COLORS.violet,
+    'EPSDT Screening Rate', 'Early & Periodic Screening Diagnostic and Treatment participation', CHART_COLORS.chart6,
     [{ label: 'Screen Rate', value: '81.6%' }, { label: 'Eligible Children', value: '42,800' }, { label: 'Screened', value: '34,924' }, { label: 'Referral Follow-Up', value: '74.2%' }],
     ['Age Group', 'Eligible', 'Screened', 'Rate', 'Referrals', 'Follow-Up %'],
     [
@@ -181,7 +181,7 @@ const mcaidCoreDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Overall EPSDT screen rate of 81.6% exceeds federal 80% benchmark.' }, { type: 'warning', text: 'Screening rates decline with age — 18-20 yr cohort at 71.1% needs targeted engagement.' }],
   ),
   'chart-0': d(
-    'Core Set Trend — 5-Year', 'Historical compliance rates for child and adult core sets', COLORS.violet,
+    'Core Set Trend — 5-Year', 'Historical compliance rates for child and adult core sets', CHART_COLORS.chart6,
     [{ label: '5yr Child Gain', value: '+8.4pp' }, { label: '5yr Adult Gain', value: '+10.1pp' }, { label: 'Best Year', value: 'MY2025' }, { label: 'Velocity', value: '+2.1pp/yr' }],
     ['Year', 'Child Core', 'Adult Core', 'Combined', 'State Avg', 'Rank'],
     [
@@ -194,7 +194,7 @@ const mcaidCoreDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Combined core set rate rose from 61.0% to 70.3% over 5 years — now 4.1pp above state average.' }, { type: 'neutral', text: 'Ranked 2nd of 8 MCOs in the state; gap to 1st place is 1.8pp.' }],
   ),
   'chart-1': d(
-    'EPSDT Participation by County', 'Geographic variation in EPSDT screening participation', COLORS.violet,
+    'EPSDT Participation by County', 'Geographic variation in EPSDT screening participation', CHART_COLORS.chart6,
     [{ label: 'Counties', value: '12' }, { label: 'Above 80%', value: '7' }, { label: 'Below 80%', value: '5' }, { label: 'Range', value: '68-92%' }],
     ['County', 'Eligible', 'Screened', 'Rate', 'CHW Assigned', 'Status'],
     [
@@ -207,7 +207,7 @@ const mcaidCoreDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Metro and suburban counties with CHW support consistently above 86% screen rate.' }, { type: 'warning', text: 'Rural South and Rural West below 80% — CHW expansion planned for Q3 2025.' }],
   ),
   'table-0': d(
-    'Core Set State Reporting Summary', 'Measures submitted for CMS mandatory reporting', COLORS.violet,
+    'Core Set State Reporting Summary', 'Measures submitted for CMS mandatory reporting', CHART_COLORS.chart6,
     [{ label: 'Total Submitted', value: '36' }, { label: 'Passed Validation', value: '34' }, { label: 'Resubmission Req', value: '2' }, { label: 'Due Date', value: 'Dec 2025' }],
     ['Measure Set', 'Submitted', 'Validated', 'Issues', 'Resubmit By', 'Status'],
     [
@@ -226,7 +226,7 @@ const mcaidCoreDrill: Record<string, DrillDetail> = {
    ═══════════════════════════════════════════════════════════════ */
 const mcaidCahpsDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
-    'CAHPS Survey Results — Medicaid', 'Member experience composite scores from annual CAHPS survey', COLORS.cyan,
+    'CAHPS Survey Results — Medicaid', 'Member experience composite scores from annual CAHPS survey', CHART_COLORS.chart3,
     [{ label: 'Overall Rating', value: '72.8%' }, { label: 'State Avg', value: '70.2%' }, { label: 'Above Avg By', value: '+2.6pp' }, { label: 'Response Rate', value: '31.4%' }],
     ['Composite', 'Score', 'State Avg', 'Gap', 'Prior Yr', 'Change'],
     [
@@ -240,7 +240,7 @@ const mcaidCahpsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'All CAHPS composites above state average — doctor communication is strongest at +2.6pp.' }, { type: 'neutral', text: 'Response rate of 31.4% is above minimum threshold but below 35% target for statistical reliability.' }],
   ),
   'kpi-1': d(
-    'CAHPS Trending — 4-Year', 'Year-over-year CAHPS composite trends for Medicaid line of business', COLORS.cyan,
+    'CAHPS Trending — 4-Year', 'Year-over-year CAHPS composite trends for Medicaid line of business', CHART_COLORS.chart3,
     [{ label: '4yr Gain', value: '+5.8pp' }, { label: 'Avg Annual', value: '+1.5pp' }, { label: 'Best Composite', value: 'Doctor Comm' }, { label: 'Weakest', value: 'Shared Decision' }],
     ['Year', 'Overall Rating', 'Getting Care', 'Doctor Comm', 'Customer Svc', 'Shared Decision'],
     [
@@ -252,7 +252,7 @@ const mcaidCahpsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Consistent improvement across all composites — overall rating up 5.8pp in 4 years.' }, { type: 'neutral', text: 'Shared Decision-Making improving but remains lowest composite at 68.2%.' }],
   ),
   'kpi-2': d(
-    'Complaints & Grievances — Medicaid', 'Member complaint volume and resolution metrics', COLORS.amber,
+    'Complaints & Grievances — Medicaid', 'Member complaint volume and resolution metrics', CHART_COLORS.chart4,
     [{ label: 'Rate per 1K', value: '2.8' }, { label: 'State Threshold', value: '<3.5' }, { label: 'Avg Resolution', value: '8.2 days' }, { label: 'Overdue', value: '12' }],
     ['Category', 'Volume', 'Rate/1K', 'Avg Days', 'Within SLA', 'Status'],
     [
@@ -266,7 +266,7 @@ const mcaidCahpsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Overall complaint rate of 2.8 per 1K is well below state threshold of 3.5.' }, { type: 'warning', text: 'Quality of Care complaints have longest resolution time at 12.1 days — only 82.6% within SLA.' }],
   ),
   'kpi-3': d(
-    'Grievance Resolution Timeliness', 'Percentage of grievances resolved within state-mandated SLA', COLORS.amber,
+    'Grievance Resolution Timeliness', 'Percentage of grievances resolved within state-mandated SLA', CHART_COLORS.chart4,
     [{ label: 'Within SLA', value: '91.2%' }, { label: 'State Requirement', value: '90.0%' }, { label: 'Buffer', value: '+1.2pp' }, { label: 'Total Grievances', value: '524' }],
     ['Priority', 'Volume', 'SLA Days', 'Met SLA', 'Rate', 'Status'],
     [
@@ -279,7 +279,7 @@ const mcaidCahpsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Overall SLA compliance at 91.2% — above state requirement of 90.0%.' }, { type: 'warning', text: 'Quality of Care category at 82.6% SLA compliance is pulling down overall rate — dedicated reviewer assigned.' }],
   ),
   'chart-0': d(
-    'CAHPS Composite vs State Average', 'Current year composite scores compared to state Medicaid average', COLORS.cyan,
+    'CAHPS Composite vs State Average', 'Current year composite scores compared to state Medicaid average', CHART_COLORS.chart3,
     [{ label: 'Composites', value: '5' }, { label: 'All Above Avg', value: 'Yes' }, { label: 'Avg Surplus', value: '+2.2pp' }, { label: 'Best Gap', value: '+3.4pp' }],
     ['Composite', 'Plan Score', 'State Avg', 'Surplus', 'Rank (of 8 MCOs)', 'Percentile'],
     [
@@ -292,7 +292,7 @@ const mcaidCahpsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Plan scores above state average on all 5 composites — ranked top 3 on 3 of 5.' }, { type: 'neutral', text: 'Shared Decision-Making is weakest relative ranking at 4th of 8 MCOs.' }],
   ),
   'chart-1': d(
-    'Complaint Volume — Rolling 12mo', 'Monthly complaint volume trending with seasonality', COLORS.amber,
+    'Complaint Volume — Rolling 12mo', 'Monthly complaint volume trending with seasonality', CHART_COLORS.chart4,
     [{ label: '12mo Total', value: '524' }, { label: 'Avg/Mo', value: '43.7' }, { label: 'Peak Month', value: 'Jan (62)' }, { label: 'Trend', value: 'Declining' }],
     ['Month', 'Volume', 'Rate/1K', 'Top Category', 'Resolved in SLA', 'Status'],
     [
@@ -306,7 +306,7 @@ const mcaidCahpsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Complaint volume trending downward — May at 36 is lowest in 12 months.' }, { type: 'neutral', text: 'January spike to 62 driven by authorization delays during redetermination cycle.' }],
   ),
   'table-0': d(
-    'Top Complaint Root Causes', 'Pareto analysis of complaint root causes for improvement targeting', COLORS.amber,
+    'Top Complaint Root Causes', 'Pareto analysis of complaint root causes for improvement targeting', CHART_COLORS.chart4,
     [{ label: 'Root Causes', value: '14' }, { label: 'Top 5 = % of Total', value: '72%' }, { label: 'New This Qtr', value: '2' }, { label: 'Interventions', value: '6' }],
     ['Root Cause', 'Volume', '% of Total', 'Cumulative %', 'Intervention', 'Status'],
     [
@@ -325,7 +325,7 @@ const mcaidCahpsDrill: Record<string, DrillDetail> = {
    ═══════════════════════════════════════════════════════════════ */
 const mcaidAccredDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
-    'NCQA Accreditation — Medicaid', 'Current accreditation status and standards compliance', COLORS.emerald,
+    'NCQA Accreditation — Medicaid', 'Current accreditation status and standards compliance', CHART_COLORS.chart1,
     [{ label: 'Status', value: 'Accredited' }, { label: 'Score', value: '88.4/100' }, { label: 'Standards Met', value: '56/60' }, { label: 'Renewal', value: 'Mar 2027' }],
     ['Domain', 'Standards', 'Met', 'Score', 'Prior Survey', 'Status'],
     [
@@ -339,7 +339,7 @@ const mcaidAccredDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Full NCQA Accreditation maintained with 88.4 score — up from 85.2 at last survey.' }, { type: 'neutral', text: '4 standards not fully met are under remediation plans due by Dec 2025.' }],
   ),
   'kpi-1': d(
-    'EQRO Review Results', 'External Quality Review Organization annual assessment findings', COLORS.emerald,
+    'EQRO Review Results', 'External Quality Review Organization annual assessment findings', CHART_COLORS.chart1,
     [{ label: 'Overall Score', value: '84.6%' }, { label: 'Met Standards', value: '38/44' }, { label: 'Partially Met', value: '4' }, { label: 'Not Met', value: '2' }],
     ['Review Area', 'Standards', 'Met', 'Partially Met', 'Not Met', 'Status'],
     [
@@ -353,7 +353,7 @@ const mcaidAccredDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Grievance System received full marks — 6 of 6 standards met.' }, { type: 'warning', text: 'Access & Availability and Performance Improvement each have 1 Not Met finding — CAPs required.' }],
   ),
   'kpi-2': d(
-    'State Scorecard — Medicaid', 'State-issued MCO performance scorecard results', COLORS.emerald,
+    'State Scorecard — Medicaid', 'State-issued MCO performance scorecard results', CHART_COLORS.chart1,
     [{ label: 'Overall Rank', value: '2nd of 8' }, { label: 'Score', value: '82.1/100' }, { label: 'Bonus Eligible', value: 'Yes' }, { label: 'P4P Earned', value: '$2.4M' }],
     ['Category', 'Score', 'Weight', 'Weighted Score', 'State Avg', 'Rank'],
     [
@@ -366,7 +366,7 @@ const mcaidAccredDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Ranked 2nd of 8 MCOs — clinical quality ranked 1st statewide at 86.2.' }, { type: 'neutral', text: '$2.4M P4P bonus earned; additional $800K achievable by closing access gap.' }],
   ),
   'kpi-3': d(
-    'Corrective Action Plans', 'Active CAPs from state and EQRO findings', COLORS.amber,
+    'Corrective Action Plans', 'Active CAPs from state and EQRO findings', CHART_COLORS.chart4,
     [{ label: 'Active CAPs', value: '4' }, { label: 'On Track', value: '3' }, { label: 'At Risk', value: '1' }, { label: 'Closed YTD', value: '6' }],
     ['CAP ID', 'Source', 'Finding', 'Due Date', 'Progress', 'Status'],
     [
@@ -379,7 +379,7 @@ const mcaidAccredDrill: Record<string, DrillDetail> = {
     [{ type: 'warning', text: 'CAP-2025-04 (EPSDT dental referral) at 45% progress with Jul 2025 deadline — accelerated plan needed.' }, { type: 'positive', text: '6 CAPs closed YTD including claims timeliness — demonstrating strong remediation capacity.' }],
   ),
   'chart-0': d(
-    'NCQA Score Trend — 3 Cycles', 'Accreditation scores across last 3 survey cycles', COLORS.emerald,
+    'NCQA Score Trend — 3 Cycles', 'Accreditation scores across last 3 survey cycles', CHART_COLORS.chart1,
     [{ label: 'Current', value: '88.4' }, { label: '3-Cycle Gain', value: '+6.8pts' }, { label: 'Avg Annual', value: '+2.3pts' }, { label: 'Tier', value: 'Accredited' }],
     ['Cycle', 'Overall Score', 'QM', 'UM', 'Network', 'Credentialing', 'Member Exp'],
     [
@@ -390,7 +390,7 @@ const mcaidAccredDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Consistent upward trajectory across all domains — Quality Management strongest at 94.2.' }, { type: 'neutral', text: 'Next survey cycle in 2027; preparation activities begin Q1 2026.' }],
   ),
   'chart-1': d(
-    'State Scorecard — MCO Comparison', 'Comparative ranking across all state-contracted MCOs', COLORS.emerald,
+    'State Scorecard — MCO Comparison', 'Comparative ranking across all state-contracted MCOs', CHART_COLORS.chart1,
     [{ label: 'Plan Rank', value: '2nd' }, { label: 'Gap to 1st', value: '-1.8pts' }, { label: 'Gap to 3rd', value: '+3.2pts' }, { label: 'MCOs in State', value: '8' }],
     ['MCO', 'Clinical', 'Satisfaction', 'Access', 'Admin', 'Total Score', 'Rank'],
     [
@@ -403,7 +403,7 @@ const mcaidAccredDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Clinical quality score is #1 in state at 86.2 — primary competitive advantage.' }, { type: 'neutral', text: 'Gap to 1st place (Plan A) is 1.8pts — driven by satisfaction and access differentials.' }],
   ),
   'table-0': d(
-    'Active CAP Timeline & Milestones', 'Detailed milestone tracking for active corrective action plans', COLORS.amber,
+    'Active CAP Timeline & Milestones', 'Detailed milestone tracking for active corrective action plans', CHART_COLORS.chart4,
     [{ label: 'Active CAPs', value: '4' }, { label: 'Total Milestones', value: '28' }, { label: 'On Time', value: '22' }, { label: 'Overdue', value: '3' }],
     ['CAP', 'Milestone', 'Due Date', 'Owner', 'Progress', 'Status'],
     [
@@ -423,7 +423,7 @@ const mcaidAccredDrill: Record<string, DrillDetail> = {
    ═══════════════════════════════════════════════════════════════ */
 const mcaidMaternalDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
-    'Prenatal Care — Timeliness', 'First prenatal visit in first trimester or within 42 days of enrollment', COLORS.rose,
+    'Prenatal Care — Timeliness', 'First prenatal visit in first trimester or within 42 days of enrollment', CHART_COLORS.chart5,
     [{ label: 'Timely Prenatal', value: '74.2%' }, { label: 'State Target', value: '80.0%' }, { label: 'Gap', value: '-5.8pp' }, { label: 'Deliveries', value: '6,200' }],
     ['Population', 'Eligible', 'Timely', 'Rate', 'Barrier', 'Status'],
     [
@@ -436,7 +436,7 @@ const mcaidMaternalDrill: Record<string, DrillDetail> = {
     [{ type: 'warning', text: 'Overall prenatal rate of 74.2% is 5.8pp below state target — rural and younger populations driving gap.' }, { type: 'positive', text: 'Urban counties meeting target at 80.0%; best practices being extended to rural sites.' }],
   ),
   'kpi-1': d(
-    'Postpartum Care', 'Postpartum visit within 7-84 days of delivery', COLORS.rose,
+    'Postpartum Care', 'Postpartum visit within 7-84 days of delivery', CHART_COLORS.chart5,
     [{ label: 'Postpartum Rate', value: '76.8%' }, { label: 'State Target', value: '74.0%' }, { label: 'Surplus', value: '+2.8pp' }, { label: 'Deliveries', value: '6,200' }],
     ['Population', 'Eligible', 'Visited', 'Rate', 'Avg Days to Visit', 'Status'],
     [
@@ -449,7 +449,7 @@ const mcaidMaternalDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Postpartum rate of 76.8% exceeds state target by 2.8pp — high-risk population has best rate at 82.0%.' }, { type: 'neutral', text: 'Members under 25 at 72.0% are slightly below target — text message reminder campaign launched.' }],
   ),
   'kpi-2': d(
-    'Well-Child Visits (W30)', 'Children 15-30 months with 6+ well-child visits', COLORS.rose,
+    'Well-Child Visits (W30)', 'Children 15-30 months with 6+ well-child visits', CHART_COLORS.chart5,
     [{ label: 'W30 Rate', value: '58.4%' }, { label: 'NCQA 50th', value: '65.0%' }, { label: 'Gap', value: '-6.6pp' }, { label: 'Eligible', value: '8,400' }],
     ['Subgroup', 'Eligible', 'Compliant', 'Rate', 'Avg Visits', 'Status'],
     [
@@ -462,7 +462,7 @@ const mcaidMaternalDrill: Record<string, DrillDetail> = {
     [{ type: 'warning', text: 'W30 rate of 58.4% is 6.6pp below NCQA 50th — rural and non-English-speaking subgroups significantly below target.' }, { type: 'positive', text: 'Metro Central approaching target at 66.0% — CHW home visit program driving gains.' }],
   ),
   'kpi-3': d(
-    'Childhood Immunizations (CIS Combo 10)', 'Children with all recommended immunizations by age 2', COLORS.rose,
+    'Childhood Immunizations (CIS Combo 10)', 'Children with all recommended immunizations by age 2', CHART_COLORS.chart5,
     [{ label: 'CIS Rate', value: '61.8%' }, { label: 'NCQA 50th', value: '68.0%' }, { label: 'Gap', value: '-6.2pp' }, { label: 'Eligible', value: '14,200' }],
     ['Antigen Group', 'Eligible', 'Compliant', 'Rate', 'Gap to 50th', 'Status'],
     [
@@ -476,7 +476,7 @@ const mcaidMaternalDrill: Record<string, DrillDetail> = {
     [{ type: 'warning', text: 'Combo 10 rate of 61.8% dragged down primarily by flu vaccine at 62.0% — 8pp below NCQA 50th.' }, { type: 'positive', text: 'IPV and Hep B rates strong; targeted flu vaccine campaign with community partners launching fall 2025.' }],
   ),
   'chart-0': d(
-    'Maternal Health Trends — 3-Year', 'Prenatal and postpartum rate trends with state benchmarks', COLORS.rose,
+    'Maternal Health Trends — 3-Year', 'Prenatal and postpartum rate trends with state benchmarks', CHART_COLORS.chart5,
     [{ label: 'Prenatal 3yr Gain', value: '+4.2pp' }, { label: 'Postpartum 3yr Gain', value: '+6.8pp' }, { label: 'Best Trajectory', value: 'Postpartum' }, { label: 'Projected 2026', value: '78/80%' }],
     ['Year', 'Prenatal Rate', 'Postpartum Rate', 'State Avg Pre', 'State Avg Post', 'Rank'],
     [
@@ -487,7 +487,7 @@ const mcaidMaternalDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Postpartum rate now 4.8pp above state average — strongest maternal metric.' }, { type: 'warning', text: 'Prenatal rate still 3.8pp below state average despite improvement — late enrollment remains primary barrier.' }],
   ),
   'chart-1': d(
-    'Lead Screening Rate by Age', 'Blood lead screening rates for children under 6 by age cohort', COLORS.rose,
+    'Lead Screening Rate by Age', 'Blood lead screening rates for children under 6 by age cohort', CHART_COLORS.chart5,
     [{ label: 'Overall Rate', value: '70.1%' }, { label: 'State Target', value: '72.0%' }, { label: 'Gap', value: '-1.9pp' }, { label: 'Eligible', value: '6,200' }],
     ['Age Cohort', 'Eligible', 'Screened', 'Rate', 'High Result (>5 ug/dL)', 'Status'],
     [
@@ -500,7 +500,7 @@ const mcaidMaternalDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: '12-month screening rate of 79.0% is above target — PCP reminder alerts contributing to compliance.' }, { type: 'warning', text: '36-month and rural cohorts significantly below target — reminder outreach expansion planned.' }],
   ),
   'table-0': d(
-    'Maternal & Child Health — Intervention Summary', 'Active interventions targeting maternal and child quality gaps', COLORS.rose,
+    'Maternal & Child Health — Intervention Summary', 'Active interventions targeting maternal and child quality gaps', CHART_COLORS.chart5,
     [{ label: 'Active Programs', value: '8' }, { label: 'Members Enrolled', value: '4,200' }, { label: 'Projected Lift', value: '+4.8pp' }, { label: 'Investment', value: '$1.6M' }],
     ['Intervention', 'Target Measure', 'Enrolled', 'Completion Rate', 'Impact', 'Status'],
     [
@@ -519,7 +519,7 @@ const mcaidMaternalDrill: Record<string, DrillDetail> = {
    ═══════════════════════════════════════════════════════════════ */
 const mcaidBhDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
-    'BH Follow-Up (FUH/FUM)', 'Follow-up after hospitalization for mental illness and ED visits', COLORS.violet,
+    'BH Follow-Up (FUH/FUM)', 'Follow-up after hospitalization for mental illness and ED visits', CHART_COLORS.chart6,
     [{ label: 'FUH 7-Day', value: '34.8%' }, { label: 'FUH 30-Day', value: '42.1%' }, { label: 'FUM 7-Day', value: '38.2%' }, { label: 'FUM 30-Day', value: '52.6%' }],
     ['Measure', 'Rate', 'NCQA 50th', 'Gap', 'Eligible', 'Status'],
     [
@@ -532,7 +532,7 @@ const mcaidBhDrill: Record<string, DrillDetail> = {
     [{ type: 'warning', text: 'All FUH/FUM measures below NCQA 50th — BH follow-up is the largest quality gap in the Medicaid book.' }, { type: 'positive', text: 'Warm handoff pilot at 3 hospitals showing +12pp lift in 7-day follow-up for participating members.' }],
   ),
   'kpi-1': d(
-    'SUD Treatment — Initiation & Engagement', 'Substance use disorder treatment initiation within 14 days and engagement', COLORS.violet,
+    'SUD Treatment — Initiation & Engagement', 'Substance use disorder treatment initiation within 14 days and engagement', CHART_COLORS.chart6,
     [{ label: 'Initiation Rate', value: '44.2%' }, { label: 'Engagement Rate', value: '18.6%' }, { label: 'NCQA 50th Init', value: '46.0%' }, { label: 'Eligible', value: '4,800' }],
     ['Substance', 'Initiation', 'Engagement', 'Eligible', 'Treatment Type', 'Status'],
     [
@@ -545,7 +545,7 @@ const mcaidBhDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Opioid initiation at 52.1% is strongest — MAT program expansion contributing to engagement gains.' }, { type: 'warning', text: 'Cannabis and stimulant engagement rates below 15% — limited evidence-based treatment options.' }],
   ),
   'kpi-2': d(
-    'Depression Screening (CDF/DSF)', 'Depression screening and follow-up plan documented', COLORS.violet,
+    'Depression Screening (CDF/DSF)', 'Depression screening and follow-up plan documented', CHART_COLORS.chart6,
     [{ label: 'Screen Rate', value: '56.8%' }, { label: 'Follow-Up Plan', value: '72.4%' }, { label: 'State Target', value: '60.0%' }, { label: 'Eligible', value: '48,200' }],
     ['Population', 'Eligible', 'Screened', 'Screen Rate', 'Positive Screen', 'Follow-Up Rate'],
     [
@@ -558,7 +558,7 @@ const mcaidBhDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Perinatal depression screening at 68.0% is highest subgroup — driven by OB workflow integration.' }, { type: 'warning', text: 'Adolescent screening at 53.0% is lowest — pediatric PHQ-A workflow deployment underway.' }],
   ),
   'kpi-3': d(
-    'ADHD Medication Management', 'Initiation and continuation phases of ADHD medication', COLORS.violet,
+    'ADHD Medication Management', 'Initiation and continuation phases of ADHD medication', CHART_COLORS.chart6,
     [{ label: 'Initiation Phase', value: '48.6%' }, { label: 'Continuation Phase', value: '56.2%' }, { label: 'NCQA 50th (Init)', value: '52.0%' }, { label: 'Eligible', value: '6,800' }],
     ['Age Group', 'Eligible', 'Init Phase', 'Cont Phase', 'Prescriber Type', 'Status'],
     [
@@ -571,7 +571,7 @@ const mcaidBhDrill: Record<string, DrillDetail> = {
     [{ type: 'warning', text: 'Adolescent 13-17 cohort has lowest initiation rate at 42.0% — specialist access is primary barrier.' }, { type: 'positive', text: 'Continuation phase at 56.2% is trending up 3.8pp from prior year — medication therapy management contributing.' }],
   ),
   'chart-0': d(
-    'BH Measures — Year-over-Year', 'Behavioral health quality measure trends over 3 years', COLORS.violet,
+    'BH Measures — Year-over-Year', 'Behavioral health quality measure trends over 3 years', CHART_COLORS.chart6,
     [{ label: '3yr Avg Gain', value: '+4.2pp' }, { label: 'Best Improver', value: 'FUM 30-Day' }, { label: 'Slowest', value: 'FUH 7-Day' }, { label: 'Projected 2026', value: '48-58%' }],
     ['Measure', '2023', '2024', '2025', '2yr Change', 'Velocity'],
     [
@@ -585,7 +585,7 @@ const mcaidBhDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Depression Screening showing fastest improvement at +4.3pp/yr — PHQ-9 workflow integration driving gains.' }, { type: 'neutral', text: 'All BH measures improving but remain below NCQA 50th — continued investment needed.' }],
   ),
   'chart-1': d(
-    'BH Access & Capacity', 'Network behavioral health provider capacity and appointment availability', COLORS.violet,
+    'BH Access & Capacity', 'Network behavioral health provider capacity and appointment availability', CHART_COLORS.chart6,
     [{ label: 'BH Providers', value: '482' }, { label: 'Avg Wait (days)', value: '14.2' }, { label: 'State Std', value: '<10 days' }, { label: 'Telehealth %', value: '38%' }],
     ['Provider Type', 'Count', 'Accepting New', 'Avg Wait', 'Telehealth', 'Status'],
     [
@@ -598,7 +598,7 @@ const mcaidBhDrill: Record<string, DrillDetail> = {
     [{ type: 'warning', text: 'Psychiatrist avg wait at 22.4 days — more than double the state standard of 10 days.' }, { type: 'positive', text: 'LCSW/Therapist network adequate at 8.4-day avg wait — telehealth expansion helping capacity.' }],
   ),
   'table-0': d(
-    'BH Quality Improvement Initiatives', 'Active programs targeting behavioral health measure improvement', COLORS.violet,
+    'BH Quality Improvement Initiatives', 'Active programs targeting behavioral health measure improvement', CHART_COLORS.chart6,
     [{ label: 'Active Initiatives', value: '6' }, { label: 'Members Impacted', value: '8,400' }, { label: 'Projected Lift', value: '+6.2pp avg' }, { label: 'Investment', value: '$2.1M' }],
     ['Initiative', 'Target Measure', 'Enrolled', 'Status', 'Impact to Date', 'ROI'],
     [
@@ -618,7 +618,7 @@ const mcaidBhDrill: Record<string, DrillDetail> = {
    ═══════════════════════════════════════════════════════════════ */
 const mcaidGapsDrill: Record<string, DrillDetail> = {
   'kpi-0': d(
-    'Gap Closure Dashboard — Medicaid', 'Real-time care gap closure metrics across all Medicaid measures', COLORS.blue,
+    'Gap Closure Dashboard — Medicaid', 'Real-time care gap closure metrics across all Medicaid measures', CHART_COLORS.chart2,
     [{ label: 'Total Open', value: '68.4K' }, { label: 'Closed YTD', value: '28.2K' }, { label: 'Closure Rate', value: '28.6%' }, { label: 'Projected EOY', value: '48.2%' }],
     ['Priority Tier', 'Open Gaps', 'Closed YTD', 'Rate', 'Revenue Impact', 'Status'],
     [
@@ -631,7 +631,7 @@ const mcaidGapsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Tier 1 and Tier 2 gaps closing at 33-34% — prioritized outreach showing results.' }, { type: 'neutral', text: 'Tier 3 and 4 closure rates lower but acceptable — focus remains on highest-impact gaps.' }],
   ),
   'kpi-1': d(
-    'Gaps by Measure — Top Priorities', 'Open care gaps ranked by measure with closure progress', COLORS.blue,
+    'Gaps by Measure — Top Priorities', 'Open care gaps ranked by measure with closure progress', CHART_COLORS.chart2,
     [{ label: 'Measures Tracked', value: '24' }, { label: 'Largest Gap', value: 'BCS (8.2K)' }, { label: 'Best Closure', value: 'AAP (42%)' }, { label: 'Avg Closure', value: '28.6%' }],
     ['Measure', 'Open Gaps', 'Closed YTD', 'Closure %', 'Outreach Active', 'Status'],
     [
@@ -645,7 +645,7 @@ const mcaidGapsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'AAP leading all measures in closure rate at 42% — appointment scheduling automation contributing.' }, { type: 'warning', text: 'FUH gap closure at 18% is lowest — BH access constraints limiting closure velocity.' }],
   ),
   'kpi-2': d(
-    'Outreach & Campaigns — Medicaid', 'Active outreach campaigns targeting care gap closure', COLORS.blue,
+    'Outreach & Campaigns — Medicaid', 'Active outreach campaigns targeting care gap closure', CHART_COLORS.chart2,
     [{ label: 'Active Campaigns', value: '12' }, { label: 'Members Reached', value: '42.6K' }, { label: 'Engagement Rate', value: '34.2%' }, { label: 'Gaps Closed via Outreach', value: '8.4K' }],
     ['Campaign', 'Channel', 'Members', 'Engaged', 'Gaps Closed', 'Status'],
     [
@@ -659,7 +659,7 @@ const mcaidGapsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Mammography campaign has highest conversion at 52.6% of engaged members closing the gap.' }, { type: 'neutral', text: 'BH Follow-Up outreach has lowest engagement at 28% — testing warm handoff vs cold outreach.' }],
   ),
   'kpi-3': d(
-    'CHW Outreach — Medicaid', 'Community health worker program metrics and member engagement', COLORS.emerald,
+    'CHW Outreach — Medicaid', 'Community health worker program metrics and member engagement', CHART_COLORS.chart1,
     [{ label: 'Active CHWs', value: '24' }, { label: 'Members Assigned', value: '4,800' }, { label: 'Contact Rate', value: '82.4%' }, { label: 'Gap Closure Lift', value: '+12.6pp' }],
     ['CHW Region', 'CHWs', 'Assigned', 'Contacted', 'Gaps Closed', 'Status'],
     [
@@ -672,7 +672,7 @@ const mcaidGapsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Members with CHW assignment show 12.6pp higher gap closure rate than matched controls.' }, { type: 'neutral', text: 'Rural West region has only 2 CHWs — recruitment pipeline active for 4 additional hires.' }],
   ),
   'chart-0': d(
-    'Gap Closure Trend — Rolling 12mo', 'Monthly gap closure trajectory with projected end-of-year estimate', COLORS.blue,
+    'Gap Closure Trend — Rolling 12mo', 'Monthly gap closure trajectory with projected end-of-year estimate', CHART_COLORS.chart2,
     [{ label: 'Jul Start', value: '81.2K open' }, { label: 'Current', value: '68.4K open' }, { label: 'Reduction', value: '-15.8%' }, { label: 'EOY Projected', value: '52.0K' }],
     ['Month', 'Open Gaps', 'Closed', 'Net Change', 'Closure Rate', 'Status'],
     [
@@ -686,7 +686,7 @@ const mcaidGapsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'Consistent month-over-month improvement — closure velocity increasing as outreach campaigns mature.' }, { type: 'neutral', text: 'Projected EOY rate of 48.2% would be a plan record for Medicaid line of business.' }],
   ),
   'chart-1': d(
-    'Gap Closure by Outreach Channel', 'Effectiveness comparison of outreach channels for gap closure', COLORS.blue,
+    'Gap Closure by Outreach Channel', 'Effectiveness comparison of outreach channels for gap closure', CHART_COLORS.chart2,
     [{ label: 'Channels Active', value: '6' }, { label: 'Best Channel', value: 'CHW (38%)' }, { label: 'Most Volume', value: 'IVR (18K)' }, { label: 'Best ROI', value: 'Text ($0.42/gap)' }],
     ['Channel', 'Members Reached', 'Engaged', 'Gaps Closed', 'Conversion', 'Cost/Gap Closed'],
     [
@@ -699,7 +699,7 @@ const mcaidGapsDrill: Record<string, DrillDetail> = {
     [{ type: 'positive', text: 'CHW home visits show highest conversion at 38% but highest cost; text/SMS is most cost-effective at $0.42/gap.' }, { type: 'neutral', text: 'Provider alerts are strong middle ground — 25% conversion at $1.60/gap; scaling to all network providers.' }],
   ),
   'table-0': d(
-    'Members with Multiple Open Gaps', 'High-priority members with 3+ open care gaps for coordinated outreach', COLORS.amber,
+    'Members with Multiple Open Gaps', 'High-priority members with 3+ open care gaps for coordinated outreach', CHART_COLORS.chart4,
     [{ label: 'Members w/ 3+ Gaps', value: '8,200' }, { label: 'Avg Gaps/Member', value: '4.2' }, { label: 'High Risk %', value: '42%' }, { label: 'CHW Assigned', value: '2,400' }],
     ['Gap Count', 'Members', '% of Total', 'Avg Risk Score', 'CHW Coverage', 'Status'],
     [

@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 import type { CohortDefinition, CohortAlert } from '@/types';
-import { COLORS } from '@/config/tokens';
+import { COLORS, CHART_COLORS } from '@/config/tokens';
 
 /* ─── Seeded random (same pattern as patientData.ts) ─── */
 function sr(seed: number) {
@@ -27,9 +27,9 @@ function generateTrend(base: number, r: () => number): { month: string; members:
    ═══════════════════════════════════════════════════════════════ */
 
 const PAYER_COLORS = {
-  Medicare: '#2563eb',
-  Medicaid: '#059669',
-  Commercial: '#e11d48',
+  Medicare: CHART_COLORS.chart2,
+  Medicaid: CHART_COLORS.chart1,
+  Commercial: CHART_COLORS.chart5,
 };
 
 const r1 = sr(42);
@@ -40,7 +40,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'Diabetes Management',
     description: 'Type 2 Diabetes with A1c monitoring and medication adherence focus',
     payer: 'Medicare',
-    color: '#2563eb',
+    color: CHART_COLORS.chart2,
     memberCount: 1842,
     hedisRate: 78.2,
     hedisTarget: 85.0,
@@ -48,9 +48,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 1245,
     trendData: generateTrend(1800, r1),
     riskDistribution: [
-      { level: 'High', count: 368, color: COLORS.rose },
-      { level: 'Medium', count: 737, color: COLORS.amber },
-      { level: 'Low', count: 737, color: COLORS.emerald },
+      { level: 'High', count: 368, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 737, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 737, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'CDC-A1c', openCount: 412, rate: 22.4 },
@@ -65,7 +65,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'CHF Care Program',
     description: 'Congestive heart failure members with readmission prevention protocols',
     payer: 'Medicare',
-    color: '#7c3aed',
+    color: CHART_COLORS.chart6,
     memberCount: 924,
     hedisRate: 71.5,
     hedisTarget: 80.0,
@@ -73,9 +73,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 2890,
     trendData: generateTrend(900, r1),
     riskDistribution: [
-      { level: 'High', count: 370, color: COLORS.rose },
-      { level: 'Medium', count: 333, color: COLORS.amber },
-      { level: 'Low', count: 221, color: COLORS.emerald },
+      { level: 'High', count: 370, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 333, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 221, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'FUA', openCount: 198, rate: 21.4 },
@@ -90,7 +90,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'COPD Respiratory',
     description: 'Chronic obstructive pulmonary disease with exacerbation tracking',
     payer: 'Medicaid',
-    color: '#0891b2',
+    color: CHART_COLORS.chart3,
     memberCount: 1156,
     hedisRate: 68.9,
     hedisTarget: 78.0,
@@ -98,9 +98,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 1678,
     trendData: generateTrend(1100, r1),
     riskDistribution: [
-      { level: 'High', count: 347, color: COLORS.rose },
-      { level: 'Medium', count: 462, color: COLORS.amber },
-      { level: 'Low', count: 347, color: COLORS.emerald },
+      { level: 'High', count: 347, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 462, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 347, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'FUA', openCount: 289, rate: 25.0 },
@@ -115,7 +115,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'CKD Stages 3-4',
     description: 'Chronic kidney disease progression monitoring with nephrology coordination',
     payer: 'Medicare',
-    color: '#d97706',
+    color: CHART_COLORS.chart4,
     memberCount: 687,
     hedisRate: 74.1,
     hedisTarget: 82.0,
@@ -123,9 +123,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 2340,
     trendData: generateTrend(670, r1),
     riskDistribution: [
-      { level: 'High', count: 275, color: COLORS.rose },
-      { level: 'Medium', count: 247, color: COLORS.amber },
-      { level: 'Low', count: 165, color: COLORS.emerald },
+      { level: 'High', count: 275, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 247, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 165, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'KED', openCount: 158, rate: 23.0 },
@@ -140,7 +140,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'Behavioral Health',
     description: 'Depression, anxiety, and substance use disorder integrated care',
     payer: 'Medicaid',
-    color: '#7c3aed',
+    color: CHART_COLORS.chart6,
     memberCount: 1378,
     hedisRate: 63.4,
     hedisTarget: 75.0,
@@ -148,9 +148,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 1520,
     trendData: generateTrend(1350, r1),
     riskDistribution: [
-      { level: 'High', count: 414, color: COLORS.rose },
-      { level: 'Medium', count: 551, color: COLORS.amber },
-      { level: 'Low', count: 413, color: COLORS.emerald },
+      { level: 'High', count: 414, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 551, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 413, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'FMC', openCount: 427, rate: 31.0 },
@@ -165,7 +165,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'Maternal Health',
     description: 'Prenatal through postpartum care coordination and monitoring',
     payer: 'Medicaid',
-    color: '#ec4899',
+    color: CHART_COLORS.chart5,
     memberCount: 543,
     hedisRate: 82.6,
     hedisTarget: 90.0,
@@ -173,9 +173,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 1890,
     trendData: generateTrend(530, r1),
     riskDistribution: [
-      { level: 'High', count: 81, color: COLORS.rose },
-      { level: 'Medium', count: 217, color: COLORS.amber },
-      { level: 'Low', count: 245, color: COLORS.emerald },
+      { level: 'High', count: 81, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 217, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 245, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'AWV', openCount: 76, rate: 14.0 },
@@ -190,7 +190,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'Hypertension Control',
     description: 'Blood pressure management with medication adherence and lifestyle coaching',
     payer: 'Commercial',
-    color: '#059669',
+    color: CHART_COLORS.chart1,
     memberCount: 2105,
     hedisRate: 81.3,
     hedisTarget: 88.0,
@@ -198,9 +198,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 890,
     trendData: generateTrend(2050, r1),
     riskDistribution: [
-      { level: 'High', count: 316, color: COLORS.rose },
-      { level: 'Medium', count: 842, color: COLORS.amber },
-      { level: 'Low', count: 947, color: COLORS.emerald },
+      { level: 'High', count: 316, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 842, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 947, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'CBP', openCount: 379, rate: 18.0 },
@@ -215,7 +215,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'Oncology Survivors',
     description: 'Cancer survivorship care with screening adherence and follow-up coordination',
     payer: 'Medicare',
-    color: '#e11d48',
+    color: CHART_COLORS.chart5,
     memberCount: 412,
     hedisRate: 76.8,
     hedisTarget: 85.0,
@@ -223,9 +223,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 3210,
     trendData: generateTrend(400, r1),
     riskDistribution: [
-      { level: 'High', count: 124, color: COLORS.rose },
-      { level: 'Medium', count: 165, color: COLORS.amber },
-      { level: 'Low', count: 123, color: COLORS.emerald },
+      { level: 'High', count: 124, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 165, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 123, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'BCS', openCount: 82, rate: 19.9 },
@@ -240,7 +240,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'Chronic Pain Management',
     description: 'Multi-modal pain management with opioid stewardship and functional outcomes',
     payer: 'Commercial',
-    color: '#d97706',
+    color: CHART_COLORS.chart4,
     memberCount: 789,
     hedisRate: 69.7,
     hedisTarget: 78.0,
@@ -248,9 +248,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 1450,
     trendData: generateTrend(770, r1),
     riskDistribution: [
-      { level: 'High', count: 237, color: COLORS.rose },
-      { level: 'Medium', count: 316, color: COLORS.amber },
-      { level: 'Low', count: 236, color: COLORS.emerald },
+      { level: 'High', count: 237, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 316, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 236, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'FMC', openCount: 189, rate: 24.0 },
@@ -265,7 +265,7 @@ export const COHORTS: CohortDefinition[] = [
     name: 'Metabolic Syndrome',
     description: 'Combined metabolic risk factors with weight management and lipid control',
     payer: 'Commercial',
-    color: '#0891b2',
+    color: CHART_COLORS.chart3,
     memberCount: 1534,
     hedisRate: 73.5,
     hedisTarget: 82.0,
@@ -273,9 +273,9 @@ export const COHORTS: CohortDefinition[] = [
     pmpm: 1120,
     trendData: generateTrend(1500, r1),
     riskDistribution: [
-      { level: 'High', count: 307, color: COLORS.rose },
-      { level: 'Medium', count: 614, color: COLORS.amber },
-      { level: 'Low', count: 613, color: COLORS.emerald },
+      { level: 'High', count: 307, color: CHART_COLORS.chart5},
+      { level: 'Medium', count: 614, color: CHART_COLORS.chart4},
+      { level: 'Low', count: 613, color: CHART_COLORS.chart1},
     ],
     topCareGaps: [
       { measure: 'CDC-A1c', openCount: 337, rate: 22.0 },

@@ -25,7 +25,7 @@ import {
   Zap,
   ShieldCheck,
 } from 'lucide-react';
-import { COLORS } from './tokens';
+import { COLORS, CHART_COLORS } from './tokens';
 import type { DashboardData } from '@/types';
 
 const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
@@ -41,16 +41,16 @@ const qualityDirector: DashboardData = {
     { type: 'positive', title: 'Star Rating Improvement', message: 'Overall Star Rating projected at 4.0★ — on track to meet 4.5★ target by 2026.' },
   ],
   kpis: [
-    { label: 'Overall Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
-    { label: 'HEDIS Composite', value: '78.4', prev: '74.1', icon: Gauge, trend: 'up', suffix: '%', color: COLORS.blue },
-    { label: 'CAHPS Overall', value: '82.1', prev: '80.6', icon: MessageCircle, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Measures Below Threshold', value: '7', prev: '12', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
+    { label: 'Overall Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
+    { label: 'HEDIS Composite', value: '78.4', prev: '74.1', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'CAHPS Overall', value: '82.1', prev: '80.6', icon: MessageCircle, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Measures Below Threshold', value: '7', prev: '12', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
   ],
   progressItems: [
-    { label: 'BCS Gap Closure', value: 68, target: 75, color: COLORS.blue, suffix: '%' },
-    { label: 'CBP Gap Closure', value: 61, target: 70, color: COLORS.amber, suffix: '%' },
-    { label: 'HEDIS Hybrid Chart Review', value: 1840, target: 2000, color: COLORS.emerald },
-    { label: 'CAHPS Response Rate', value: 34, target: 40, color: COLORS.cyan, suffix: '%' },
+    { label: 'BCS Gap Closure', value: 68, target: 75, color: CHART_COLORS.chart2, suffix: '%' },
+    { label: 'CBP Gap Closure', value: 61, target: 70, color: CHART_COLORS.chart4, suffix: '%' },
+    { label: 'HEDIS Hybrid Chart Review', value: 1840, target: 2000, color: CHART_COLORS.chart1 },
+    { label: 'CAHPS Response Rate', value: 34, target: 40, color: CHART_COLORS.chart3, suffix: '%' },
   ],
   charts: [
     {
@@ -64,9 +64,9 @@ const qualityDirector: DashboardData = {
         { year: '2025', 'Part C': 4.25, 'Part D': 4.0, Overall: 4.0 },
       ],
       lines: [
-        { key: 'Part C', color: COLORS.blue },
-        { key: 'Part D', color: COLORS.cyan },
-        { key: 'Overall', color: COLORS.emerald },
+        { key: 'Part C', color: CHART_COLORS.chart2 },
+        { key: 'Part D', color: CHART_COLORS.chart3 },
+        { key: 'Overall', color: CHART_COLORS.chart1 },
       ],
     },
     {
@@ -80,7 +80,7 @@ const qualityDirector: DashboardData = {
         { domain: 'Medication', rate: 79, target: 82 },
         { domain: 'Utilization', rate: 84, target: 80 },
       ],
-      bars: [{ key: 'rate', color: COLORS.blue, name: 'Current Rate' }],
+      bars: [{ key: 'rate', color: CHART_COLORS.chart2, name: 'Current Rate' }],
     },
   ],
   donuts: [
@@ -89,10 +89,10 @@ const qualityDirector: DashboardData = {
       centerValue: '42',
       centerLabel: 'Total Measures',
       segments: [
-        { name: 'Above Target', value: 18, color: COLORS.emerald },
-        { name: 'Near Target', value: 12, color: COLORS.amber },
-        { name: 'Below Target', value: 7, color: COLORS.rose },
-        { name: 'Under Review', value: 5, color: '#94a3b8' },
+        { name: 'Above Target', value: 18, color: CHART_COLORS.chart1 },
+        { name: 'Near Target', value: 12, color: CHART_COLORS.chart4 },
+        { name: 'Below Target', value: 7, color: CHART_COLORS.chart5 },
+        { name: 'Under Review', value: 5, color: CHART_COLORS.muted },
       ],
     },
     {
@@ -100,10 +100,10 @@ const qualityDirector: DashboardData = {
       centerValue: '4.0★',
       centerLabel: 'Overall',
       segments: [
-        { name: '5 Star', value: 2, color: COLORS.emerald },
-        { name: '4 Star', value: 8, color: COLORS.blue },
-        { name: '3 Star', value: 4, color: COLORS.amber },
-        { name: '<3 Star', value: 1, color: COLORS.rose },
+        { name: '5 Star', value: 2, color: CHART_COLORS.chart1 },
+        { name: '4 Star', value: 8, color: CHART_COLORS.chart2 },
+        { name: '3 Star', value: 4, color: CHART_COLORS.chart4 },
+        { name: '<3 Star', value: 1, color: CHART_COLORS.chart5 },
       ],
     },
     {
@@ -111,10 +111,10 @@ const qualityDirector: DashboardData = {
       centerValue: '74%',
       centerLabel: 'Contacted',
       segments: [
-        { name: 'Closed', value: 42, color: COLORS.emerald },
-        { name: 'In Progress', value: 28, color: COLORS.blue },
-        { name: 'Not Started', value: 18, color: '#94a3b8' },
-        { name: 'Unreachable', value: 12, color: COLORS.rose },
+        { name: 'Closed', value: 42, color: CHART_COLORS.chart1 },
+        { name: 'In Progress', value: 28, color: CHART_COLORS.chart2 },
+        { name: 'Not Started', value: 18, color: CHART_COLORS.muted },
+        { name: 'Unreachable', value: 12, color: CHART_COLORS.chart5 },
       ],
     },
   ],
@@ -130,11 +130,11 @@ const qualityDirector: DashboardData = {
     ],
   },
   activities: [
-    { time: '10 min ago', label: 'BCS rate updated', detail: 'Supplemental data added 240 new compliant members', icon: TrendingUp, color: COLORS.emerald },
-    { time: '42 min ago', label: 'CAHPS alert triggered', detail: 'Getting Needed Care score dropped below 3.5★ threshold', icon: AlertTriangle, color: COLORS.amber },
-    { time: '1h ago', label: 'Hybrid chart review batch complete', detail: '186 charts reviewed — 94% confirmed compliant', icon: FileText, color: COLORS.blue },
-    { time: '2h ago', label: 'Part D adherence improved', detail: 'MAD measure up 1.2pp from last week', icon: CheckCircle2, color: COLORS.emerald },
-    { time: '3h ago', label: 'New HEDIS data feed ingested', detail: 'Claims 837 batch — 14,200 records processed', icon: Database, color: COLORS.cyan },
+    { time: '10 min ago', label: 'BCS rate updated', detail: 'Supplemental data added 240 new compliant members', icon: TrendingUp, color: CHART_COLORS.chart1 },
+    { time: '42 min ago', label: 'CAHPS alert triggered', detail: 'Getting Needed Care score dropped below 3.5★ threshold', icon: AlertTriangle, color: CHART_COLORS.chart4 },
+    { time: '1h ago', label: 'Hybrid chart review batch complete', detail: '186 charts reviewed — 94% confirmed compliant', icon: FileText, color: CHART_COLORS.chart2 },
+    { time: '2h ago', label: 'Part D adherence improved', detail: 'MAD measure up 1.2pp from last week', icon: CheckCircle2, color: CHART_COLORS.chart1 },
+    { time: '3h ago', label: 'New HEDIS data feed ingested', detail: 'Claims 837 batch — 14,200 records processed', icon: Database, color: CHART_COLORS.chart3 },
   ],
 };
 
@@ -149,16 +149,16 @@ const riskDirector: DashboardData = {
     { type: 'positive', title: 'Revenue Recapture Milestone', message: 'HCC recapture efforts have yielded $18.4M in recovered revenue — 130% of annual target.' },
   ],
   kpis: [
-    { label: 'Avg RAF Score', value: '1.24', prev: '1.18', icon: Target, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'HCC Capture Rate', value: '84.7', prev: '79.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Suspected Conditions', value: '12,847', prev: '14,310', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'Revenue Recaptured', value: '$18.4M', prev: '$14.1M', icon: DollarSign, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Avg RAF Score', value: '1.24', prev: '1.18', icon: Target, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'HCC Capture Rate', value: '84.7', prev: '79.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Suspected Conditions', value: '12,847', prev: '14,310', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Revenue Recaptured', value: '$18.4M', prev: '$14.1M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   progressItems: [
-    { label: 'Annual Wellness Visits', value: 68, target: 85, color: COLORS.blue, suffix: '%' },
-    { label: 'Chart Reviews Completed', value: 8420, target: 10000, color: COLORS.emerald },
-    { label: 'Suspected HCC Resolution', value: 71, target: 90, color: COLORS.amber, suffix: '%' },
-    { label: 'RADV Readiness Score', value: 82, target: 95, color: COLORS.violet, suffix: '%' },
+    { label: 'Annual Wellness Visits', value: 68, target: 85, color: CHART_COLORS.chart2, suffix: '%' },
+    { label: 'Chart Reviews Completed', value: 8420, target: 10000, color: CHART_COLORS.chart1 },
+    { label: 'Suspected HCC Resolution', value: 71, target: 90, color: CHART_COLORS.chart4, suffix: '%' },
+    { label: 'RADV Readiness Score', value: 82, target: 95, color: CHART_COLORS.chart6, suffix: '%' },
   ],
   charts: [
     {
@@ -170,8 +170,8 @@ const riskDirector: DashboardData = {
         expected: +(1.10 + i * 0.012).toFixed(3),
       })),
       areas: [
-        { key: 'expected', color: '#e2e8f0', name: 'Expected' },
-        { key: 'actual', color: COLORS.blue, name: 'Actual RAF' },
+        { key: 'expected', color: CHART_COLORS.target, name: 'Expected' },
+        { key: 'actual', color: CHART_COLORS.chart2, name: 'Actual RAF' },
       ],
     },
     {
@@ -185,7 +185,7 @@ const riskDirector: DashboardData = {
         { category: 'Vascular', captured: 85 },
         { category: 'Behavioral', captured: 72 },
       ],
-      bars: [{ key: 'captured', color: COLORS.emerald, name: 'Capture Rate %' }],
+      bars: [{ key: 'captured', color: CHART_COLORS.chart1, name: 'Capture Rate %' }],
     },
   ],
   donuts: [
@@ -194,9 +194,9 @@ const riskDirector: DashboardData = {
       centerValue: '85%',
       centerLabel: 'Confirmed',
       segments: [
-        { name: 'Confirmed', value: 85, color: COLORS.emerald },
-        { name: 'Pending Review', value: 10, color: COLORS.amber },
-        { name: 'Unconfirmed', value: 5, color: COLORS.rose },
+        { name: 'Confirmed', value: 85, color: CHART_COLORS.chart1 },
+        { name: 'Pending Review', value: 10, color: CHART_COLORS.chart4 },
+        { name: 'Unconfirmed', value: 5, color: CHART_COLORS.chart5 },
       ],
     },
     {
@@ -204,10 +204,10 @@ const riskDirector: DashboardData = {
       centerValue: '842K',
       centerLabel: 'Members',
       segments: [
-        { name: 'High Risk', value: 18, color: COLORS.rose },
-        { name: 'Rising Risk', value: 27, color: COLORS.amber },
-        { name: 'Moderate', value: 30, color: COLORS.blue },
-        { name: 'Low Risk', value: 25, color: COLORS.emerald },
+        { name: 'High Risk', value: 18, color: CHART_COLORS.chart5 },
+        { name: 'Rising Risk', value: 27, color: CHART_COLORS.chart4 },
+        { name: 'Moderate', value: 30, color: CHART_COLORS.chart2 },
+        { name: 'Low Risk', value: 25, color: CHART_COLORS.chart1 },
       ],
     },
     {
@@ -215,9 +215,9 @@ const riskDirector: DashboardData = {
       centerValue: '91%',
       centerLabel: 'Accuracy',
       segments: [
-        { name: 'Accurate', value: 91, color: COLORS.emerald },
-        { name: 'Under-Coded', value: 6, color: COLORS.amber },
-        { name: 'Over-Coded', value: 3, color: COLORS.rose },
+        { name: 'Accurate', value: 91, color: CHART_COLORS.chart1 },
+        { name: 'Under-Coded', value: 6, color: CHART_COLORS.chart4 },
+        { name: 'Over-Coded', value: 3, color: CHART_COLORS.chart5 },
       ],
     },
   ],
@@ -233,11 +233,11 @@ const riskDirector: DashboardData = {
     ],
   },
   activities: [
-    { time: '5 min ago', label: 'Chart review batch complete', detail: '312 charts reviewed — 94% HCC confirmed', icon: FileText, color: COLORS.emerald },
-    { time: '22 min ago', label: 'Suspected HCC alert', detail: '47 new suspected conditions identified from claims batch', icon: AlertTriangle, color: COLORS.amber },
-    { time: '1h ago', label: 'RAF score recalculated', detail: 'Monthly recalculation — avg RAF up 0.02 from last period', icon: Target, color: COLORS.blue },
-    { time: '3h ago', label: 'Provider outreach scheduled', detail: '186 AWV scheduling calls queued for high-risk cohort', icon: Phone, color: COLORS.violet },
-    { time: '5h ago', label: 'RADV prep milestone', detail: 'Pre-audit chart sampling 82% complete', icon: ShieldCheck, color: COLORS.cyan },
+    { time: '5 min ago', label: 'Chart review batch complete', detail: '312 charts reviewed — 94% HCC confirmed', icon: FileText, color: CHART_COLORS.chart1 },
+    { time: '22 min ago', label: 'Suspected HCC alert', detail: '47 new suspected conditions identified from claims batch', icon: AlertTriangle, color: CHART_COLORS.chart4 },
+    { time: '1h ago', label: 'RAF score recalculated', detail: 'Monthly recalculation — avg RAF up 0.02 from last period', icon: Target, color: CHART_COLORS.chart2 },
+    { time: '3h ago', label: 'Provider outreach scheduled', detail: '186 AWV scheduling calls queued for high-risk cohort', icon: Phone, color: CHART_COLORS.chart6 },
+    { time: '5h ago', label: 'RADV prep milestone', detail: 'Pre-audit chart sampling 82% complete', icon: ShieldCheck, color: CHART_COLORS.chart3 },
   ],
 };
 
@@ -252,16 +252,16 @@ const executive: DashboardData = {
     { type: 'warning', title: 'FHIR Interoperability', message: 'CMS interoperability mandate deadline approaching. FHIR rollout is at-risk — currently 68% complete.' },
   ],
   kpis: [
-    { label: 'Total Members', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: COLORS.emerald },
-    { label: 'Medical Loss Ratio', value: '84.6', prev: '86.2', icon: TrendingDown, trend: 'down', suffix: '%', color: COLORS.emerald },
-    { label: 'Net Promoter Score', value: '47', prev: '42', icon: Heart, trend: 'up', suffix: '', color: COLORS.blue },
+    { label: 'Total Members', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
+    { label: 'Medical Loss Ratio', value: '84.6', prev: '86.2', icon: TrendingDown, trend: 'down', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Net Promoter Score', value: '47', prev: '42', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
   ],
   progressItems: [
-    { label: 'Star Rating Goal (4.5★)', value: 4.0, target: 4.5, color: COLORS.emerald },
-    { label: 'Membership Target', value: 842, target: 900, color: COLORS.blue, suffix: 'K' },
-    { label: 'MLR Reduction Goal', value: 84.6, target: 82, color: COLORS.amber, suffix: '%' },
-    { label: 'Strategic Initiatives', value: 4, target: 5, color: COLORS.cyan },
+    { label: 'Star Rating Goal (4.5★)', value: 4.0, target: 4.5, color: CHART_COLORS.chart1 },
+    { label: 'Membership Target', value: 842, target: 900, color: CHART_COLORS.chart2, suffix: 'K' },
+    { label: 'MLR Reduction Goal', value: 84.6, target: 82, color: CHART_COLORS.chart4, suffix: '%' },
+    { label: 'Strategic Initiatives', value: 4, target: 5, color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -273,8 +273,8 @@ const executive: DashboardData = {
         target: 790000 + i * 5000,
       })),
       areas: [
-        { key: 'target', color: '#e2e8f0', name: 'Plan Target' },
-        { key: 'members', color: COLORS.blue, name: 'Actual Members' },
+        { key: 'target', color: CHART_COLORS.target, name: 'Plan Target' },
+        { key: 'members', color: CHART_COLORS.chart2, name: 'Actual Members' },
       ],
     },
     {
@@ -296,10 +296,10 @@ const executive: DashboardData = {
       centerValue: '842K',
       centerLabel: 'Total Members',
       segments: [
-        { name: 'Medicare', value: 340, color: COLORS.blue },
-        { name: 'Medicaid', value: 220, color: COLORS.emerald },
-        { name: 'Commercial', value: 180, color: COLORS.cyan },
-        { name: 'D-SNP', value: 102, color: COLORS.violet },
+        { name: 'Medicare', value: 340, color: CHART_COLORS.chart2 },
+        { name: 'Medicaid', value: 220, color: CHART_COLORS.chart1 },
+        { name: 'Commercial', value: 180, color: CHART_COLORS.chart3 },
+        { name: 'D-SNP', value: 102, color: CHART_COLORS.chart6 },
       ],
     },
     {
@@ -307,10 +307,10 @@ const executive: DashboardData = {
       centerValue: '$381M',
       centerLabel: 'Total Revenue',
       segments: [
-        { name: 'Premium', value: 312, color: COLORS.blue },
-        { name: 'QBP', value: 28.6, color: COLORS.emerald },
-        { name: 'Risk Adj.', value: 18.4, color: COLORS.cyan },
-        { name: 'Other', value: 22.3, color: '#94a3b8' },
+        { name: 'Premium', value: 312, color: CHART_COLORS.chart2 },
+        { name: 'QBP', value: 28.6, color: CHART_COLORS.chart1 },
+        { name: 'Risk Adj.', value: 18.4, color: CHART_COLORS.chart3 },
+        { name: 'Other', value: 22.3, color: CHART_COLORS.muted },
       ],
     },
     {
@@ -318,9 +318,9 @@ const executive: DashboardData = {
       centerValue: '72%',
       centerLabel: 'On Track',
       segments: [
-        { name: 'Complete', value: 1, color: COLORS.emerald },
-        { name: 'On Track', value: 3, color: COLORS.blue },
-        { name: 'At Risk', value: 1, color: COLORS.amber },
+        { name: 'Complete', value: 1, color: CHART_COLORS.chart1 },
+        { name: 'On Track', value: 3, color: CHART_COLORS.chart2 },
+        { name: 'At Risk', value: 1, color: CHART_COLORS.chart4 },
       ],
     },
   ],
@@ -336,11 +336,11 @@ const executive: DashboardData = {
     ],
   },
   activities: [
-    { time: '15 min ago', label: 'Board report generated', detail: 'Q4 executive summary auto-compiled from all LOBs', icon: FileText, color: COLORS.blue },
-    { time: '1h ago', label: 'Star Rating projected', detail: '4.0★ confirmed in CMS preview — QBP tier unlocked', icon: Star, color: COLORS.emerald },
-    { time: '2h ago', label: 'MLR alert', detail: 'Medicaid MLR trending 1.2pp above target — review scheduled', icon: AlertTriangle, color: COLORS.amber },
-    { time: '4h ago', label: 'Membership milestone', detail: 'Commercial group renewal added 12,400 new members', icon: Users, color: COLORS.cyan },
-    { time: '6h ago', label: 'NPS survey complete', detail: 'Q4 NPS score improved to 47 from 42', icon: Heart, color: COLORS.violet },
+    { time: '15 min ago', label: 'Board report generated', detail: 'Q4 executive summary auto-compiled from all LOBs', icon: FileText, color: CHART_COLORS.chart2 },
+    { time: '1h ago', label: 'Star Rating projected', detail: '4.0★ confirmed in CMS preview — QBP tier unlocked', icon: Star, color: CHART_COLORS.chart1 },
+    { time: '2h ago', label: 'MLR alert', detail: 'Medicaid MLR trending 1.2pp above target — review scheduled', icon: AlertTriangle, color: CHART_COLORS.chart4 },
+    { time: '4h ago', label: 'Membership milestone', detail: 'Commercial group renewal added 12,400 new members', icon: Users, color: CHART_COLORS.chart3 },
+    { time: '6h ago', label: 'NPS survey complete', detail: 'Q4 NPS score improved to 47 from 42', icon: Heart, color: CHART_COLORS.chart6 },
   ],
 };
 
@@ -355,16 +355,16 @@ const cfo: DashboardData = {
     { type: 'positive', title: 'QBP Bonus Exceeds Forecast', message: 'Quality Bonus Payment earned $28.6M vs $24M forecast — driven by Star Rating improvement to 4.0★.' },
   ],
   kpis: [
-    { label: 'Medical Loss Ratio', value: '84.6', prev: '86.2', icon: TrendingDown, trend: 'down', suffix: '%', color: COLORS.emerald },
-    { label: 'PMPM Cost', value: '$487', prev: '$512', icon: DollarSign, trend: 'down', suffix: '', color: COLORS.emerald },
-    { label: 'Revenue at Risk', value: '$42M', prev: '$38M', icon: AlertTriangle, trend: 'up', suffix: '', color: COLORS.rose },
-    { label: 'QBP Earned', value: '$28.6M', prev: '$22.1M', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
+    { label: 'Medical Loss Ratio', value: '84.6', prev: '86.2', icon: TrendingDown, trend: 'down', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'PMPM Cost', value: '$487', prev: '$512', icon: DollarSign, trend: 'down', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Revenue at Risk', value: '$42M', prev: '$38M', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'QBP Earned', value: '$28.6M', prev: '$22.1M', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   progressItems: [
-    { label: 'MLR Target (≤83%)', value: 84.6, target: 83, color: COLORS.amber, suffix: '%' },
-    { label: 'QBP Attainment', value: 28.6, target: 24, color: COLORS.emerald, suffix: 'M' },
-    { label: 'PMPM Reduction Goal', value: 487, target: 470, color: COLORS.blue, suffix: '' },
-    { label: 'Contract Renewals', value: 4, target: 5, color: COLORS.cyan },
+    { label: 'MLR Target (≤83%)', value: 84.6, target: 83, color: CHART_COLORS.chart4, suffix: '%' },
+    { label: 'QBP Attainment', value: 28.6, target: 24, color: CHART_COLORS.chart1, suffix: 'M' },
+    { label: 'PMPM Reduction Goal', value: 487, target: 470, color: CHART_COLORS.chart2, suffix: '' },
+    { label: 'Contract Renewals', value: 4, target: 5, color: CHART_COLORS.chart3 },
   ],
   charts: [
     {
@@ -376,21 +376,21 @@ const cfo: DashboardData = {
         budget: 510 - i * 2,
       })),
       areas: [
-        { key: 'budget', color: '#e2e8f0', name: 'Budget' },
-        { key: 'actual', color: COLORS.emerald, name: 'Actual PMPM' },
+        { key: 'budget', color: CHART_COLORS.target, name: 'Budget' },
+        { key: 'actual', color: CHART_COLORS.chart1, name: 'Actual PMPM' },
       ],
     },
     {
       title: 'Revenue by Category ($M)',
       type: 'bar',
       data: [
-        { category: 'Premium', value: 312, color: COLORS.blue },
-        { category: 'QBP', value: 28.6, color: COLORS.emerald },
-        { category: 'Risk Adj.', value: 18.4, color: COLORS.cyan },
-        { category: 'Rebates', value: 14.2, color: COLORS.violet },
-        { category: 'Other', value: 8.1, color: '#94a3b8' },
+        { category: 'Premium', value: 312, color: CHART_COLORS.chart2 },
+        { category: 'QBP', value: 28.6, color: CHART_COLORS.chart1 },
+        { category: 'Risk Adj.', value: 18.4, color: CHART_COLORS.chart3 },
+        { category: 'Rebates', value: 14.2, color: CHART_COLORS.chart6 },
+        { category: 'Other', value: 8.1, color: CHART_COLORS.muted },
       ],
-      bars: [{ key: 'value', color: COLORS.blue, name: 'Revenue $M' }],
+      bars: [{ key: 'value', color: CHART_COLORS.chart2, name: 'Revenue $M' }],
     },
   ],
   donuts: [
@@ -399,10 +399,10 @@ const cfo: DashboardData = {
       centerValue: '$487',
       centerLabel: 'Avg PMPM',
       segments: [
-        { name: 'Medicare', value: 42, color: COLORS.blue },
-        { name: 'Medicaid', value: 28, color: COLORS.emerald },
-        { name: 'Commercial', value: 20, color: COLORS.cyan },
-        { name: 'D-SNP', value: 10, color: COLORS.violet },
+        { name: 'Medicare', value: 42, color: CHART_COLORS.chart2 },
+        { name: 'Medicaid', value: 28, color: CHART_COLORS.chart1 },
+        { name: 'Commercial', value: 20, color: CHART_COLORS.chart3 },
+        { name: 'D-SNP', value: 10, color: CHART_COLORS.chart6 },
       ],
     },
     {
@@ -410,9 +410,9 @@ const cfo: DashboardData = {
       centerValue: '4/5',
       centerLabel: 'On Target',
       segments: [
-        { name: 'Exceeding', value: 3, color: COLORS.emerald },
-        { name: 'On Target', value: 1, color: COLORS.blue },
-        { name: 'At Risk', value: 1, color: COLORS.amber },
+        { name: 'Exceeding', value: 3, color: CHART_COLORS.chart1 },
+        { name: 'On Target', value: 1, color: CHART_COLORS.chart2 },
+        { name: 'At Risk', value: 1, color: CHART_COLORS.chart4 },
       ],
     },
     {
@@ -420,10 +420,10 @@ const cfo: DashboardData = {
       centerValue: '84.6%',
       centerLabel: 'MLR',
       segments: [
-        { name: 'Medical', value: 84.6, color: COLORS.rose },
-        { name: 'Admin', value: 8.2, color: COLORS.amber },
-        { name: 'SG&A', value: 4.1, color: COLORS.blue },
-        { name: 'Margin', value: 3.1, color: COLORS.emerald },
+        { name: 'Medical', value: 84.6, color: CHART_COLORS.chart5 },
+        { name: 'Admin', value: 8.2, color: CHART_COLORS.chart4 },
+        { name: 'SG&A', value: 4.1, color: CHART_COLORS.chart2 },
+        { name: 'Margin', value: 3.1, color: CHART_COLORS.chart1 },
       ],
     },
   ],
@@ -439,11 +439,11 @@ const cfo: DashboardData = {
     ],
   },
   activities: [
-    { time: '8 min ago', label: 'Cost anomaly detected', detail: 'Inpatient admit surge in Region 2 — $1.2M above forecast', icon: AlertTriangle, color: COLORS.rose },
-    { time: '30 min ago', label: 'QBP calculation updated', detail: 'Projected QBP increased to $28.6M after Star Rating confirmation', icon: DollarSign, color: COLORS.emerald },
-    { time: '2h ago', label: 'Contract review scheduled', detail: 'Commercial ASO corrective action meeting set for Mar 3', icon: Calendar, color: COLORS.amber },
-    { time: '4h ago', label: 'Monthly close complete', detail: 'Jan 2026 financial close — MLR at 84.6%', icon: CheckCircle2, color: COLORS.blue },
-    { time: '6h ago', label: 'Rebate reconciliation', detail: 'Q4 pharmacy rebates reconciled — $14.2M confirmed', icon: FileText, color: COLORS.cyan },
+    { time: '8 min ago', label: 'Cost anomaly detected', detail: 'Inpatient admit surge in Region 2 — $1.2M above forecast', icon: AlertTriangle, color: CHART_COLORS.chart5 },
+    { time: '30 min ago', label: 'QBP calculation updated', detail: 'Projected QBP increased to $28.6M after Star Rating confirmation', icon: DollarSign, color: CHART_COLORS.chart1 },
+    { time: '2h ago', label: 'Contract review scheduled', detail: 'Commercial ASO corrective action meeting set for Mar 3', icon: Calendar, color: CHART_COLORS.chart4 },
+    { time: '4h ago', label: 'Monthly close complete', detail: 'Jan 2026 financial close — MLR at 84.6%', icon: CheckCircle2, color: CHART_COLORS.chart2 },
+    { time: '6h ago', label: 'Rebate reconciliation', detail: 'Q4 pharmacy rebates reconciled — $14.2M confirmed', icon: FileText, color: CHART_COLORS.chart3 },
   ],
 };
 
@@ -458,16 +458,16 @@ const analyticsDirector: DashboardData = {
     { type: 'info', title: 'Model Retraining Scheduled', message: 'Member Churn Model retraining starting tonight. Expected improved F1 from 0.81 to 0.86.' },
   ],
   kpis: [
-    { label: 'Data Completeness', value: '94.2', prev: '91.8', icon: Database, trend: 'up', suffix: '%', color: COLORS.emerald },
-    { label: 'Feed Score (Avg)', value: '87.6', prev: '83.4', icon: Signal, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'AI Endpoint Accuracy', value: '94.7', prev: '92.1', icon: Brain, trend: 'up', suffix: '%', color: COLORS.violet },
-    { label: 'Processing Latency', value: '2.4h', prev: '3.8h', icon: Clock, trend: 'down', suffix: '', color: COLORS.cyan },
+    { label: 'Data Completeness', value: '94.2', prev: '91.8', icon: Database, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Feed Score (Avg)', value: '87.6', prev: '83.4', icon: Signal, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'AI Endpoint Accuracy', value: '94.7', prev: '92.1', icon: Brain, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
+    { label: 'Processing Latency', value: '2.4h', prev: '3.8h', icon: Clock, trend: 'down', suffix: '', color: CHART_COLORS.chart3 },
   ],
   progressItems: [
-    { label: 'Data Completeness Target', value: 94.2, target: 98, color: COLORS.emerald, suffix: '%' },
-    { label: 'Model Accuracy Target', value: 94.7, target: 96, color: COLORS.violet, suffix: '%' },
-    { label: 'Feed Integration', value: 14, target: 16, color: COLORS.blue },
-    { label: 'Latency SLA (<2h)', value: 2.4, target: 2, color: COLORS.amber, suffix: 'h' },
+    { label: 'Data Completeness Target', value: 94.2, target: 98, color: CHART_COLORS.chart1, suffix: '%' },
+    { label: 'Model Accuracy Target', value: 94.7, target: 96, color: CHART_COLORS.chart6, suffix: '%' },
+    { label: 'Feed Integration', value: 14, target: 16, color: CHART_COLORS.chart2 },
+    { label: 'Latency SLA (<2h)', value: 2.4, target: 2, color: CHART_COLORS.chart4, suffix: 'h' },
   ],
   charts: [
     {
@@ -481,10 +481,10 @@ const analyticsDirector: DashboardData = {
         Timeliness: +(82 + i * 0.7 + Math.random() * 1.5).toFixed(1),
       })),
       lines: [
-        { key: 'Completeness', color: COLORS.emerald },
-        { key: 'Conformance', color: COLORS.blue },
-        { key: 'Validity', color: COLORS.violet },
-        { key: 'Timeliness', color: COLORS.cyan },
+        { key: 'Completeness', color: CHART_COLORS.chart1 },
+        { key: 'Conformance', color: CHART_COLORS.chart2 },
+        { key: 'Validity', color: CHART_COLORS.chart6 },
+        { key: 'Timeliness', color: CHART_COLORS.chart3 },
       ],
     },
     {
@@ -498,7 +498,7 @@ const analyticsDirector: DashboardData = {
         { feed: 'Pharmacy', score: 89 },
         { feed: 'Provider Dir.', score: 78 },
       ],
-      bars: [{ key: 'score', color: COLORS.blue, name: 'Feed Score' }],
+      bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Feed Score' }],
     },
   ],
   donuts: [
@@ -507,8 +507,8 @@ const analyticsDirector: DashboardData = {
       centerValue: '5',
       centerLabel: 'Production Models',
       segments: [
-        { name: 'Active', value: 4, color: COLORS.emerald },
-        { name: 'Retraining', value: 1, color: COLORS.amber },
+        { name: 'Active', value: 4, color: CHART_COLORS.chart1 },
+        { name: 'Retraining', value: 1, color: CHART_COLORS.chart4 },
       ],
     },
     {
@@ -516,10 +516,10 @@ const analyticsDirector: DashboardData = {
       centerValue: '94%',
       centerLabel: 'Avg Score',
       segments: [
-        { name: 'Claims', value: 94, color: COLORS.emerald },
-        { name: 'Clinical', value: 87, color: COLORS.blue },
-        { name: 'Eligibility', value: 91, color: COLORS.cyan },
-        { name: 'Pharmacy', value: 89, color: COLORS.violet },
+        { name: 'Claims', value: 94, color: CHART_COLORS.chart1 },
+        { name: 'Clinical', value: 87, color: CHART_COLORS.chart2 },
+        { name: 'Eligibility', value: 91, color: CHART_COLORS.chart3 },
+        { name: 'Pharmacy', value: 89, color: CHART_COLORS.chart6 },
       ],
     },
     {
@@ -527,10 +527,10 @@ const analyticsDirector: DashboardData = {
       centerValue: '2.4h',
       centerLabel: 'Avg Latency',
       segments: [
-        { name: 'Ingestion', value: 35, color: COLORS.blue },
-        { name: 'Transform', value: 25, color: COLORS.cyan },
-        { name: 'Validation', value: 20, color: COLORS.violet },
-        { name: 'Load', value: 20, color: COLORS.emerald },
+        { name: 'Ingestion', value: 35, color: CHART_COLORS.chart2 },
+        { name: 'Transform', value: 25, color: CHART_COLORS.chart3 },
+        { name: 'Validation', value: 20, color: CHART_COLORS.chart6 },
+        { name: 'Load', value: 20, color: CHART_COLORS.chart1 },
       ],
     },
   ],
@@ -546,11 +546,11 @@ const analyticsDirector: DashboardData = {
     ],
   },
   activities: [
-    { time: '3 min ago', label: 'Claims batch processed', detail: '14,200 records ingested — 99.8% passed validation', icon: Database, color: COLORS.emerald },
-    { time: '18 min ago', label: 'Lab feed alert', detail: 'Quest Diagnostics feed delayed 45 min — monitoring', icon: AlertTriangle, color: COLORS.amber },
-    { time: '1h ago', label: 'Model prediction served', detail: 'Readmission Predictor flagged 24 high-risk discharges', icon: Brain, color: COLORS.violet },
-    { time: '2h ago', label: 'Data quality scan complete', detail: 'Weekly DQ scan — 3 new anomalies detected in ADT feed', icon: Signal, color: COLORS.blue },
-    { time: '4h ago', label: 'Pipeline optimization', detail: 'Transform stage latency reduced from 1.2h to 0.8h', icon: Zap, color: COLORS.cyan },
+    { time: '3 min ago', label: 'Claims batch processed', detail: '14,200 records ingested — 99.8% passed validation', icon: Database, color: CHART_COLORS.chart1 },
+    { time: '18 min ago', label: 'Lab feed alert', detail: 'Quest Diagnostics feed delayed 45 min — monitoring', icon: AlertTriangle, color: CHART_COLORS.chart4 },
+    { time: '1h ago', label: 'Model prediction served', detail: 'Readmission Predictor flagged 24 high-risk discharges', icon: Brain, color: CHART_COLORS.chart6 },
+    { time: '2h ago', label: 'Data quality scan complete', detail: 'Weekly DQ scan — 3 new anomalies detected in ADT feed', icon: Signal, color: CHART_COLORS.chart2 },
+    { time: '4h ago', label: 'Pipeline optimization', detail: 'Transform stage latency reduced from 1.2h to 0.8h', icon: Zap, color: CHART_COLORS.chart3 },
   ],
 };
 
@@ -565,16 +565,16 @@ const careCoordinator: DashboardData = {
     { type: 'info', title: 'New Care Gap Batch', message: '38 new care gap alerts assigned to your panel this morning. Review and prioritize by risk level.' },
   ],
   kpis: [
-    { label: 'Active Patients', value: '284', prev: '261', icon: Users, trend: 'up', suffix: '', color: COLORS.blue },
-    { label: 'Tasks Completed Today', value: '18', prev: '14', icon: CheckCircle2, trend: 'up', suffix: '', color: COLORS.emerald },
-    { label: 'Open Care Gaps', value: '142', prev: '168', icon: AlertTriangle, trend: 'down', suffix: '', color: COLORS.amber },
-    { label: 'CCM Minutes (MTD)', value: '1,847', prev: '1,620', icon: Clock, trend: 'up', suffix: 'min', color: COLORS.cyan },
+    { label: 'Active Patients', value: '284', prev: '261', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Tasks Completed Today', value: '18', prev: '14', icon: CheckCircle2, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Open Care Gaps', value: '142', prev: '168', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'CCM Minutes (MTD)', value: '1,847', prev: '1,620', icon: Clock, trend: 'up', suffix: 'min', color: CHART_COLORS.chart3 },
   ],
   progressItems: [
-    { label: 'Daily Tasks', value: 18, target: 24, color: COLORS.emerald },
-    { label: 'Weekly Outreach Calls', value: 42, target: 60, color: COLORS.blue },
-    { label: 'Care Plans Updated', value: 28, target: 35, color: COLORS.cyan },
-    { label: 'CCM Minutes Target', value: 1847, target: 2400, color: COLORS.violet, suffix: '' },
+    { label: 'Daily Tasks', value: 18, target: 24, color: CHART_COLORS.chart1 },
+    { label: 'Weekly Outreach Calls', value: 42, target: 60, color: CHART_COLORS.chart2 },
+    { label: 'Care Plans Updated', value: 28, target: 35, color: CHART_COLORS.chart3 },
+    { label: 'CCM Minutes Target', value: 1847, target: 2400, color: CHART_COLORS.chart6, suffix: '' },
   ],
   charts: [
     {
@@ -585,7 +585,7 @@ const careCoordinator: DashboardData = {
         completed: 85 + Math.floor(Math.random() * 30),
         target: 100,
       })),
-      bars: [{ key: 'completed', color: COLORS.blue, name: 'Tasks Completed' }],
+      bars: [{ key: 'completed', color: CHART_COLORS.chart2, name: 'Tasks Completed' }],
     },
     {
       title: 'Care Gap Closure Trend',
@@ -596,8 +596,8 @@ const careCoordinator: DashboardData = {
         opened: 140 - i * 3 + Math.floor(Math.random() * 8),
       })),
       areas: [
-        { key: 'opened', color: '#e2e8f0', name: 'Gaps Opened' },
-        { key: 'closed', color: COLORS.emerald, name: 'Gaps Closed' },
+        { key: 'opened', color: CHART_COLORS.target, name: 'Gaps Opened' },
+        { key: 'closed', color: CHART_COLORS.chart1, name: 'Gaps Closed' },
       ],
     },
   ],
@@ -607,10 +607,10 @@ const careCoordinator: DashboardData = {
       centerValue: '284',
       centerLabel: 'Active Patients',
       segments: [
-        { name: 'High Risk', value: 64, color: COLORS.rose },
-        { name: 'Rising Risk', value: 98, color: COLORS.amber },
-        { name: 'Moderate', value: 72, color: COLORS.blue },
-        { name: 'Low Risk', value: 50, color: COLORS.emerald },
+        { name: 'High Risk', value: 64, color: CHART_COLORS.chart5 },
+        { name: 'Rising Risk', value: 98, color: CHART_COLORS.chart4 },
+        { name: 'Moderate', value: 72, color: CHART_COLORS.chart2 },
+        { name: 'Low Risk', value: 50, color: CHART_COLORS.chart1 },
       ],
     },
     {
@@ -618,10 +618,10 @@ const careCoordinator: DashboardData = {
       centerValue: '78%',
       centerLabel: 'Contact Rate',
       segments: [
-        { name: 'Reached', value: 78, color: COLORS.emerald },
-        { name: 'Voicemail', value: 12, color: COLORS.amber },
-        { name: 'No Answer', value: 7, color: '#94a3b8' },
-        { name: 'Wrong #', value: 3, color: COLORS.rose },
+        { name: 'Reached', value: 78, color: CHART_COLORS.chart1 },
+        { name: 'Voicemail', value: 12, color: CHART_COLORS.chart4 },
+        { name: 'No Answer', value: 7, color: CHART_COLORS.muted },
+        { name: 'Wrong #', value: 3, color: CHART_COLORS.chart5 },
       ],
     },
     {
@@ -629,10 +629,10 @@ const careCoordinator: DashboardData = {
       centerValue: '142',
       centerLabel: 'Open Gaps',
       segments: [
-        { name: 'Preventive', value: 48, color: COLORS.blue },
-        { name: 'Chronic', value: 36, color: COLORS.amber },
-        { name: 'Medication', value: 32, color: COLORS.violet },
-        { name: 'Behavioral', value: 26, color: COLORS.cyan },
+        { name: 'Preventive', value: 48, color: CHART_COLORS.chart2 },
+        { name: 'Chronic', value: 36, color: CHART_COLORS.chart4 },
+        { name: 'Medication', value: 32, color: CHART_COLORS.chart6 },
+        { name: 'Behavioral', value: 26, color: CHART_COLORS.chart3 },
       ],
     },
   ],
@@ -648,12 +648,12 @@ const careCoordinator: DashboardData = {
     ],
   },
   activities: [
-    { time: '2 min ago', label: 'Outreach completed', detail: 'Maria Santos — scheduled AWV for Mar 5', icon: Phone, color: COLORS.emerald },
-    { time: '15 min ago', label: 'Care plan updated', detail: 'James Howard — added diabetes management goals', icon: ClipboardList, color: COLORS.blue },
-    { time: '32 min ago', label: 'Assessment completed', detail: 'Dorothy Chen — PHQ-9 score improved from 14 to 8', icon: HeartPulse, color: COLORS.emerald },
-    { time: '1h ago', label: 'New referral received', detail: 'Robert Williams — PCP referral for cardiology consult', icon: Stethoscope, color: COLORS.violet },
-    { time: '1.5h ago', label: 'Task assigned', detail: '38 new care gap alerts added to panel', icon: Activity, color: COLORS.amber },
-    { time: '2h ago', label: 'CCM billing captured', detail: '45 minutes logged for complex care coordination', icon: UserCheck, color: COLORS.cyan },
+    { time: '2 min ago', label: 'Outreach completed', detail: 'Maria Santos — scheduled AWV for Mar 5', icon: Phone, color: CHART_COLORS.chart1 },
+    { time: '15 min ago', label: 'Care plan updated', detail: 'James Howard — added diabetes management goals', icon: ClipboardList, color: CHART_COLORS.chart2 },
+    { time: '32 min ago', label: 'Assessment completed', detail: 'Dorothy Chen — PHQ-9 score improved from 14 to 8', icon: HeartPulse, color: CHART_COLORS.chart1 },
+    { time: '1h ago', label: 'New referral received', detail: 'Robert Williams — PCP referral for cardiology consult', icon: Stethoscope, color: CHART_COLORS.chart6 },
+    { time: '1.5h ago', label: 'Task assigned', detail: '38 new care gap alerts added to panel', icon: Activity, color: CHART_COLORS.chart4 },
+    { time: '2h ago', label: 'CCM billing captured', detail: '45 minutes logged for complex care coordination', icon: UserCheck, color: CHART_COLORS.chart3 },
   ],
 };
 

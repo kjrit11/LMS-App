@@ -26,6 +26,18 @@ export const COLORS = {
   cyanLight: '#cffafe',
 } as const;
 
+/* Chart-specific blue/gray palette for consistent data visualization */
+export const CHART_COLORS = {
+  chart1: '#1e3a5f',  // Navy blue (darkest) — primary series, "best" status
+  chart2: '#2563eb',  // Medium blue — second series, strong accent
+  chart3: '#3b82f6',  // Bright blue — third series
+  chart4: '#60a5fa',  // Light blue — fourth series
+  chart5: '#93c5fd',  // Pale blue — fifth series
+  chart6: '#7c8da4',  // Blue-gray — sixth series, muted differentiation
+  muted:  '#94a3b8',  // Gray — "other", "unknown", "not started"
+  target: '#e2e8f0',  // Light gray — targets, baselines
+} as const;
+
 export const FONTS = {
   head: "'Libre Franklin', sans-serif",
   body: "'Source Sans 3', sans-serif",
