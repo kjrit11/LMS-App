@@ -20,9 +20,9 @@ const PATIENT_MAP: Record<string, Patient> = {};
 for (const p of PATIENTS) { PATIENT_MAP[p.id] = p; }
 
 const CAPACITY_DOT: Record<string, string> = {
-  green: '#059669',
-  amber: '#d97706',
-  red: '#e11d48',
+  green: '#10B981',
+  amber: '#F59E0B',
+  red: '#EF4444',
 };
 
 const CAPACITY_LABEL: Record<string, string> = {
@@ -90,7 +90,7 @@ export default function TeamQueue({
     {
       label: 'Overdue', key: 'overdue',
       render: (v) => (
-        <span style={{ fontWeight: 700, color: Number(v) > 0 ? '#e11d48' : COLORS.navy }}>{v}</span>
+        <span style={{ fontWeight: 700, color: Number(v) > 0 ? '#EF4444' : COLORS.navy }}>{v}</span>
       ),
     },
     { label: 'Assignee', key: 'assignee' },
@@ -230,7 +230,7 @@ export default function TeamQueue({
               border: `1px solid ${COLORS.border}`, padding: '12px 14px',
               cursor: 'pointer', transition: 'all 0.15s',
             }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = '#94a3b8'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'; }}
+            onMouseEnter={e => { e.currentTarget.style.borderColor = '#7A7F96'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'; }}
             onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
           >
             {/* Name row */}
@@ -309,7 +309,7 @@ function StatPill({ label, value, color }: { label: string; value: number; color
    HELPERS
    ═══════════════════════════════════════════════════════════════ */
 function slaColor(pct: number): string {
-  if (pct >= 90) return '#059669';
-  if (pct >= 75) return '#d97706';
-  return '#e11d48';
+  if (pct >= 90) return '#10B981';
+  if (pct >= 75) return '#F59E0B';
+  return '#EF4444';
 }

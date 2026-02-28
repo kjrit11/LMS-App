@@ -25,7 +25,7 @@ export const STAFF = [
   { name: 'S. Williams', role: 'PharmD' }, { name: 'A. Garcia', role: 'CHW' },
 ];
 
-const ASSIGNED_PATIENTS = PATIENTS.slice(0, 83);
+const ASSIGNED_PATIENTS = PATIENTS.slice(0, 250);
 
 function dateStr(d: Date): string {
   return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}/${d.getFullYear()}`;

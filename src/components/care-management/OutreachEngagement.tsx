@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import {
   Phone, MessageSquare, Mail, Send, Users, Activity,
   CheckCircle2, ArrowUpRight, ArrowDownLeft, Calendar,
-  PhoneCall, Clock, ArrowLeft, Plus, Megaphone,
+  PhoneCall, Clock, ArrowLeft, Plus, Megaphone, ListOrdered,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
@@ -16,6 +16,9 @@ import { ChartCard, RenderChart } from '@/components/ChartCard';
 import { getOutreachCharts } from '@/config/cmChartData';
 import CampaignBuilder from './outreach/CampaignBuilder';
 import ContactLogModal from './outreach/ContactLogModal';
+import { OutreachWorklist } from './outreach/OutreachWorklist';
+import { OutreachDetail } from './outreach/OutreachDetail';
+import type { CMDemoPatient } from '@/config/cmPatients';
 
 /* ═══════════════════════════════════════════════════════════════
    OUTREACH & ENGAGEMENT — dashboard / drill / detail
@@ -28,11 +31,12 @@ export default function OutreachEngagement({
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
 
-  const [viewMode, setViewMode] = useState<'dashboard' | 'drill' | 'detail'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'drill' | 'detail' | 'outreach-worklist' | 'outreach-call'>('dashboard');
   const [drillFilter, setDrillFilter] = useState<string | null>(null);
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [showCampaignBuilder, setShowCampaignBuilder] = useState(false);
   const [showContactLog, setShowContactLog] = useState(false);
+  const [selectedCMPatient, setSelectedCMPatient] = useState<CMDemoPatient | null>(null);
 
   /* ---------- KPI computations ---------- */
   const kpiValues = useMemo(() => {
@@ -72,7 +76,7 @@ export default function OutreachEngagement({
       label: 'Engagement Score', key: 'engScore',
       render: (v) => {
         const n = Number(v);
-        const color = n >= 60 ? '#059669' : n >= 40 ? '#d97706' : '#e11d48';
+        const color = n >= 60 ? '#10B981' : n >= 40 ? '#F59E0B' : '#EF4444';
         return <span style={{ fontWeight: 800, color }}>{n}</span>;
       },
     },
@@ -132,6 +136,52 @@ export default function OutreachEngagement({
     setViewMode('detail');
     onSelectPatient?.(id);
   };
+
+  /* ═══════════════════════════════════════════════════════════════
+     OUTREACH PRIORITY WORKLIST VIEW
+     ═══════════════════════════════════════════════════════════════ */
+  if (viewMode === 'outreach-worklist') {
+    return (
+      <div style={{ fontFamily: FONTS.body }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+          <button
+            onClick={() => setViewMode('dashboard')}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px',
+              borderRadius: 8, border: `1px solid ${COLORS.border}`, background: COLORS.white,
+              color: COLORS.navy, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: FONTS.body,
+            }}
+          >
+            <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Dashboard
+          </button>
+          <span style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.body }}>
+            Outreach Priority Worklist
+          </span>
+        </div>
+        <OutreachWorklist
+          onSelectPatient={(patient) => {
+            setSelectedCMPatient(patient);
+            setViewMode('outreach-call');
+          }}
+        />
+      </div>
+    );
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
+     OUTREACH CALL DETAIL VIEW (9-section workflow)
+     ═══════════════════════════════════════════════════════════════ */
+  if (viewMode === 'outreach-call' && selectedCMPatient) {
+    return (
+      <OutreachDetail
+        patient={selectedCMPatient}
+        onBack={() => {
+          setSelectedCMPatient(null);
+          setViewMode('outreach-worklist');
+        }}
+      />
+    );
+  }
 
   /* ═══════════════════════════════════════════════════════════════
      DETAIL VIEW
@@ -205,6 +255,34 @@ export default function OutreachEngagement({
      ═══════════════════════════════════════════════════════════════ */
   return (
     <div style={{ fontFamily: FONTS.body }}>
+      {/* Priority Worklist CTA */}
+      <div style={{
+        background: 'linear-gradient(135deg, #151744 0%, #2A315A 50%, #3F466F 100%)',
+        borderRadius: 12, padding: '16px 20px', marginBottom: 20,
+        display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
+      }}>
+        <ListOrdered style={{ width: 28, height: 28, color: 'rgba(255,255,255,0.7)', flexShrink: 0 }} />
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.white, fontFamily: FONTS.body, marginBottom: 2 }}>
+            Outreach Priority Worklist
+          </div>
+          <div style={{ fontSize: 12, color: '#B0B4C4', fontFamily: FONTS.body }}>
+            7 members in your panel · Sorted by urgency score. Start a guided 9-section outreach call workflow.
+          </div>
+        </div>
+        <button
+          onClick={() => setViewMode('outreach-worklist')}
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 20px',
+            borderRadius: 10, border: 'none', background: COLORS.primary, color: COLORS.white,
+            fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: FONTS.body, flexShrink: 0,
+          }}
+        >
+          <Phone style={{ width: 16, height: 16 }} />
+          Open Priority Worklist
+        </button>
+      </div>
+
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
         <KpiCard
@@ -362,7 +440,7 @@ function DetailView({ detail, onBack, onLogContact }: {
   const [channelFilter, setChannelFilter] = useState<'All' | CMOutreachRecord['channel']>('All');
 
   const es = detail.engagementScore;
-  const scoreColor = es.score > 70 ? '#059669' : es.score >= 40 ? '#d97706' : '#e11d48';
+  const scoreColor = es.score > 70 ? '#10B981' : es.score >= 40 ? '#F59E0B' : '#EF4444';
 
   const filteredOutreach = useMemo(() => {
     if (channelFilter === 'All') return detail.outreach;
@@ -534,8 +612,8 @@ function RateStat({ label, value, color }: { label: string; value: string; color
 }
 
 function OutcomeBadge({ outcome, reached }: { outcome: string; reached: boolean }) {
-  const bg = reached ? '#d1fae5' : outcome.includes('Voicemail') ? '#fef3c7' : '#f3f4f6';
-  const color = reached ? '#046C4E' : outcome.includes('Voicemail') ? '#9B6F12' : '#6B7280';
+  const bg = reached ? '#d1fae5' : outcome.includes('Voicemail') ? '#fef3c7' : '#F0F1F5';
+  const color = reached ? '#046C4E' : outcome.includes('Voicemail') ? '#9B6F12' : '#5A607F';
   return (
     <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: bg, fontSize: 10, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {outcome}
@@ -571,6 +649,6 @@ function ActionButton({ icon: Icon, label, color, onClick }: {
    ═══════════════════════════════════════════════════════════════ */
 const thStyle: React.CSSProperties = {
   textAlign: 'left', padding: '8px 8px', fontSize: 10, fontWeight: 700,
-  color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px',
+  color: '#5A607F', textTransform: 'uppercase', letterSpacing: '0.5px',
   whiteSpace: 'nowrap',
 };

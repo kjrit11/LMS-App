@@ -322,7 +322,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient }: Dr
                       }}
                       onMouseEnter={e => {
                         if (isClickable && !isSelected) {
-                          e.currentTarget.style.background = '#f8fafc';
+                          e.currentTarget.style.background = '#F0F1F5';
                         }
                       }}
                       onMouseLeave={e => {

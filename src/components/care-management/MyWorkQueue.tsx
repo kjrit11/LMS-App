@@ -108,14 +108,14 @@ export default function MyWorkQueue({
     {
       label: 'Highest Priority', key: 'highestPriority',
       render: (v) => {
-        const color = v === 'Critical' ? '#991b1b' : v === 'High' ? '#e11d48' : v === 'Medium' ? '#d97706' : COLORS.blue;
+        const color = v === 'Critical' ? '#991b1b' : v === 'High' ? '#EF4444' : v === 'Medium' ? '#F59E0B' : COLORS.blue;
         return <span style={{ fontWeight: 700, color }}>{v}</span>;
       },
     },
     {
       label: 'Worst SLA', key: 'worstSla',
       render: (v) => {
-        const color = v === 'breached' ? '#e11d48' : v === 'at-risk' ? '#d97706' : '#059669';
+        const color = v === 'breached' ? '#EF4444' : v === 'at-risk' ? '#F59E0B' : '#10B981';
         const label = v === 'breached' ? 'Breached' : v === 'at-risk' ? 'At Risk' : 'On Track';
         return <span style={{ fontWeight: 700, color }}>{label}</span>;
       },
@@ -203,7 +203,7 @@ export default function MyWorkQueue({
       {/* ── Greeting Bar ─────────────────────────────────────────── */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #0f1a2e 0%, #1e3a5f 100%)',
+          background: 'linear-gradient(135deg, #1F234F 0%, #1e3a5f 100%)',
           borderRadius: 14,
           padding: '22px 28px',
           color: COLORS.white,

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import {
   ClipboardCheck, AlertTriangle, CheckCircle2, Zap,
   ChevronDown, Calendar, Activity, FileText, ArrowLeft, PlayCircle,
+  ClipboardList,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
@@ -16,6 +17,9 @@ import { getAssessmentsCharts } from '@/config/cmChartData';
 import AssessmentForm from './assessments/AssessmentForm';
 import AssessmentScoreTimeline from './assessments/AssessmentScoreTimeline';
 import type { AssessmentInstrument, AssessmentResponse, CMAssessment } from '@/types';
+import { AssessmentDetail } from './assessments/AssessmentDetail';
+import { CM_DEMO_PATIENTS } from '@/config/cmPatients';
+import type { CMDemoPatient } from '@/config/cmPatients';
 
 /* ═══════════════════════════════════════════════════════════════
    ASSESSMENTS — dashboard / drill / detail
@@ -28,9 +32,10 @@ export default function Assessments({
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
 
-  const [viewMode, setViewMode] = useState<'dashboard' | 'drill' | 'detail'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'drill' | 'detail' | 'assessment-detail'>('dashboard');
   const [drillFilter, setDrillFilter] = useState<string | null>(null);
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
+  const [selectedCMPatient, setSelectedCMPatient] = useState<CMDemoPatient | null>(null);
 
   /* ---------- interactive assessment state ---------- */
   const [selectedInstrument, setSelectedInstrument] = useState<AssessmentInstrument | null>(null);
@@ -173,6 +178,22 @@ export default function Assessments({
   };
 
   /* ═══════════════════════════════════════════════════════════════
+     COMPREHENSIVE ASSESSMENT DETAIL VIEW (11-section CM assessment)
+     ═══════════════════════════════════════════════════════════════ */
+  if (viewMode === 'assessment-detail' && selectedCMPatient) {
+    return (
+      <AssessmentDetail
+        patient={selectedCMPatient}
+        assessmentType="Comprehensive CM Assessment"
+        onBack={() => {
+          setViewMode('detail');
+          setSelectedCMPatient(null);
+        }}
+      />
+    );
+  }
+
+  /* ═══════════════════════════════════════════════════════════════
      DETAIL VIEW
      ═══════════════════════════════════════════════════════════════ */
   if (viewMode === 'detail' && detail) {
@@ -198,9 +219,45 @@ export default function Assessments({
       return (order[a.status] ?? 4) - (order[b.status] ?? 4);
     });
 
+    // Map existing patient index → CM_DEMO_PATIENTS (cycle through 7 demo patients)
+    const patientIndex = allRows.findIndex(r => r.patient.id === selectedPatientId);
+    const cmDemoPatient = CM_DEMO_PATIENTS[Math.max(0, patientIndex) % CM_DEMO_PATIENTS.length];
+
     return (
       <div style={{ fontFamily: FONTS.body }}>
         <CMPatientHeader patient={detail.patient} onBack={() => { setSelectedPatientId(null); setViewMode('drill'); }} />
+
+        {/* Comprehensive CM Assessment CTA */}
+        <div style={{
+          background: 'linear-gradient(135deg, #151744 0%, #2A315A 100%)',
+          borderRadius: 12, padding: '16px 20px', marginBottom: 16,
+          display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
+        }}>
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.white, fontFamily: FONTS.head, marginBottom: 4 }}>
+              Comprehensive CM Assessment
+            </div>
+            <div style={{ fontSize: 12, color: '#B0B4C4', fontFamily: FONTS.body }}>
+              Complete an 11-section structured assessment: demographics, risk, conditions, quality gaps, utilization, SDoH, functional status, behavioral health, care plan, care team, and signatures.
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              setSelectedCMPatient(cmDemoPatient);
+              setViewMode('assessment-detail');
+            }}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              padding: '10px 20px', borderRadius: 10, border: 'none',
+              background: COLORS.emerald, color: COLORS.white,
+              fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: FONTS.body,
+              flexShrink: 0, whiteSpace: 'nowrap',
+            }}
+          >
+            <ClipboardList style={{ width: 16, height: 16 }} />
+            Open Comprehensive Assessment
+          </button>
+        </div>
 
         {/* Administer Assessment button + picker */}
         <div style={{ marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -481,13 +538,13 @@ export default function Assessments({
 const TYPE_COLORS: Record<string, { bg: string; color: string }> = {
   'Behavioral Health': { bg: '#ede9fe', color: '#6C2BD9' },
   'SDOH': { bg: '#fef3c7', color: '#9B6F12' },
-  'Functional': { bg: '#dbeafe', color: '#1e40af' },
+  'Functional': { bg: '#CCE0FF', color: '#004CCC' },
   'Clinical': { bg: '#d1fae5', color: '#046C4E' },
   'Preventive': { bg: '#cffafe', color: '#0e7490' },
 };
 
 function TypeBadge({ type }: { type: string }) {
-  const c = TYPE_COLORS[type] || { bg: '#f3f4f6', color: '#6B7280' };
+  const c = TYPE_COLORS[type] || { bg: '#F0F1F5', color: '#5A607F' };
   return (
     <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: c.bg, fontSize: 10, fontWeight: 700, color: c.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {type}

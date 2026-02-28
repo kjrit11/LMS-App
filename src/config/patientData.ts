@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   PATIENT DATA — 500 synthetic patients w/ full clinical profiles
+   PATIENT DATA — 2000 synthetic patients w/ full clinical profiles
    ═══════════════════════════════════════════════════════════════ */
 
 export interface Allergy { allergen: string; severity: 'Severe'|'Moderate'|'Mild'; reaction: string; }
@@ -189,4 +189,4 @@ function gp(i:number):Patient{
   };
 }
 
-export const PATIENTS:Patient[]=Array.from({length:1000},(_,i)=>gp(i+1));
+export const PATIENTS:Patient[]=Array.from({length:2000},(_,i)=>gp(i+1));

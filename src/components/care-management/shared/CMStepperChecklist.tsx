@@ -32,13 +32,13 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
           <div style={{ flex: 1, height: 6, borderRadius: 3, background: COLORS.border }}>
             <div style={{
               height: 6, borderRadius: 3, width: `${pct}%`,
-              background: pct === 100 ? '#059669' : '#2563eb',
+              background: pct === 100 ? '#10B981' : '#0066FF',
               transition: 'width 0.3s ease',
             }} />
           </div>
           <span style={{
             fontSize: 11, fontWeight: 700,
-            color: pct === 100 ? '#059669' : COLORS.slate,
+            color: pct === 100 ? '#10B981' : COLORS.slate,
             whiteSpace: 'nowrap',
           }}>
             {completedCount}/{steps.length} ({pct}%)
@@ -55,8 +55,8 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
         }} />
 
         {steps.map((step, i) => {
-          const color = step.completed ? '#059669' : step.overdue ? '#e11d48' : '#2563eb';
-          const bg = step.completed ? '#d1fae5' : step.overdue ? '#ffe4e6' : '#dbeafe';
+          const color = step.completed ? '#10B981' : step.overdue ? '#EF4444' : '#0066FF';
+          const bg = step.completed ? '#d1fae5' : step.overdue ? '#FEE2E2' : '#CCE0FF';
           return (
             <div
               key={step.id}
@@ -102,8 +102,8 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
                 {step.overdue && !step.completed && (
                   <span style={{
                     display: 'inline-block', marginTop: 3,
-                    fontSize: 9, fontWeight: 700, color: '#e11d48',
-                    background: '#ffe4e6', padding: '1px 6px', borderRadius: 10,
+                    fontSize: 9, fontWeight: 700, color: '#EF4444',
+                    background: '#FEE2E2', padding: '1px 6px', borderRadius: 10,
                   }}>
                     OVERDUE
                   </span>
@@ -121,7 +121,7 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
           background: '#d1fae5', border: '1px solid #a7f3d0',
           display: 'flex', alignItems: 'center', gap: 8,
         }}>
-          <Check style={{ width: 16, height: 16, color: '#059669' }} />
+          <Check style={{ width: 16, height: 16, color: '#10B981' }} />
           <span style={{ fontSize: 12, fontWeight: 700, color: '#046C4E', fontFamily: FONTS.body }}>
             All steps completed!
           </span>

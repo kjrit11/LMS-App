@@ -1,6 +1,11 @@
 import type { ComponentType } from 'react';
 
 /* ═══════════════════════════════════════════════════════════════
+   MARKET TYPES
+   ═══════════════════════════════════════════════════════════════ */
+export type MarketId = 'medicaid' | 'medicare' | 'payer-all' | 'acos' | 'health-system';
+
+/* ═══════════════════════════════════════════════════════════════
    PERSONA TYPES
    ═══════════════════════════════════════════════════════════════ */
 export interface Persona {
@@ -29,6 +34,7 @@ export interface NavSubItem {
   id: string;
   label: string;
   icon: ComponentType<{ style?: React.CSSProperties; className?: string }>;
+  active?: boolean; // defaults to true — inactive sub-items are hidden from sidebar
 }
 
 export interface NavSection {

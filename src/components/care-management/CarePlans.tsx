@@ -424,7 +424,7 @@ export default function CarePlans({
 
                 {/* --- AI Suggested Interventions --- */}
                 {cp.aiInterventions.length > 0 && (
-                  <div style={{ padding: '10px 16px', background: '#eff6ff' }}>
+                  <div style={{ padding: '10px 16px', background: '#CCE0FF' }}>
                     <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.blue, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
                       <Sparkles style={{ width: 11, height: 11 }} /> AI Suggested Interventions
                     </div>
@@ -615,7 +615,7 @@ export default function CarePlans({
    SUB-COMPONENTS & STYLES
    ═══════════════════════════════════════════════════════════════ */
 function ProgressBar({ pct, status }: { pct: number; status: string }) {
-  const barColor = status === 'Met' ? '#059669' : status === 'At Risk' ? '#e11d48' : status === 'Not Started' ? '#94a3b8' : '#2563eb';
+  const barColor = status === 'Met' ? '#10B981' : status === 'At Risk' ? '#EF4444' : status === 'Not Started' ? '#7A7F96' : '#0066FF';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <div style={{ flex: 1, height: 6, borderRadius: 3, background: '#e2e8f0', overflow: 'hidden' }}>
@@ -635,7 +635,7 @@ function formatDate(d: Date): string {
    ═══════════════════════════════════════════════════════════════ */
 const goalThStyle: React.CSSProperties = {
   textAlign: 'left', padding: '5px 6px', fontSize: 9, fontWeight: 700,
-  color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.4px',
+  color: '#5A607F', textTransform: 'uppercase', letterSpacing: '0.4px',
 };
 
 const addBtnStyle: React.CSSProperties = {

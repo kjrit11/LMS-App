@@ -20,7 +20,7 @@ import ReferralForm from './referrals/ReferralForm';
    REFERRAL TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const REFERRAL_TYPE_CFG: Record<string, { icon: typeof Send; color: string; bg: string }> = {
-  'Specialist':         { icon: Users,   color: '#1e40af', bg: '#dbeafe' },
+  'Specialist':         { icon: Users,   color: '#004CCC', bg: '#CCE0FF' },
   'Behavioral Health':  { icon: Heart,   color: '#6C2BD9', bg: '#ede9fe' },
   'Community Resource': { icon: Users,   color: '#9B6F12', bg: '#fef3c7' },
   'DME':               { icon: Package, color: '#0e7490', bg: '#cffafe' },
@@ -542,7 +542,7 @@ function StatusTimeline({ currentStatus }: { currentStatus: CMReferral['status']
       {STATUS_STEPS.map((step, i) => {
         const isActive = !isRejected && i <= currentIdx;
         const isCurrent = !isRejected && i === currentIdx;
-        const dotColor = isActive ? COLORS.emerald : '#cbd5e1';
+        const dotColor = isActive ? COLORS.emerald : '#B0B4C4';
         const lineColor = isActive && i < currentIdx ? COLORS.emerald : '#e2e8f0';
 
         return (

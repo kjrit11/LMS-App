@@ -82,7 +82,7 @@ export default function AssessmentScoreTimeline({ responses, assessments }: Prop
         title: a.name,
         subtitle: a.administeredBy ? `Administered by ${a.administeredBy}` : undefined,
         icon: Activity,
-        color: a.riskResult === 'HIGH' ? '#e11d48' : a.riskResult === 'MEDIUM' ? '#d97706' : '#059669',
+        color: a.riskResult === 'HIGH' ? '#EF4444' : a.riskResult === 'MEDIUM' ? '#F59E0B' : '#10B981',
         badge: a.score ? (
           <span style={{
             padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, fontFamily: FONTS.body,
