@@ -5,7 +5,7 @@ import { FONTS } from '@/config/tokens';
 
 const TOAST_STYLES: Record<Toast['type'], { bg: string; border: string; color: string; icon: typeof CheckCircle2 }> = {
   success: { bg: '#d1fae5', border: '#6ee7b7', color: '#065f46', icon: CheckCircle2 },
-  info:    { bg: '#dbeafe', border: '#93c5fd', color: '#1e40af', icon: Info },
+  info:    { bg: '#CCE0FF', border: '#66A3FF', color: '#004CCC', icon: Info },
   warning: { bg: '#fef3c7', border: '#fde68a', color: '#92400e', icon: AlertTriangle },
   error:   { bg: '#fee2e2', border: '#fca5a5', color: '#991b1b', icon: XCircle },
 };

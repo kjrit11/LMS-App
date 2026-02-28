@@ -3,23 +3,28 @@
    ═══════════════════════════════════════════════════════════════ */
 
 export const COLORS = {
-  navy: '#0f1a2e',
-  navyLight: '#1a2740',
-  slate: '#334155',
-  slateLight: '#64748b',
-  border: '#e2e8f0',
-  borderLight: '#f1f5f9',
-  bg: '#f8fafc',
+  navy: '#151744',
+  navyLight: '#1F234F',
+  slate: '#3F466F',
+  slateLight: '#5A607F',
+  border: '#B0B4C4',
+  borderLight: '#C8CAD4',
+  bg: '#F0F1F5',
   white: '#ffffff',
+  // Primary brand
+  primary: '#0066FF',
+  primaryDark: '#004CCC',
+  primaryLight: '#66A3FF',
+  primaryLightest: '#CCE0FF',
   // Clinical status colors — used only for clinically meaningful badges/indicators
-  blue: '#2563eb',
-  blueLight: '#dbeafe',
-  emerald: '#059669',
-  emeraldLight: '#d1fae5',
-  amber: '#d97706',
-  amberLight: '#fef3c7',
-  rose: '#e11d48',
-  roseLight: '#ffe4e6',
+  blue: '#0066FF',
+  blueLight: '#CCE0FF',
+  emerald: '#10B981',
+  emeraldLight: '#D1FAE5',
+  amber: '#F59E0B',
+  amberLight: '#FEF3C7',
+  rose: '#EF4444',
+  roseLight: '#FEE2E2',
   violet: '#7c3aed',
   violetLight: '#ede9fe',
   cyan: '#0891b2',
@@ -28,19 +33,19 @@ export const COLORS = {
 
 /* Chart-specific blue/gray palette for consistent data visualization */
 export const CHART_COLORS = {
-  chart1: '#1e3a5f',  // Navy blue (darkest) — primary series, "best" status
-  chart2: '#2563eb',  // Medium blue — second series, strong accent
-  chart3: '#3b82f6',  // Bright blue — third series
-  chart4: '#60a5fa',  // Light blue — fourth series
-  chart5: '#93c5fd',  // Pale blue — fifth series
-  chart6: '#7c8da4',  // Blue-gray — sixth series, muted differentiation
-  muted:  '#94a3b8',  // Gray — "other", "unknown", "not started"
-  target: '#e2e8f0',  // Light gray — targets, baselines
+  chart1: '#004CCC',  // Dark blue — primary series, "best" status
+  chart2: '#0066FF',  // Brand blue — second series, strong accent
+  chart3: '#3B82F6',  // Bright blue — third series
+  chart4: '#66A3FF',  // Light blue — fourth series
+  chart5: '#CCE0FF',  // Pale blue — fifth series
+  chart6: '#5A607F',  // Gray — sixth series, muted differentiation
+  muted:  '#7A7F96',  // Gray — "other", "unknown", "not started"
+  target: '#B0B4C4',  // Light gray — targets, baselines
 } as const;
 
 export const FONTS = {
-  head: "'Libre Franklin', sans-serif",
-  body: "'Source Sans 3', sans-serif",
+  head: "'Inter', system-ui, sans-serif",
+  body: "'Inter', system-ui, sans-serif",
 } as const;
 
 export type PersonaThemeMap = Record<string, {
@@ -51,33 +56,46 @@ export type PersonaThemeMap = Record<string, {
 
 export const PERSONA_THEMES: PersonaThemeMap = {
   'quality-director': {
-    accent: '#334155',
-    accentLight: '#f1f5f9',
-    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
+    accent: '#0066FF',
+    accentLight: '#CCE0FF',
+    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
   },
   'risk-director': {
-    accent: '#334155',
-    accentLight: '#f1f5f9',
-    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
+    accent: '#0066FF',
+    accentLight: '#CCE0FF',
+    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
   },
   'executive': {
-    accent: '#334155',
-    accentLight: '#f1f5f9',
-    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
+    accent: '#0066FF',
+    accentLight: '#CCE0FF',
+    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
   },
   'cfo': {
-    accent: '#334155',
-    accentLight: '#f1f5f9',
-    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
+    accent: '#0066FF',
+    accentLight: '#CCE0FF',
+    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
   },
   'analytics-director': {
-    accent: '#334155',
-    accentLight: '#f1f5f9',
-    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
+    accent: '#0066FF',
+    accentLight: '#CCE0FF',
+    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
   },
   'care-coordinator': {
-    accent: '#334155',
-    accentLight: '#f1f5f9',
-    gradient: 'linear-gradient(135deg, #0f172a 0%, #475569 100%)',
+    accent: '#0066FF',
+    accentLight: '#CCE0FF',
+    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
   },
 };
+
+/* 8px spacing grid */
+export const SPACING = {
+  xs: 2,
+  sm: 4,
+  md: 8,
+  lg: 12,
+  xl: 16,
+  '2xl': 24,
+  '3xl': 32,
+  '4xl': 40,
+  '5xl': 48,
+} as const;

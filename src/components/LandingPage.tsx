@@ -1,13 +1,19 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Settings, ChevronDown } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
+import { MARKET_LABELS, MARKET_IDS } from '@/config/markets';
+import type { MarketId } from '@/types';
 
 interface LandingPageProps {
   onSelectPersona: (personaId: string) => void;
+  onBack: () => void;
+  onSwitchMarket: (id: MarketId) => void;
+  onAdminLogin: () => void;
 }
 
-export default function LandingPage({ onSelectPersona }: LandingPageProps) {
-  const { personas: PERSONAS } = useAppConfig();
+export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, onAdminLogin }: LandingPageProps) {
+  const { personas: PERSONAS, selectedMarket } = useAppConfig();
+  const marketLabel = selectedMarket ? MARKET_LABELS[selectedMarket] : '';
 
   return (
     <div
@@ -17,7 +23,7 @@ export default function LandingPage({ onSelectPersona }: LandingPageProps) {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #334155 50%, ${COLORS.bg} 50%)`,
+        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #2A315A 50%, ${COLORS.bg} 50%)`,
         fontFamily: FONTS.body,
         padding: '40px 20px',
       }}
@@ -54,7 +60,8 @@ export default function LandingPage({ onSelectPersona }: LandingPageProps) {
             marginBottom: 12,
           }}
         >
-          Payor Intelligence Demo
+
+          {marketLabel || 'Intelligence'} Demo
         </h1>
         <p
           style={{
@@ -65,8 +72,7 @@ export default function LandingPage({ onSelectPersona }: LandingPageProps) {
             lineHeight: 1.6,
           }}
         >
-          Select a persona to explore tailored dashboards, quality programs, and analytics views
-          designed for health plan leadership.
+          Select a persona to explore tailored dashboards, quality programs, and analytics views.
         </p>
       </div>
 
@@ -200,10 +206,106 @@ export default function LandingPage({ onSelectPersona }: LandingPageProps) {
         })}
       </div>
 
+      {/* ── Market Switcher & Admin ── */}
+      <div
+        style={{
+          marginTop: 36,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          animation: 'fadeSlideUp 0.6s ease 0.8s both',
+        }}
+      >
+        {/* Market dropdown */}
+        <div style={{ position: 'relative' }}>
+          <select
+            value={selectedMarket || ''}
+            onChange={(e) => {
+              const val = e.target.value as MarketId;
+              if (val && val !== selectedMarket) onSwitchMarket(val);
+            }}
+            style={{
+              appearance: 'none',
+              padding: '9px 34px 9px 14px',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.2)',
+              background: 'rgba(255,255,255,0.08)',
+              color: 'rgba(255,255,255,0.7)',
+              fontSize: 12,
+              fontWeight: 600,
+              fontFamily: FONTS.body,
+              cursor: 'pointer',
+              outline: 'none',
+              transition: 'all 0.15s',
+              minWidth: 160,
+            }}
+            onFocus={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(0,102,255,0.5)';
+              e.currentTarget.style.background = 'rgba(0,102,255,0.1)';
+            }}
+            onBlur={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
+              e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+            }}
+          >
+            {MARKET_IDS.map((id) => (
+              <option key={id} value={id} style={{ color: '#151744', background: '#fff' }}>
+                {MARKET_LABELS[id]}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            style={{
+              position: 'absolute',
+              right: 10,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              width: 14,
+              height: 14,
+              color: 'rgba(255,255,255,0.5)',
+              pointerEvents: 'none',
+            }}
+          />
+        </div>
+
+        {/* Admin button */}
+        <button
+          onClick={onAdminLogin}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '9px 16px',
+            border: '1px solid rgba(255,255,255,0.2)',
+            borderRadius: 8,
+            background: 'rgba(255,255,255,0.08)',
+            cursor: 'pointer',
+            fontSize: 12,
+            fontWeight: 600,
+            color: 'rgba(255,255,255,0.5)',
+            fontFamily: FONTS.body,
+            transition: 'all 0.15s',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(0,102,255,0.5)';
+            e.currentTarget.style.color = '#0066FF';
+            e.currentTarget.style.background = 'rgba(0,102,255,0.1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
+            e.currentTarget.style.color = 'rgba(255,255,255,0.5)';
+            e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+          }}
+        >
+          <Settings style={{ width: 12, height: 12 }} />
+          Admin
+        </button>
+      </div>
+
       {/* ── Footer ── */}
       <p
         style={{
-          marginTop: 48,
+          marginTop: 24,
           fontSize: 12,
           color: 'rgba(100,116,139,0.6)',
           fontFamily: FONTS.body,

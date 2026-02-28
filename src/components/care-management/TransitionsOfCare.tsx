@@ -328,7 +328,7 @@ export default function TransitionsOfCare({
                   border: '1px solid #6ee7b7',
                   display: 'flex', alignItems: 'center', gap: 10,
                 }}>
-                  <PartyPopper style={{ width: 20, height: 20, color: '#059669' }} />
+                  <PartyPopper style={{ width: 20, height: 20, color: '#10B981' }} />
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#065f46', fontFamily: FONTS.head }}>
                       Transition Completed!

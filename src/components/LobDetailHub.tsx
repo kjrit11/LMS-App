@@ -56,7 +56,7 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
             transition: 'all 0.15s',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = '#94a3b8';
+            e.currentTarget.style.borderColor = '#7A7F96';
             e.currentTarget.style.color = COLORS.navy;
           }}
           onMouseLeave={(e) => {
@@ -74,13 +74,13 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: '#f1f5f9',
+              background: '#F0F1F5',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon style={{ width: 22, height: 22, color: '#64748b' }} />
+            <Icon style={{ width: 22, height: 22, color: '#5A607F' }} />
           </div>
           <div>
             <h1
@@ -124,7 +124,7 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
                   transition: 'all 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#94a3b860';
+                  e.currentTarget.style.borderColor = '#7A7F9660';
                   e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.04)';
                 }}
                 onMouseLeave={(e) => {
@@ -147,14 +147,14 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
                       width: 36,
                       height: 36,
                       borderRadius: 10,
-                      background: '#f1f5f9',
+                      background: '#F0F1F5',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       flexShrink: 0,
                     }}
                   >
-                    <GroupIcon style={{ width: 18, height: 18, color: '#64748b' }} />
+                    <GroupIcon style={{ width: 18, height: 18, color: '#5A607F' }} />
                   </div>
                   <div>
                     <div
@@ -197,7 +197,7 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
                         transition: 'all 0.12s',
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.background = '#f1f5f9';
+                        e.currentTarget.style.background = '#F0F1F5';
                         e.currentTarget.style.color = COLORS.navy;
                       }}
                       onMouseLeave={(e) => {
@@ -207,7 +207,7 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
                     >
                       <span style={{ flex: 1 }}>{prog.label}</span>
                       <ChevronRight
-                        style={{ width: 14, height: 14, color: '#cbd5e1', flexShrink: 0 }}
+                        style={{ width: 14, height: 14, color: '#B0B4C4', flexShrink: 0 }}
                       />
                     </button>
                   ))}

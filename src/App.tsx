@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAppConfig } from '@/config/AppConfigContext';
-import LoginScreen from '@/components/LoginScreen';
+import DemoLoginScreen from '@/components/DemoLoginScreen';
+import MarketSelectionScreen from '@/components/MarketSelectionScreen';
 import AdminLoginScreen from '@/components/AdminLoginScreen';
 import LandingPage from '@/components/LandingPage';
 import Sidebar from '@/components/Sidebar';
@@ -15,12 +16,16 @@ import PatientCohorts from '@/components/PatientCohorts';
 import ChronicDiseaseManagement from '@/components/ChronicDiseaseManagement';
 import CCMFloatingTimer from '@/components/ccm/CCMFloatingTimer';
 import CCMStopModal from '@/components/ccm/CCMStopModal';
+import type { MarketId } from '@/types';
 import type { Patient } from '@/config/patientData';
 
 const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
 
 export default function App() {
-  const { personas } = useAppConfig();
+  const { personas, selectedMarket, setSelectedMarket } = useAppConfig();
+
+  /* ── Demo environment gate ── */
+  const [isDemoAuthenticated, setIsDemoAuthenticated] = useState(false);
 
   /* ── Auth state ── */
   const [loggedInPersonaId, setLoggedInPersonaId] = useState<string | null>(null);
@@ -51,6 +56,7 @@ export default function App() {
   };
 
   const handleSelectPersona = (personaId: string) => {
+    setLoggedInPersonaId(personaId);
     setActivePersonaId(personaId);
     setActivePage('overview');
   };
@@ -64,6 +70,8 @@ export default function App() {
       setActivePage('overview');
       setShowPatientSearch(false);
       setSelectedPatient(null);
+      setSelectedMarket(null);
+      setIsDemoAuthenticated(false);
     } else if (page === '__patient_search__') {
       setShowSearchModal(true);
     } else {
@@ -72,6 +80,11 @@ export default function App() {
       setSelectedPatient(null);
     }
   };
+
+  /* ═══ DEMO ENVIRONMENT GATE ═══ */
+  if (!isDemoAuthenticated) {
+    return <DemoLoginScreen onAuthenticated={() => setIsDemoAuthenticated(true)} />;
+  }
 
   /* ═══ ADMIN LOGIN SCREEN ═══ */
   if (showAdminLogin) {
@@ -90,19 +103,26 @@ export default function App() {
     );
   }
 
-  /* ═══ USER LOGIN SCREEN ═══ */
-  if (!loggedInPersona) {
+  /* ═══ MARKET SELECTION ═══ */
+  if (!selectedMarket) {
     return (
-      <LoginScreen
-        onLogin={handleLogin}
+      <MarketSelectionScreen
+        onSelectMarket={(id: MarketId) => setSelectedMarket(id)}
         onAdminLogin={() => setShowAdminLogin(true)}
       />
     );
   }
 
-  /* ═══ LANDING PAGE ═══ */
+  /* ═══ LANDING PAGE (Persona Selection) ═══ */
   if (!activePersona) {
-    return <LandingPage onSelectPersona={handleSelectPersona} />;
+    return (
+      <LandingPage
+        onSelectPersona={handleSelectPersona}
+        onBack={() => setSelectedMarket(null)}
+        onSwitchMarket={(id) => setSelectedMarket(id)}
+        onAdminLogin={() => setShowAdminLogin(true)}
+      />
+    );
   }
 
   const handleModalSelect = (p: Patient) => {

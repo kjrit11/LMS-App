@@ -10,22 +10,22 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; dot: string }> =
   'Pending': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
   'Due': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
   'Due Today': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
-  'Sent': { bg: '#dbeafe', text: '#1e40af', dot: '#1e40af' },
+  'Sent': { bg: '#CCE0FF', text: '#004CCC', dot: '#004CCC' },
   'Scheduled': { bg: '#ede9fe', text: '#6C2BD9', dot: '#6C2BD9' },
-  'Draft': { bg: '#f3f4f6', text: '#6B7280', dot: '#6B7280' },
+  'Draft': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
   'At Risk': { bg: '#fee2e2', text: '#C81E1E', dot: '#C81E1E' },
   'Overdue': { bg: '#fee2e2', text: '#C81E1E', dot: '#C81E1E' },
   'Rejected': { bg: '#fee2e2', text: '#C81E1E', dot: '#C81E1E' },
-  'Not Started': { bg: '#f3f4f6', text: '#6B7280', dot: '#6B7280' },
-  'Closed': { bg: '#f3f4f6', text: '#6B7280', dot: '#6B7280' },
-  'Archived': { bg: '#f3f4f6', text: '#6B7280', dot: '#6B7280' },
+  'Not Started': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
+  'Closed': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
+  'Archived': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
 };
 
 const PRIORITY_COLORS: Record<string, { bg: string; text: string }> = {
   'Critical': { bg: '#fecaca', text: '#991b1b' },
   'High': { bg: '#fee2e2', text: '#C81E1E' },
   'Medium': { bg: '#fef3c7', text: '#9B6F12' },
-  'Low': { bg: '#e0e7ff', text: '#4338ca' },
+  'Low': { bg: '#d1fae5', text: '#046C4E' },
 };
 
 const RISK_COLORS: Record<string, { bg: string; text: string }> = {
@@ -89,12 +89,12 @@ export function EscalationFlag() {
 export function SourceBadge({ source }: { source: string }) {
   const sourceConfig: Record<string, { label: string; bg: string; color: string }> = {
     'assessment': { label: 'Assessment', bg: '#ede9fe', color: '#6C2BD9' },
-    'outreach': { label: 'Outreach', bg: '#dbeafe', color: '#1e40af' },
+    'outreach': { label: 'Outreach', bg: '#CCE0FF', color: '#004CCC' },
     'care-plan': { label: 'Care Plan', bg: '#d1fae5', color: '#046C4E' },
     'referral': { label: 'Referral', bg: '#fef3c7', color: '#9B6F12' },
     'transition': { label: 'Transition', bg: '#fee2e2', color: '#C81E1E' },
   };
-  const cfg = sourceConfig[source] || { label: source, bg: '#f3f4f6', color: '#6B7280' };
+  const cfg = sourceConfig[source] || { label: source, bg: '#F0F1F5', color: '#5A607F' };
   return (
     <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: cfg.bg, fontSize: 10, fontWeight: 700, color: cfg.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {cfg.label}

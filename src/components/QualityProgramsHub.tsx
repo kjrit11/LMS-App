@@ -31,12 +31,12 @@ export default function QualityProgramsHub({ persona, onNavigate }: QualityProgr
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-          <div style={{ width: 6, height: 6, borderRadius: 3, background: '#94a3b8' }} />
+          <div style={{ width: 6, height: 6, borderRadius: 3, background: '#7A7F96' }} />
           <span
             style={{
               fontSize: 11,
               fontWeight: 600,
-              color: '#94a3b8',
+              color: '#7A7F96',
               fontFamily: FONTS.body,
               textTransform: 'uppercase',
               letterSpacing: '0.5px',
@@ -100,7 +100,7 @@ export default function QualityProgramsHub({ persona, onNavigate }: QualityProgr
                   fontFamily: FONTS.body,
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#94a3b8';
+                  e.currentTarget.style.borderColor = '#7A7F96';
                   e.currentTarget.style.boxShadow = '0 4px 20px rgba(0,0,0,0.06)';
                   e.currentTarget.style.transform = 'translateY(-2px)';
                 }}
@@ -114,7 +114,7 @@ export default function QualityProgramsHub({ persona, onNavigate }: QualityProgr
                 <div
                   style={{
                     height: 4,
-                    background: '#cbd5e1',
+                    background: '#B0B4C4',
                   }}
                 />
 
@@ -126,14 +126,14 @@ export default function QualityProgramsHub({ persona, onNavigate }: QualityProgr
                         width: 48,
                         height: 48,
                         borderRadius: 12,
-                        background: '#f1f5f9',
+                        background: '#F0F1F5',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0,
                       }}
                     >
-                      <Icon style={{ width: 24, height: 24, color: '#64748b' }} />
+                      <Icon style={{ width: 24, height: 24, color: '#5A607F' }} />
                     </div>
                     <div>
                       <div
@@ -166,8 +166,8 @@ export default function QualityProgramsHub({ persona, onNavigate }: QualityProgr
                         style={{
                           fontSize: 11,
                           fontWeight: 600,
-                          color: '#64748b',
-                          background: '#f1f5f9',
+                          color: '#5A607F',
+                          background: '#F0F1F5',
                           padding: '3px 10px',
                           borderRadius: 20,
                           fontFamily: FONTS.body,
@@ -182,7 +182,7 @@ export default function QualityProgramsHub({ persona, onNavigate }: QualityProgr
                           fontSize: 11,
                           fontWeight: 600,
                           color: COLORS.slateLight,
-                          background: '#f1f5f9',
+                          background: '#F0F1F5',
                           padding: '3px 10px',
                           borderRadius: 20,
                           fontFamily: FONTS.body,

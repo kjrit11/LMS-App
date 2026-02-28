@@ -19,12 +19,12 @@ import NoteEditor from './documentation/NoteEditor';
    NOTE TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const NOTE_TYPE_CFG: Record<string, { icon: typeof FileText; color: string; bg: string }> = {
-  'Progress Note':          { icon: FileText,       color: '#1e40af', bg: '#dbeafe' },
+  'Progress Note':          { icon: FileText,       color: '#004CCC', bg: '#CCE0FF' },
   'Phone Note':             { icon: Phone,          color: '#046C4E', bg: '#d1fae5' },
   'Care Coordination Note': { icon: Users,          color: '#6C2BD9', bg: '#ede9fe' },
   'Assessment Summary':     { icon: ClipboardCheck, color: '#9B6F12', bg: '#fef3c7' },
   'Crisis Intervention':    { icon: AlertTriangle,  color: '#C81E1E', bg: '#fee2e2' },
-  'CM Discharge':           { icon: LogOut,         color: '#6B7280', bg: '#f3f4f6' },
+  'CM Discharge':           { icon: LogOut,         color: '#5A607F', bg: '#F0F1F5' },
 };
 
 type NoteFilterType = 'All' | CMDocumentationNote['noteType'];
@@ -416,7 +416,7 @@ export default function Documentation({
           icon={PenLine}
           trend="up"
           suffix=""
-          color="#1e40af"
+          color="#004CCC"
           delay={200}
           onClick={() => { setDrillFilter('progress'); setViewMode('drill'); }}
         />

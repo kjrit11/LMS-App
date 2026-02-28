@@ -38,7 +38,7 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
                 {item.value}{item.suffix || ''} / {item.target}{item.suffix || ''}
               </span>
             </div>
-            <div style={{ height: 6, borderRadius: 3, background: '#f1f5f9', overflow: 'hidden' }}>
+            <div style={{ height: 6, borderRadius: 3, background: '#F0F1F5', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
@@ -50,7 +50,7 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
-              <span style={{ fontSize: 10, color: '#94a3b8', fontFamily: FONTS.body }}>
+              <span style={{ fontSize: 10, color: '#7A7F96', fontFamily: FONTS.body }}>
                 {pct.toFixed(0)}% complete
               </span>
               {isComplete && (
@@ -73,7 +73,7 @@ const ALERT_CONFIG = {
   positive: { icon: CheckCircle2, bg: '#f0fdf4', border: '#bbf7d0', color: COLORS.emerald },
   negative: { icon: XCircle, bg: '#fff1f2', border: '#fecdd3', color: COLORS.rose },
   warning:  { icon: AlertTriangle, bg: '#fffbeb', border: '#fde68a', color: COLORS.amber },
-  info:     { icon: Info, bg: '#eff6ff', border: '#bfdbfe', color: COLORS.blue },
+  info:     { icon: Info, bg: '#CCE0FF', border: '#66A3FF', color: COLORS.blue },
 };
 
 export function AlertBanners({ alerts, delay }: { alerts: AlertItem[]; delay: number }) {
@@ -165,7 +165,7 @@ export function ActivityFeed({ activities, delay }: { activities: ActivityItem[]
                   {act.detail}
                 </div>
               </div>
-              <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: FONTS.body, flexShrink: 0, marginTop: 2 }}>
+              <span style={{ fontSize: 11, color: '#7A7F96', fontFamily: FONTS.body, flexShrink: 0, marginTop: 2 }}>
                 {act.time}
               </span>
             </div>

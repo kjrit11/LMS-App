@@ -39,11 +39,11 @@ function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isO
         fontWeight: active ? 600 : 500,
         transition: 'all 0.15s ease',
         background: active ? accentColor + '10' : 'transparent',
-        color: active ? accentColor : '#4a5e73',
+        color: active ? accentColor : '#3F466F',
         borderLeft: active && depth === 0 ? `3px solid ${accentColor}` : '3px solid transparent',
       }}
       onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = '#f1f5f9';
+        if (!active) e.currentTarget.style.background = '#F0F1F5';
       }}
       onMouseLeave={(e) => {
         if (!active) e.currentTarget.style.background = 'transparent';
@@ -72,7 +72,7 @@ function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isO
           style={{
             width: 14,
             height: 14,
-            color: '#94a3b8',
+            color: '#7A7F96',
             transition: 'transform 0.2s ease',
             transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
           }}
@@ -112,17 +112,17 @@ function CategoryHeader({ icon: Icon, label, count, isOpen, onClick }: CategoryH
         style={{
           width: 10,
           height: 10,
-          color: '#94a3b8',
+          color: '#7A7F96',
           transition: 'transform 0.2s ease',
           transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
         }}
       />
-      <Icon style={{ width: 12, height: 12, color: '#94a3b8' }} />
+      <Icon style={{ width: 12, height: 12, color: '#7A7F96' }} />
       <span
         style={{
           fontSize: 10,
           fontWeight: 700,
-          color: '#94a3b8',
+          color: '#7A7F96',
           letterSpacing: '1px',
           textTransform: 'uppercase',
           fontFamily: FONTS.body,
@@ -136,8 +136,8 @@ function CategoryHeader({ icon: Icon, label, count, isOpen, onClick }: CategoryH
         style={{
           fontSize: 10,
           fontWeight: 700,
-          color: '#94a3b8',
-          background: '#f1f5f9',
+          color: '#7A7F96',
+          background: '#F0F1F5',
           borderRadius: 10,
           padding: '1px 7px',
           minWidth: 18,
@@ -169,20 +169,20 @@ function LobHeader({ icon: Icon, label, count, isOpen, onClick }: LobHeaderProps
         width: '100%',
         padding: '7px 12px 7px 12px',
         border: 'none',
-        background: isOpen ? '#f1f5f9' : 'transparent',
+        background: isOpen ? '#F0F1F5' : 'transparent',
         cursor: 'pointer',
         borderRadius: 6,
         transition: 'all 0.15s ease',
         marginTop: 4,
       }}
-      onMouseEnter={(e) => { if (!isOpen) e.currentTarget.style.background = '#f8fafc'; }}
+      onMouseEnter={(e) => { if (!isOpen) e.currentTarget.style.background = '#F0F1F5'; }}
       onMouseLeave={(e) => { if (!isOpen) e.currentTarget.style.background = 'transparent'; }}
     >
       <ChevronRight
         style={{
           width: 11,
           height: 11,
-          color: '#94a3b8',
+          color: '#7A7F96',
           transition: 'transform 0.2s ease',
           transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
           flexShrink: 0,
@@ -193,20 +193,20 @@ function LobHeader({ icon: Icon, label, count, isOpen, onClick }: LobHeaderProps
           width: 20,
           height: 20,
           borderRadius: 5,
-          background: '#f1f5f9',
+          background: '#F0F1F5',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
         }}
       >
-        <Icon style={{ width: 12, height: 12, color: '#64748b' }} />
+        <Icon style={{ width: 12, height: 12, color: '#5A607F' }} />
       </div>
       <span
         style={{
           fontSize: 12,
           fontWeight: 700,
-          color: isOpen ? '#334155' : '#64748b',
+          color: isOpen ? '#3F466F' : '#5A607F',
           fontFamily: FONTS.body,
           flex: 1,
           textAlign: 'left',
@@ -221,8 +221,8 @@ function LobHeader({ icon: Icon, label, count, isOpen, onClick }: LobHeaderProps
         style={{
           fontSize: 10,
           fontWeight: 700,
-          color: '#94a3b8',
-          background: '#f1f5f9',
+          color: '#7A7F96',
+          background: '#F0F1F5',
           borderRadius: 10,
           padding: '1px 7px',
           minWidth: 18,
@@ -328,7 +328,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 width: 30,
                 height: 30,
                 borderRadius: 8,
-                background: '#151744',
+                background: '#1F234F',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -347,7 +347,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             />
           )}
           {!collapsed && (
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#151744', fontFamily: FONTS.head }}>
+            <span style={{ fontSize: 15, fontWeight: 700, color: '#1F234F', fontFamily: FONTS.head }}>
               CareIntelligence
             </span>
           )}
@@ -367,7 +367,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
               justifyContent: 'center',
             }}
           >
-            <ChevronLeft style={{ width: 14, height: 14, color: '#64748b' }} />
+            <ChevronLeft style={{ width: 14, height: 14, color: '#5A607F' }} />
           </button>
         )}
       </div>
@@ -404,25 +404,25 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
               gap: 8,
               padding: '7px 10px',
               borderRadius: 8,
-              background: '#f8fafc',
+              background: '#F0F1F5',
               border: `1px solid ${COLORS.border}`,
               cursor: 'pointer',
               transition: 'all 0.15s',
             }}
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = theme.accent; e.currentTarget.style.background = theme.accentLight + '40'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = '#f8fafc'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = '#F0F1F5'; }}
           >
-            <Search style={{ width: 14, height: 14, color: '#94a3b8' }} />
-            <span style={{ fontSize: 13, color: '#94a3b8', fontFamily: FONTS.body }}>
+            <Search style={{ width: 14, height: 14, color: '#7A7F96' }} />
+            <span style={{ fontSize: 13, color: '#7A7F96', fontFamily: FONTS.body }}>
               Patient Search
             </span>
             <span
               style={{
                 marginLeft: 'auto',
                 fontSize: 10,
-                color: '#cbd5e1',
+                color: '#B0B4C4',
                 fontFamily: FONTS.body,
-                background: '#f1f5f9',
+                background: '#F0F1F5',
                 padding: '1px 6px',
                 borderRadius: 4,
               }}
@@ -436,9 +436,9 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
         <div style={{ padding: '8px 4px', display: 'flex', justifyContent: 'center' }}>
           <button
             onClick={() => onNavigate('__patient_search__')}
-            style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#f8fafc', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#F0F1F5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
-            <Search style={{ width: 16, height: 16, color: '#94a3b8' }} />
+            <Search style={{ width: 16, height: 16, color: '#7A7F96' }} />
           </button>
         </div>
       )}
@@ -478,13 +478,12 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                   style={{
                     marginLeft: 20,
                     paddingLeft: 12,
-                    borderLeft: `1.5px solid ${COLORS.border}`,
                     overflow: 'hidden',
                     transition: 'all 0.25s ease',
                   }}
                 >
-                  {/* Static subsections */}
-                  {section.subs?.map((sub) => (
+                  {/* Static subsections (only active ones) */}
+                  {section.subs?.filter((sub) => sub.active !== false).map((sub) => (
                     <NavBtn
                       key={sub.id}
                       icon={sub.icon}
@@ -531,7 +530,6 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                                 style={{
                                   marginLeft: 12,
                                   paddingLeft: 10,
-                                  borderLeft: `1.5px solid ${COLORS.border}`,
                                 }}
                               >
                                 {groups.map((group: QualityGroup) => (
@@ -583,15 +581,15 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             padding: '8px 10px',
             border: 'none',
             borderRadius: 8,
-            background: '#f8fafc',
+            background: '#F0F1F5',
             cursor: 'pointer',
             fontFamily: FONTS.body,
             fontSize: 12,
-            color: '#64748b',
+            color: '#5A607F',
             fontWeight: 500,
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = '#f8fafc')}
+          onMouseEnter={(e) => (e.currentTarget.style.background = '#F0F1F5')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = '#F0F1F5')}
         >
           <ChevronLeft style={{ width: 14, height: 14 }} />
           {!collapsed && 'Switch Persona'}
@@ -610,11 +608,11 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             cursor: 'pointer',
             fontFamily: FONTS.body,
             fontSize: 12,
-            color: '#94a3b8',
+            color: '#7A7F96',
             fontWeight: 500,
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#fef2f2'; e.currentTarget.style.color = '#ef4444'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#94a3b8'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#FEE2E2'; e.currentTarget.style.color = '#EF4444'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#7A7F96'; }}
         >
           <LogOut style={{ width: 13, height: 13 }} />
           {!collapsed && 'Sign Out'}

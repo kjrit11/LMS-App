@@ -48,7 +48,8 @@ import {
 } from 'lucide-react';
 import { NAV_SECTIONS, QUALITY_GROUPS } from '@/config/navigation';
 import { PERSONAS } from '@/config/personas';
-import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory } from '@/types';
+import { MARKET_IDS } from '@/config/markets';
+import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory, MarketId } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    ICON MAP — curated lucide icons for admin picker
@@ -171,6 +172,8 @@ interface AppConfigState {
   navSections: NavSection[];
   qualityGroups: QualityGroup[];
   personas: Persona[];
+  personasByMarket: Record<MarketId, Persona[]>;
+  selectedMarket: MarketId | null;
   aiModels: AIModel[];
 }
 
@@ -190,12 +193,15 @@ interface AppConfigActions {
   updateNavSectionIcon: (id: string, icon: IconComponent) => void;
   addNavSubItem: (sectionId: string, sub: NavSubItem) => void;
   removeNavSubItem: (sectionId: string, subId: string) => void;
+  setNavSubItemActive: (sectionId: string, subId: string, active: boolean) => void;
   renameNavSubItem: (sectionId: string, subId: string, label: string) => void;
   updateNavSubItemIcon: (sectionId: string, subId: string, icon: IconComponent) => void;
-  /* Persona Visibility */
-  togglePersonaNavSection: (personaId: string, sectionId: string) => void;
-  togglePersonaNavSubItem: (personaId: string, subItemId: string) => void;
-  togglePersonaQualityProgram: (personaId: string, programId: string) => void;
+  /* Market */
+  setSelectedMarket: (market: MarketId | null) => void;
+  /* Persona Visibility (market-scoped) */
+  togglePersonaNavSection: (marketId: MarketId, personaId: string, sectionId: string) => void;
+  togglePersonaNavSubItem: (marketId: MarketId, personaId: string, subItemId: string) => void;
+  togglePersonaQualityProgram: (marketId: MarketId, personaId: string, programId: string) => void;
   /* AI Models */
   addAIModel: (model: AIModel) => void;
   removeAIModel: (id: string) => void;
@@ -232,6 +238,14 @@ function clonePersonas(): Persona[] {
   }));
 }
 
+function clonePersonasByMarket(): Record<MarketId, Persona[]> {
+  const result = {} as Record<MarketId, Persona[]>;
+  for (const market of MARKET_IDS) {
+    result[market] = clonePersonas();
+  }
+  return result;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    CONTEXT
    ═══════════════════════════════════════════════════════════════ */
@@ -249,8 +263,12 @@ export function useAppConfig(): AppConfigContextType {
 export function AppConfigProvider({ children }: { children: ReactNode }) {
   const [navSections, setNavSections] = useState<NavSection[]>(cloneNavSections);
   const [qualityGroups, setQualityGroups] = useState<QualityGroup[]>(cloneQualityGroups);
-  const [personas, setPersonas] = useState<Persona[]>(clonePersonas);
+  const [personasByMarket, setPersonasByMarket] = useState<Record<MarketId, Persona[]>>(clonePersonasByMarket);
+  const [selectedMarket, setSelectedMarket] = useState<MarketId | null>(null);
   const [aiModels, setAIModels] = useState<AIModel[]>(cloneAIModels);
+
+  // Derived: backward-compatible personas for the selected market
+  const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
 
   /* ── Quality Group actions ── */
   const addQualityGroup = useCallback((group: QualityGroup) => {
@@ -308,13 +326,17 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
 
   const removeNavSection = useCallback((id: string) => {
     setNavSections((prev) => prev.filter((s) => s.id !== id));
-    // Also remove from all personas
-    setPersonas((prev) =>
-      prev.map((p) => ({
-        ...p,
-        navSections: p.navSections.filter((sid) => sid !== id),
-      }))
-    );
+    // Also remove from all personas across all markets
+    setPersonasByMarket((prev) => {
+      const next = { ...prev };
+      for (const market of MARKET_IDS) {
+        next[market] = next[market].map((p) => ({
+          ...p,
+          navSections: p.navSections.filter((sid) => sid !== id),
+        }));
+      }
+      return next;
+    });
   }, []);
 
   const addNavSubItem = useCallback((sectionId: string, sub: NavSubItem) => {
@@ -332,6 +354,16 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
       prev.map((s) =>
         s.id === sectionId
           ? { ...s, subs: (s.subs || []).filter((sub) => sub.id !== subId) }
+          : s
+      )
+    );
+  }, []);
+
+  const setNavSubItemActive = useCallback((sectionId: string, subId: string, active: boolean) => {
+    setNavSections((prev) =>
+      prev.map((s) =>
+        s.id === sectionId
+          ? { ...s, subs: (s.subs || []).map((sub) => (sub.id === subId ? { ...sub, active } : sub)) }
           : s
       )
     );
@@ -369,10 +401,11 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  /* ── Persona actions ── */
-  const togglePersonaNavSection = useCallback((personaId: string, sectionId: string) => {
-    setPersonas((prev) =>
-      prev.map((p) => {
+  /* ── Persona actions (market-scoped) ── */
+  const togglePersonaNavSection = useCallback((marketId: MarketId, personaId: string, sectionId: string) => {
+    setPersonasByMarket((prev) => ({
+      ...prev,
+      [marketId]: prev[marketId].map((p) => {
         if (p.id !== personaId) return p;
         const has = p.navSections.includes(sectionId);
         return {
@@ -381,13 +414,14 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
             ? p.navSections.filter((s) => s !== sectionId)
             : [...p.navSections, sectionId],
         };
-      })
-    );
+      }),
+    }));
   }, []);
 
-  const togglePersonaNavSubItem = useCallback((personaId: string, subItemId: string) => {
-    setPersonas((prev) =>
-      prev.map((p) => {
+  const togglePersonaNavSubItem = useCallback((marketId: MarketId, personaId: string, subItemId: string) => {
+    setPersonasByMarket((prev) => ({
+      ...prev,
+      [marketId]: prev[marketId].map((p) => {
         if (p.id !== personaId) return p;
         const has = (p.navSubItems || []).includes(subItemId);
         return {
@@ -396,13 +430,14 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
             ? (p.navSubItems || []).filter((s) => s !== subItemId)
             : [...(p.navSubItems || []), subItemId],
         };
-      })
-    );
+      }),
+    }));
   }, []);
 
-  const togglePersonaQualityProgram = useCallback((personaId: string, programId: string) => {
-    setPersonas((prev) =>
-      prev.map((p) => {
+  const togglePersonaQualityProgram = useCallback((marketId: MarketId, personaId: string, programId: string) => {
+    setPersonasByMarket((prev) => ({
+      ...prev,
+      [marketId]: prev[marketId].map((p) => {
         if (p.id !== personaId) return p;
         const has = p.qualityPrograms.includes(programId);
         return {
@@ -411,8 +446,8 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
             ? p.qualityPrograms.filter((pid) => pid !== programId)
             : [...p.qualityPrograms, programId],
         };
-      })
-    );
+      }),
+    }));
   }, []);
 
   /* ── AI Model actions ── */
@@ -434,7 +469,7 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   const resetToDefaults = useCallback(() => {
     setNavSections(cloneNavSections());
     setQualityGroups(cloneQualityGroups());
-    setPersonas(clonePersonas());
+    setPersonasByMarket(clonePersonasByMarket());
     setAIModels(cloneAIModels());
   }, []);
 
@@ -442,6 +477,8 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     navSections,
     qualityGroups,
     personas,
+    personasByMarket,
+    selectedMarket,
     aiModels,
     addQualityGroup,
     removeQualityGroup,
@@ -456,8 +493,10 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     updateNavSectionIcon,
     addNavSubItem,
     removeNavSubItem,
+    setNavSubItemActive,
     renameNavSubItem,
     updateNavSubItemIcon,
+    setSelectedMarket,
     togglePersonaNavSection,
     togglePersonaNavSubItem,
     togglePersonaQualityProgram,

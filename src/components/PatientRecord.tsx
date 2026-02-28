@@ -56,7 +56,7 @@ const NAV_SECTIONS = [
    ─ Amber (#d97706)  → Caution / Moderate / Approaching threshold
    ─ Green (#16a34a)  → Normal / Within range / Complete / Met
    ─ Blue (#2563eb)   → Documented / Informational / Active Dx
-   ─ Slate (#64748b)  → Inactive / Historical / Excluded / N/A
+   ─ Slate (#5A607F)  → Inactive / Historical / Excluded / N/A
    ─ Teal (#0d9488)   → Resolved / Managed / Stable
    ═══════════════════════════════════════════════════════════════ */
 
@@ -66,9 +66,9 @@ const CLR = {
   warning:   '#d97706',  // moderate, approaching threshold, due soon
   normal:    '#16a34a',  // within range, met, completed, closed
   info:      '#2563eb',  // documented fact, active condition, confirmed HCC
-  muted:     '#64748b',  // inactive, historical, excluded, N/A
+  muted:     '#5A607F',  // inactive, historical, excluded, N/A
   resolved:  '#0d9488',  // resolved conditions, managed
-  lightMuted:'#94a3b8',  // very low emphasis
+  lightMuted:'#7A7F96',  // very low emphasis
 };
 
 // Risk stratification — standard clinical traffic light
@@ -155,7 +155,7 @@ function fmtMinSec(totalMin: number): string {
 }
 
 const CCM_STATUS_COLORS: Record<CCMBillableStatus, string> = {
-  'Not Started': '#64748b',
+  'Not Started': '#5A607F',
   'In Progress': '#d97706',
   'Eligible': '#059669',
   'Eligible 60+': '#2563eb',
@@ -177,7 +177,7 @@ function Badge({ text, color }: { text: string; color: string }) {
 }
 
 function ProgramBadge({ code }: { code: string }) {
-  const colors = PROGRAM_COLORS[code] || { bg: '#f1f5f9', fg: '#64748b' };
+  const colors = PROGRAM_COLORS[code] || { bg: '#F0F1F5', fg: '#5A607F' };
   return (
     <span style={{ padding: '2px 7px', borderRadius: 4, fontSize: 10, fontWeight: 700, background: colors.bg, color: colors.fg }}>
       {code}
@@ -285,8 +285,8 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
         {/* Patient identity bar */}
         <div style={{ padding: '18px 28px', background: COLORS.white, borderBottom: `1px solid ${COLORS.border}`, flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <User style={{ width: 22, height: 22, color: '#94a3b8' }} />
+            <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#F0F1F5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <User style={{ width: 22, height: 22, color: '#7A7F96' }} />
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
@@ -315,7 +315,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                 <div style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Programs</div>
                 <div style={{ display: 'flex', gap: 3 }}>
                   {p.programs.map(pr => <ProgramBadge key={pr} code={pr} />)}
-                  {p.programs.length === 0 && <span style={{ fontSize: 11, color: '#cbd5e1' }}>—</span>}
+                  {p.programs.length === 0 && <span style={{ fontSize: 11, color: '#B0B4C4' }}>—</span>}
                 </div>
               </div>
               <div style={{ textAlign: 'center' }}>
@@ -376,7 +376,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               <tbody>{p.conditions.map((c, i) => (
                 <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
                   <TD bold>{c.name}</TD>
-                  <TD><Badge text={c.status} color={STATUS_COLORS[c.status] || '#94a3b8'} /></TD>
+                  <TD><Badge text={c.status} color={STATUS_COLORS[c.status] || '#7A7F96'} /></TD>
                   <TD>{c.onset}</TD>
                 </tr>
               ))}</tbody>
@@ -402,7 +402,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               <tbody>{p.immunizations.map((im, i) => (
                 <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
                   <TD bold>{im.vaccine}</TD><TD>{im.date}</TD><TD>{im.site}</TD>
-                  <TD><Badge text={im.status} color={STATUS_COLORS[im.status] || '#94a3b8'} /></TD>
+                  <TD><Badge text={im.status} color={STATUS_COLORS[im.status] || '#7A7F96'} /></TD>
                 </tr>
               ))}</tbody>
             </table>
@@ -417,7 +417,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                   <TD bold>{l.test}</TD>
                   <TD bold color={l.flag === 'Critical' ? CLR.critical : l.flag === 'High' ? CLR.high : l.flag === 'Low' ? CLR.info : COLORS.navy}>{l.value}</TD>
                   <TD>{l.unit}</TD><TD>{l.range}</TD>
-                  <TD><Badge text={l.flag} color={STATUS_COLORS[l.flag] || '#94a3b8'} /></TD>
+                  <TD><Badge text={l.flag} color={STATUS_COLORS[l.flag] || '#7A7F96'} /></TD>
                   <TD>{l.date}</TD>
                 </tr>
               ))}</tbody>
@@ -433,7 +433,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                   <TD bold>{v.type}</TD>
                   <TD bold color={v.flag === 'Abnormal' ? CLR.high : COLORS.navy}>{v.value}</TD>
                   <TD>{v.unit}</TD><TD>{v.date}</TD>
-                  <TD><Badge text={v.flag} color={STATUS_COLORS[v.flag] || '#94a3b8'} /></TD>
+                  <TD><Badge text={v.flag} color={STATUS_COLORS[v.flag] || '#7A7F96'} /></TD>
                 </tr>
               ))}</tbody>
             </table>
@@ -469,7 +469,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                   <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
                     <TD bold>{h.code}</TD><TD>{h.description}</TD>
                     <TD bold color={COLORS.navy}>{h.raf.toFixed(3)}</TD>
-                    <TD><Badge text={h.status} color={STATUS_COLORS[h.status] || '#94a3b8'} /></TD>
+                    <TD><Badge text={h.status} color={STATUS_COLORS[h.status] || '#7A7F96'} /></TD>
                     <TD>{h.source}</TD>
                   </tr>
                 ))}</tbody>
@@ -485,7 +485,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                 <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
                   <TD bold>{g.measure}</TD><TD>{g.description}</TD><TD>{g.dueDate}</TD>
                   <TD><Badge text={g.priority} color={g.priority === 'High' ? CLR.critical : g.priority === 'Medium' ? CLR.warning : CLR.normal} /></TD>
-                  <TD><Badge text={g.status} color={STATUS_COLORS[g.status] || '#94a3b8'} /></TD>
+                  <TD><Badge text={g.status} color={STATUS_COLORS[g.status] || '#7A7F96'} /></TD>
                 </tr>
               ))}</tbody>
             </table>
@@ -498,7 +498,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               <tbody>{p.qualityMeasures.map((q, i) => (
                 <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
                   <TD bold>{q.measure}</TD><TD>{q.description}</TD>
-                  <TD><Badge text={q.status} color={STATUS_COLORS[q.status] || '#94a3b8'} /></TD>
+                  <TD><Badge text={q.status} color={STATUS_COLORS[q.status] || '#7A7F96'} /></TD>
                   <TD>{q.dueDate}</TD>
                 </tr>
               ))}</tbody>
@@ -512,7 +512,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               <tbody>{p.sdoh.map((s, i) => (
                 <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
                   <TD bold>{s.domain}</TD>
-                  <TD><Badge text={s.result} color={STATUS_COLORS[s.result] || '#94a3b8'} /></TD>
+                  <TD><Badge text={s.result} color={STATUS_COLORS[s.result] || '#7A7F96'} /></TD>
                   <TD>{s.date || '—'}</TD>
                   <TD>{s.intervention || '—'}</TD>
                 </tr>
@@ -571,7 +571,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                   <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
                     <TD bold>{c.claimId}</TD><TD>{c.dos}</TD><TD>{c.type}</TD><TD>{c.provider}</TD>
                     <TD>{c.cpt}</TD><TD>{c.billed}</TD><TD bold>{c.paid}</TD>
-                    <TD><Badge text={c.status} color={STATUS_COLORS[c.status] || '#94a3b8'} /></TD>
+                    <TD><Badge text={c.status} color={STATUS_COLORS[c.status] || '#7A7F96'} /></TD>
                   </tr>
                 ))}</tbody>
               </table>
@@ -610,19 +610,19 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
             <div style={{ padding: '16px 20px' }}>
               {/* Summary stats */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 16 }}>
-                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                <div style={{ padding: 12, borderRadius: 8, background: '#F0F1F5', border: `1px solid ${COLORS.borderLight}` }}>
                   <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Tracked Time</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{fmtMinSec(totalMinutes)}</div>
                 </div>
-                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                <div style={{ padding: 12, borderRadius: 8, background: '#F0F1F5', border: `1px solid ${COLORS.borderLight}` }}>
                   <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Remaining to 20 min</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: totalMinutes >= 20 ? CLR.normal : CLR.warning, fontFamily: FONTS.head }}>{fmtMinSec(Math.max(0, 20 - totalMinutes))}</div>
                 </div>
-                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                <div style={{ padding: 12, borderRadius: 8, background: '#F0F1F5', border: `1px solid ${COLORS.borderLight}` }}>
                   <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Status</div>
                   <Badge text={billableStatus} color={CCM_STATUS_COLORS[billableStatus]} />
                 </div>
-                <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+                <div style={{ padding: 12, borderRadius: 8, background: '#F0F1F5', border: `1px solid ${COLORS.borderLight}` }}>
                   <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Entry Count</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{ccmRollup?.entryCount ?? 0}</div>
                 </div>
@@ -647,7 +647,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               </div>
 
               {/* Timer controls */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, padding: '12px 16px', borderRadius: 8, background: '#f8fafc', border: `1px solid ${COLORS.borderLight}` }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, padding: '12px 16px', borderRadius: 8, background: '#F0F1F5', border: `1px solid ${COLORS.borderLight}` }}>
                 {!activeSession && (
                   <button
                     onClick={() => startTimer(p.id, `${p.lastName}, ${p.firstName}`, p.mrn, 'Care Coordination')}
@@ -769,8 +769,8 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               >
                 {section.label}
                 {section.items.length > 1 && (isCollapsed
-                  ? <ChevronRight style={{ width: 10, height: 10, color: '#cbd5e1' }} />
-                  : <ChevronDown style={{ width: 10, height: 10, color: '#cbd5e1' }} />
+                  ? <ChevronRight style={{ width: 10, height: 10, color: '#B0B4C4' }} />
+                  : <ChevronDown style={{ width: 10, height: 10, color: '#B0B4C4' }} />
                 )}
               </button>
               {!isCollapsed && section.items.map(item => {
@@ -783,14 +783,14 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                     style={{
                       display: 'flex', alignItems: 'center', gap: 8,
                       width: '100%', padding: '7px 14px 7px 20px', border: 'none',
-                      background: isActive ? '#f1f5f9' : 'transparent',
+                      background: isActive ? '#F0F1F5' : 'transparent',
                       cursor: 'pointer', fontSize: 13, fontWeight: isActive ? 600 : 400,
                       color: isActive ? COLORS.navy : COLORS.slate,
                       fontFamily: FONTS.body, textAlign: 'left',
                       borderLeft: isActive ? `2px solid ${COLORS.slate}` : '2px solid transparent',
                       transition: 'all 0.1s',
                     }}
-                    onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = '#f8fafc'; }}
+                    onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = '#F0F1F5'; }}
                     onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
                   >
                     <Icon style={{ width: 14, height: 14, opacity: isActive ? 1 : 0.5, flexShrink: 0 }} />

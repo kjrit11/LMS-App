@@ -14,7 +14,7 @@ interface Props {
   accentColor?: string;
 }
 
-export default function CMTabBar({ tabs, activeTab, onTabChange, accentColor = '#2563eb' }: Props) {
+export default function CMTabBar({ tabs, activeTab, onTabChange, accentColor = '#0066FF' }: Props) {
   return (
     <div style={{ display: 'flex', gap: 4, marginBottom: 16, flexWrap: 'wrap' }}>
       {tabs.map(t => {

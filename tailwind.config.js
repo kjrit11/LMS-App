@@ -4,13 +4,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        head: ['"Libre Franklin"', 'sans-serif'],
-        body: ['"Source Sans 3"', 'sans-serif'],
+        head: ['"Inter"', 'system-ui', 'sans-serif'],
+        body: ['"Inter"', 'system-ui', 'sans-serif'],
       },
       colors: {
         navy: {
-          DEFAULT: '#0f1a2e',
-          light: '#1a2740',
+          DEFAULT: '#151744',
+          light: '#1F234F',
+        },
+        primary: {
+          DEFAULT: '#0066FF',
+          dark: '#004CCC',
+          light: '#66A3FF',
+          lightest: '#CCE0FF',
         },
       },
     },

@@ -17,10 +17,10 @@ import type { CCMBillableStatus } from '@/types';
    STATUS BADGE STYLES
    ═══════════════════════════════════════════════════════════════ */
 const STATUS_STYLES: Record<CCMBillableStatus, { bg: string; text: string }> = {
-  'Not Started': { bg: '#94a3b8', text: '#ffffff' },
+  'Not Started': { bg: '#7A7F96', text: '#ffffff' },
   'In Progress': { bg: '#fef3c7', text: '#92400e' },
   'Eligible':    { bg: '#d1fae5', text: '#065f46' },
-  'Eligible 60+': { bg: '#dbeafe', text: '#1e40af' },
+  'Eligible 60+': { bg: '#CCE0FF', text: '#004CCC' },
 };
 
 /* Row background by status */
@@ -211,17 +211,17 @@ export default function CCMBilling({ onSelectPatient }: Props) {
 
       {/* ─── Total Projected Revenue Banner ─── */}
       <div style={{
-        background: 'linear-gradient(135deg, #0f1a2e, #1e3a5f)', borderRadius: 10,
+        background: 'linear-gradient(135deg, #1F234F, #1e3a5f)', borderRadius: 10,
         padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12,
       }}>
         <DollarSign style={{ width: 20, height: 20, color: '#10b981' }} />
         <div>
-          <div style={{ fontSize: 10, fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Projected Monthly Revenue</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: '#7A7F96', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Projected Monthly Revenue</div>
           <div style={{ fontSize: 24, fontWeight: 800, color: '#10b981', fontFamily: FONTS.head }}>${totalProjectedRevenue.toLocaleString()}</div>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 10, color: '#94a3b8' }}>@ ${CPT_CODES[0].reimbursementRate}/member (99490)</div>
+          <div style={{ fontSize: 10, color: '#7A7F96' }}>@ ${CPT_CODES[0].reimbursementRate}/member (99490)</div>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#e2e8f0' }}>Feb 2026 billing period</div>
         </div>
       </div>
@@ -444,8 +444,8 @@ export default function CCMBilling({ onSelectPatient }: Props) {
                                     {entry.durationMinutes} min
                                   </span>
                                   <span style={{
-                                    padding: '1px 6px', borderRadius: 4, background: '#dbeafe',
-                                    color: '#1e40af', fontSize: 10, fontWeight: 600,
+                                    padding: '1px 6px', borderRadius: 4, background: '#CCE0FF',
+                                    color: '#004CCC', fontSize: 10, fontWeight: 600,
                                   }}>{entry.activityType}</span>
                                   <span style={{ color: COLORS.slateLight, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {entry.note}

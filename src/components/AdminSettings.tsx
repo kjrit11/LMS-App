@@ -2,7 +2,6 @@ import { useState, useRef, useEffect, type ComponentType } from 'react';
 import {
   Settings,
   Plus,
-  Trash2,
   RotateCcw,
   ChevronDown,
   Check,
@@ -19,7 +18,9 @@ import {
 import { COLORS, FONTS } from '@/config/tokens';
 import { useAppConfig, ICON_MAP, ICON_KEYS, PLATFORM_TIER_LABELS } from '@/config/AppConfigContext';
 import { LOB_CONFIG } from '@/config/navigation';
-import type { AIModel, AIModelCategory } from '@/types';
+import { MARKET_IDS } from '@/config/markets';
+import { MARKET_LABELS } from '@/config/markets';
+import type { AIModel, AIModelCategory, MarketId } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    SHARED UI HELPERS
@@ -67,7 +68,7 @@ function IconPicker({
       >
         <SelectedIcon style={{ width: 14, height: 14 }} />
         <span>{value || 'Pick icon'}</span>
-        <ChevronDown style={{ width: 12, height: 12, color: '#94a3b8' }} />
+        <ChevronDown style={{ width: 12, height: 12, color: '#7A7F96' }} />
       </button>
       {open && (
         <div
@@ -107,7 +108,7 @@ function IconPicker({
                   height: 36,
                   borderRadius: 8,
                   border: selected ? `2px solid ${COLORS.slate}` : '1px solid transparent',
-                  background: selected ? '#f1f5f9' : 'transparent',
+                  background: selected ? '#F0F1F5' : 'transparent',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -188,7 +189,7 @@ function InlineInput({
           height: 28,
           borderRadius: 6,
           border: 'none',
-          background: '#059669',
+          background: '#10B981',
           color: '#fff',
           cursor: 'pointer',
           display: 'flex',
@@ -206,7 +207,7 @@ function InlineInput({
           borderRadius: 6,
           border: `1px solid ${COLORS.border}`,
           background: COLORS.white,
-          color: '#94a3b8',
+          color: '#7A7F96',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -219,37 +220,6 @@ function InlineInput({
   );
 }
 
-function DeleteBtn({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      title="Remove"
-      style={{
-        width: 24,
-        height: 24,
-        borderRadius: 6,
-        border: 'none',
-        background: 'transparent',
-        color: '#cbd5e1',
-        cursor: 'pointer',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        transition: 'all 0.15s',
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.background = '#fef2f2';
-        e.currentTarget.style.color = '#ef4444';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.background = 'transparent';
-        e.currentTarget.style.color = '#cbd5e1';
-      }}
-    >
-      <Trash2 style={{ width: 13, height: 13 }} />
-    </button>
-  );
-}
 
 function EditableLabel({
   value,
@@ -290,13 +260,13 @@ function EditableLabel({
             flex: 1,
             padding: '3px 8px',
             borderRadius: 6,
-            border: `1.5px solid #f56e7b`,
+            border: `1.5px solid #0066FF`,
             fontSize,
             fontWeight,
             fontFamily,
             color,
             outline: 'none',
-            background: '#fef2f3',
+            background: '#CCE0FF',
           }}
         />
         <button
@@ -309,7 +279,7 @@ function EditableLabel({
             height: 22,
             borderRadius: 5,
             border: 'none',
-            background: '#059669',
+            background: '#10B981',
             color: '#fff',
             cursor: 'pointer',
             display: 'flex',
@@ -330,7 +300,7 @@ function EditableLabel({
             borderRadius: 5,
             border: `1px solid ${COLORS.border}`,
             background: COLORS.white,
-            color: '#94a3b8',
+            color: '#7A7F96',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -360,12 +330,12 @@ function EditableLabel({
         setDraft(value);
         setEditing(true);
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = '#fef2f3')}
+      onMouseEnter={(e) => (e.currentTarget.style.background = '#CCE0FF')}
       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
       title="Click to edit"
     >
       <span style={{ flex: 1, fontSize, fontWeight, color, fontFamily }}>{value}</span>
-      <Pencil style={{ width: 11, height: 11, color: '#fca5ad', flexShrink: 0 }} />
+      <Pencil style={{ width: 11, height: 11, color: '#66A3FF', flexShrink: 0 }} />
     </div>
   );
 }
@@ -377,11 +347,9 @@ function QualityProgramsTab() {
   const {
     qualityGroups,
     addQualityGroup,
-    removeQualityGroup,
     renameQualityGroup,
     updateQualityGroupIcon,
     addProgramToGroup,
-    removeProgramFromGroup,
     renameProgramInGroup,
   } = useAppConfig();
 
@@ -451,7 +419,6 @@ function QualityProgramsTab() {
           color={COLORS.navy}
           fontFamily={FONTS.head}
         />
-        <DeleteBtn onClick={() => removeQualityGroup(group.id)} />
       </div>
 
       {group.programs.map((prog) => (
@@ -469,7 +436,7 @@ function QualityProgramsTab() {
               width: 5,
               height: 5,
               borderRadius: '50%',
-              background: '#cbd5e1',
+              background: '#B0B4C4',
               flexShrink: 0,
             }}
           />
@@ -477,7 +444,6 @@ function QualityProgramsTab() {
             value={prog.label}
             onSave={(v) => renameProgramInGroup(group.id, prog.id, v)}
           />
-          <DeleteBtn onClick={() => removeProgramFromGroup(group.id, prog.id)} />
         </div>
       ))}
 
@@ -509,7 +475,7 @@ function QualityProgramsTab() {
             background: 'transparent',
             cursor: 'pointer',
             fontSize: 12,
-            color: '#94a3b8',
+            color: '#7A7F96',
             fontFamily: FONTS.body,
           }}
         >
@@ -563,7 +529,7 @@ function QualityProgramsTab() {
               >
                 {lob.label}
               </span>
-              <span style={{ fontSize: 11, color: '#94a3b8', fontFamily: FONTS.body }}>
+              <span style={{ fontSize: 11, color: '#7A7F96', fontFamily: FONTS.body }}>
                 ({groups.length} {groups.length === 1 ? 'group' : 'groups'})
               </span>
             </div>
@@ -589,7 +555,7 @@ function QualityProgramsTab() {
               style={{
                 fontSize: 13,
                 fontWeight: 700,
-                color: '#64748b',
+                color: '#5A607F',
                 fontFamily: FONTS.head,
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px',
@@ -607,7 +573,7 @@ function QualityProgramsTab() {
         <SectionCard style={{ border: `1px dashed ${COLORS.slate}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <IconPicker value={newGroupIcon} onChange={setNewGroupIcon} />
-            <span style={{ fontSize: 13, color: '#94a3b8', fontFamily: FONTS.body }}>New Quality Group</span>
+            <span style={{ fontSize: 13, color: '#7A7F96', fontFamily: FONTS.body }}>New Quality Group</span>
           </div>
           <InlineInput
             placeholder="Group name..."
@@ -634,7 +600,7 @@ function QualityProgramsTab() {
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 600,
-            color: '#64748b',
+            color: '#5A607F',
             fontFamily: FONTS.body,
             width: '100%',
           }}
@@ -655,11 +621,10 @@ function NavigationTab() {
     navSections,
     personas,
     addNavSection,
-    removeNavSection,
     renameNavSection,
     updateNavSectionIcon,
     addNavSubItem,
-    removeNavSubItem,
+    setNavSubItemActive,
     renameNavSubItem,
     updateNavSubItemIcon,
   } = useAppConfig();
@@ -728,7 +693,7 @@ function NavigationTab() {
                   style={{
                     fontSize: 10,
                     fontWeight: 600,
-                    color: '#d97706',
+                    color: '#F59E0B',
                     background: '#fef3c7',
                     padding: '2px 8px',
                     borderRadius: 10,
@@ -738,17 +703,6 @@ function NavigationTab() {
                   Quality
                 </span>
               )}
-              <DeleteBtn
-                onClick={() => {
-                  if (usedBy.length > 0) {
-                    const ok = window.confirm(
-                      `This section is used by: ${usedBy.join(', ')}. Remove it from all personas and delete?`
-                    );
-                    if (!ok) return;
-                  }
-                  removeNavSection(section.id);
-                }}
-              />
             </div>
 
             {/* Used-by indicator */}
@@ -767,8 +721,8 @@ function NavigationTab() {
                     key={name}
                     style={{
                       fontSize: 10,
-                      color: '#64748b',
-                      background: '#f1f5f9',
+                      color: '#5A607F',
+                      background: '#F0F1F5',
                       padding: '2px 6px',
                       borderRadius: 6,
                       fontFamily: FONTS.body,
@@ -802,7 +756,26 @@ function NavigationTab() {
                   value={sub.label}
                   onSave={(v) => renameNavSubItem(section.id, sub.id, v)}
                 />
-                <DeleteBtn onClick={() => removeNavSubItem(section.id, sub.id)} />
+                <select
+                  value={sub.active !== false ? 'active' : 'inactive'}
+                  onChange={(e) => setNavSubItemActive(section.id, sub.id, e.target.value === 'active')}
+                  style={{
+                    marginLeft: 'auto',
+                    padding: '4px 8px',
+                    borderRadius: 6,
+                    border: `1px solid ${COLORS.border}`,
+                    background: sub.active !== false ? '#dcfce7' : '#F0F1F5',
+                    color: sub.active !== false ? '#15803d' : '#5A607F',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    fontFamily: FONTS.body,
+                    cursor: 'pointer',
+                    outline: 'none',
+                  }}
+                >
+                  <option value="active">Active</option>
+                  <option value="inactive">Non-Active</option>
+                </select>
               </div>
             ))}
 
@@ -837,7 +810,7 @@ function NavigationTab() {
                   background: 'transparent',
                   cursor: 'pointer',
                   fontSize: 12,
-                  color: '#94a3b8',
+                  color: '#7A7F96',
                   fontFamily: FONTS.body,
                 }}
               >
@@ -854,7 +827,7 @@ function NavigationTab() {
         <SectionCard style={{ border: `1px dashed ${COLORS.slate}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <IconPicker value={newSectionIcon} onChange={setNewSectionIcon} />
-            <span style={{ fontSize: 13, color: '#94a3b8', fontFamily: FONTS.body }}>
+            <span style={{ fontSize: 13, color: '#7A7F96', fontFamily: FONTS.body }}>
               New Navigation Section
             </span>
           </div>
@@ -883,7 +856,7 @@ function NavigationTab() {
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 600,
-            color: '#64748b',
+            color: '#5A607F',
             fontFamily: FONTS.body,
             width: '100%',
           }}
@@ -920,8 +893,8 @@ function ToggleBtn({
         height: size,
         borderRadius: 8,
         border: enabled ? 'none' : `1.5px solid ${COLORS.border}`,
-        background: enabled ? '#059669' : COLORS.white,
-        color: enabled ? '#fff' : '#cbd5e1',
+        background: enabled ? '#10B981' : COLORS.white,
+        color: enabled ? '#fff' : '#B0B4C4',
         cursor: 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
@@ -938,11 +911,15 @@ function SectionAccessWithSubTabs() {
   const {
     navSections,
     qualityGroups,
-    personas,
+    personasByMarket,
     togglePersonaNavSection,
     togglePersonaNavSubItem,
     togglePersonaQualityProgram,
   } = useAppConfig();
+
+  // Market selector for admin
+  const [adminMarket, setAdminMarket] = useState<MarketId>('medicare');
+  const personas = personasByMarket[adminMarket] || [];
 
   // Track collapsed sections
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -998,6 +975,36 @@ function SectionAccessWithSubTabs() {
       <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 16, fontFamily: FONTS.body }}>
         Control which sections and components each persona can access. Click a section header to expand or collapse its sub-items.
       </p>
+
+      {/* Market selector */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+        <label style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>
+          Market:
+        </label>
+        <select
+          value={adminMarket}
+          onChange={(e) => setAdminMarket(e.target.value as MarketId)}
+          style={{
+            padding: '7px 32px 7px 12px',
+            borderRadius: 8,
+            border: `1px solid ${COLORS.border}`,
+            fontSize: 13,
+            fontFamily: FONTS.body,
+            fontWeight: 500,
+            color: COLORS.navy,
+            background: COLORS.white,
+            appearance: 'none',
+            cursor: 'pointer',
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'right 10px center',
+          }}
+        >
+          {MARKET_IDS.map((m) => (
+            <option key={m} value={m}>{MARKET_LABELS[m]}</option>
+          ))}
+        </select>
+      </div>
       <table
         style={{
           width: '100%',
@@ -1055,7 +1062,7 @@ function SectionAccessWithSubTabs() {
               return (
                 <tr
                   key={`s-${row.section.id}`}
-                  style={{ background: '#f0f4f8' }}
+                  style={{ background: '#F0F1F5' }}
                 >
                   <td
                     style={{
@@ -1069,7 +1076,7 @@ function SectionAccessWithSubTabs() {
                       borderBottom: `1px solid ${COLORS.border}`,
                       position: 'sticky',
                       left: 0,
-                      background: '#f0f4f8',
+                      background: '#F0F1F5',
                       cursor: hasSubs ? 'pointer' : 'default',
                     }}
                     onClick={() => hasSubs && toggle(row.section.id)}
@@ -1079,14 +1086,14 @@ function SectionAccessWithSubTabs() {
                         style={{
                           width: 14,
                           height: 14,
-                          color: '#94a3b8',
+                          color: '#7A7F96',
                           transform: isOpen ? 'rotate(90deg)' : 'none',
                           transition: 'transform 0.15s',
                           flexShrink: 0,
                         }}
                       />
                     )}
-                    <SIcon style={{ width: 15, height: 15, color: '#64748b' }} />
+                    <SIcon style={{ width: 15, height: 15, color: '#5A607F' }} />
                     {row.section.label}
                   </td>
                   {personas.map((p) => {
@@ -1098,12 +1105,12 @@ function SectionAccessWithSubTabs() {
                           textAlign: 'center',
                           padding: '10px 12px',
                           borderBottom: `1px solid ${COLORS.border}`,
-                          background: '#f0f4f8',
+                          background: '#F0F1F5',
                         }}
                       >
                         <ToggleBtn
                           enabled={enabled}
-                          onClick={() => togglePersonaNavSection(p.id, row.section.id)}
+                          onClick={() => togglePersonaNavSection(adminMarket, p.id, row.section.id)}
                         />
                       </td>
                     );
@@ -1117,7 +1124,7 @@ function SectionAccessWithSubTabs() {
               return (
                 <tr
                   key={`sub-${row.subId}`}
-                  style={{ background: ri % 2 === 0 ? COLORS.white : '#fafbfc' }}
+                  style={{ background: ri % 2 === 0 ? COLORS.white : '#F0F1F5' }}
                 >
                   <td
                     style={{
@@ -1133,7 +1140,7 @@ function SectionAccessWithSubTabs() {
                       background: 'inherit',
                     }}
                   >
-                    <SubIcon style={{ width: 13, height: 13, color: '#94a3b8' }} />
+                    <SubIcon style={{ width: 13, height: 13, color: '#7A7F96' }} />
                     {row.label}
                   </td>
                   {personas.map((p) => {
@@ -1149,7 +1156,7 @@ function SectionAccessWithSubTabs() {
                       >
                         <ToggleBtn
                           enabled={enabled}
-                          onClick={() => togglePersonaNavSubItem(p.id, row.subId)}
+                          onClick={() => togglePersonaNavSubItem(adminMarket, p.id, row.subId)}
                           size={24}
                         />
                       </td>
@@ -1169,22 +1176,22 @@ function SectionAccessWithSubTabs() {
                       padding: '8px 14px 4px 44px',
                       fontWeight: 700,
                       fontSize: 11,
-                      color: '#64748b',
+                      color: '#5A607F',
                       textTransform: 'uppercase',
                       letterSpacing: '0.5px',
                       fontFamily: FONTS.head,
                       borderBottom: `1px solid ${COLORS.borderLight}`,
-                      background: '#f8fafc',
+                      background: '#F0F1F5',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <GIcon style={{ width: 12, height: 12, color: '#94a3b8' }} />
+                      <GIcon style={{ width: 12, height: 12, color: '#7A7F96' }} />
                       {row.group.label}
                       <span
                         style={{
                           fontSize: 10,
                           fontWeight: 500,
-                          color: '#94a3b8',
+                          color: '#7A7F96',
                           textTransform: 'none',
                           letterSpacing: 0,
                         }}
@@ -1201,7 +1208,7 @@ function SectionAccessWithSubTabs() {
               return (
                 <tr
                   key={`qp-${row.programId}`}
-                  style={{ background: ri % 2 === 0 ? COLORS.white : '#fafbfc' }}
+                  style={{ background: ri % 2 === 0 ? COLORS.white : '#F0F1F5' }}
                 >
                   <td
                     style={{
@@ -1230,7 +1237,7 @@ function SectionAccessWithSubTabs() {
                       >
                         <ToggleBtn
                           enabled={enabled}
-                          onClick={() => togglePersonaQualityProgram(p.id, row.programId)}
+                          onClick={() => togglePersonaQualityProgram(adminMarket, p.id, row.programId)}
                           size={24}
                         />
                       </td>
@@ -1255,17 +1262,17 @@ function SectionAccessWithSubTabs() {
 const STATUS_COLORS: Record<string, { bg: string; text: string; label: string }> = {
   active:      { bg: '#dcfce7', text: '#15803d', label: 'Active' },
   mvp:         { bg: '#fef3c7', text: '#b45309', label: 'MVP' },
-  development: { bg: '#dbeafe', text: '#1d4ed8', label: 'In Development' },
-  planned:     { bg: '#f1f5f9', text: '#64748b', label: 'Planned' },
+  development: { bg: '#CCE0FF', text: '#004CCC', label: 'In Development' },
+  planned:     { bg: '#F0F1F5', text: '#5A607F', label: 'Planned' },
 };
 
 const CATEGORY_COLORS: Record<AIModelCategory, { accent: string; bg: string; label: string }> = {
   platform: { accent: '#6366f1', bg: '#eef2ff', label: 'Platform AI' },
-  usecase:  { accent: '#059669', bg: '#ecfdf5', label: 'Use Case AI' },
+  usecase:  { accent: '#10B981', bg: '#ecfdf5', label: 'Use Case AI' },
 };
 
 function AIInventoryTab() {
-  const { aiModels, addAIModel, removeAIModel, updateAIModel } = useAppConfig();
+  const { aiModels, addAIModel, updateAIModel } = useAppConfig();
 
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState('');
@@ -1337,8 +1344,8 @@ function AIInventoryTab() {
         {[
           { label: 'Total Models', value: aiModels.length, color: '#6366f1' },
           { label: 'Platform AI', value: platformModels.length, color: '#6366f1' },
-          { label: 'Use Case AI', value: usecaseModels.length, color: '#059669' },
-          { label: 'Active / MVP', value: `${platformActive + usecaseActive} / ${platformMvp}`, color: '#d97706' },
+          { label: 'Use Case AI', value: usecaseModels.length, color: '#10B981' },
+          { label: 'Active / MVP', value: `${platformActive + usecaseActive} / ${platformMvp}`, color: '#F59E0B' },
         ].map((c) => (
           <div
             key={c.label}
@@ -1351,7 +1358,7 @@ function AIInventoryTab() {
             }}
           >
             <div style={{ fontSize: 22, fontWeight: 800, color: c.color, fontFamily: FONTS.head }}>{c.value}</div>
-            <div style={{ fontSize: 11, color: '#94a3b8', fontFamily: FONTS.body, marginTop: 2 }}>{c.label}</div>
+            <div style={{ fontSize: 11, color: '#7A7F96', fontFamily: FONTS.body, marginTop: 2 }}>{c.label}</div>
           </div>
         ))}
       </div>
@@ -1389,7 +1396,7 @@ function AIInventoryTab() {
             <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
               Platform AI
             </div>
-            <div style={{ fontSize: 11, color: '#64748b', fontFamily: FONTS.body }}>
+            <div style={{ fontSize: 11, color: '#5A607F', fontFamily: FONTS.body }}>
               Infrastructure-level AI components embedded in the data platform
             </div>
           </div>
@@ -1400,7 +1407,7 @@ function AIInventoryTab() {
             style={{
               width: 16,
               height: 16,
-              color: '#94a3b8',
+              color: '#7A7F96',
               transform: expandedSections.has('platform') ? 'rotate(90deg)' : 'none',
               transition: 'transform 0.2s',
             }}
@@ -1418,7 +1425,7 @@ function AIInventoryTab() {
                     gap: 8,
                     marginBottom: 8,
                     padding: '6px 10px',
-                    background: '#f8fafc',
+                    background: '#F0F1F5',
                     borderRadius: 8,
                     borderLeft: `3px solid ${CATEGORY_COLORS.platform.accent}`,
                   }}
@@ -1438,7 +1445,7 @@ function AIInventoryTab() {
                   <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>
                     {tierGroup.label}
                   </span>
-                  <span style={{ fontSize: 10, color: '#94a3b8' }}>({tierGroup.models.length})</span>
+                  <span style={{ fontSize: 10, color: '#7A7F96' }}>({tierGroup.models.length})</span>
                 </div>
 
                 {tierGroup.models.map((model) => {
@@ -1466,8 +1473,8 @@ function AIInventoryTab() {
                       <span
                         style={{
                           fontSize: 10,
-                          color: '#64748b',
-                          background: '#f1f5f9',
+                          color: '#5A607F',
+                          background: '#F0F1F5',
                           padding: '2px 8px',
                           borderRadius: 6,
                           whiteSpace: 'nowrap',
@@ -1500,12 +1507,11 @@ function AIInventoryTab() {
                         <option value="development">Dev</option>
                         <option value="planned">Planned</option>
                       </select>
-                      <DeleteBtn onClick={() => removeAIModel(model.id)} />
                     </div>
                   );
                 })}
                 {tierGroup.models.length === 0 && (
-                  <div style={{ padding: '8px 24px', fontSize: 12, color: '#94a3b8', fontStyle: 'italic' }}>
+                  <div style={{ padding: '8px 24px', fontSize: 12, color: '#7A7F96', fontStyle: 'italic' }}>
                     No models in this tier
                   </div>
                 )}
@@ -1548,7 +1554,7 @@ function AIInventoryTab() {
             <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
               Use Case AI
             </div>
-            <div style={{ fontSize: 11, color: '#64748b', fontFamily: FONTS.body }}>
+            <div style={{ fontSize: 11, color: '#5A607F', fontFamily: FONTS.body }}>
               Business-specific serving endpoints and prediction models
             </div>
           </div>
@@ -1559,7 +1565,7 @@ function AIInventoryTab() {
             style={{
               width: 16,
               height: 16,
-              color: '#94a3b8',
+              color: '#7A7F96',
               transform: expandedSections.has('usecase') ? 'rotate(90deg)' : 'none',
               transition: 'transform 0.2s',
             }}
@@ -1593,8 +1599,8 @@ function AIInventoryTab() {
                   <span
                     style={{
                       fontSize: 10,
-                      color: '#64748b',
-                      background: '#f1f5f9',
+                      color: '#5A607F',
+                      background: '#F0F1F5',
                       padding: '2px 8px',
                       borderRadius: 6,
                       whiteSpace: 'nowrap',
@@ -1627,12 +1633,11 @@ function AIInventoryTab() {
                     <option value="development">Dev</option>
                     <option value="planned">Planned</option>
                   </select>
-                  <DeleteBtn onClick={() => removeAIModel(model.id)} />
                 </div>
               );
             })}
             {usecaseModels.length === 0 && (
-              <div style={{ padding: '8px 12px', fontSize: 12, color: '#94a3b8', fontStyle: 'italic' }}>
+              <div style={{ padding: '8px 12px', fontSize: 12, color: '#7A7F96', fontStyle: 'italic' }}>
                 No use case models
               </div>
             )}
@@ -1695,7 +1700,7 @@ function AIInventoryTab() {
                 padding: '8px 16px',
                 borderRadius: 8,
                 border: 'none',
-                background: '#059669',
+                background: '#10B981',
                 color: '#fff',
                 cursor: 'pointer',
                 fontSize: 12,
@@ -1713,7 +1718,7 @@ function AIInventoryTab() {
                 borderRadius: 8,
                 border: `1px solid ${COLORS.border}`,
                 background: COLORS.white,
-                color: '#64748b',
+                color: '#5A607F',
                 cursor: 'pointer',
                 fontSize: 12,
                 fontWeight: 600,
@@ -1738,7 +1743,7 @@ function AIInventoryTab() {
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 600,
-            color: '#64748b',
+            color: '#5A607F',
             fontFamily: FONTS.body,
             width: '100%',
           }}
@@ -1801,7 +1806,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
               width: 30,
               height: 30,
               borderRadius: 8,
-              background: '#151744',
+              background: '#1F234F',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1809,7 +1814,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
           >
             <Settings style={{ width: 15, height: 15, color: '#fff' }} />
           </div>
-          <span style={{ fontSize: 15, fontWeight: 700, color: '#151744', fontFamily: FONTS.head }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#1F234F', fontFamily: FONTS.head }}>
             CareIntelligence Admin
           </span>
         </div>
@@ -1826,18 +1831,18 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
             cursor: 'pointer',
             fontSize: 12,
             fontWeight: 600,
-            color: '#64748b',
+            color: '#5A607F',
             fontFamily: FONTS.body,
             transition: 'all 0.15s',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = '#fef2f2';
+            e.currentTarget.style.background = '#FEE2E2';
             e.currentTarget.style.color = '#ef4444';
             e.currentTarget.style.borderColor = '#fca5a5';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = COLORS.white;
-            e.currentTarget.style.color = '#64748b';
+            e.currentTarget.style.color = '#5A607F';
             e.currentTarget.style.borderColor = COLORS.border;
           }}
         >
@@ -1872,7 +1877,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
                 width: 40,
                 height: 40,
                 borderRadius: 12,
-                background: 'linear-gradient(135deg, #f56e7b 0%, #f8969f 100%)',
+                background: 'linear-gradient(135deg, #0066FF 0%, #66A3FF 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1914,18 +1919,18 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
               cursor: 'pointer',
               fontSize: 12,
               fontWeight: 600,
-              color: '#64748b',
+              color: '#5A607F',
               fontFamily: FONTS.body,
               transition: 'all 0.15s',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = '#fca5a5';
               e.currentTarget.style.color = '#ef4444';
-              e.currentTarget.style.background = '#fef2f2';
+              e.currentTarget.style.background = '#FEE2E2';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = COLORS.border;
-              e.currentTarget.style.color = '#64748b';
+              e.currentTarget.style.color = '#5A607F';
               e.currentTarget.style.background = COLORS.white;
             }}
           >
@@ -1962,8 +1967,8 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
                   padding: '10px 16px',
                   borderRadius: 10,
                   border: 'none',
-                  background: active ? '#f56e7b' : 'transparent',
-                  color: active ? '#fff' : '#64748b',
+                  background: active ? '#0066FF' : 'transparent',
+                  color: active ? '#fff' : '#5A607F',
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: active ? 700 : 500,

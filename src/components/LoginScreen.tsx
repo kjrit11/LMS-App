@@ -93,11 +93,6 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
       0%, 100% { opacity: 1; }
       50%      { opacity: 0.6; }
     }
-    @keyframes gradientShift {
-      0%   { background-position: 0% 50%; }
-      50%  { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
   `;
 
   return (
@@ -107,615 +102,503 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
         style={{
           minHeight: '100vh',
           display: 'flex',
-          background: '#f0f4f8',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: 'linear-gradient(160deg, #151744 0%, #1F234F 35%, #2A315A 65%, #1F234F 100%)',
           fontFamily: FONTS.body,
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        {/* ── Left Panel — Branding ── */}
+        {/* Decorative grid dots */}
         <div
           style={{
-            flex: '0 0 45%',
-            background: 'linear-gradient(160deg, #0e0f2e 0%, #151744 35%, #1c1f52 65%, #121438 100%)',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            padding: '60px 48px',
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: 'radial-gradient(circle, rgba(0,102,255,0.06) 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+            pointerEvents: 'none',
+          }}
+        />
+        {/* Glow orbs */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '15%',
+            right: '10%',
+            width: 500,
+            height: 500,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(0,102,255,0.08) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '10%',
+            left: '5%',
+            width: 400,
+            height: 400,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(0,102,255,0.06) 0%, transparent 70%)',
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* ── Centered Login Card ── */}
+        <div
+          style={{
             position: 'relative',
-            overflow: 'hidden',
+            zIndex: 1,
+            width: '100%',
+            maxWidth: 420,
+            margin: '0 24px',
+            background: '#fff',
+            borderRadius: 20,
+            padding: '44px 40px 36px',
+            boxShadow: '0 24px 64px rgba(0,0,0,0.35)',
+            opacity: mounted ? 1 : 0,
+            transform: mounted ? 'translateY(0)' : 'translateY(20px)',
+            transition: 'all 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
           }}
         >
-          {/* Decorative grid dots */}
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundImage: 'radial-gradient(circle, rgba(245,110,123,0.06) 1px, transparent 1px)',
-              backgroundSize: '32px 32px',
-              pointerEvents: 'none',
-            }}
-          />
-          {/* Glow orb */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '20%',
-              right: '-10%',
-              width: 400,
-              height: 400,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(245,110,123,0.10) 0%, transparent 70%)',
-              pointerEvents: 'none',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '10%',
-              left: '-5%',
-              width: 300,
-              height: 300,
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(245,110,123,0.07) 0%, transparent 70%)',
-              pointerEvents: 'none',
-            }}
-          />
+          {/* Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
+            <img
+              src="/careinmotion-logo.svg"
+              alt="CareInMotion"
+              style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0 }}
+            />
+            <div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, letterSpacing: '-0.5px' }}>
+                CareIntelligence
+              </div>
+              <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, letterSpacing: '0.3px' }}>
+                Healthcare Organization Intelligence Platform
+              </div>
+            </div>
+          </div>
 
-          <div
+          {/* Welcome */}
+          <h3
             style={{
-              position: 'relative',
-              zIndex: 1,
-              maxWidth: 420,
-              opacity: mounted ? 1 : 0,
-              transform: mounted ? 'translateY(0)' : 'translateY(20px)',
-              transition: 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+              fontSize: 24,
+              fontWeight: 800,
+              color: COLORS.navy,
+              fontFamily: FONTS.head,
+              marginBottom: 6,
             }}
           >
-            {/* Logo */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 48 }}>
-              <img
-                src="/careinmotion-logo.svg"
-                alt="CareInMotion"
+            Welcome back
+          </h3>
+          <p style={{ fontSize: 14, color: COLORS.slateLight, marginBottom: 28 }}>
+            Sign in to your CareIntelligence account
+          </p>
+
+          <form onSubmit={handleSubmit}>
+            {/* Email */}
+            <div style={{ marginBottom: 16 }}>
+              <label
                 style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 14,
-                  flexShrink: 0,
+                  display: 'block',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: COLORS.slate,
+                  marginBottom: 6,
                 }}
-              />
-              <div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: '#fff', fontFamily: FONTS.head, letterSpacing: '-0.5px' }}>
-                  CareIntelligence
-                </div>
-                <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)', fontFamily: FONTS.body, letterSpacing: '0.5px' }}>
-                  Health Plan Intelligence Platform
-                </div>
+              >
+                Email
+              </label>
+              <div style={{ position: 'relative' }}>
+                <Mail
+                  style={{
+                    position: 'absolute',
+                    left: 14,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    width: 16,
+                    height: 16,
+                    color: '#7A7F96',
+                    pointerEvents: 'none',
+                  }}
+                />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => { setEmail(e.target.value); setError(''); }}
+                  placeholder="name@careintelligence.com"
+                  autoComplete="email"
+                  style={{
+                    width: '100%',
+                    padding: '12px 14px 12px 42px',
+                    borderRadius: 10,
+                    border: `1.5px solid ${error ? '#fca5a5' : COLORS.border}`,
+                    fontSize: 14,
+                    fontFamily: FONTS.body,
+                    outline: 'none',
+                    transition: 'border-color 0.2s',
+                    background: '#F0F1F5',
+                    boxSizing: 'border-box',
+                  }}
+                  onFocus={(e) => (e.target.style.borderColor = '#1F234F')}
+                  onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
+                />
               </div>
             </div>
 
-            {/* Tagline */}
-            <h2
-              style={{
-                fontSize: 34,
-                fontWeight: 800,
-                color: '#fff',
-                fontFamily: FONTS.head,
-                lineHeight: 1.25,
-                marginBottom: 16,
-                letterSpacing: '-0.5px',
-              }}
-            >
-              Data-Driven{' '}
-              <span
+            {/* Password */}
+            <div style={{ marginBottom: 8 }}>
+              <label
                 style={{
-                  color: '#f56e7b',
+                  display: 'block',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: COLORS.slate,
+                  marginBottom: 6,
                 }}
               >
-                Intelligence
-              </span>
-              <br />
-              for Health Plans
-            </h2>
-            <p
-              style={{
-                fontSize: 15,
-                color: 'rgba(255,255,255,0.55)',
-                lineHeight: 1.7,
-                marginBottom: 40,
-              }}
-            >
-              Real-time quality metrics, risk adjustment analytics, and actionable
-              insights — purpose-built for health plan leaders.
-            </p>
+                Password
+              </label>
+              <div style={{ position: 'relative' }}>
+                <Lock
+                  style={{
+                    position: 'absolute',
+                    left: 14,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    width: 16,
+                    height: 16,
+                    color: '#7A7F96',
+                    pointerEvents: 'none',
+                  }}
+                />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  style={{
+                    width: '100%',
+                    padding: '12px 44px 12px 42px',
+                    borderRadius: 10,
+                    border: `1.5px solid ${error ? '#fca5a5' : COLORS.border}`,
+                    fontSize: 14,
+                    fontFamily: FONTS.body,
+                    outline: 'none',
+                    transition: 'border-color 0.2s',
+                    background: '#F0F1F5',
+                    boxSizing: 'border-box',
+                  }}
+                  onFocus={(e) => (e.target.style.borderColor = '#1F234F')}
+                  onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{
+                    position: 'absolute',
+                    right: 12,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: 4,
+                    display: 'flex',
+                  }}
+                >
+                  {showPassword ? (
+                    <EyeOff style={{ width: 16, height: 16, color: '#7A7F96' }} />
+                  ) : (
+                    <Eye style={{ width: 16, height: 16, color: '#7A7F96' }} />
+                  )}
+                </button>
+              </div>
+            </div>
 
-            {/* Feature pills */}
-            {[
-              { icon: '★', text: 'Star Ratings & HEDIS Tracking' },
-              { icon: '◉', text: 'Risk Adjustment & HCC Analytics' },
-              { icon: '⬡', text: 'CareIntelligence AI Foundry' },
-            ].map((f, i) => (
+            {/* Forgot password link */}
+            <div style={{ textAlign: 'right', marginBottom: 16 }}>
+              <button
+                type="button"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: 13,
+                  color: COLORS.slate,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  fontFamily: FONTS.body,
+                  padding: 0,
+                }}
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            {/* Error */}
+            {error && (
               <div
-                key={i}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 12,
-                  marginBottom: 12,
-                  opacity: mounted ? 1 : 0,
-                  transform: mounted ? 'translateX(0)' : 'translateX(-12px)',
-                  transition: `all 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${0.4 + i * 0.12}s`,
+                  gap: 8,
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  background: '#FEE2E2',
+                  border: '1px solid #fecaca',
+                  marginBottom: 16,
+                  animation: shakeError ? 'shake 0.4s ease' : undefined,
                 }}
               >
-                <div
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    background: '#151744',
-                    border: '1px solid #ffffff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 14,
-                    color: '#ffffff',
-                  }}
-                >
-                  {f.icon}
-                </div>
-                <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.65)', fontWeight: 500 }}>
-                  {f.text}
-                </span>
+                <AlertCircle style={{ width: 16, height: 16, color: '#ef4444', flexShrink: 0 }} />
+                <span style={{ fontSize: 13, color: '#EF4444', fontWeight: 500 }}>{error}</span>
               </div>
-            ))}
-          </div>
+            )}
 
-          {/* Bottom security badge */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: 32,
-              left: 0,
-              right: 0,
-              display: 'flex',
-              justifyContent: 'center',
-            }}
-          >
-            <div
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={isLoading || !email || !password}
+              style={{
+                width: '100%',
+                padding: '13px 0',
+                borderRadius: 10,
+                border: 'none',
+                background: isLoading || !email || !password
+                  ? '#7A7F96'
+                  : '#1F234F',
+                color: '#fff',
+                fontSize: 15,
+                fontWeight: 700,
+                fontFamily: FONTS.head,
+                cursor: isLoading || !email || !password ? 'not-allowed' : 'pointer',
+                transition: 'all 0.2s',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 8,
+                letterSpacing: '0.3px',
+              }}
+              onMouseEnter={(e) => {
+                if (!isLoading && email && password)
+                  e.currentTarget.style.background = '#2A315A';
+              }}
+              onMouseLeave={(e) => {
+                if (!isLoading && email && password)
+                  e.currentTarget.style.background = '#1F234F';
+              }}
+            >
+              {isLoading ? (
+                <>
+                  <div
+                    style={{
+                      width: 16,
+                      height: 16,
+                      border: '2px solid rgba(255,255,255,0.3)',
+                      borderTopColor: '#fff',
+                      borderRadius: '50%',
+                      animation: 'pulse 0.8s linear infinite',
+                    }}
+                  />
+                  Signing in...
+                </>
+              ) : (
+                'Sign In'
+              )}
+            </button>
+          </form>
+
+          {/* ── Demo Credentials Toggle ── */}
+          <div style={{ marginTop: 28 }}>
+            <button
+              onClick={() => setShowCredentials(!showCredentials)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: 6,
-                padding: '6px 14px',
-                borderRadius: 20,
-                background: '#151744',
-                border: '1px solid #ffffff',
+                width: '100%',
+                padding: '8px 0',
+                border: 'none',
+                background: 'none',
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 600,
+                color: COLORS.slateLight,
+                fontFamily: FONTS.body,
+                letterSpacing: '0.3px',
+                textTransform: 'uppercase',
               }}
             >
-              <Shield style={{ width: 12, height: 12, color: 'rgba(255,255,255,0.35)' }} />
-              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', fontWeight: 500 }}>
-                HIPAA Compliant • SOC 2 Type II • HITRUST Certified
+              <span
+                style={{
+                  display: 'inline-block',
+                  transition: 'transform 0.2s',
+                  transform: showCredentials ? 'rotate(90deg)' : 'rotate(0deg)',
+                  fontSize: 10,
+                }}
+              >
+                ▶
               </span>
-            </div>
+              Demo Credentials
+            </button>
+
+            {showCredentials && (
+              <div
+                style={{
+                  marginTop: 8,
+                  borderRadius: 12,
+                  border: `1px solid ${COLORS.border}`,
+                  overflow: 'hidden',
+                  animation: 'fadeSlideUp 0.3s ease',
+                }}
+              >
+                {CREDENTIALS.map((cred, i) => {
+                  const persona = PERSONAS.find((p) => p.id === cred.personaId)!;
+                  const theme = PERSONA_THEMES[cred.personaId];
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => quickLogin(cred)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        width: '100%',
+                        padding: '10px 14px',
+                        border: 'none',
+                        borderBottom: i < CREDENTIALS.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
+                        background: email === cred.email ? theme.accentLight + '40' : '#fff',
+                        cursor: 'pointer',
+                        transition: 'background 0.15s',
+                        textAlign: 'left',
+                        fontFamily: FONTS.body,
+                      }}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = '#F0F1F5')}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = email === cred.email ? theme.accentLight + '40' : '#fff')}
+                    >
+                      <div
+                        style={{
+                          width: 30,
+                          height: 30,
+                          borderRadius: 8,
+                          background: theme.gradient,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <persona.icon style={{ width: 14, height: 14, color: '#fff' }} />
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontSize: 13,
+                            fontWeight: 600,
+                            color: COLORS.navy,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {persona.name}
+                          <span style={{ fontWeight: 400, color: COLORS.slateLight, marginLeft: 6 }}>
+                            — {persona.title}
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 11,
+                            color: COLORS.slateLight,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
+                          {cred.email} / {cred.password}
+                        </div>
+                      </div>
+                      <span style={{ fontSize: 11, color: COLORS.slate, fontWeight: 600, flexShrink: 0 }}>
+                        Use →
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Admin Login Link */}
+          <div style={{ marginTop: 24, textAlign: 'center' }}>
+            <button
+              onClick={onAdminLogin}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '8px 16px',
+                border: `1px solid ${COLORS.border}`,
+                borderRadius: 8,
+                background: COLORS.white,
+                cursor: 'pointer',
+                fontSize: 12,
+                fontWeight: 600,
+                color: COLORS.slateLight,
+                fontFamily: FONTS.body,
+                transition: 'all 0.15s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = '#0066FF';
+                e.currentTarget.style.color = '#0066FF';
+                e.currentTarget.style.background = '#CCE0FF';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = COLORS.border;
+                e.currentTarget.style.color = COLORS.slateLight;
+                e.currentTarget.style.background = COLORS.white;
+              }}
+            >
+              <Settings style={{ width: 12, height: 12 }} />
+              Admin Login
+            </button>
+          </div>
+
+          {/* Footer */}
+          <div style={{ marginTop: 20, textAlign: 'center', fontSize: 11, color: '#B0B4C4' }}>
+            © 2025 CareIntelligence Platform · v2.4.1
           </div>
         </div>
 
-        {/* ── Right Panel — Login Form ── */}
+        {/* Security badge */}
         <div
           style={{
-            flex: 1,
+            position: 'absolute',
+            bottom: 28,
+            left: 0,
+            right: 0,
             display: 'flex',
-            flexDirection: 'column',
             justifyContent: 'center',
-            alignItems: 'center',
-            padding: '40px 48px',
-            background: '#fff',
+            zIndex: 1,
           }}
         >
           <div
             style={{
-              width: '100%',
-              maxWidth: 400,
-              opacity: mounted ? 1 : 0,
-              transform: mounted ? 'translateY(0)' : 'translateY(16px)',
-              transition: 'all 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 14px',
+              borderRadius: 20,
+              background: 'rgba(31,41,55,0.6)',
+              border: '1px solid rgba(255,255,255,0.1)',
             }}
           >
-            <h3
-              style={{
-                fontSize: 24,
-                fontWeight: 800,
-                color: COLORS.navy,
-                fontFamily: FONTS.head,
-                marginBottom: 6,
-              }}
-            >
-              Welcome back
-            </h3>
-            <p style={{ fontSize: 14, color: COLORS.slateLight, marginBottom: 32 }}>
-              Sign in to your CareIntelligence account
-            </p>
-
-            <form onSubmit={handleSubmit}>
-              {/* Email */}
-              <div style={{ marginBottom: 18 }}>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: COLORS.slate,
-                    marginBottom: 6,
-                  }}
-                >
-                  Email
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Mail
-                    style={{
-                      position: 'absolute',
-                      left: 14,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      width: 16,
-                      height: 16,
-                      color: '#94a3b8',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => { setEmail(e.target.value); setError(''); }}
-                    placeholder="name@careintelligence.com"
-                    autoComplete="email"
-                    style={{
-                      width: '100%',
-                      padding: '12px 14px 12px 42px',
-                      borderRadius: 10,
-                      border: `1.5px solid ${error ? '#fca5a5' : COLORS.border}`,
-                      fontSize: 14,
-                      fontFamily: FONTS.body,
-                      outline: 'none',
-                      transition: 'border-color 0.2s',
-                      background: '#fafbfc',
-                      boxSizing: 'border-box',
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = '#151744')}
-                    onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
-                  />
-                </div>
-              </div>
-
-              {/* Password */}
-              <div style={{ marginBottom: 8 }}>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: COLORS.slate,
-                    marginBottom: 6,
-                  }}
-                >
-                  Password
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <Lock
-                    style={{
-                      position: 'absolute',
-                      left: 14,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      width: 16,
-                      height: 16,
-                      color: '#94a3b8',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                    style={{
-                      width: '100%',
-                      padding: '12px 44px 12px 42px',
-                      borderRadius: 10,
-                      border: `1.5px solid ${error ? '#fca5a5' : COLORS.border}`,
-                      fontSize: 14,
-                      fontFamily: FONTS.body,
-                      outline: 'none',
-                      transition: 'border-color 0.2s',
-                      background: '#fafbfc',
-                      boxSizing: 'border-box',
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = '#151744')}
-                    onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    style={{
-                      position: 'absolute',
-                      right: 12,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      background: 'none',
-                      border: 'none',
-                      cursor: 'pointer',
-                      padding: 4,
-                      display: 'flex',
-                    }}
-                  >
-                    {showPassword ? (
-                      <EyeOff style={{ width: 16, height: 16, color: '#94a3b8' }} />
-                    ) : (
-                      <Eye style={{ width: 16, height: 16, color: '#94a3b8' }} />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Forgot password link */}
-              <div style={{ textAlign: 'right', marginBottom: 20 }}>
-                <button
-                  type="button"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    fontSize: 13,
-                    color: COLORS.slate,
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    fontFamily: FONTS.body,
-                    padding: 0,
-                  }}
-                >
-                  Forgot password?
-                </button>
-              </div>
-
-              {/* Error */}
-              {error && (
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '10px 14px',
-                    borderRadius: 10,
-                    background: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    marginBottom: 18,
-                    animation: shakeError ? 'shake 0.4s ease' : undefined,
-                  }}
-                >
-                  <AlertCircle style={{ width: 16, height: 16, color: '#ef4444', flexShrink: 0 }} />
-                  <span style={{ fontSize: 13, color: '#dc2626', fontWeight: 500 }}>{error}</span>
-                </div>
-              )}
-
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={isLoading || !email || !password}
-                style={{
-                  width: '100%',
-                  padding: '13px 0',
-                  borderRadius: 10,
-                  border: 'none',
-                  background: isLoading || !email || !password
-                    ? '#94a3b8'
-                    : '#151744',
-                  color: '#fff',
-                  fontSize: 15,
-                  fontWeight: 700,
-                  fontFamily: FONTS.head,
-                  cursor: isLoading || !email || !password ? 'not-allowed' : 'pointer',
-                  transition: 'all 0.2s',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  letterSpacing: '0.3px',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isLoading && email && password)
-                    e.currentTarget.style.background = '#1c1f52';
-                }}
-                onMouseLeave={(e) => {
-                  if (!isLoading && email && password)
-                    e.currentTarget.style.background = '#151744';
-                }}
-              >
-                {isLoading ? (
-                  <>
-                    <div
-                      style={{
-                        width: 16,
-                        height: 16,
-                        border: '2px solid rgba(255,255,255,0.3)',
-                        borderTopColor: '#fff',
-                        borderRadius: '50%',
-                        animation: 'pulse 0.8s linear infinite',
-                      }}
-                    />
-                    Signing in...
-                  </>
-                ) : (
-                  'Sign In'
-                )}
-              </button>
-            </form>
-
-            {/* ── Demo Credentials Toggle ── */}
-            <div style={{ marginTop: 32 }}>
-              <button
-                onClick={() => setShowCredentials(!showCredentials)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  width: '100%',
-                  padding: '8px 0',
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: COLORS.slateLight,
-                  fontFamily: FONTS.body,
-                  letterSpacing: '0.3px',
-                  textTransform: 'uppercase',
-                }}
-              >
-                <span
-                  style={{
-                    display: 'inline-block',
-                    transition: 'transform 0.2s',
-                    transform: showCredentials ? 'rotate(90deg)' : 'rotate(0deg)',
-                    fontSize: 10,
-                  }}
-                >
-                  ▶
-                </span>
-                Demo Credentials
-              </button>
-
-              {showCredentials && (
-                <div
-                  style={{
-                    marginTop: 8,
-                    borderRadius: 12,
-                    border: `1px solid ${COLORS.border}`,
-                    overflow: 'hidden',
-                    animation: 'fadeSlideUp 0.3s ease',
-                  }}
-                >
-                  {CREDENTIALS.map((cred, i) => {
-                    const persona = PERSONAS.find((p) => p.id === cred.personaId)!;
-                    const theme = PERSONA_THEMES[cred.personaId];
-                    return (
-                      <button
-                        key={i}
-                        onClick={() => quickLogin(cred)}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          width: '100%',
-                          padding: '10px 14px',
-                          border: 'none',
-                          borderBottom: i < CREDENTIALS.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
-                          background: email === cred.email ? theme.accentLight + '40' : '#fff',
-                          cursor: 'pointer',
-                          transition: 'background 0.15s',
-                          textAlign: 'left',
-                          fontFamily: FONTS.body,
-                        }}
-                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f8fafc')}
-                        onMouseLeave={(e) => (e.currentTarget.style.background = email === cred.email ? theme.accentLight + '40' : '#fff')}
-                      >
-                        <div
-                          style={{
-                            width: 30,
-                            height: 30,
-                            borderRadius: 8,
-                            background: theme.gradient,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          <persona.icon style={{ width: 14, height: 14, color: '#fff' }} />
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div
-                            style={{
-                              fontSize: 13,
-                              fontWeight: 600,
-                              color: COLORS.navy,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
-                            {persona.name}
-                            <span style={{ fontWeight: 400, color: COLORS.slateLight, marginLeft: 6 }}>
-                              — {persona.title}
-                            </span>
-                          </div>
-                          <div
-                            style={{
-                              fontSize: 11,
-                              color: COLORS.slateLight,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
-                          >
-                            {cred.email} / {cred.password}
-                          </div>
-                        </div>
-                        <span style={{ fontSize: 11, color: COLORS.slate, fontWeight: 600, flexShrink: 0 }}>
-                          Use →
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Admin Login Link */}
-            <div style={{ marginTop: 32, textAlign: 'center' }}>
-              <button
-                onClick={onAdminLogin}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '8px 16px',
-                  border: `1px solid ${COLORS.border}`,
-                  borderRadius: 8,
-                  background: COLORS.white,
-                  cursor: 'pointer',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: COLORS.slateLight,
-                  fontFamily: FONTS.body,
-                  transition: 'all 0.15s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#f56e7b';
-                  e.currentTarget.style.color = '#f56e7b';
-                  e.currentTarget.style.background = '#fef2f3';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = COLORS.border;
-                  e.currentTarget.style.color = COLORS.slateLight;
-                  e.currentTarget.style.background = COLORS.white;
-                }}
-              >
-                <Settings style={{ width: 12, height: 12 }} />
-                Admin Login
-              </button>
-            </div>
-
-            {/* Footer */}
-            <div
-              style={{
-                marginTop: 20,
-                textAlign: 'center',
-                fontSize: 12,
-                color: '#cbd5e1',
-              }}
-            >
-              © 2025 CareIntelligence Platform · v2.4.1
-            </div>
+            <Shield style={{ width: 12, height: 12, color: 'rgba(255,255,255,0.35)' }} />
+            <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', fontWeight: 500 }}>
+              HIPAA Compliant • SOC 2 Type II • HITRUST Certified
+            </span>
           </div>
         </div>
       </div>
