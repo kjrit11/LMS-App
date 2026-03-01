@@ -28,13 +28,13 @@ export function CMPatientBanner({
   const { demographics: d, riskProfile: r } = patient;
   const initials = getInitials(patient);
   const fullName = getFullName(patient);
-  const tierCfg = TIER_COLORS[r.tier] ?? { bg: '#F0F1F5', text: '#5A607F', label: r.tier };
+  const tierCfg = TIER_COLORS[r.tier] ?? { bg: '#eef2f5', text: '#7b8fa0', label: r.tier };
 
   const statusColor = status === 'Completed'
-    ? { bg: '#d1fae5', text: '#046C4E' }
+    ? { bg: '#d0f0ed', text: '#086e62' }
     : status === 'Submitted'
-      ? { bg: '#CCE0FF', text: '#004CCC' }
-      : { bg: '#fef3c7', text: '#9B6F12' };
+      ? { bg: '#d4e8f5', text: '#032d4a' }
+      : { bg: '#fdf0cc', text: '#c08a20' };
 
   return (
     <div style={{

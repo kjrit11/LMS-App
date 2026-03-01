@@ -54,42 +54,42 @@ interface AssignedPatient {
 /* ═══════════════════════════════════════════════════════════════
    CONSTANTS
    ═══════════════════════════════════════════════════════════════ */
-const ACCENT = '#3F466F';
-const ACCENT_LIGHT = '#F0F1F5';
-const ACCENT_MED = '#e2e8f0';
+const ACCENT = '#2c3e50';
+const ACCENT_LIGHT = '#eef2f5';
+const ACCENT_MED = '#d0d8e0';
 
 const PRIORITY_COLORS: Record<TaskPriority, { bg: string; text: string; dot: string }> = {
-  Overdue: { bg: '#FEE2E2', text: '#EF4444', dot: '#ef4444' },
-  Today: { bg: '#fffbeb', text: '#F59E0B', dot: '#f59e0b' },
-  Upcoming: { bg: '#f0fdf4', text: '#16a34a', dot: '#22c55e' },
+  Overdue: { bg: '#fde0dc', text: '#e85d4a', dot: '#e85d4a' },
+  Today: { bg: '#fef8e8', text: '#f0a530', dot: '#f0a530' },
+  Upcoming: { bg: '#e6f5f3', text: '#08776a', dot: '#0a8a7a' },
 };
 
 const STATUS_COLORS: Record<PatientStatus, { bg: string; text: string }> = {
-  'On Track': { bg: '#d1fae5', text: '#10B981' },
-  'Attention': { bg: '#fef3c7', text: '#F59E0B' },
-  'At Risk': { bg: '#fee2e2', text: '#EF4444' },
-  'New': { bg: '#CCE0FF', text: '#0066FF' },
+  'On Track': { bg: '#d0f0ed', text: '#0a8a7a' },
+  'Attention': { bg: '#fdf0cc', text: '#f0a530' },
+  'At Risk': { bg: '#fde0dc', text: '#e85d4a' },
+  'New': { bg: '#d4e8f5', text: '#045c8c' },
 };
 
 const PROGRAM_COLORS: Record<string, { bg: string; text: string }> = {
-  CCM: { bg: '#CCE0FF', text: '#0066FF' },
+  CCM: { bg: '#d4e8f5', text: '#045c8c' },
   BHI: { bg: '#ede9fe', text: '#7c3aed' },
   PCM: { bg: '#fce7f3', text: '#db2777' },
-  TCM: { bg: '#fef3c7', text: '#F59E0B' },
-  RPM: { bg: '#d1fae5', text: '#10B981' },
+  TCM: { bg: '#fdf0cc', text: '#f0a530' },
+  RPM: { bg: '#d0f0ed', text: '#0a8a7a' },
   AWV: { bg: '#cffafe', text: '#0891b2' },
 };
 
 const COHORT_CONDITIONS = [
-  { key: 'Diabetes', label: 'Diabetes', color: '#0066FF', bg: '#CCE0FF' },
-  { key: 'Hypertension', label: 'Hypertension', color: '#EF4444', bg: '#fee2e2' },
+  { key: 'Diabetes', label: 'Diabetes', color: '#045c8c', bg: '#d4e8f5' },
+  { key: 'Hypertension', label: 'Hypertension', color: '#e85d4a', bg: '#fde0dc' },
   { key: 'Heart Failure', label: 'Heart Failure', color: '#7c3aed', bg: '#ede9fe' },
-  { key: 'COPD', label: 'COPD', color: '#F59E0B', bg: '#fef3c7' },
+  { key: 'COPD', label: 'COPD', color: '#f0a530', bg: '#fdf0cc' },
   { key: 'CKD', label: 'CKD', color: '#0891b2', bg: '#cffafe' },
-  { key: 'Depression', label: 'Depression', color: '#10B981', bg: '#d1fae5' },
+  { key: 'Depression', label: 'Depression', color: '#0a8a7a', bg: '#d0f0ed' },
 ] as const;
 
-const RISK_BAR_COLORS = { HIGH: '#EF4444', MEDIUM: '#F59E0B', LOW: '#16a34a' };
+const RISK_BAR_COLORS = { HIGH: '#e85d4a', MEDIUM: '#f0a530', LOW: '#08776a' };
 
 /* ═══════════════════════════════════════════════════════════════
    FILTER DROPDOWN COMPONENT
@@ -174,7 +174,7 @@ function FilterDropdown({ label, options, selected, onToggle, multi = true }: Dr
               >
                 <span style={{
                   width: 16, height: 16, borderRadius: 4,
-                  border: `1.5px solid ${isSelected ? ACCENT : '#B0B4C4'}`,
+                  border: `1.5px solid ${isSelected ? ACCENT : '#b8c4ce'}`,
                   background: isSelected ? ACCENT : 'transparent',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   flexShrink: 0,
@@ -496,14 +496,14 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                background: alertCount > 0 ? '#FEE2E2' : COLORS.bg,
+                background: alertCount > 0 ? '#fde0dc' : COLORS.bg,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                border: `1px solid ${alertCount > 0 ? '#fecaca' : COLORS.border}`,
+                border: `1px solid ${alertCount > 0 ? '#fcd0cc' : COLORS.border}`,
               }}
             >
-              <Bell style={{ width: 18, height: 18, color: alertCount > 0 ? '#ef4444' : COLORS.slateLight }} />
+              <Bell style={{ width: 18, height: 18, color: alertCount > 0 ? '#e85d4a' : COLORS.slateLight }} />
               {alertCount > 0 && (
                 <span
                   style={{
@@ -513,7 +513,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                     width: 18,
                     height: 18,
                     borderRadius: 9,
-                    background: '#ef4444',
+                    background: '#e85d4a',
                     color: '#fff',
                     fontSize: 10,
                     fontWeight: 700,
@@ -531,7 +531,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                 width: 40,
                 height: 40,
                 borderRadius: 10,
-                background: `linear-gradient(135deg, #151744 0%, #3F466F 100%)`,
+                background: `linear-gradient(135deg, #032d4a 0%, #2c3e50 100%)`,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -554,10 +554,10 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16, marginBottom: 28, animation: 'fadeSlideUp 0.5s ease both' }}>
           {[
             { label: 'My Patients', value: String(assignedPatients.length), icon: Users, color: ACCENT, bg: ACCENT_LIGHT },
-            { label: 'Tasks Due Today', value: String(todayCount), icon: ClipboardList, color: '#F59E0B', bg: '#fffbeb' },
-            { label: 'Overdue', value: String(overdue), icon: AlertTriangle, color: '#EF4444', bg: '#FEE2E2' },
+            { label: 'Tasks Due Today', value: String(todayCount), icon: ClipboardList, color: '#f0a530', bg: '#fef8e8' },
+            { label: 'Overdue', value: String(overdue), icon: AlertTriangle, color: '#e85d4a', bg: '#fde0dc' },
             { label: 'Outreach Pending', value: String(outreachPending), icon: Phone, color: '#7c3aed', bg: '#f5f3ff' },
-            { label: 'CCM Minutes', value: String(ccmMinutes), icon: Clock, color: '#0066FF', bg: '#CCE0FF' },
+            { label: 'CCM Minutes', value: String(ccmMinutes), icon: Clock, color: '#045c8c', bg: '#d4e8f5' },
           ].map((m, i) => (
             <div
               key={i}
@@ -585,13 +585,13 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                     <span>This month</span>
                     <span>{m.value}/1200 target</span>
                   </div>
-                  <div style={{ height: 4, borderRadius: 2, background: '#e2e8f0' }}>
+                  <div style={{ height: 4, borderRadius: 2, background: '#d0d8e0' }}>
                     <div style={{ height: 4, borderRadius: 2, background: m.color, width: `${(ccmMinutes / 1200) * 100}%`, transition: 'width 0.5s ease' }} />
                   </div>
                 </div>
               )}
               {m.label === 'Overdue' && overdue > 0 && (
-                <span style={{ fontSize: 11, color: '#EF4444', fontWeight: 500, marginTop: 2 }}>Requires immediate attention</span>
+                <span style={{ fontSize: 11, color: '#e85d4a', fontWeight: 500, marginTop: 2 }}>Requires immediate attention</span>
               )}
             </div>
           ))}
@@ -758,7 +758,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                   {/* Risk breakdown bar */}
                   {total > 0 && (
                     <div style={{ marginBottom: 6 }}>
-                      <div style={{ display: 'flex', height: 4, borderRadius: 2, overflow: 'hidden', background: '#F0F1F5' }}>
+                      <div style={{ display: 'flex', height: 4, borderRadius: 2, overflow: 'hidden', background: '#eef2f5' }}>
                         {cond.high > 0 && <div style={{ width: `${(cond.high / total) * 100}%`, background: RISK_BAR_COLORS.HIGH }} />}
                         {cond.medium > 0 && <div style={{ width: `${(cond.medium / total) * 100}%`, background: RISK_BAR_COLORS.MEDIUM }} />}
                         {cond.low > 0 && <div style={{ width: `${(cond.low / total) * 100}%`, background: RISK_BAR_COLORS.LOW }} />}
@@ -849,7 +849,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                 <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', marginBottom: 4 }}>Top Programs</div>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 2 }}>
                   {cohortSummary.topPrograms.map(([prog, count]) => {
-                    const pgc = PROGRAM_COLORS[prog] || { bg: '#F0F1F5', text: '#5A607F' };
+                    const pgc = PROGRAM_COLORS[prog] || { bg: '#eef2f5', text: '#7b8fa0' };
                     return (
                       <span key={prog} style={{
                         display: 'inline-block', padding: '1px 8px', borderRadius: 20,
@@ -884,7 +884,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div style={{ position: 'relative' }}>
-                <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 14, height: 14, color: '#7A7F96', pointerEvents: 'none' }} />
+                <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 14, height: 14, color: '#7b8fa0', pointerEvents: 'none' }} />
                 <input
                   value={taskSearch}
                   onChange={e => setTaskSearch(e.target.value)}
@@ -960,7 +960,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
               <tbody>
                 {filteredTasks.map((task) => {
                   const pc = PRIORITY_COLORS[task.priority];
-                  const pgc = PROGRAM_COLORS[task.program] || { bg: '#F0F1F5', text: '#5A607F' };
+                  const pgc = PROGRAM_COLORS[task.program] || { bg: '#eef2f5', text: '#7b8fa0' };
                   return (
                     <tr
                       key={task.id}
@@ -968,7 +968,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                         borderBottom: `1px solid ${COLORS.borderLight}`,
                         transition: 'background 0.1s',
                       }}
-                      onMouseEnter={e => e.currentTarget.style.background = '#F0F1F5'}
+                      onMouseEnter={e => e.currentTarget.style.background = '#eef2f5'}
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     >
                       {/* Priority */}
@@ -1020,7 +1020,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                       </td>
 
                       {/* Due Date */}
-                      <td style={{ padding: '10px 16px', fontSize: 13, color: task.priority === 'Overdue' ? '#EF4444' : COLORS.slate, fontWeight: task.priority === 'Overdue' ? 600 : 400 }}>
+                      <td style={{ padding: '10px 16px', fontSize: 13, color: task.priority === 'Overdue' ? '#e85d4a' : COLORS.slate, fontWeight: task.priority === 'Overdue' ? 600 : 400 }}>
                         {task.dueDate}
                       </td>
 
@@ -1050,8 +1050,8 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                               <span style={{
                                 padding: '2px 8px',
                                 borderRadius: 4,
-                                background: task.callOutcome === 'Reached' ? '#d1fae5' : task.callOutcome === 'No Answer' ? '#fee2e2' : '#F0F1F5',
-                                color: task.callOutcome === 'Reached' ? '#10B981' : task.callOutcome === 'No Answer' ? '#EF4444' : '#5A607F',
+                                background: task.callOutcome === 'Reached' ? '#d0f0ed' : task.callOutcome === 'No Answer' ? '#fde0dc' : '#eef2f5',
+                                color: task.callOutcome === 'Reached' ? '#0a8a7a' : task.callOutcome === 'No Answer' ? '#e85d4a' : '#7b8fa0',
                                 fontWeight: 500,
                               }}>
                                 {task.callOutcome}
@@ -1082,10 +1082,10 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                               justifyContent: 'center',
                               transition: 'all 0.15s',
                             }}
-                            onMouseEnter={e => { e.currentTarget.style.borderColor = '#10B981'; e.currentTarget.style.background = '#f0fdf4'; }}
+                            onMouseEnter={e => { e.currentTarget.style.borderColor = '#0a8a7a'; e.currentTarget.style.background = '#e6f5f3'; }}
                             onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = COLORS.white; }}
                           >
-                            <CheckCircle2 style={{ width: 14, height: 14, color: '#10B981' }} />
+                            <CheckCircle2 style={{ width: 14, height: 14, color: '#0a8a7a' }} />
                           </button>
                           <button
                             onClick={() => snoozeTask(task.id)}
@@ -1102,10 +1102,10 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                               justifyContent: 'center',
                               transition: 'all 0.15s',
                             }}
-                            onMouseEnter={e => { e.currentTarget.style.borderColor = '#F59E0B'; e.currentTarget.style.background = '#fffbeb'; }}
+                            onMouseEnter={e => { e.currentTarget.style.borderColor = '#f0a530'; e.currentTarget.style.background = '#fef8e8'; }}
                             onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = COLORS.white; }}
                           >
-                            <AlarmClock style={{ width: 14, height: 14, color: '#F59E0B' }} />
+                            <AlarmClock style={{ width: 14, height: 14, color: '#f0a530' }} />
                           </button>
                           <button
                             onClick={() => {
@@ -1207,7 +1207,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                 onToggle={val => toggleFilter(statusFilter, setStatusFilter, val)}
               />
               <div style={{ position: 'relative', marginLeft: 'auto' }}>
-                <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 14, height: 14, color: '#7A7F96', pointerEvents: 'none' }} />
+                <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 14, height: 14, color: '#7b8fa0', pointerEvents: 'none' }} />
                 <input
                   value={patientSearch}
                   onChange={e => setPatientSearch(e.target.value)}
@@ -1264,7 +1264,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                   </span>
                 ))}
                 {programFilter.map(p => {
-                  const pgc = PROGRAM_COLORS[p] || { bg: '#F0F1F5', text: '#5A607F' };
+                  const pgc = PROGRAM_COLORS[p] || { bg: '#eef2f5', text: '#7b8fa0' };
                   return (
                     <span
                       key={`prog-${p}`}
@@ -1281,7 +1281,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                   );
                 })}
                 {statusFilter.map(s => {
-                  const sc = STATUS_COLORS[s as PatientStatus] || { bg: '#F0F1F5', text: '#5A607F' };
+                  const sc = STATUS_COLORS[s as PatientStatus] || { bg: '#eef2f5', text: '#7b8fa0' };
                   return (
                     <span
                       key={`stat-${s}`}
@@ -1303,7 +1303,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: 4,
                       padding: '2px 10px', borderRadius: 20,
-                      background: '#F0F1F5', color: COLORS.slate,
+                      background: '#eef2f5', color: COLORS.slate,
                       fontSize: 11, fontWeight: 600, cursor: 'pointer',
                     }}
                   >
@@ -1357,14 +1357,14 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
               <tbody>
                 {filteredAndSortedPatients.map((pt) => {
                   const sc = STATUS_COLORS[pt.status];
-                  const riskColor = pt.riskTier === 'HIGH' ? { bg: '#fee2e2', text: '#EF4444' } :
-                    pt.riskTier === 'MEDIUM' ? { bg: '#fef3c7', text: '#F59E0B' } :
-                      { bg: '#d1fae5', text: '#10B981' };
+                  const riskColor = pt.riskTier === 'HIGH' ? { bg: '#fde0dc', text: '#e85d4a' } :
+                    pt.riskTier === 'MEDIUM' ? { bg: '#fdf0cc', text: '#f0a530' } :
+                      { bg: '#d0f0ed', text: '#0a8a7a' };
                   return (
                     <tr
                       key={pt.id}
                       style={{ borderBottom: `1px solid ${COLORS.borderLight}`, transition: 'background 0.1s' }}
-                      onMouseEnter={e => e.currentTarget.style.background = '#F0F1F5'}
+                      onMouseEnter={e => e.currentTarget.style.background = '#eef2f5'}
                       onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                     >
                       <td style={{ padding: '10px 16px' }}>
@@ -1410,7 +1410,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                       <td style={{ padding: '10px 16px' }}>
                         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                           {pt.programs.map(prog => {
-                            const pgc = PROGRAM_COLORS[prog] || { bg: '#F0F1F5', text: '#5A607F' };
+                            const pgc = PROGRAM_COLORS[prog] || { bg: '#eef2f5', text: '#7b8fa0' };
                             return (
                               <span key={prog} style={{
                                 display: 'inline-block',
@@ -1430,7 +1430,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                       <td style={{ padding: '10px 16px', fontSize: 13, color: COLORS.slate }}>
                         {pt.lastContact}
                       </td>
-                      <td style={{ padding: '10px 16px', fontSize: 13, color: pt.openTasks > 2 ? '#EF4444' : COLORS.slate, fontWeight: pt.openTasks > 2 ? 600 : 400 }}>
+                      <td style={{ padding: '10px 16px', fontSize: 13, color: pt.openTasks > 2 ? '#e85d4a' : COLORS.slate, fontWeight: pt.openTasks > 2 ? 600 : 400 }}>
                         {pt.openTasks}
                       </td>
                       <td style={{ padding: '10px 16px', fontSize: 13, color: COLORS.slate }}>

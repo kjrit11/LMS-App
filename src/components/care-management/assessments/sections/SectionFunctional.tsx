@@ -17,10 +17,10 @@ function SectionCard({ title, accent = COLORS.navy, children }: { title: string;
 }
 
 const ADL_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  'Independent': { bg: COLORS.emeraldLight, text: '#046C4E' },
-  'Assisted':    { bg: '#fef3c7',            text: '#9B6F12' },
+  'Independent': { bg: COLORS.emeraldLight, text: '#086e62' },
+  'Assisted':    { bg: '#fdf0cc',            text: '#c08a20' },
   'Dependent':   { bg: COLORS.roseLight,     text: COLORS.rose },
-  'N/A':         { bg: '#F0F1F5',            text: COLORS.slateLight },
+  'N/A':         { bg: '#eef2f5',            text: COLORS.slateLight },
 };
 
 export function SectionFunctional({ patient }: Props) {
@@ -90,7 +90,7 @@ export function SectionFunctional({ patient }: Props) {
             </tbody>
           </table>
         </div>
-        <div style={{ marginTop: 12, padding: '10px 14px', background: '#F0F1F5', borderRadius: 8, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        <div style={{ marginTop: 12, padding: '10px 14px', background: '#eef2f5', borderRadius: 8, display: 'flex', gap: 16, flexWrap: 'wrap' }}>
           {ADL_STATUS_OPTIONS.map(s => {
             const c = ADL_STATUS_COLORS[s];
             const count = Object.values(adlStatus).filter(v => v === s).length;
@@ -116,7 +116,7 @@ export function SectionFunctional({ patient }: Props) {
                 style={{ width: 16, height: 16, accentColor: COLORS.emerald, cursor: 'pointer', flexShrink: 0 }}
               />
               <span style={{ fontSize: 13, color: COLORS.navy, fontFamily: FONTS.body }}>{item}</span>
-              {literacy[idx] && <span style={{ marginLeft: 'auto', fontSize: 12, fontWeight: 700, color: '#046C4E' }}>Confirmed ✓</span>}
+              {literacy[idx] && <span style={{ marginLeft: 'auto', fontSize: 12, fontWeight: 700, color: '#086e62' }}>Confirmed ✓</span>}
             </label>
           ))}
         </div>

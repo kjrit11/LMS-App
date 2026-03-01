@@ -17,9 +17,9 @@ import { getTransitionsCharts } from '@/config/cmChartData';
    READMISSION RISK CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const RISK_COLORS: Record<string, { bg: string; text: string }> = {
-  High:   { bg: '#fee2e2', text: '#C81E1E' },
-  Medium: { bg: '#fef3c7', text: '#9B6F12' },
-  Low:    { bg: '#d1fae5', text: '#046C4E' },
+  High:   { bg: '#fde0dc', text: '#c43a2e' },
+  Medium: { bg: '#fdf0cc', text: '#c08a20' },
+  Low:    { bg: '#d0f0ed', text: '#086e62' },
 };
 
 function ReadmissionRiskBadge({ risk }: { risk: CMTransition['readmissionRisk'] }) {
@@ -244,8 +244,8 @@ export default function TransitionsOfCare({
               {tr.daysSinceDischarge > 7 && tr.status !== 'Completed' && (
                 <div style={{
                   margin: '0 16px 8px', padding: '6px 10px', borderRadius: 6,
-                  background: tr.daysSinceDischarge > 14 ? '#fee2e2' : '#fef3c7',
-                  border: `1px solid ${tr.daysSinceDischarge > 14 ? '#fca5a5' : '#fde68a'}`,
+                  background: tr.daysSinceDischarge > 14 ? '#fde0dc' : '#fdf0cc',
+                  border: `1px solid ${tr.daysSinceDischarge > 14 ? '#fca5a5' : '#f5d87a'}`,
                   display: 'flex', alignItems: 'center', gap: 6,
                   marginTop: 8,
                 }}>
@@ -324,16 +324,16 @@ export default function TransitionsOfCare({
               {progressPct === 100 && (
                 <div style={{
                   margin: '0 16px 12px', padding: '12px 16px', borderRadius: 8,
-                  background: 'linear-gradient(135deg, #d1fae5, #a7f3d0)',
+                  background: 'linear-gradient(135deg, #d0f0ed, #a7f3d0)',
                   border: '1px solid #6ee7b7',
                   display: 'flex', alignItems: 'center', gap: 10,
                 }}>
-                  <PartyPopper style={{ width: 20, height: 20, color: '#10B981' }} />
+                  <PartyPopper style={{ width: 20, height: 20, color: '#0a8a7a' }} />
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#065f46', fontFamily: FONTS.head }}>
                       Transition Completed!
                     </div>
-                    <div style={{ fontSize: 11, color: '#047857' }}>
+                    <div style={{ fontSize: 11, color: '#08776a' }}>
                       All follow-up tasks have been completed for this transition.
                     </div>
                   </div>

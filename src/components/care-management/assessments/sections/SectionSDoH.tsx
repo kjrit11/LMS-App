@@ -33,8 +33,8 @@ export function SectionSDoH({ patient }: Props) {
       {/* High acuity alerts */}
       {highAcuity.map(s => (
         <div key={s.domain} style={{
-          background: s.acuity === 'High' ? COLORS.roseLight : '#fef3c7',
-          border: `1px solid ${s.acuity === 'High' ? '#fca5a5' : '#fbbf24'}`,
+          background: s.acuity === 'High' ? COLORS.roseLight : '#fdf0cc',
+          border: `1px solid ${s.acuity === 'High' ? '#fca5a5' : '#f5d87a'}`,
           borderRadius: 8, padding: '10px 14px', marginBottom: 10,
           display: 'flex', gap: 10, alignItems: 'flex-start',
         }}>
@@ -63,7 +63,7 @@ export function SectionSDoH({ patient }: Props) {
                 alignItems: 'center', gap: 12,
                 padding: '10px 14px', borderRadius: 8,
                 border: `1px solid ${COLORS.border}`,
-                background: s.acuity === 'High' ? '#fff5f5' : s.acuity === 'Medium' ? '#fffbeb' : COLORS.white,
+                background: s.acuity === 'High' ? '#fff5f5' : s.acuity === 'Medium' ? '#fef8e8' : COLORS.white,
               }}>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.body }}>{s.domain}</div>
@@ -93,7 +93,7 @@ export function SectionSDoH({ patient }: Props) {
       </SectionCard>
 
       {/* Community resources */}
-      <SectionCard title="Community Resource Referrals" accent="#046C4E">
+      <SectionCard title="Community Resource Referrals" accent="#086e62">
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -110,8 +110,8 @@ export function SectionSDoH({ patient }: Props) {
                   <td style={TD(i)}>
                     <span style={{
                       padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                      background: r.status === 'Active' ? COLORS.emeraldLight : r.status === 'Referred' ? COLORS.blueLight : '#fef3c7',
-                      color: r.status === 'Active' ? '#046C4E' : r.status === 'Referred' ? COLORS.primary : '#9B6F12',
+                      background: r.status === 'Active' ? COLORS.emeraldLight : r.status === 'Referred' ? COLORS.blueLight : '#fdf0cc',
+                      color: r.status === 'Active' ? '#086e62' : r.status === 'Referred' ? COLORS.primary : '#c08a20',
                     }}>{r.status}</span>
                   </td>
                 </tr>

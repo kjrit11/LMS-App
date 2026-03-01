@@ -5,11 +5,11 @@ import { PATIENTS, type Patient } from '@/config/patientData';
 
 interface Props { onBack: () => void; onSelectPatient: (p: Patient) => void; }
 
-const RISK_COLORS = { HIGH: '#dc2626', MEDIUM: '#d97706', LOW: '#16a34a' };
+const RISK_COLORS = { HIGH: '#c94a3a', MEDIUM: '#d09020', LOW: '#08776a' };
 const PROGRAM_COLORS: Record<string, { bg: string; fg: string }> = {
   BHI: { bg: '#ede9fe', fg: '#7c3aed' }, PCM: { bg: '#cffafe', fg: '#0891b2' },
-  CCM: { bg: '#dbeafe', fg: '#2563eb' }, TCM: { bg: '#fff7ed', fg: '#ea580c' },
-  RPM: { bg: '#d1fae5', fg: '#059669' }, AWV: { bg: '#ede9fe', fg: '#8b5cf6' },
+  CCM: { bg: '#d4e8f5', fg: '#045c8c' }, TCM: { bg: '#fff7ed', fg: '#ea580c' },
+  RPM: { bg: '#d0f0ed', fg: '#059669' }, AWV: { bg: '#ede9fe', fg: '#8b5cf6' },
 };
 const PAGE_SIZE = 25;
 
@@ -59,7 +59,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
   };
 
   const SortIcon = ({ field }: { field: typeof sortField }) => (
-    <span style={{ marginLeft: 4, fontSize: 10, color: sortField === field ? COLORS.slate : '#B0B4C4' }}>
+    <span style={{ marginLeft: 4, fontSize: 10, color: sortField === field ? COLORS.slate : '#b8c4ce' }}>
       {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '⇅'}
     </span>
   );
@@ -79,27 +79,27 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             {/* Search */}
             <div style={{ position: 'relative', width: 280 }}>
-              <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#7A7F96' }} />
-              <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="Search name, MRN, condition..." style={{ width: '100%', padding: '9px 12px 9px 34px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#F0F1F5', boxSizing: 'border-box' }} onFocus={e => e.target.style.borderColor = COLORS.slate} onBlur={e => e.target.style.borderColor = COLORS.border} />
+              <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#7b8fa0' }} />
+              <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="Search name, MRN, condition..." style={{ width: '100%', padding: '9px 12px 9px 34px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box' }} onFocus={e => e.target.style.borderColor = COLORS.slate} onBlur={e => e.target.style.borderColor = COLORS.border} />
             </div>
             {/* Risk filter */}
             <div style={{ position: 'relative' }}>
-              <Filter style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7A7F96', pointerEvents: 'none' }} />
-              <select value={riskFilter} onChange={e => { setRiskFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 28px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#F0F1F5', cursor: 'pointer', appearance: 'none', outline: 'none' }}>
+              <Filter style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7b8fa0', pointerEvents: 'none' }} />
+              <select value={riskFilter} onChange={e => { setRiskFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 28px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#eef2f5', cursor: 'pointer', appearance: 'none', outline: 'none' }}>
                 <option value="all">All Risk</option>
                 <option value="HIGH">High Risk</option>
                 <option value="MEDIUM">Medium Risk</option>
                 <option value="LOW">Low Risk</option>
               </select>
-              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7A7F96', pointerEvents: 'none' }} />
+              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7b8fa0', pointerEvents: 'none' }} />
             </div>
             {/* Payer filter */}
             <div style={{ position: 'relative' }}>
-              <select value={payerFilter} onChange={e => { setPayerFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 10px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#F0F1F5', cursor: 'pointer', appearance: 'none', outline: 'none', maxWidth: 200 }}>
+              <select value={payerFilter} onChange={e => { setPayerFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 10px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#eef2f5', cursor: 'pointer', appearance: 'none', outline: 'none', maxWidth: 200 }}>
                 <option value="all">All Payers</option>
                 {payers.map(p => <option key={p} value={p}>{p}</option>)}
               </select>
-              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7A7F96', pointerEvents: 'none' }} />
+              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7b8fa0', pointerEvents: 'none' }} />
             </div>
           </div>
         </div>
@@ -110,7 +110,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
         <div style={{ background: COLORS.white, borderRadius: 12, border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: FONTS.body }}>
             <thead>
-              <tr style={{ background: '#F0F1F5', borderBottom: `2px solid ${COLORS.border}` }}>
+              <tr style={{ background: '#eef2f5', borderBottom: `2px solid ${COLORS.border}` }}>
                 {[
                   { label: 'Patient', field: 'name' as const, w: '' },
                   { label: 'Age', field: 'age' as const, w: '60px' },
@@ -143,13 +143,13 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
                   key={p.id}
                   onClick={() => onSelectPatient(p)}
                   style={{ borderBottom: `1px solid ${COLORS.borderLight}`, cursor: 'pointer', transition: 'background 0.1s' }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#F0F1F5')}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#eef2f5')}
                   onMouseLeave={e => (e.currentTarget.style.background = '')}
                 >
                   <td style={{ padding: '10px 12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#F0F1F5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <User style={{ width: 14, height: 14, color: '#7A7F96' }} />
+                      <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#eef2f5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <User style={{ width: 14, height: 14, color: '#7b8fa0' }} />
                       </div>
                       <div>
                         <div style={{ fontWeight: 600, color: COLORS.navy }}>{p.lastName}, {p.firstName}</div>
@@ -168,7 +168,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
                   <td style={{ padding: '10px 12px' }}>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                       {p.programs.slice(0, 3).map(pr => {
-                        const pc = PROGRAM_COLORS[pr] || { bg: '#F0F1F5', fg: '#5A607F' };
+                        const pc = PROGRAM_COLORS[pr] || { bg: '#eef2f5', fg: '#7b8fa0' };
                         return (
                           <span key={pr} style={{ padding: '1px 6px', borderRadius: 4, fontSize: 10, fontWeight: 700, background: pc.bg, color: pc.fg }}>
                             {pr}
@@ -197,7 +197,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
               Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} of {filtered.length}
             </span>
             <div style={{ display: 'flex', gap: 4 }}>
-              <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ padding: '6px 12px', borderRadius: 6, border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: page === 0 ? 'not-allowed' : 'pointer', fontSize: 12, color: page === 0 ? '#B0B4C4' : COLORS.slate, fontFamily: FONTS.body }}>Prev</button>
+              <button disabled={page === 0} onClick={() => setPage(p => p - 1)} style={{ padding: '6px 12px', borderRadius: 6, border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: page === 0 ? 'not-allowed' : 'pointer', fontSize: 12, color: page === 0 ? '#b8c4ce' : COLORS.slate, fontFamily: FONTS.body }}>Prev</button>
               {Array.from({ length: Math.min(7, totalPages) }, (_, i) => {
                 let pageNum: number;
                 if (totalPages <= 7) pageNum = i;
@@ -210,7 +210,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
                   </button>
                 );
               })}
-              <button disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)} style={{ padding: '6px 12px', borderRadius: 6, border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer', fontSize: 12, color: page >= totalPages - 1 ? '#B0B4C4' : COLORS.slate, fontFamily: FONTS.body }}>Next</button>
+              <button disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)} style={{ padding: '6px 12px', borderRadius: 6, border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer', fontSize: 12, color: page >= totalPages - 1 ? '#b8c4ce' : COLORS.slate, fontFamily: FONTS.body }}>Next</button>
             </div>
           </div>
         )}

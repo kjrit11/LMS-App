@@ -12,12 +12,12 @@ import { TIER_COLORS } from '@/config/clinicalConstants';
    ═══════════════════════════════════════════════════════════════ */
 
 const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
-  'Post-Discharge TCC':     { bg: '#fee2e2', text: '#C81E1E' },
-  'CHF Remote Monitoring':  { bg: '#CCE0FF', text: '#004CCC' },
-  'Medication Management':  { bg: '#fef3c7', text: '#9B6F12' },
+  'Post-Discharge TCC':     { bg: '#fde0dc', text: '#c43a2e' },
+  'CHF Remote Monitoring':  { bg: '#d4e8f5', text: '#032d4a' },
+  'Medication Management':  { bg: '#fdf0cc', text: '#c08a20' },
   'Complex Case Review':    { bg: '#ede9fe', text: '#6C2BD9' },
-  'Preventive Outreach':    { bg: '#d1fae5', text: '#046C4E' },
-  'Default':                { bg: '#F0F1F5', text: '#5A607F' },
+  'Preventive Outreach':    { bg: '#d0f0ed', text: '#086e62' },
+  'Default':                { bg: '#eef2f5', text: '#7b8fa0' },
 };
 
 const CHANNEL_ICON: Record<string, string> = {
@@ -28,7 +28,7 @@ function UrgencyBar({ score }: { score: number }) {
   const color = score >= 80 ? COLORS.rose : score >= 60 ? COLORS.amber : COLORS.emerald;
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div style={{ flex: 1, height: 6, borderRadius: 3, background: '#F0F1F5', overflow: 'hidden' }}>
+      <div style={{ flex: 1, height: 6, borderRadius: 3, background: '#eef2f5', overflow: 'hidden' }}>
         <div style={{ width: `${score}%`, height: '100%', background: color, borderRadius: 3, transition: 'width 0.3s' }} />
       </div>
       <span style={{ fontSize: 13, fontWeight: 800, color, fontFamily: FONTS.head, minWidth: 28, textAlign: 'right' }}>
@@ -46,7 +46,7 @@ function AttemptsIndicator({ attempts, maxAttempts }: { attempts: number; maxAtt
           key={i}
           style={{
             width: 10, height: 10, borderRadius: 5,
-            background: i < attempts ? COLORS.amber : '#F0F1F5',
+            background: i < attempts ? COLORS.amber : '#eef2f5',
             border: `1px solid ${i < attempts ? '#92400e' : COLORS.border}`,
           }}
         />
@@ -139,7 +139,7 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
               style={{
                 padding: '4px 10px', borderRadius: 6, fontSize: 11, fontWeight: 600,
                 fontFamily: FONTS.body, cursor: 'pointer', border: 'none',
-                background: sortKey === key ? COLORS.navy : '#F0F1F5',
+                background: sortKey === key ? COLORS.navy : '#eef2f5',
                 color: sortKey === key ? COLORS.white : COLORS.slateLight,
               }}
             >
@@ -167,7 +167,7 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
             {pill.label}
             <span style={{
               padding: '1px 6px', borderRadius: 10, fontSize: 10, fontWeight: 700,
-              background: filterType === pill.key ? 'rgba(255,255,255,0.2)' : '#F0F1F5',
+              background: filterType === pill.key ? 'rgba(255,255,255,0.2)' : '#eef2f5',
               color: filterType === pill.key ? COLORS.white : COLORS.slateLight,
             }}>
               {pill.count}
@@ -185,7 +185,7 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {filtered.map((patient, idx) => {
           const ctx = patient.outreachContext;
-          const tierCfg = TIER_COLORS[patient.riskProfile.tier] ?? { bg: '#F0F1F5', text: '#5A607F', label: patient.riskProfile.tier };
+          const tierCfg = TIER_COLORS[patient.riskProfile.tier] ?? { bg: '#eef2f5', text: '#7b8fa0', label: patient.riskProfile.tier };
           const typeCfg = TYPE_COLORS[ctx.outreachType] ?? TYPE_COLORS['Default'];
           const isUrgent = ctx.urgencyScore >= 80;
           const chanIcon = CHANNEL_ICON[ctx.preferredChannel] ?? '📞';
@@ -210,7 +210,7 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
               {/* Rank number */}
               <div style={{
                 width: 28, height: 28, borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                background: isUrgent ? '#fee2e2' : '#F0F1F5', fontSize: 12, fontWeight: 800,
+                background: isUrgent ? '#fde0dc' : '#eef2f5', fontSize: 12, fontWeight: 800,
                 color: isUrgent ? COLORS.rose : COLORS.slateLight, fontFamily: FONTS.head, flexShrink: 0,
               }}>
                 {idx + 1}

@@ -3,44 +3,44 @@
    ═══════════════════════════════════════════════════════════════ */
 
 export const COLORS = {
-  navy: '#151744',
-  navyLight: '#1F234F',
-  slate: '#3F466F',
-  slateLight: '#5A607F',
-  border: '#B0B4C4',
-  borderLight: '#C8CAD4',
-  bg: '#F0F1F5',
+  navy: '#032d4a',
+  navyLight: '#043a5c',
+  slate: '#2c3e50',
+  slateLight: '#7b8fa0',
+  border: '#b8c4ce',
+  borderLight: '#d0d8e0',
+  bg: '#eef2f5',
   white: '#ffffff',
   // Primary brand
-  primary: '#0066FF',
-  primaryDark: '#004CCC',
-  primaryLight: '#66A3FF',
-  primaryLightest: '#CCE0FF',
+  primary: '#045c8c',
+  primaryDark: '#032d4a',
+  primaryLight: '#4a9ec9',
+  primaryLightest: '#d4e8f5',
   // Clinical status colors — used only for clinically meaningful badges/indicators
-  blue: '#0066FF',
-  blueLight: '#CCE0FF',
-  emerald: '#10B981',
-  emeraldLight: '#D1FAE5',
-  amber: '#F59E0B',
-  amberLight: '#FEF3C7',
-  rose: '#EF4444',
-  roseLight: '#FEE2E2',
+  blue: '#045c8c',
+  blueLight: '#d4e8f5',
+  emerald: '#0a8a7a',
+  emeraldLight: '#d0f0ed',
+  amber: '#f0a530',
+  amberLight: '#fdf0cc',
+  rose: '#e85d4a',
+  roseLight: '#fde0dc',
   violet: '#7c3aed',
   violetLight: '#ede9fe',
   cyan: '#0891b2',
   cyanLight: '#cffafe',
 } as const;
 
-/* Chart-specific blue/gray palette for consistent data visualization */
+/* Chart-specific palette for consistent data visualization */
 export const CHART_COLORS = {
-  chart1: '#004CCC',  // Dark blue — primary series, "best" status
-  chart2: '#0066FF',  // Brand blue — second series, strong accent
-  chart3: '#3B82F6',  // Bright blue — third series
-  chart4: '#66A3FF',  // Light blue — fourth series
-  chart5: '#CCE0FF',  // Pale blue — fifth series
-  chart6: '#5A607F',  // Gray — sixth series, muted differentiation
-  muted:  '#7A7F96',  // Gray — "other", "unknown", "not started"
-  target: '#B0B4C4',  // Light gray — targets, baselines
+  chart1: '#032d4a',  // Navy — primary series, "best" status
+  chart2: '#045c8c',  // Deep blue — second series, strong accent
+  chart3: '#4a9ec9',  // Sky blue — third series
+  chart4: '#7ab8d9',  // Light sky blue — fourth series
+  chart5: '#d4e8f5',  // Pale blue — fifth series
+  chart6: '#7b8fa0',  // Slate — sixth series, muted differentiation
+  muted:  '#7b8fa0',  // Slate — "other", "unknown", "not started"
+  target: '#b8c4ce',  // Light gray — targets, baselines
 } as const;
 
 export const FONTS = {
@@ -56,35 +56,41 @@ export type PersonaThemeMap = Record<string, {
 
 export const PERSONA_THEMES: PersonaThemeMap = {
   'quality-director': {
-    accent: '#0066FF',
-    accentLight: '#CCE0FF',
-    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
+    accent: '#045c8c',
+    accentLight: '#d4e8f5',
+    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
   },
   'risk-director': {
-    accent: '#0066FF',
-    accentLight: '#CCE0FF',
-    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
+    accent: '#045c8c',
+    accentLight: '#d4e8f5',
+    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
   },
   'executive': {
-    accent: '#0066FF',
-    accentLight: '#CCE0FF',
-    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
+    accent: '#045c8c',
+    accentLight: '#d4e8f5',
+    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
   },
   'cfo': {
-    accent: '#0066FF',
-    accentLight: '#CCE0FF',
-    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
+    accent: '#045c8c',
+    accentLight: '#d4e8f5',
+    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
   },
   'analytics-director': {
-    accent: '#0066FF',
-    accentLight: '#CCE0FF',
-    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
+    accent: '#045c8c',
+    accentLight: '#d4e8f5',
+    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
   },
   'care-coordinator': {
-    accent: '#0066FF',
-    accentLight: '#CCE0FF',
-    gradient: 'linear-gradient(135deg, #004CCC 0%, #0066FF 100%)',
+    accent: '#045c8c',
+    accentLight: '#d4e8f5',
+    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
   },
+};
+
+export const DEFAULT_PERSONA_THEME = {
+  accent: '#045c8c',
+  accentLight: '#d4e8f5',
+  gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
 };
 
 /* 8px spacing grid */

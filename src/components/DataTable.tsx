@@ -107,7 +107,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
             if (options.length <= 1) return null;
             return (
               <div key={ci} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#7A7F96', fontFamily: FONTS.body }}>
+                <span style={{ fontSize: 11, fontWeight: 600, color: '#7b8fa0', fontFamily: FONTS.body }}>
                   {headers[ci]}:
                 </span>
                 <select
@@ -150,7 +150,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
                 background: 'transparent',
                 fontSize: 11,
                 fontWeight: 600,
-                color: '#ef4444',
+                color: '#e85d4a',
                 cursor: 'pointer',
                 fontFamily: FONTS.body,
               }}
@@ -202,7 +202,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
                   transition: 'background 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  if (onRowClick) e.currentTarget.style.background = '#F0F1F5';
+                  if (onRowClick) e.currentTarget.style.background = '#eef2f5';
                 }}
                 onMouseLeave={(e) => {
                   if (onRowClick) e.currentTarget.style.background = 'transparent';
@@ -242,7 +242,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
               <tr>
                 <td
                   colSpan={headers.length}
-                  style={{ padding: '20px 12px', textAlign: 'center', color: '#7A7F96', fontSize: 12, fontStyle: 'italic' }}
+                  style={{ padding: '20px 12px', textAlign: 'center', color: '#7b8fa0', fontSize: 12, fontStyle: 'italic' }}
                 >
                   No rows match current filters
                 </td>

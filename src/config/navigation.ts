@@ -81,8 +81,8 @@ export const LOB_CONFIG: LobDefinition[] = [
     label: 'Medicare',
     shortLabel: 'MA',
     icon: Landmark,
-    color: '#0066FF',
-    colorLight: '#CCE0FF',
+    color: '#045c8c',
+    colorLight: '#d4e8f5',
     groupPrefix: 'ma-',
   },
   {
@@ -90,8 +90,8 @@ export const LOB_CONFIG: LobDefinition[] = [
     label: 'Medicaid',
     shortLabel: 'MCAID',
     icon: HeartPulse,
-    color: '#10B981',
-    colorLight: '#D1FAE5',
+    color: '#0a8a7a',
+    colorLight: '#d0f0ed',
     groupPrefix: 'mcaid-',
   },
   {
@@ -99,8 +99,8 @@ export const LOB_CONFIG: LobDefinition[] = [
     label: 'CA Medi-Cal',
     shortLabel: 'CA',
     icon: Sun,
-    color: '#F59E0B',
-    colorLight: '#FEF3C7',
+    color: '#f0a530',
+    colorLight: '#fdf0cc',
     groupPrefix: 'ca-',
   },
   {
@@ -108,8 +108,8 @@ export const LOB_CONFIG: LobDefinition[] = [
     label: 'Commercial',
     shortLabel: 'COMM',
     icon: Briefcase,
-    color: '#EF4444',
-    colorLight: '#FEE2E2',
+    color: '#e85d4a',
+    colorLight: '#fde0dc',
     groupPrefix: 'comm-',
   },
 ];

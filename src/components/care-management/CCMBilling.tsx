@@ -17,17 +17,17 @@ import type { CCMBillableStatus } from '@/types';
    STATUS BADGE STYLES
    ═══════════════════════════════════════════════════════════════ */
 const STATUS_STYLES: Record<CCMBillableStatus, { bg: string; text: string }> = {
-  'Not Started': { bg: '#7A7F96', text: '#ffffff' },
-  'In Progress': { bg: '#fef3c7', text: '#92400e' },
-  'Eligible':    { bg: '#d1fae5', text: '#065f46' },
-  'Eligible 60+': { bg: '#CCE0FF', text: '#004CCC' },
+  'Not Started': { bg: '#7b8fa0', text: '#ffffff' },
+  'In Progress': { bg: '#fdf0cc', text: '#92400e' },
+  'Eligible':    { bg: '#d0f0ed', text: '#065f46' },
+  'Eligible 60+': { bg: '#d4e8f5', text: '#032d4a' },
 };
 
 /* Row background by status */
 const ROW_BG: Partial<Record<CCMBillableStatus, string>> = {
-  'Eligible':     '#f0fdf4',
-  'Eligible 60+': '#f0fdf4',
-  'In Progress':  '#fffbeb',
+  'Eligible':     '#e6f5f3',
+  'Eligible 60+': '#e6f5f3',
+  'In Progress':  '#fef8e8',
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -211,17 +211,17 @@ export default function CCMBilling({ onSelectPatient }: Props) {
 
       {/* ─── Total Projected Revenue Banner ─── */}
       <div style={{
-        background: 'linear-gradient(135deg, #1F234F, #1e3a5f)', borderRadius: 10,
+        background: 'linear-gradient(135deg, #043a5c, #1e3a5f)', borderRadius: 10,
         padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12,
       }}>
-        <DollarSign style={{ width: 20, height: 20, color: '#10b981' }} />
+        <DollarSign style={{ width: 20, height: 20, color: '#0a8a7a' }} />
         <div>
-          <div style={{ fontSize: 10, fontWeight: 700, color: '#7A7F96', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Projected Monthly Revenue</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#10b981', fontFamily: FONTS.head }}>${totalProjectedRevenue.toLocaleString()}</div>
+          <div style={{ fontSize: 10, fontWeight: 700, color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Projected Monthly Revenue</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: '#0a8a7a', fontFamily: FONTS.head }}>${totalProjectedRevenue.toLocaleString()}</div>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 10, color: '#7A7F96' }}>@ ${CPT_CODES[0].reimbursementRate}/member (99490)</div>
+          <div style={{ fontSize: 10, color: '#7b8fa0' }}>@ ${CPT_CODES[0].reimbursementRate}/member (99490)</div>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#e2e8f0' }}>Feb 2026 billing period</div>
         </div>
       </div>
@@ -444,8 +444,8 @@ export default function CCMBilling({ onSelectPatient }: Props) {
                                     {entry.durationMinutes} min
                                   </span>
                                   <span style={{
-                                    padding: '1px 6px', borderRadius: 4, background: '#CCE0FF',
-                                    color: '#004CCC', fontSize: 10, fontWeight: 600,
+                                    padding: '1px 6px', borderRadius: 4, background: '#d4e8f5',
+                                    color: '#032d4a', fontSize: 10, fontWeight: 600,
                                   }}>{entry.activityType}</span>
                                   <span style={{ color: COLORS.slateLight, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {entry.note}

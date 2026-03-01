@@ -76,7 +76,7 @@ export function SectionDemographics({ patient }: Props) {
       </SectionCard>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        <SectionCard title="Emergency Contact" accent="#9B6F12">
+        <SectionCard title="Emergency Contact" accent="#c08a20">
           <FieldGrid>
             <Field label="Name" value={d.emergencyContact} />
             <Field label="Phone" value={d.emergencyPhone} />

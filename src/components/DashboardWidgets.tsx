@@ -38,7 +38,7 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
                 {item.value}{item.suffix || ''} / {item.target}{item.suffix || ''}
               </span>
             </div>
-            <div style={{ height: 6, borderRadius: 3, background: '#F0F1F5', overflow: 'hidden' }}>
+            <div style={{ height: 6, borderRadius: 3, background: '#eef2f5', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
@@ -50,7 +50,7 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
-              <span style={{ fontSize: 10, color: '#7A7F96', fontFamily: FONTS.body }}>
+              <span style={{ fontSize: 10, color: '#7b8fa0', fontFamily: FONTS.body }}>
                 {pct.toFixed(0)}% complete
               </span>
               {isComplete && (
@@ -70,10 +70,10 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
    ALERT BANNERS
    ═══════════════════════════════════════════════════════════════ */
 const ALERT_CONFIG = {
-  positive: { icon: CheckCircle2, bg: '#f0fdf4', border: '#bbf7d0', color: COLORS.emerald },
-  negative: { icon: XCircle, bg: '#fff1f2', border: '#fecdd3', color: COLORS.rose },
-  warning:  { icon: AlertTriangle, bg: '#fffbeb', border: '#fde68a', color: COLORS.amber },
-  info:     { icon: Info, bg: '#CCE0FF', border: '#66A3FF', color: COLORS.blue },
+  positive: { icon: CheckCircle2, bg: '#e6f5f3', border: '#a3e8e0', color: COLORS.emerald },
+  negative: { icon: XCircle, bg: '#fef2f0', border: '#fcd0cc', color: COLORS.rose },
+  warning:  { icon: AlertTriangle, bg: '#fef8e8', border: '#f5d87a', color: COLORS.amber },
+  info:     { icon: Info, bg: '#d4e8f5', border: '#4a9ec9', color: COLORS.blue },
 };
 
 export function AlertBanners({ alerts, delay }: { alerts: AlertItem[]; delay: number }) {
@@ -165,7 +165,7 @@ export function ActivityFeed({ activities, delay }: { activities: ActivityItem[]
                   {act.detail}
                 </div>
               </div>
-              <span style={{ fontSize: 11, color: '#7A7F96', fontFamily: FONTS.body, flexShrink: 0, marginTop: 2 }}>
+              <span style={{ fontSize: 11, color: '#7b8fa0', fontFamily: FONTS.body, flexShrink: 0, marginTop: 2 }}>
                 {act.time}
               </span>
             </div>

@@ -92,14 +92,14 @@ export function CMTopBarSectionNav({
                   fontFamily: FONTS.body,
                   fontSize: 12,
                   fontWeight: isActive ? 700 : 500,
-                  background: isActive ? accentColor : isDone ? '#F0F1F5' : 'transparent',
+                  background: isActive ? accentColor : isDone ? '#eef2f5' : 'transparent',
                   color: isActive ? COLORS.white : isDone ? COLORS.slateLight : COLORS.slate,
                   transition: 'all 0.15s',
                   flexShrink: 0,
                   borderBottom: isActive ? `3px solid transparent` : '3px solid transparent',
                 }}
-                onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = '#F0F1F5'; }}
-                onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = isDone ? '#F0F1F5' : 'transparent'; }}
+                onMouseEnter={e => { if (!isActive) e.currentTarget.style.background = '#eef2f5'; }}
+                onMouseLeave={e => { if (!isActive) e.currentTarget.style.background = isDone ? '#eef2f5' : 'transparent'; }}
               >
                 {/* Numbered pill */}
                 <span style={{
@@ -140,7 +140,7 @@ export function CMTopBarSectionNav({
             style={{
               width: 28, height: 28, borderRadius: 6,
               border: `1px solid ${COLORS.border}`,
-              background: isFirst ? '#F0F1F5' : COLORS.white,
+              background: isFirst ? '#eef2f5' : COLORS.white,
               cursor: isFirst ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               opacity: isFirst ? 0.4 : 1, transition: 'all 0.15s',
@@ -156,7 +156,7 @@ export function CMTopBarSectionNav({
             style={{
               width: 28, height: 28, borderRadius: 6,
               border: `1px solid ${isLast ? COLORS.border : accentColor}`,
-              background: isLast ? '#F0F1F5' : accentColor,
+              background: isLast ? '#eef2f5' : accentColor,
               cursor: isLast ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               opacity: isLast ? 0.4 : 1, transition: 'all 0.15s',

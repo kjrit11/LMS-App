@@ -76,7 +76,7 @@ export default function OutreachEngagement({
       label: 'Engagement Score', key: 'engScore',
       render: (v) => {
         const n = Number(v);
-        const color = n >= 60 ? '#10B981' : n >= 40 ? '#F59E0B' : '#EF4444';
+        const color = n >= 60 ? '#0a8a7a' : n >= 40 ? '#f0a530' : '#e85d4a';
         return <span style={{ fontWeight: 800, color }}>{n}</span>;
       },
     },
@@ -257,7 +257,7 @@ export default function OutreachEngagement({
     <div style={{ fontFamily: FONTS.body }}>
       {/* Priority Worklist CTA */}
       <div style={{
-        background: 'linear-gradient(135deg, #151744 0%, #2A315A 50%, #3F466F 100%)',
+        background: 'linear-gradient(135deg, #032d4a 0%, #054a6e 50%, #2c3e50 100%)',
         borderRadius: 12, padding: '16px 20px', marginBottom: 20,
         display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
       }}>
@@ -266,7 +266,7 @@ export default function OutreachEngagement({
           <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.white, fontFamily: FONTS.body, marginBottom: 2 }}>
             Outreach Priority Worklist
           </div>
-          <div style={{ fontSize: 12, color: '#B0B4C4', fontFamily: FONTS.body }}>
+          <div style={{ fontSize: 12, color: '#b8c4ce', fontFamily: FONTS.body }}>
             7 members in your panel · Sorted by urgency score. Start a guided 9-section outreach call workflow.
           </div>
         </div>
@@ -440,7 +440,7 @@ function DetailView({ detail, onBack, onLogContact }: {
   const [channelFilter, setChannelFilter] = useState<'All' | CMOutreachRecord['channel']>('All');
 
   const es = detail.engagementScore;
-  const scoreColor = es.score > 70 ? '#10B981' : es.score >= 40 ? '#F59E0B' : '#EF4444';
+  const scoreColor = es.score > 70 ? '#0a8a7a' : es.score >= 40 ? '#f0a530' : '#e85d4a';
 
   const filteredOutreach = useMemo(() => {
     if (channelFilter === 'All') return detail.outreach;
@@ -612,8 +612,8 @@ function RateStat({ label, value, color }: { label: string; value: string; color
 }
 
 function OutcomeBadge({ outcome, reached }: { outcome: string; reached: boolean }) {
-  const bg = reached ? '#d1fae5' : outcome.includes('Voicemail') ? '#fef3c7' : '#F0F1F5';
-  const color = reached ? '#046C4E' : outcome.includes('Voicemail') ? '#9B6F12' : '#5A607F';
+  const bg = reached ? '#d0f0ed' : outcome.includes('Voicemail') ? '#fdf0cc' : '#eef2f5';
+  const color = reached ? '#086e62' : outcome.includes('Voicemail') ? '#c08a20' : '#7b8fa0';
   return (
     <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: bg, fontSize: 10, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {outcome}
@@ -649,6 +649,6 @@ function ActionButton({ icon: Icon, label, color, onClick }: {
    ═══════════════════════════════════════════════════════════════ */
 const thStyle: React.CSSProperties = {
   textAlign: 'left', padding: '8px 8px', fontSize: 10, fontWeight: 700,
-  color: '#5A607F', textTransform: 'uppercase', letterSpacing: '0.5px',
+  color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.5px',
   whiteSpace: 'nowrap',
 };

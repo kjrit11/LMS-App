@@ -73,7 +73,7 @@ export function SectionSignatures({ patient, assessmentId }: Props) {
       {/* Assessment Completion Banner */}
       {assessmentComplete ? (
         <div style={{
-          background: '#d1fae5', border: `2px solid ${COLORS.emerald}`, borderRadius: 8,
+          background: '#d0f0ed', border: `2px solid ${COLORS.emerald}`, borderRadius: 8,
           padding: '14px 16px', marginBottom: 16,
           display: 'flex', gap: 10, alignItems: 'flex-start',
         }}>
@@ -82,14 +82,14 @@ export function SectionSignatures({ patient, assessmentId }: Props) {
             <div style={{ fontSize: 14, fontWeight: 700, color: '#065f46', fontFamily: FONTS.head, marginBottom: 2 }}>
               Assessment Signatures Complete
             </div>
-            <div style={{ fontSize: 12, color: '#047857', fontFamily: FONTS.body }}>
+            <div style={{ fontSize: 12, color: '#08776a', fontFamily: FONTS.body }}>
               Both member consent and coordinator attestation have been recorded. This assessment is ready for supervisor review and submission.
             </div>
           </div>
         </div>
       ) : (
         <div style={{
-          background: '#fef3c7', border: `1px solid ${COLORS.amber}`, borderRadius: 8,
+          background: '#fdf0cc', border: `1px solid ${COLORS.amber}`, borderRadius: 8,
           padding: '14px 16px', marginBottom: 16,
           display: 'flex', gap: 10, alignItems: 'flex-start',
         }}>
@@ -147,7 +147,7 @@ export function SectionSignatures({ patient, assessmentId }: Props) {
               <label key={i} style={{
                 display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 12px',
                 borderRadius: 8, border: `1px solid ${checked ? COLORS.emerald : COLORS.border}`,
-                background: checked ? '#f0fdf4' : COLORS.white, cursor: 'pointer', transition: 'all 0.15s',
+                background: checked ? '#e6f5f3' : COLORS.white, cursor: 'pointer', transition: 'all 0.15s',
               }}>
                 <input
                   type="checkbox"

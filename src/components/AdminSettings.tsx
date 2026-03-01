@@ -8,6 +8,7 @@ import {
   X,
   Layers,
   Users,
+  UserCog,
   Trophy,
   LogOut,
   Pencil,
@@ -68,7 +69,7 @@ function IconPicker({
       >
         <SelectedIcon style={{ width: 14, height: 14 }} />
         <span>{value || 'Pick icon'}</span>
-        <ChevronDown style={{ width: 12, height: 12, color: '#7A7F96' }} />
+        <ChevronDown style={{ width: 12, height: 12, color: '#7b8fa0' }} />
       </button>
       {open && (
         <div
@@ -108,7 +109,7 @@ function IconPicker({
                   height: 36,
                   borderRadius: 8,
                   border: selected ? `2px solid ${COLORS.slate}` : '1px solid transparent',
-                  background: selected ? '#F0F1F5' : 'transparent',
+                  background: selected ? '#eef2f5' : 'transparent',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -189,7 +190,7 @@ function InlineInput({
           height: 28,
           borderRadius: 6,
           border: 'none',
-          background: '#10B981',
+          background: '#0a8a7a',
           color: '#fff',
           cursor: 'pointer',
           display: 'flex',
@@ -207,7 +208,7 @@ function InlineInput({
           borderRadius: 6,
           border: `1px solid ${COLORS.border}`,
           background: COLORS.white,
-          color: '#7A7F96',
+          color: '#7b8fa0',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -260,13 +261,13 @@ function EditableLabel({
             flex: 1,
             padding: '3px 8px',
             borderRadius: 6,
-            border: `1.5px solid #0066FF`,
+            border: `1.5px solid #045c8c`,
             fontSize,
             fontWeight,
             fontFamily,
             color,
             outline: 'none',
-            background: '#CCE0FF',
+            background: '#d4e8f5',
           }}
         />
         <button
@@ -279,7 +280,7 @@ function EditableLabel({
             height: 22,
             borderRadius: 5,
             border: 'none',
-            background: '#10B981',
+            background: '#0a8a7a',
             color: '#fff',
             cursor: 'pointer',
             display: 'flex',
@@ -300,7 +301,7 @@ function EditableLabel({
             borderRadius: 5,
             border: `1px solid ${COLORS.border}`,
             background: COLORS.white,
-            color: '#7A7F96',
+            color: '#7b8fa0',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -330,12 +331,12 @@ function EditableLabel({
         setDraft(value);
         setEditing(true);
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = '#CCE0FF')}
+      onMouseEnter={(e) => (e.currentTarget.style.background = '#d4e8f5')}
       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
       title="Click to edit"
     >
       <span style={{ flex: 1, fontSize, fontWeight, color, fontFamily }}>{value}</span>
-      <Pencil style={{ width: 11, height: 11, color: '#66A3FF', flexShrink: 0 }} />
+      <Pencil style={{ width: 11, height: 11, color: '#4a9ec9', flexShrink: 0 }} />
     </div>
   );
 }
@@ -436,7 +437,7 @@ function QualityProgramsTab() {
               width: 5,
               height: 5,
               borderRadius: '50%',
-              background: '#B0B4C4',
+              background: '#b8c4ce',
               flexShrink: 0,
             }}
           />
@@ -475,7 +476,7 @@ function QualityProgramsTab() {
             background: 'transparent',
             cursor: 'pointer',
             fontSize: 12,
-            color: '#7A7F96',
+            color: '#7b8fa0',
             fontFamily: FONTS.body,
           }}
         >
@@ -529,7 +530,7 @@ function QualityProgramsTab() {
               >
                 {lob.label}
               </span>
-              <span style={{ fontSize: 11, color: '#7A7F96', fontFamily: FONTS.body }}>
+              <span style={{ fontSize: 11, color: '#7b8fa0', fontFamily: FONTS.body }}>
                 ({groups.length} {groups.length === 1 ? 'group' : 'groups'})
               </span>
             </div>
@@ -555,7 +556,7 @@ function QualityProgramsTab() {
               style={{
                 fontSize: 13,
                 fontWeight: 700,
-                color: '#5A607F',
+                color: '#7b8fa0',
                 fontFamily: FONTS.head,
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px',
@@ -573,7 +574,7 @@ function QualityProgramsTab() {
         <SectionCard style={{ border: `1px dashed ${COLORS.slate}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <IconPicker value={newGroupIcon} onChange={setNewGroupIcon} />
-            <span style={{ fontSize: 13, color: '#7A7F96', fontFamily: FONTS.body }}>New Quality Group</span>
+            <span style={{ fontSize: 13, color: '#7b8fa0', fontFamily: FONTS.body }}>New Quality Group</span>
           </div>
           <InlineInput
             placeholder="Group name..."
@@ -600,7 +601,7 @@ function QualityProgramsTab() {
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 600,
-            color: '#5A607F',
+            color: '#7b8fa0',
             fontFamily: FONTS.body,
             width: '100%',
           }}
@@ -693,8 +694,8 @@ function NavigationTab() {
                   style={{
                     fontSize: 10,
                     fontWeight: 600,
-                    color: '#F59E0B',
-                    background: '#fef3c7',
+                    color: '#f0a530',
+                    background: '#fdf0cc',
                     padding: '2px 8px',
                     borderRadius: 10,
                     flexShrink: 0,
@@ -721,8 +722,8 @@ function NavigationTab() {
                     key={name}
                     style={{
                       fontSize: 10,
-                      color: '#5A607F',
-                      background: '#F0F1F5',
+                      color: '#7b8fa0',
+                      background: '#eef2f5',
                       padding: '2px 6px',
                       borderRadius: 6,
                       fontFamily: FONTS.body,
@@ -764,8 +765,8 @@ function NavigationTab() {
                     padding: '4px 8px',
                     borderRadius: 6,
                     border: `1px solid ${COLORS.border}`,
-                    background: sub.active !== false ? '#dcfce7' : '#F0F1F5',
-                    color: sub.active !== false ? '#15803d' : '#5A607F',
+                    background: sub.active !== false ? '#dcfce7' : '#eef2f5',
+                    color: sub.active !== false ? '#15803d' : '#7b8fa0',
                     fontSize: 12,
                     fontWeight: 600,
                     fontFamily: FONTS.body,
@@ -810,7 +811,7 @@ function NavigationTab() {
                   background: 'transparent',
                   cursor: 'pointer',
                   fontSize: 12,
-                  color: '#7A7F96',
+                  color: '#7b8fa0',
                   fontFamily: FONTS.body,
                 }}
               >
@@ -827,7 +828,7 @@ function NavigationTab() {
         <SectionCard style={{ border: `1px dashed ${COLORS.slate}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
             <IconPicker value={newSectionIcon} onChange={setNewSectionIcon} />
-            <span style={{ fontSize: 13, color: '#7A7F96', fontFamily: FONTS.body }}>
+            <span style={{ fontSize: 13, color: '#7b8fa0', fontFamily: FONTS.body }}>
               New Navigation Section
             </span>
           </div>
@@ -856,7 +857,7 @@ function NavigationTab() {
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 600,
-            color: '#5A607F',
+            color: '#7b8fa0',
             fontFamily: FONTS.body,
             width: '100%',
           }}
@@ -870,7 +871,409 @@ function NavigationTab() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   TAB 3: UNIFIED SECTION ACCESS (Sections + Subcategories)
+   TAB 3: PERSONAS (Add / Delete / Edit per market)
+   ═══════════════════════════════════════════════════════════════ */
+
+function PersonasTab() {
+  const {
+    personasByMarket,
+    addPersona,
+    removePersona,
+    updatePersona,
+  } = useAppConfig();
+
+  const [adminMarket, setAdminMarket] = useState<MarketId>('medicare');
+  const personas = personasByMarket[adminMarket] || [];
+
+  /* ── Add form state ── */
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newName, setNewName] = useState('');
+  const [newDescription, setNewDescription] = useState('');
+  const [newIconKey, setNewIconKey] = useState('Star');
+
+  const iconKeyFor = (icon: IconComp): string => {
+    for (const [k, v] of Object.entries(ICON_MAP)) {
+      if (v === icon) return k;
+    }
+    return 'Star';
+  };
+
+  const handleAdd = () => {
+    if (!newTitle.trim()) return;
+    const id = newTitle.trim().toLowerCase().replace(/\s+/g, '-');
+    if (personas.some((p) => p.id === id)) {
+      alert(`A persona with ID "${id}" already exists in this market.`);
+      return;
+    }
+    const icon = ICON_MAP[newIconKey] || Settings;
+    addPersona(adminMarket, {
+      id,
+      title: newTitle.trim(),
+      name: newName.trim() || newTitle.trim(),
+      description: newDescription.trim(),
+      icon,
+      navSections: [],
+      navSubItems: [],
+      qualityPrograms: [],
+    });
+    setNewTitle('');
+    setNewName('');
+    setNewDescription('');
+    setNewIconKey('Star');
+    setShowAddForm(false);
+  };
+
+  const handleDelete = (personaId: string, personaTitle: string) => {
+    if (window.confirm(`Delete "${personaTitle}" from ${MARKET_LABELS[adminMarket]}? This cannot be undone.`)) {
+      removePersona(adminMarket, personaId);
+    }
+  };
+
+  return (
+    <div>
+      <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 16, fontFamily: FONTS.body }}>
+        Add, edit, or remove personas for each market segment. New personas start with no section access
+        — configure permissions in the Section Access tab.
+      </p>
+
+      {/* ── Market selector ── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
+        <label style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>
+          Market:
+        </label>
+        <select
+          value={adminMarket}
+          onChange={(e) => setAdminMarket(e.target.value as MarketId)}
+          style={{
+            padding: '7px 32px 7px 12px',
+            borderRadius: 8,
+            border: `1px solid ${COLORS.border}`,
+            fontSize: 13,
+            fontFamily: FONTS.body,
+            fontWeight: 500,
+            color: COLORS.navy,
+            background: COLORS.white,
+            appearance: 'none' as const,
+            cursor: 'pointer',
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%237b8fa0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
+            backgroundRepeat: 'no-repeat',
+            backgroundPosition: 'right 10px center',
+          }}
+        >
+          {MARKET_IDS.map((m) => (
+            <option key={m} value={m}>{MARKET_LABELS[m]}</option>
+          ))}
+        </select>
+        <span style={{ fontSize: 12, color: '#7b8fa0', fontFamily: FONTS.body }}>
+          {personas.length} {personas.length === 1 ? 'persona' : 'personas'}
+        </span>
+      </div>
+
+      {/* ── Persona cards ── */}
+      {personas.map((persona) => {
+        const PIcon = persona.icon;
+        return (
+          <SectionCard key={persona.id}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+              {/* Icon picker */}
+              <IconPicker
+                value={iconKeyFor(persona.icon)}
+                onChange={(key) => {
+                  const ic = ICON_MAP[key];
+                  if (ic) updatePersona(adminMarket, persona.id, { icon: ic });
+                }}
+              />
+
+              {/* Persona details */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <EditableLabel
+                  value={persona.title}
+                  onSave={(v) => updatePersona(adminMarket, persona.id, { title: v })}
+                  fontSize={14}
+                  fontWeight={700}
+                  color={COLORS.navy}
+                  fontFamily={FONTS.head}
+                />
+                <div style={{ marginTop: 4 }}>
+                  <EditableLabel
+                    value={persona.name}
+                    onSave={(v) => updatePersona(adminMarket, persona.id, { name: v })}
+                    fontSize={13}
+                    fontWeight={500}
+                    color={COLORS.slate}
+                  />
+                </div>
+                <div style={{ marginTop: 4 }}>
+                  <EditableLabel
+                    value={persona.description || '(no description)'}
+                    onSave={(v) => updatePersona(adminMarket, persona.id, { description: v })}
+                    fontSize={12}
+                    fontWeight={400}
+                    color={'#7b8fa0'}
+                  />
+                </div>
+
+                {/* Access summary badges */}
+                <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      color: '#7b8fa0',
+                      background: '#eef2f5',
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      fontFamily: FONTS.body,
+                    }}
+                  >
+                    {persona.navSections.length} sections
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      color: '#7b8fa0',
+                      background: '#eef2f5',
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      fontFamily: FONTS.body,
+                    }}
+                  >
+                    {(persona.navSubItems || []).length} sub-items
+                  </span>
+                  <span
+                    style={{
+                      fontSize: 10,
+                      color: '#7b8fa0',
+                      background: '#eef2f5',
+                      padding: '2px 8px',
+                      borderRadius: 6,
+                      fontFamily: FONTS.body,
+                    }}
+                  >
+                    {persona.qualityPrograms.length} programs
+                  </span>
+                </div>
+              </div>
+
+              {/* Delete button */}
+              <button
+                onClick={() => handleDelete(persona.id, persona.title)}
+                title={`Delete ${persona.title}`}
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 6,
+                  border: `1px solid ${COLORS.border}`,
+                  background: COLORS.white,
+                  color: '#7b8fa0',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  transition: 'all 0.15s',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#fde0dc';
+                  e.currentTarget.style.color = '#e85d4a';
+                  e.currentTarget.style.borderColor = '#fca5a5';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = COLORS.white;
+                  e.currentTarget.style.color = '#7b8fa0';
+                  e.currentTarget.style.borderColor = COLORS.border;
+                }}
+              >
+                <X style={{ width: 14, height: 14 }} />
+              </button>
+            </div>
+          </SectionCard>
+        );
+      })}
+
+      {/* Empty state */}
+      {personas.length === 0 && (
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '32px 16px',
+            color: '#7b8fa0',
+            fontSize: 13,
+            fontStyle: 'italic',
+            fontFamily: FONTS.body,
+          }}
+        >
+          No personas configured for {MARKET_LABELS[adminMarket]}.
+        </div>
+      )}
+
+      {/* ── Add persona form / button ── */}
+      {showAddForm ? (
+        <SectionCard style={{ border: `1.5px dashed ${COLORS.slate}` }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+            <IconPicker value={newIconKey} onChange={setNewIconKey} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div>
+                <label style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, fontFamily: FONTS.body, marginBottom: 3, display: 'block' }}>
+                  Title *
+                </label>
+                <input
+                  autoFocus
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  placeholder="e.g. Medical Director"
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleAdd(); if (e.key === 'Escape') { setShowAddForm(false); setNewTitle(''); setNewName(''); setNewDescription(''); } }}
+                  style={{
+                    width: '100%',
+                    padding: '7px 10px',
+                    borderRadius: 8,
+                    border: `1px solid ${COLORS.border}`,
+                    fontSize: 13,
+                    fontFamily: FONTS.body,
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, fontFamily: FONTS.body, marginBottom: 3, display: 'block' }}>
+                  Name
+                </label>
+                <input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="e.g. Dr. John Smith"
+                  onKeyDown={(e) => { if (e.key === 'Enter') handleAdd(); if (e.key === 'Escape') { setShowAddForm(false); setNewTitle(''); setNewName(''); setNewDescription(''); } }}
+                  style={{
+                    width: '100%',
+                    padding: '7px 10px',
+                    borderRadius: 8,
+                    border: `1px solid ${COLORS.border}`,
+                    fontSize: 13,
+                    fontFamily: FONTS.body,
+                    outline: 'none',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, fontFamily: FONTS.body, marginBottom: 3, display: 'block' }}>
+                  Description
+                </label>
+                <textarea
+                  value={newDescription}
+                  onChange={(e) => setNewDescription(e.target.value)}
+                  placeholder="Brief description of this persona's role and focus areas"
+                  rows={2}
+                  onKeyDown={(e) => { if (e.key === 'Escape') { setShowAddForm(false); setNewTitle(''); setNewName(''); setNewDescription(''); } }}
+                  style={{
+                    width: '100%',
+                    padding: '7px 10px',
+                    borderRadius: 8,
+                    border: `1px solid ${COLORS.border}`,
+                    fontSize: 13,
+                    fontFamily: FONTS.body,
+                    outline: 'none',
+                    resize: 'vertical',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  onClick={handleAdd}
+                  disabled={!newTitle.trim()}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '7px 16px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: newTitle.trim() ? '#0a8a7a' : '#b8c4ce',
+                    color: '#fff',
+                    cursor: newTitle.trim() ? 'pointer' : 'default',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    fontFamily: FONTS.body,
+                    transition: 'all 0.15s',
+                  }}
+                >
+                  <Check style={{ width: 13, height: 13 }} />
+                  Add Persona
+                </button>
+                <button
+                  onClick={() => {
+                    setShowAddForm(false);
+                    setNewTitle('');
+                    setNewName('');
+                    setNewDescription('');
+                    setNewIconKey('Star');
+                  }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '7px 16px',
+                    borderRadius: 8,
+                    border: `1px solid ${COLORS.border}`,
+                    background: COLORS.white,
+                    color: '#7b8fa0',
+                    cursor: 'pointer',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    fontFamily: FONTS.body,
+                    transition: 'all 0.15s',
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </SectionCard>
+      ) : (
+        <button
+          onClick={() => setShowAddForm(true)}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 8,
+            width: '100%',
+            padding: '14px 16px',
+            borderRadius: 12,
+            border: `1.5px dashed ${COLORS.border}`,
+            background: 'transparent',
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+            color: '#7b8fa0',
+            fontFamily: FONTS.body,
+            transition: 'all 0.15s',
+            marginTop: 4,
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.borderColor = '#045c8c';
+            e.currentTarget.style.color = '#045c8c';
+            e.currentTarget.style.background = '#d4e8f520';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.borderColor = COLORS.border;
+            e.currentTarget.style.color = '#7b8fa0';
+            e.currentTarget.style.background = 'transparent';
+          }}
+        >
+          <Plus style={{ width: 14, height: 14 }} />
+          Add Persona
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TAB 4: UNIFIED SECTION ACCESS (Sections + Subcategories)
    Shows each nav section as a parent row, with its sub-items
    (components) indented underneath. Quality Programs section
    shows quality groups → programs as the sub-items.
@@ -893,8 +1296,8 @@ function ToggleBtn({
         height: size,
         borderRadius: 8,
         border: enabled ? 'none' : `1.5px solid ${COLORS.border}`,
-        background: enabled ? '#10B981' : COLORS.white,
-        color: enabled ? '#fff' : '#B0B4C4',
+        background: enabled ? '#0a8a7a' : COLORS.white,
+        color: enabled ? '#fff' : '#b8c4ce',
         cursor: 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
@@ -1062,7 +1465,7 @@ function SectionAccessWithSubTabs() {
               return (
                 <tr
                   key={`s-${row.section.id}`}
-                  style={{ background: '#F0F1F5' }}
+                  style={{ background: '#eef2f5' }}
                 >
                   <td
                     style={{
@@ -1076,7 +1479,7 @@ function SectionAccessWithSubTabs() {
                       borderBottom: `1px solid ${COLORS.border}`,
                       position: 'sticky',
                       left: 0,
-                      background: '#F0F1F5',
+                      background: '#eef2f5',
                       cursor: hasSubs ? 'pointer' : 'default',
                     }}
                     onClick={() => hasSubs && toggle(row.section.id)}
@@ -1086,14 +1489,14 @@ function SectionAccessWithSubTabs() {
                         style={{
                           width: 14,
                           height: 14,
-                          color: '#7A7F96',
+                          color: '#7b8fa0',
                           transform: isOpen ? 'rotate(90deg)' : 'none',
                           transition: 'transform 0.15s',
                           flexShrink: 0,
                         }}
                       />
                     )}
-                    <SIcon style={{ width: 15, height: 15, color: '#5A607F' }} />
+                    <SIcon style={{ width: 15, height: 15, color: '#7b8fa0' }} />
                     {row.section.label}
                   </td>
                   {personas.map((p) => {
@@ -1105,7 +1508,7 @@ function SectionAccessWithSubTabs() {
                           textAlign: 'center',
                           padding: '10px 12px',
                           borderBottom: `1px solid ${COLORS.border}`,
-                          background: '#F0F1F5',
+                          background: '#eef2f5',
                         }}
                       >
                         <ToggleBtn
@@ -1124,7 +1527,7 @@ function SectionAccessWithSubTabs() {
               return (
                 <tr
                   key={`sub-${row.subId}`}
-                  style={{ background: ri % 2 === 0 ? COLORS.white : '#F0F1F5' }}
+                  style={{ background: ri % 2 === 0 ? COLORS.white : '#eef2f5' }}
                 >
                   <td
                     style={{
@@ -1140,7 +1543,7 @@ function SectionAccessWithSubTabs() {
                       background: 'inherit',
                     }}
                   >
-                    <SubIcon style={{ width: 13, height: 13, color: '#7A7F96' }} />
+                    <SubIcon style={{ width: 13, height: 13, color: '#7b8fa0' }} />
                     {row.label}
                   </td>
                   {personas.map((p) => {
@@ -1176,22 +1579,22 @@ function SectionAccessWithSubTabs() {
                       padding: '8px 14px 4px 44px',
                       fontWeight: 700,
                       fontSize: 11,
-                      color: '#5A607F',
+                      color: '#7b8fa0',
                       textTransform: 'uppercase',
                       letterSpacing: '0.5px',
                       fontFamily: FONTS.head,
                       borderBottom: `1px solid ${COLORS.borderLight}`,
-                      background: '#F0F1F5',
+                      background: '#eef2f5',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <GIcon style={{ width: 12, height: 12, color: '#7A7F96' }} />
+                      <GIcon style={{ width: 12, height: 12, color: '#7b8fa0' }} />
                       {row.group.label}
                       <span
                         style={{
                           fontSize: 10,
                           fontWeight: 500,
-                          color: '#7A7F96',
+                          color: '#7b8fa0',
                           textTransform: 'none',
                           letterSpacing: 0,
                         }}
@@ -1208,7 +1611,7 @@ function SectionAccessWithSubTabs() {
               return (
                 <tr
                   key={`qp-${row.programId}`}
-                  style={{ background: ri % 2 === 0 ? COLORS.white : '#F0F1F5' }}
+                  style={{ background: ri % 2 === 0 ? COLORS.white : '#eef2f5' }}
                 >
                   <td
                     style={{
@@ -1261,14 +1664,14 @@ function SectionAccessWithSubTabs() {
 
 const STATUS_COLORS: Record<string, { bg: string; text: string; label: string }> = {
   active:      { bg: '#dcfce7', text: '#15803d', label: 'Active' },
-  mvp:         { bg: '#fef3c7', text: '#b45309', label: 'MVP' },
-  development: { bg: '#CCE0FF', text: '#004CCC', label: 'In Development' },
-  planned:     { bg: '#F0F1F5', text: '#5A607F', label: 'Planned' },
+  mvp:         { bg: '#fdf0cc', text: '#b45309', label: 'MVP' },
+  development: { bg: '#d4e8f5', text: '#032d4a', label: 'In Development' },
+  planned:     { bg: '#eef2f5', text: '#7b8fa0', label: 'Planned' },
 };
 
 const CATEGORY_COLORS: Record<AIModelCategory, { accent: string; bg: string; label: string }> = {
   platform: { accent: '#6366f1', bg: '#eef2ff', label: 'Platform AI' },
-  usecase:  { accent: '#10B981', bg: '#ecfdf5', label: 'Use Case AI' },
+  usecase:  { accent: '#0a8a7a', bg: '#ecfdf5', label: 'Use Case AI' },
 };
 
 function AIInventoryTab() {
@@ -1344,8 +1747,8 @@ function AIInventoryTab() {
         {[
           { label: 'Total Models', value: aiModels.length, color: '#6366f1' },
           { label: 'Platform AI', value: platformModels.length, color: '#6366f1' },
-          { label: 'Use Case AI', value: usecaseModels.length, color: '#10B981' },
-          { label: 'Active / MVP', value: `${platformActive + usecaseActive} / ${platformMvp}`, color: '#F59E0B' },
+          { label: 'Use Case AI', value: usecaseModels.length, color: '#0a8a7a' },
+          { label: 'Active / MVP', value: `${platformActive + usecaseActive} / ${platformMvp}`, color: '#f0a530' },
         ].map((c) => (
           <div
             key={c.label}
@@ -1358,7 +1761,7 @@ function AIInventoryTab() {
             }}
           >
             <div style={{ fontSize: 22, fontWeight: 800, color: c.color, fontFamily: FONTS.head }}>{c.value}</div>
-            <div style={{ fontSize: 11, color: '#7A7F96', fontFamily: FONTS.body, marginTop: 2 }}>{c.label}</div>
+            <div style={{ fontSize: 11, color: '#7b8fa0', fontFamily: FONTS.body, marginTop: 2 }}>{c.label}</div>
           </div>
         ))}
       </div>
@@ -1396,7 +1799,7 @@ function AIInventoryTab() {
             <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
               Platform AI
             </div>
-            <div style={{ fontSize: 11, color: '#5A607F', fontFamily: FONTS.body }}>
+            <div style={{ fontSize: 11, color: '#7b8fa0', fontFamily: FONTS.body }}>
               Infrastructure-level AI components embedded in the data platform
             </div>
           </div>
@@ -1407,7 +1810,7 @@ function AIInventoryTab() {
             style={{
               width: 16,
               height: 16,
-              color: '#7A7F96',
+              color: '#7b8fa0',
               transform: expandedSections.has('platform') ? 'rotate(90deg)' : 'none',
               transition: 'transform 0.2s',
             }}
@@ -1425,7 +1828,7 @@ function AIInventoryTab() {
                     gap: 8,
                     marginBottom: 8,
                     padding: '6px 10px',
-                    background: '#F0F1F5',
+                    background: '#eef2f5',
                     borderRadius: 8,
                     borderLeft: `3px solid ${CATEGORY_COLORS.platform.accent}`,
                   }}
@@ -1445,7 +1848,7 @@ function AIInventoryTab() {
                   <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>
                     {tierGroup.label}
                   </span>
-                  <span style={{ fontSize: 10, color: '#7A7F96' }}>({tierGroup.models.length})</span>
+                  <span style={{ fontSize: 10, color: '#7b8fa0' }}>({tierGroup.models.length})</span>
                 </div>
 
                 {tierGroup.models.map((model) => {
@@ -1473,8 +1876,8 @@ function AIInventoryTab() {
                       <span
                         style={{
                           fontSize: 10,
-                          color: '#5A607F',
-                          background: '#F0F1F5',
+                          color: '#7b8fa0',
+                          background: '#eef2f5',
                           padding: '2px 8px',
                           borderRadius: 6,
                           whiteSpace: 'nowrap',
@@ -1511,7 +1914,7 @@ function AIInventoryTab() {
                   );
                 })}
                 {tierGroup.models.length === 0 && (
-                  <div style={{ padding: '8px 24px', fontSize: 12, color: '#7A7F96', fontStyle: 'italic' }}>
+                  <div style={{ padding: '8px 24px', fontSize: 12, color: '#7b8fa0', fontStyle: 'italic' }}>
                     No models in this tier
                   </div>
                 )}
@@ -1554,7 +1957,7 @@ function AIInventoryTab() {
             <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
               Use Case AI
             </div>
-            <div style={{ fontSize: 11, color: '#5A607F', fontFamily: FONTS.body }}>
+            <div style={{ fontSize: 11, color: '#7b8fa0', fontFamily: FONTS.body }}>
               Business-specific serving endpoints and prediction models
             </div>
           </div>
@@ -1565,7 +1968,7 @@ function AIInventoryTab() {
             style={{
               width: 16,
               height: 16,
-              color: '#7A7F96',
+              color: '#7b8fa0',
               transform: expandedSections.has('usecase') ? 'rotate(90deg)' : 'none',
               transition: 'transform 0.2s',
             }}
@@ -1599,8 +2002,8 @@ function AIInventoryTab() {
                   <span
                     style={{
                       fontSize: 10,
-                      color: '#5A607F',
-                      background: '#F0F1F5',
+                      color: '#7b8fa0',
+                      background: '#eef2f5',
                       padding: '2px 8px',
                       borderRadius: 6,
                       whiteSpace: 'nowrap',
@@ -1637,7 +2040,7 @@ function AIInventoryTab() {
               );
             })}
             {usecaseModels.length === 0 && (
-              <div style={{ padding: '8px 12px', fontSize: 12, color: '#7A7F96', fontStyle: 'italic' }}>
+              <div style={{ padding: '8px 12px', fontSize: 12, color: '#7b8fa0', fontStyle: 'italic' }}>
                 No use case models
               </div>
             )}
@@ -1700,7 +2103,7 @@ function AIInventoryTab() {
                 padding: '8px 16px',
                 borderRadius: 8,
                 border: 'none',
-                background: '#10B981',
+                background: '#0a8a7a',
                 color: '#fff',
                 cursor: 'pointer',
                 fontSize: 12,
@@ -1718,7 +2121,7 @@ function AIInventoryTab() {
                 borderRadius: 8,
                 border: `1px solid ${COLORS.border}`,
                 background: COLORS.white,
-                color: '#5A607F',
+                color: '#7b8fa0',
                 cursor: 'pointer',
                 fontSize: 12,
                 fontWeight: 600,
@@ -1743,7 +2146,7 @@ function AIInventoryTab() {
             cursor: 'pointer',
             fontSize: 13,
             fontWeight: 600,
-            color: '#5A607F',
+            color: '#7b8fa0',
             fontFamily: FONTS.body,
             width: '100%',
           }}
@@ -1760,11 +2163,12 @@ function AIInventoryTab() {
    MAIN ADMIN SETTINGS COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 
-type Tab = 'components' | 'navigation' | 'section-access' | 'ai-inventory';
+type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory';
 
 const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'components', label: 'Components', icon: Trophy },
   { id: 'navigation', label: 'Navigation', icon: Layers },
+  { id: 'personas', label: 'Personas', icon: UserCog },
   { id: 'section-access', label: 'Section Access', icon: Users },
   { id: 'ai-inventory', label: 'AI Inventory', icon: Cpu },
 ];
@@ -1806,7 +2210,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
               width: 30,
               height: 30,
               borderRadius: 8,
-              background: '#1F234F',
+              background: '#043a5c',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -1814,7 +2218,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
           >
             <Settings style={{ width: 15, height: 15, color: '#fff' }} />
           </div>
-          <span style={{ fontSize: 15, fontWeight: 700, color: '#1F234F', fontFamily: FONTS.head }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#043a5c', fontFamily: FONTS.head }}>
             CareIntelligence Admin
           </span>
         </div>
@@ -1831,18 +2235,18 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
             cursor: 'pointer',
             fontSize: 12,
             fontWeight: 600,
-            color: '#5A607F',
+            color: '#7b8fa0',
             fontFamily: FONTS.body,
             transition: 'all 0.15s',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = '#FEE2E2';
-            e.currentTarget.style.color = '#ef4444';
+            e.currentTarget.style.background = '#fde0dc';
+            e.currentTarget.style.color = '#e85d4a';
             e.currentTarget.style.borderColor = '#fca5a5';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = COLORS.white;
-            e.currentTarget.style.color = '#5A607F';
+            e.currentTarget.style.color = '#7b8fa0';
             e.currentTarget.style.borderColor = COLORS.border;
           }}
         >
@@ -1877,7 +2281,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
                 width: 40,
                 height: 40,
                 borderRadius: 12,
-                background: 'linear-gradient(135deg, #0066FF 0%, #66A3FF 100%)',
+                background: 'linear-gradient(135deg, #045c8c 0%, #4a9ec9 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1919,18 +2323,18 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
               cursor: 'pointer',
               fontSize: 12,
               fontWeight: 600,
-              color: '#5A607F',
+              color: '#7b8fa0',
               fontFamily: FONTS.body,
               transition: 'all 0.15s',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = '#fca5a5';
-              e.currentTarget.style.color = '#ef4444';
-              e.currentTarget.style.background = '#FEE2E2';
+              e.currentTarget.style.color = '#e85d4a';
+              e.currentTarget.style.background = '#fde0dc';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.borderColor = COLORS.border;
-              e.currentTarget.style.color = '#5A607F';
+              e.currentTarget.style.color = '#7b8fa0';
               e.currentTarget.style.background = COLORS.white;
             }}
           >
@@ -1967,8 +2371,8 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
                   padding: '10px 16px',
                   borderRadius: 10,
                   border: 'none',
-                  background: active ? '#0066FF' : 'transparent',
-                  color: active ? '#fff' : '#5A607F',
+                  background: active ? '#045c8c' : 'transparent',
+                  color: active ? '#fff' : '#7b8fa0',
                   cursor: 'pointer',
                   fontSize: 13,
                   fontWeight: active ? 700 : 500,
@@ -1986,6 +2390,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
         {/* Tab Content */}
         {activeTab === 'components' && <QualityProgramsTab />}
         {activeTab === 'navigation' && <NavigationTab />}
+        {activeTab === 'personas' && <PersonasTab />}
         {activeTab === 'section-access' && <SectionAccessWithSubTabs />}
         {activeTab === 'ai-inventory' && <AIInventoryTab />}
       </div>

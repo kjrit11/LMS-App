@@ -20,12 +20,12 @@ const CHANNEL_ICON: Record<string, React.FC<{ style?: React.CSSProperties }>> = 
 };
 
 const OUTCOME_COLORS: Record<string, { bg: string; text: string }> = {
-  'Reached — Engaged':  { bg: '#d1fae5', text: '#065f46' },
-  'Reached — Refused':  { bg: '#fee2e2', text: '#991b1b' },
-  'Left Voicemail':     { bg: '#fef3c7', text: '#9B6F12' },
-  'No Answer':          { bg: '#F0F1F5', text: '#5A607F' },
-  'Wrong Number':       { bg: '#fee2e2', text: '#991b1b' },
-  'Opted Out':          { bg: '#fee2e2', text: '#991b1b' },
+  'Reached — Engaged':  { bg: '#d0f0ed', text: '#065f46' },
+  'Reached — Refused':  { bg: '#fde0dc', text: '#991b1b' },
+  'Left Voicemail':     { bg: '#fdf0cc', text: '#c08a20' },
+  'No Answer':          { bg: '#eef2f5', text: '#7b8fa0' },
+  'Wrong Number':       { bg: '#fde0dc', text: '#991b1b' },
+  'Opted Out':          { bg: '#fde0dc', text: '#991b1b' },
 };
 
 function buildHistory(patient: CMDemoPatient): ContactRecord[] {
@@ -120,7 +120,7 @@ export function SectionContactHistory({ patient }: Props) {
       {/* Contact history list */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         {history.map((record, i) => {
-          const oc = OUTCOME_COLORS[record.outcome] ?? { bg: '#F0F1F5', text: '#5A607F' };
+          const oc = OUTCOME_COLORS[record.outcome] ?? { bg: '#eef2f5', text: '#7b8fa0' };
           const ChanIcon = CHANNEL_ICON[record.channel] ?? Phone;
 
           return (
@@ -134,7 +134,7 @@ export function SectionContactHistory({ patient }: Props) {
                 <span style={{ fontSize: 13, fontFamily: 'monospace', fontWeight: 700, color: COLORS.navy }}>{record.date}</span>
                 <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body }}>{record.time}</span>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '2px 10px', borderRadius: 20, background: '#F0F1F5' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '2px 10px', borderRadius: 20, background: '#eef2f5' }}>
                   <ChanIcon style={{ width: 12, height: 12, color: COLORS.slateLight }} />
                   <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.slate, fontFamily: FONTS.body }}>{record.channel}</span>
                 </div>

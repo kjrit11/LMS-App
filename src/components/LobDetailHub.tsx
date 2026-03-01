@@ -1,16 +1,32 @@
-import { ChevronRight, ArrowLeft } from 'lucide-react';
+import { useState, useCallback, useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { LOB_CONFIG, type LobId } from '@/config/navigation';
 import { useAppConfig } from '@/config/AppConfigContext';
-import type { Persona, QualityGroup } from '@/types';
+import { NAV_PAGE_DATA } from '@/config/navPageData';
+import { NAV_DRILL_DATA } from '@/config/navDrillData';
+import KpiCard from './KpiCard';
+import { ChartCard, RenderChart } from './ChartCard';
+import DataTable from './DataTable';
+import DrillThroughView from './DrillThroughView';
+import { ProgressRow, AlertBanners, DonutRow } from './DashboardWidgets';
+import type { Patient } from '@/config/patientData';
+import type { Persona, QualityGroup, DrillDetail, DashboardData } from '@/types';
+
+/* ═══════════════════════════════════════════════════════════════
+   LOB DETAIL HUB — Tabbed Quality Program Dashboard
+   Shows sub-program categories as horizontal tabs and renders
+   individual program dashboards inline.
+   ═══════════════════════════════════════════════════════════════ */
 
 interface LobDetailHubProps {
   lobId: LobId;
   persona: Persona;
   onNavigate: (page: string) => void;
+  onSelectPatient?: (p: Patient) => void;
 }
 
-export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHubProps) {
+export default function LobDetailHub({ lobId, persona, onNavigate, onSelectPatient }: LobDetailHubProps) {
   const { qualityGroups } = useAppConfig();
   const lob = LOB_CONFIG.find((l) => l.id === lobId);
 
@@ -24,14 +40,65 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
     }))
     .filter((g) => g.programs.length > 0 && g.id.startsWith(lob.groupPrefix));
 
+  const [activeGroupIdx, setActiveGroupIdx] = useState(0);
+  const [activeProgramId, setActiveProgramId] = useState<string | null>(null);
+  const [drillDetail, setDrillDetail] = useState<DrillDetail | null>(null);
+
+  const currentGroup = visibleGroups[activeGroupIdx] ?? null;
+
+  // Default to first program when group changes
+  useEffect(() => {
+    if (currentGroup?.programs.length) {
+      setActiveProgramId(currentGroup.programs[0].id);
+    }
+    setDrillDetail(null);
+  }, [activeGroupIdx, currentGroup?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Reset when LOB changes
+  useEffect(() => {
+    setActiveGroupIdx(0);
+    setDrillDetail(null);
+  }, [lobId]);
+
+  const programData: DashboardData | undefined = activeProgramId
+    ? NAV_PAGE_DATA[activeProgramId]
+    : undefined;
+
+  const drillMap: Record<string, DrillDetail> = activeProgramId
+    ? (NAV_DRILL_DATA[activeProgramId] || {})
+    : {};
+
+  const openDrill = useCallback(
+    (key: string) => {
+      const detail = drillMap?.[key];
+      if (detail?.breakdownTable) {
+        setDrillDetail(detail);
+        window.scrollTo?.({ top: 0 });
+      }
+    },
+    [drillMap],
+  );
+
   const Icon = lob.icon;
+  const totalPrograms = visibleGroups.reduce((s, g) => s + g.programs.length, 0);
+
+  /* ── Drill-through overlay ── */
+  if (drillDetail) {
+    return (
+      <DrillThroughView
+        detail={drillDetail}
+        onBack={() => setDrillDetail(null)}
+        onSelectPatient={onSelectPatient}
+      />
+    );
+  }
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
-      {/* Header */}
+      {/* ═══ HEADER ═══ */}
       <div
         style={{
-          padding: '32px 40px 24px',
+          padding: '24px 40px 0',
           background: COLORS.white,
           borderBottom: `1px solid ${COLORS.border}`,
         }}
@@ -56,7 +123,7 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
             transition: 'all 0.15s',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = '#7A7F96';
+            e.currentTarget.style.borderColor = '#7b8fa0';
             e.currentTarget.style.color = COLORS.navy;
           }}
           onMouseLeave={(e) => {
@@ -65,22 +132,23 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
           }}
         >
           <ArrowLeft style={{ width: 14, height: 14 }} />
-          All Lines of Business
+          All Quality Programs
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        {/* LOB title row */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 20 }}>
           <div
             style={{
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: '#F0F1F5',
+              background: '#eef2f5',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Icon style={{ width: 22, height: 22, color: '#5A607F' }} />
+            <Icon style={{ width: 22, height: 22, color: '#7b8fa0' }} />
           </div>
           <div>
             <h1
@@ -96,127 +164,247 @@ export default function LobDetailHub({ lobId, persona, onNavigate }: LobDetailHu
             </h1>
             <p style={{ fontSize: 14, color: COLORS.slateLight, fontFamily: FONTS.body }}>
               {visibleGroups.length} {visibleGroups.length === 1 ? 'category' : 'categories'} &middot;{' '}
-              {visibleGroups.reduce((s, g) => s + g.programs.length, 0)} programs
+              {totalPrograms} programs
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Category Group Cards */}
-      <div style={{ padding: '28px 40px 60px', maxWidth: 1280 }}>
+        {/* ═══ CATEGORY TAB BAR ═══ */}
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: 20,
+            display: 'flex',
+            gap: 0,
+            overflowX: 'auto',
+            marginLeft: -4,
+            marginRight: -4,
+            scrollbarWidth: 'none',
           }}
         >
-          {visibleGroups.map((group) => {
+          {visibleGroups.map((group, idx) => {
             const GroupIcon = group.icon;
+            const isActive = idx === activeGroupIdx;
             return (
-              <div
+              <button
                 key={group.id}
+                onClick={() => setActiveGroupIdx(idx)}
                 style={{
-                  border: `1px solid ${COLORS.border}`,
-                  borderRadius: 14,
-                  background: COLORS.white,
-                  overflow: 'hidden',
-                  transition: 'all 0.2s ease',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '10px 16px',
+                  border: 'none',
+                  borderBottom: isActive
+                    ? `2px solid ${lob.color}`
+                    : '2px solid transparent',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  fontWeight: isActive ? 700 : 500,
+                  color: isActive ? lob.color : COLORS.slateLight,
+                  fontFamily: FONTS.body,
+                  whiteSpace: 'nowrap',
+                  transition: 'all 0.15s ease',
+                  flexShrink: 0,
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#7A7F9660';
-                  e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.04)';
+                  if (!isActive) {
+                    e.currentTarget.style.color = COLORS.navy;
+                    e.currentTarget.style.borderBottomColor = '#b8c4ce';
+                  }
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = COLORS.border;
-                  e.currentTarget.style.boxShadow = 'none';
+                  if (!isActive) {
+                    e.currentTarget.style.color = COLORS.slateLight;
+                    e.currentTarget.style.borderBottomColor = 'transparent';
+                  }
                 }}
               >
-                {/* Card header */}
-                <div
+                <GroupIcon
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '16px 20px 12px',
-                    borderBottom: `1px solid ${COLORS.borderLight}`,
+                    width: 14,
+                    height: 14,
+                    opacity: isActive ? 1 : 0.6,
+                    flexShrink: 0,
                   }}
-                >
-                  <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 10,
-                      background: '#F0F1F5',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    <GroupIcon style={{ width: 18, height: 18, color: '#5A607F' }} />
-                  </div>
-                  <div>
-                    <div
-                      style={{
-                        fontSize: 15,
-                        fontWeight: 700,
-                        color: COLORS.navy,
-                        fontFamily: FONTS.head,
-                      }}
-                    >
-                      {group.label}
-                    </div>
-                    <div style={{ fontSize: 12, color: COLORS.slateLight }}>
-                      {group.programs.length} {group.programs.length === 1 ? 'program' : 'programs'}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Program list */}
-                <div style={{ padding: '6px 8px' }}>
-                  {group.programs.map((prog) => (
-                    <button
-                      key={prog.id}
-                      onClick={() => onNavigate(prog.id)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        width: '100%',
-                        padding: '8px 12px',
-                        border: 'none',
-                        borderRadius: 8,
-                        background: 'transparent',
-                        cursor: 'pointer',
-                        fontSize: 13,
-                        fontWeight: 500,
-                        color: COLORS.slate,
-                        fontFamily: FONTS.body,
-                        textAlign: 'left',
-                        transition: 'all 0.12s',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = '#F0F1F5';
-                        e.currentTarget.style.color = COLORS.navy;
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'transparent';
-                        e.currentTarget.style.color = COLORS.slate;
-                      }}
-                    >
-                      <span style={{ flex: 1 }}>{prog.label}</span>
-                      <ChevronRight
-                        style={{ width: 14, height: 14, color: '#B0B4C4', flexShrink: 0 }}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
+                />
+                {group.label.replace(lob.label + ' ', '').replace('Medicare ', '').replace('Medicaid ', '').replace('Commercial ', '').replace('CA ', '').replace('Medi-Cal ', '')}
+              </button>
             );
           })}
         </div>
       </div>
+
+      {/* ═══ CONTENT AREA ═══ */}
+      <div style={{ padding: '24px 40px 60px', maxWidth: 1280 }}>
+        {/* Program pills — sub-programs within the selected category */}
+        {currentGroup && currentGroup.programs.length > 1 && (
+          <div
+            style={{
+              display: 'flex',
+              gap: 8,
+              marginBottom: 24,
+              flexWrap: 'wrap',
+            }}
+          >
+            {currentGroup.programs.map((prog) => {
+              const isSelected = prog.id === activeProgramId;
+              return (
+                <button
+                  key={prog.id}
+                  onClick={() => {
+                    setActiveProgramId(prog.id);
+                    setDrillDetail(null);
+                  }}
+                  style={{
+                    padding: '6px 16px',
+                    borderRadius: 20,
+                    border: `1px solid ${isSelected ? lob.color : COLORS.border}`,
+                    background: isSelected ? lob.color + '10' : COLORS.white,
+                    cursor: 'pointer',
+                    fontSize: 13,
+                    fontWeight: isSelected ? 600 : 500,
+                    color: isSelected ? lob.color : COLORS.slate,
+                    fontFamily: FONTS.body,
+                    transition: 'all 0.15s ease',
+                    whiteSpace: 'nowrap',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.borderColor = lob.color + '60';
+                      e.currentTarget.style.background = lob.color + '08';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isSelected) {
+                      e.currentTarget.style.borderColor = COLORS.border;
+                      e.currentTarget.style.background = COLORS.white;
+                    }
+                  }}
+                >
+                  {prog.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── Dashboard content for the selected program ── */}
+        {programData ? (
+          <ProgramDashboardContent
+            key={activeProgramId}
+            data={programData}
+            drillMap={drillMap}
+            openDrill={openDrill}
+            activeProgramId={activeProgramId ?? ''}
+          />
+        ) : (
+          <div
+            style={{
+              padding: 40,
+              textAlign: 'center',
+              color: COLORS.slateLight,
+              fontFamily: FONTS.body,
+            }}
+          >
+            <p style={{ fontSize: 14 }}>Dashboard data not configured for this program.</p>
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROGRAM DASHBOARD CONTENT — renders KPIs, charts, tables
+   for a single quality program within the tabbed view.
+   ═══════════════════════════════════════════════════════════════ */
+
+interface ProgramDashboardContentProps {
+  data: DashboardData;
+  drillMap: Record<string, DrillDetail>;
+  openDrill: (key: string) => void;
+  activeProgramId: string;
+}
+
+function ProgramDashboardContent({ data, drillMap, openDrill, activeProgramId }: ProgramDashboardContentProps) {
+  return (
+    <>
+      {/* Alert Banners */}
+      {data.alerts && data.alerts.length > 0 && (
+        <AlertBanners alerts={data.alerts} delay={50} />
+      )}
+
+      {/* KPI Grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, 1fr)',
+          gap: 20,
+          marginBottom: 28,
+        }}
+      >
+        {data.kpis.map((kpi, i) => (
+          <KpiCard
+            key={`${activeProgramId}-kpi-${i}`}
+            {...kpi}
+            delay={100 + i * 80}
+            onClick={drillMap[`kpi-${i}`] ? () => openDrill(`kpi-${i}`) : undefined}
+          />
+        ))}
+      </div>
+
+      {/* Progress Bars */}
+      {data.progressItems && data.progressItems.length > 0 && (
+        <ProgressRow items={data.progressItems} delay={380} />
+      )}
+
+      {/* Charts Grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: 20,
+          marginBottom: 28,
+        }}
+      >
+        {data.charts.map((chart, i) => (
+          <ChartCard
+            key={`${activeProgramId}-chart-${i}`}
+            title={chart.title}
+            delay={450 + i * 100}
+            onClick={drillMap[`chart-${i}`] ? () => openDrill(`chart-${i}`) : undefined}
+          >
+            <RenderChart chart={chart} />
+          </ChartCard>
+        ))}
+      </div>
+
+      {/* Donut Charts */}
+      {data.donuts && data.donuts.length > 0 && (
+        <DonutRow
+          donuts={data.donuts}
+          delay={650}
+          onDonutClick={
+            data.donuts.some((_, i) => drillMap[`donut-${i}`])
+              ? (i) => {
+                  if (drillMap[`donut-${i}`]) openDrill(`donut-${i}`);
+                }
+              : undefined
+          }
+        />
+      )}
+
+      {/* Data Table */}
+      <DataTable
+        key={`${activeProgramId}-table`}
+        {...data.table}
+        delay={700}
+        onRowClick={(rowIndex) => {
+          if (drillMap[`table-${rowIndex}`]) {
+            openDrill(`table-${rowIndex}`);
+          }
+        }}
+      />
+    </>
   );
 }

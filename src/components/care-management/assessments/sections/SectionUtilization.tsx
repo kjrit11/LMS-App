@@ -19,10 +19,10 @@ const TD = (i: number): React.CSSProperties => ({ padding: '8px 12px', fontSize:
 
 const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
   'ED Visit':     { bg: COLORS.roseLight,    text: COLORS.rose },
-  'Inpatient':    { bg: '#fef3c7',            text: '#9B6F12' },
-  'Observation':  { bg: '#fef3c7',            text: '#9B6F12' },
+  'Inpatient':    { bg: '#fdf0cc',            text: '#c08a20' },
+  'Observation':  { bg: '#fdf0cc',            text: '#c08a20' },
   'Specialist':   { bg: COLORS.blueLight,     text: COLORS.primary },
-  'PCP':          { bg: COLORS.emeraldLight,  text: '#046C4E' },
+  'PCP':          { bg: COLORS.emeraldLight,  text: '#086e62' },
   'Urgent Care':  { bg: '#ede9fe',            text: '#6C2BD9' },
 };
 
@@ -64,7 +64,7 @@ export function SectionUtilization({ patient }: Props) {
               </thead>
               <tbody>
                 {events.map((e, i) => {
-                  const tc = TYPE_COLORS[e.type] ?? { bg: '#F0F1F5', text: COLORS.slate };
+                  const tc = TYPE_COLORS[e.type] ?? { bg: '#eef2f5', text: COLORS.slate };
                   return (
                     <tr key={e.date + i}>
                       <td style={{ ...TD(i), fontFamily: 'monospace', color: COLORS.slate }}>{e.date}</td>

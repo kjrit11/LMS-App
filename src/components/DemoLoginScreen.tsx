@@ -75,7 +75,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(160deg, #151744 0%, #1F234F 35%, #2A315A 65%, #1F234F 100%)',
+          background: 'linear-gradient(160deg, #032d4a 0%, #043a5c 35%, #054a6e 65%, #043a5c 100%)',
           fontFamily: FONTS.body,
           position: 'relative',
           overflow: 'hidden',
@@ -86,7 +86,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'radial-gradient(circle, rgba(0,102,255,0.06) 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(circle, rgba(4,92,140,0.06) 1px, transparent 1px)',
             backgroundSize: '32px 32px',
             pointerEvents: 'none',
           }}
@@ -100,7 +100,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             width: 500,
             height: 500,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(0,102,255,0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(4,92,140,0.08) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -112,7 +112,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             width: 400,
             height: 400,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(0,102,255,0.06) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(4,92,140,0.06) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -164,7 +164,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             }}
           >
             Data-Driven{' '}
-            <span style={{ color: '#0066FF' }}>Intelligence</span>
+            <span style={{ color: '#045c8c' }}>Intelligence</span>
             <br />
             for Healthcare Organizations
           </h2>
@@ -196,7 +196,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     transform: 'translateY(-50%)',
                     width: 16,
                     height: 16,
-                    color: '#7A7F96',
+                    color: '#7b8fa0',
                     pointerEvents: 'none',
                   }}
                 />
@@ -215,10 +215,10 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     fontFamily: FONTS.body,
                     outline: 'none',
                     transition: 'border-color 0.2s',
-                    background: '#F0F1F5',
+                    background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#1F234F')}
+                  onFocus={(e) => (e.target.style.borderColor = '#043a5c')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
               </div>
@@ -246,7 +246,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     transform: 'translateY(-50%)',
                     width: 16,
                     height: 16,
-                    color: '#7A7F96',
+                    color: '#7b8fa0',
                     pointerEvents: 'none',
                   }}
                 />
@@ -265,10 +265,10 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     fontFamily: FONTS.body,
                     outline: 'none',
                     transition: 'border-color 0.2s',
-                    background: '#F0F1F5',
+                    background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#1F234F')}
+                  onFocus={(e) => (e.target.style.borderColor = '#043a5c')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
                 <button
@@ -287,9 +287,9 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                   }}
                 >
                   {showPassword ? (
-                    <EyeOff style={{ width: 16, height: 16, color: '#7A7F96' }} />
+                    <EyeOff style={{ width: 16, height: 16, color: '#7b8fa0' }} />
                   ) : (
-                    <Eye style={{ width: 16, height: 16, color: '#7A7F96' }} />
+                    <Eye style={{ width: 16, height: 16, color: '#7b8fa0' }} />
                   )}
                 </button>
               </div>
@@ -304,15 +304,15 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                   gap: 8,
                   padding: '10px 14px',
                   borderRadius: 10,
-                  background: '#FEE2E2',
-                  border: '1px solid #fecaca',
+                  background: '#fde0dc',
+                  border: '1px solid #fcd0cc',
                   marginTop: 16,
                   marginBottom: 4,
                   animation: shakeError ? 'demoShake 0.4s ease' : undefined,
                 }}
               >
-                <AlertCircle style={{ width: 16, height: 16, color: '#ef4444', flexShrink: 0 }} />
-                <span style={{ fontSize: 13, color: '#EF4444', fontWeight: 500 }}>{error}</span>
+                <AlertCircle style={{ width: 16, height: 16, color: '#e85d4a', flexShrink: 0 }} />
+                <span style={{ fontSize: 13, color: '#e85d4a', fontWeight: 500 }}>{error}</span>
               </div>
             )}
 
@@ -326,7 +326,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                 marginTop: 20,
                 borderRadius: 10,
                 border: 'none',
-                background: isLoading || !email || !password ? '#7A7F96' : '#1F234F',
+                background: isLoading || !email || !password ? '#7b8fa0' : '#043a5c',
                 color: '#fff',
                 fontSize: 15,
                 fontWeight: 700,
@@ -341,11 +341,11 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
               }}
               onMouseEnter={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#2A315A';
+                  e.currentTarget.style.background = '#054a6e';
               }}
               onMouseLeave={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#1F234F';
+                  e.currentTarget.style.background = '#043a5c';
               }}
             >
               {isLoading ? (
@@ -369,7 +369,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
           </form>
 
           {/* Footer */}
-          <div style={{ marginTop: 28, textAlign: 'center', fontSize: 11, color: '#B0B4C4' }}>
+          <div style={{ marginTop: 28, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
             © 2025 CareIntelligence Platform · Demo Environment
           </div>
         </div>

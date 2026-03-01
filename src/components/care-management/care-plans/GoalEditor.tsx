@@ -107,7 +107,7 @@ export default function GoalEditor({ goal, patientConditions, onSave, onCancel }
         {showLibrary && (
           <div style={{
             marginTop: 8, maxHeight: 180, overflowY: 'auto', borderRadius: 8,
-            border: `1px solid ${COLORS.border}`, background: '#F0F1F5',
+            border: `1px solid ${COLORS.border}`, background: '#eef2f5',
           }}>
             {filteredLibrary.map(tpl => (
               <button

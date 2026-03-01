@@ -17,7 +17,7 @@ function SnapshotCard({ title, accent = COLORS.navy, children }: { title: string
 
 function DataRow({ label, value, highlight, mono }: { label: string; value: string; highlight?: boolean; mono?: boolean }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 6, marginBottom: 6, borderBottom: `1px solid #F0F1F5` }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 6, marginBottom: 6, borderBottom: `1px solid #eef2f5` }}>
       <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body }}>{label}</span>
       <span style={{ fontSize: 12, fontWeight: 600, color: highlight ? COLORS.rose : COLORS.navy, fontFamily: mono ? 'monospace' : FONTS.body }}>
         {value}
@@ -28,7 +28,7 @@ function DataRow({ label, value, highlight, mono }: { label: string; value: stri
 
 export function SectionMemberSnapshot({ patient }: Props) {
   const { demographics: d, riskProfile: r, conditions, medications, qualityGaps, sdohScreening, bhScores, outreachContext: ctx } = patient;
-  const tierCfg = TIER_COLORS[r.tier] ?? { bg: '#F0F1F5', text: '#5A607F', label: r.tier };
+  const tierCfg = TIER_COLORS[r.tier] ?? { bg: '#eef2f5', text: '#7b8fa0', label: r.tier };
 
   const activeConditions = conditions.filter(c => c.status === 'Active');
   const openGaps = qualityGaps.filter(g => g.status === 'Open');
@@ -63,7 +63,7 @@ export function SectionMemberSnapshot({ patient }: Props) {
         {/* Active conditions (top 4) */}
         <SnapshotCard title={`Active Conditions (${activeConditions.length})`} accent={COLORS.amber}>
           {activeConditions.slice(0, 5).map(c => (
-            <div key={c.icd10} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: `1px solid #F0F1F5` }}>
+            <div key={c.icd10} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, marginBottom: 6, borderBottom: `1px solid #eef2f5` }}>
               <span style={{ fontSize: 12, color: COLORS.navy, fontFamily: FONTS.body }}>{c.description}</span>
               <span style={{ fontSize: 11, fontFamily: 'monospace', color: COLORS.primary }}>{c.icd10}</span>
             </div>
@@ -76,13 +76,13 @@ export function SectionMemberSnapshot({ patient }: Props) {
         {/* Quality gaps */}
         <SnapshotCard title={`Open Quality Gaps (${openGaps.length})`} accent={COLORS.primary}>
           {openGaps.slice(0, 4).map(g => (
-            <div key={g.measure} style={{ paddingBottom: 8, marginBottom: 8, borderBottom: `1px solid #F0F1F5` }}>
+            <div key={g.measure} style={{ paddingBottom: 8, marginBottom: 8, borderBottom: `1px solid #eef2f5` }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
                 <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.body }}>{g.measure}</span>
                 <span style={{
                   padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700,
-                  background: g.daysLeft <= 0 ? '#fee2e2' : g.daysLeft <= 14 ? '#fef3c7' : '#d1fae5',
-                  color: g.daysLeft <= 0 ? '#C81E1E' : g.daysLeft <= 14 ? '#9B6F12' : '#046C4E',
+                  background: g.daysLeft <= 0 ? '#fde0dc' : g.daysLeft <= 14 ? '#fdf0cc' : '#d0f0ed',
+                  color: g.daysLeft <= 0 ? '#c43a2e' : g.daysLeft <= 14 ? '#c08a20' : '#086e62',
                 }}>
                   {g.daysLeft <= 0 ? 'OVERDUE' : `${g.daysLeft}d`}
                 </span>
@@ -111,7 +111,7 @@ export function SectionMemberSnapshot({ patient }: Props) {
         {nonAdherent.length > 0 && (
           <SnapshotCard title={`⚠️ Medication Adherence Issues (${nonAdherent.length})`} accent={COLORS.rose}>
             {nonAdherent.map(m => (
-              <div key={m.name} style={{ paddingBottom: 8, marginBottom: 8, borderBottom: `1px solid #F0F1F5` }}>
+              <div key={m.name} style={{ paddingBottom: 8, marginBottom: 8, borderBottom: `1px solid #eef2f5` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.body }}>{m.name}</span>
                   <span style={{ fontSize: 13, fontWeight: 800, color: COLORS.rose, fontFamily: FONTS.head }}>{m.pdc}%</span>
@@ -126,12 +126,12 @@ export function SectionMemberSnapshot({ patient }: Props) {
         {highSdoh.length > 0 && (
           <SnapshotCard title={`Social Needs (${highSdoh.length} active)`} accent={COLORS.amber}>
             {highSdoh.map(s => (
-              <div key={s.domain} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 6, marginBottom: 6, borderBottom: `1px solid #F0F1F5` }}>
+              <div key={s.domain} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 6, marginBottom: 6, borderBottom: `1px solid #eef2f5` }}>
                 <span style={{ fontSize: 12, color: COLORS.navy, fontFamily: FONTS.body }}>{s.domain}</span>
                 <span style={{
                   padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700,
-                  background: s.acuity === 'High' ? '#fee2e2' : '#fef3c7',
-                  color: s.acuity === 'High' ? '#C81E1E' : '#9B6F12',
+                  background: s.acuity === 'High' ? '#fde0dc' : '#fdf0cc',
+                  color: s.acuity === 'High' ? '#c43a2e' : '#c08a20',
                 }}>
                   {s.acuity}
                 </span>

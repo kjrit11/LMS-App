@@ -82,7 +82,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
         style={{
           minHeight: '100vh',
           display: 'flex',
-          background: '#F0F1F5',
+          background: '#eef2f5',
           fontFamily: FONTS.body,
         }}
       >
@@ -90,7 +90,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
         <div
           style={{
             flex: '0 0 45%',
-            background: 'linear-gradient(160deg, #151744 0%, #1F234F 35%, #2A315A 65%, #1F234F 100%)',
+            background: 'linear-gradient(160deg, #032d4a 0%, #043a5c 35%, #054a6e 65%, #043a5c 100%)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -105,7 +105,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
             style={{
               position: 'absolute',
               inset: 0,
-              backgroundImage: 'radial-gradient(circle, rgba(0,102,255,0.06) 1px, transparent 1px)',
+              backgroundImage: 'radial-gradient(circle, rgba(4,92,140,0.06) 1px, transparent 1px)',
               backgroundSize: '32px 32px',
               pointerEvents: 'none',
             }}
@@ -119,7 +119,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
               width: 400,
               height: 400,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(0,102,255,0.10) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(4,92,140,0.10) 0%, transparent 70%)',
               pointerEvents: 'none',
             }}
           />
@@ -131,7 +131,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
               width: 300,
               height: 300,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(0,102,255,0.07) 0%, transparent 70%)',
+              background: 'radial-gradient(circle, rgba(4,92,140,0.07) 0%, transparent 70%)',
               pointerEvents: 'none',
             }}
           />
@@ -153,7 +153,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                   width: 48,
                   height: 48,
                   borderRadius: 14,
-                  background: '#1F234F',
+                  background: '#043a5c',
                   backdropFilter: 'blur(8px)',
                   border: '1px solid rgba(255,255,255,0.2)',
                   display: 'flex',
@@ -186,7 +186,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
               }}
             >
               Platform{' '}
-              <span style={{ color: '#0066FF' }}>
+              <span style={{ color: '#045c8c' }}>
                 Configuration
               </span>
               <br />
@@ -227,7 +227,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                     width: 32,
                     height: 32,
                     borderRadius: 8,
-                    background: '#1F234F',
+                    background: '#043a5c',
                     border: '1px solid #ffffff',
                     display: 'flex',
                     alignItems: 'center',
@@ -263,7 +263,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 20,
-                background: '#1F234F',
+                background: '#043a5c',
                 border: '1px solid #ffffff',
               }}
             >
@@ -315,7 +315,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                 fontFamily: FONTS.body,
                 transition: 'all 0.15s',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = '#F0F1F5'; e.currentTarget.style.borderColor = COLORS.slate; }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = '#eef2f5'; e.currentTarget.style.borderColor = COLORS.slate; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = COLORS.white; e.currentTarget.style.borderColor = COLORS.border; }}
             >
               <ArrowLeft style={{ width: 14, height: 14 }} />
@@ -328,7 +328,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                   width: 32,
                   height: 32,
                   borderRadius: 8,
-                  background: 'linear-gradient(135deg, #0066FF 0%, #66A3FF 100%)',
+                  background: 'linear-gradient(135deg, #045c8c 0%, #4a9ec9 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -375,7 +375,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                       transform: 'translateY(-50%)',
                       width: 16,
                       height: 16,
-                      color: '#7A7F96',
+                      color: '#7b8fa0',
                       pointerEvents: 'none',
                     }}
                   />
@@ -394,10 +394,10 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                       fontFamily: FONTS.body,
                       outline: 'none',
                       transition: 'border-color 0.2s',
-                      background: '#F0F1F5',
+                      background: '#eef2f5',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = '#0066FF')}
+                    onFocus={(e) => (e.target.style.borderColor = '#045c8c')}
                     onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                   />
                 </div>
@@ -425,7 +425,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                       transform: 'translateY(-50%)',
                       width: 16,
                       height: 16,
-                      color: '#7A7F96',
+                      color: '#7b8fa0',
                       pointerEvents: 'none',
                     }}
                   />
@@ -444,10 +444,10 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                       fontFamily: FONTS.body,
                       outline: 'none',
                       transition: 'border-color 0.2s',
-                      background: '#F0F1F5',
+                      background: '#eef2f5',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = '#0066FF')}
+                    onFocus={(e) => (e.target.style.borderColor = '#045c8c')}
                     onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                   />
                   <button
@@ -466,9 +466,9 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                     }}
                   >
                     {showPassword ? (
-                      <EyeOff style={{ width: 16, height: 16, color: '#7A7F96' }} />
+                      <EyeOff style={{ width: 16, height: 16, color: '#7b8fa0' }} />
                     ) : (
-                      <Eye style={{ width: 16, height: 16, color: '#7A7F96' }} />
+                      <Eye style={{ width: 16, height: 16, color: '#7b8fa0' }} />
                     )}
                   </button>
                 </div>
@@ -483,14 +483,14 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                     gap: 8,
                     padding: '10px 14px',
                     borderRadius: 10,
-                    background: '#FEE2E2',
-                    border: '1px solid #fecaca',
+                    background: '#fde0dc',
+                    border: '1px solid #fcd0cc',
                     marginBottom: 18,
                     animation: shakeError ? 'shake 0.4s ease' : undefined,
                   }}
                 >
-                  <AlertCircle style={{ width: 16, height: 16, color: '#ef4444', flexShrink: 0 }} />
-                  <span style={{ fontSize: 13, color: '#EF4444', fontWeight: 500 }}>{error}</span>
+                  <AlertCircle style={{ width: 16, height: 16, color: '#e85d4a', flexShrink: 0 }} />
+                  <span style={{ fontSize: 13, color: '#e85d4a', fontWeight: 500 }}>{error}</span>
                 </div>
               )}
 
@@ -504,8 +504,8 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                   borderRadius: 10,
                   border: 'none',
                   background: isLoading || !email || !password
-                    ? '#7A7F96'
-                    : '#1F234F',
+                    ? '#7b8fa0'
+                    : '#043a5c',
                   color: '#fff',
                   fontSize: 15,
                   fontWeight: 700,
@@ -604,21 +604,21 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                       width: '100%',
                       padding: '10px 14px',
                       border: 'none',
-                      background: email === ADMIN_EMAIL ? '#CCE0FF' : '#fff',
+                      background: email === ADMIN_EMAIL ? '#d4e8f5' : '#fff',
                       cursor: 'pointer',
                       transition: 'background 0.15s',
                       textAlign: 'left',
                       fontFamily: FONTS.body,
                     }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = '#F0F1F5')}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = email === ADMIN_EMAIL ? '#CCE0FF' : '#fff')}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = '#eef2f5')}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = email === ADMIN_EMAIL ? '#d4e8f5' : '#fff')}
                   >
                     <div
                       style={{
                         width: 30,
                         height: 30,
                         borderRadius: 8,
-                        background: 'linear-gradient(135deg, #0066FF 0%, #66A3FF 100%)',
+                        background: 'linear-gradient(135deg, #045c8c 0%, #4a9ec9 100%)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -652,7 +652,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                         {ADMIN_EMAIL} / {ADMIN_PASSWORD}
                       </div>
                     </div>
-                    <span style={{ fontSize: 11, color: '#0066FF', fontWeight: 600, flexShrink: 0 }}>
+                    <span style={{ fontSize: 11, color: '#045c8c', fontWeight: 600, flexShrink: 0 }}>
                       Use →
                     </span>
                   </button>
@@ -666,7 +666,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                 marginTop: 40,
                 textAlign: 'center',
                 fontSize: 12,
-                color: '#B0B4C4',
+                color: '#b8c4ce',
               }}
             >
               © 2025 CareIntelligence Platform · Admin Console

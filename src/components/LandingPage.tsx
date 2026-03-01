@@ -1,5 +1,5 @@
 import { ArrowRight, Settings, ChevronDown } from 'lucide-react';
-import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
+import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS, MARKET_IDS } from '@/config/markets';
 import type { MarketId } from '@/types';
@@ -23,7 +23,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #2A315A 50%, ${COLORS.bg} 50%)`,
+        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #054a6e 50%, ${COLORS.bg} 50%)`,
         fontFamily: FONTS.body,
         padding: '40px 20px',
       }}
@@ -87,7 +87,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         }}
       >
         {PERSONAS.map((persona, i) => {
-          const theme = PERSONA_THEMES[persona.id];
+          const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
           return (
             <button
               key={persona.id}
@@ -240,8 +240,8 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
               minWidth: 160,
             }}
             onFocus={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(0,102,255,0.5)';
-              e.currentTarget.style.background = 'rgba(0,102,255,0.1)';
+              e.currentTarget.style.borderColor = 'rgba(4,92,140,0.5)';
+              e.currentTarget.style.background = 'rgba(4,92,140,0.1)';
             }}
             onBlur={(e) => {
               e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
@@ -249,7 +249,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
             }}
           >
             {MARKET_IDS.map((id) => (
-              <option key={id} value={id} style={{ color: '#151744', background: '#fff' }}>
+              <option key={id} value={id} style={{ color: '#032d4a', background: '#fff' }}>
                 {MARKET_LABELS[id]}
               </option>
             ))}
@@ -287,9 +287,9 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
             transition: 'all 0.15s',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(0,102,255,0.5)';
-            e.currentTarget.style.color = '#0066FF';
-            e.currentTarget.style.background = 'rgba(0,102,255,0.1)';
+            e.currentTarget.style.borderColor = 'rgba(4,92,140,0.5)';
+            e.currentTarget.style.color = '#045c8c';
+            e.currentTarget.style.background = 'rgba(4,92,140,0.1)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';

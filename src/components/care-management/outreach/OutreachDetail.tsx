@@ -102,7 +102,7 @@ export function OutreachDetail({ patient, onBack }: OutreachDetailProps) {
       {/* Live call indicator (when call active) */}
       {callState === 'active' && (
         <div style={{
-          background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+          background: 'linear-gradient(135deg, #059669 0%, #08776a 100%)',
           borderRadius: 10, padding: '10px 16px', marginBottom: 12,
           display: 'flex', alignItems: 'center', gap: 12,
         }}>
@@ -121,7 +121,7 @@ export function OutreachDetail({ patient, onBack }: OutreachDetailProps) {
       )}
       {callState === 'hold' && (
         <div style={{
-          background: '#fef3c7', border: `1px solid ${COLORS.amber}`,
+          background: '#fdf0cc', border: `1px solid ${COLORS.amber}`,
           borderRadius: 10, padding: '10px 16px', marginBottom: 12,
           display: 'flex', alignItems: 'center', gap: 10,
         }}>

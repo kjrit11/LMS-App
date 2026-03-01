@@ -8,7 +8,7 @@ interface Props {
   onSelectPatient: (p: Patient) => void;
 }
 
-const RISK_COLORS = { HIGH: '#dc2626', MEDIUM: '#d97706', LOW: '#16a34a' };
+const RISK_COLORS = { HIGH: '#c94a3a', MEDIUM: '#d09020', LOW: '#08776a' };
 
 export default function PatientSearchModal({ onClose, onSelectPatient }: Props) {
   const [firstName, setFirstName] = useState('');
@@ -79,7 +79,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
         <div style={{ padding: '20px 24px 16px', borderBottom: `1px solid ${COLORS.border}` }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 34, height: 34, borderRadius: 10, background: '#F0F1F5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 34, height: 34, borderRadius: 10, background: '#eef2f5', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Search style={{ width: 16, height: 16, color: COLORS.slate }} />
               </div>
               <h2 style={{ fontSize: 17, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
@@ -92,10 +92,10 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 width: 30, height: 30, borderRadius: 8, border: `1px solid ${COLORS.border}`,
                 background: COLORS.white, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               }}
-              onMouseEnter={e => e.currentTarget.style.background = '#F0F1F5'}
+              onMouseEnter={e => e.currentTarget.style.background = '#eef2f5'}
               onMouseLeave={e => e.currentTarget.style.background = COLORS.white}
             >
-              <X style={{ width: 14, height: 14, color: '#5A607F' }} />
+              <X style={{ width: 14, height: 14, color: '#7b8fa0' }} />
             </button>
           </div>
 
@@ -112,7 +112,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 placeholder="e.g. John"
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`,
-                  fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#F0F1F5', boxSizing: 'border-box',
+                  fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box',
                 }}
                 onFocus={e => e.target.style.borderColor = COLORS.slate}
                 onBlur={e => e.target.style.borderColor = COLORS.border}
@@ -128,7 +128,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 placeholder="e.g. Smith"
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`,
-                  fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#F0F1F5', boxSizing: 'border-box',
+                  fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box',
                 }}
                 onFocus={e => e.target.style.borderColor = COLORS.slate}
                 onBlur={e => e.target.style.borderColor = COLORS.border}
@@ -144,7 +144,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 placeholder="MM/DD/YYYY"
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`,
-                  fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#F0F1F5', boxSizing: 'border-box',
+                  fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box',
                 }}
                 onFocus={e => e.target.style.borderColor = COLORS.slate}
                 onBlur={e => e.target.style.borderColor = COLORS.border}
@@ -175,11 +175,11 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px',
                 borderRadius: 10, cursor: 'pointer', transition: 'background 0.1s',
               }}
-              onMouseEnter={e => e.currentTarget.style.background = '#F0F1F5'}
+              onMouseEnter={e => e.currentTarget.style.background = '#eef2f5'}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
             >
-              <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#F0F1F5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <User style={{ width: 15, height: 15, color: '#7A7F96' }} />
+              <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#eef2f5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <User style={{ width: 15, height: 15, color: '#7b8fa0' }} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

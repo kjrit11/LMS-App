@@ -145,7 +145,7 @@ export default function ReferralForm({ onSave, onClose }: Props) {
         {canSave && (
           <div style={{
             marginTop: 16, padding: 12, borderRadius: 8,
-            background: '#f0fdf4', border: '1px solid #bbf7d0',
+            background: '#e6f5f3', border: '1px solid #a3e8e0',
           }}>
             <div style={{
               fontSize: 10, fontWeight: 700, color: '#166534',

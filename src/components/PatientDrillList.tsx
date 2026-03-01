@@ -13,7 +13,7 @@ interface Props {
   onClearRowFilter?: () => void;
 }
 
-const RISK_COLORS = { HIGH: '#dc2626', MEDIUM: '#d97706', LOW: '#16a34a' };
+const RISK_COLORS = { HIGH: '#c94a3a', MEDIUM: '#d09020', LOW: '#08776a' };
 const PAGE_SIZE = 10;
 
 function applyFilter(list: Patient[], filter: PatientFilter): Patient[] {
@@ -174,7 +174,7 @@ function FilterDropdown({ label, options, selected, onToggle, color, multi = tru
                   textAlign: 'left',
                   transition: 'background 0.1s',
                 }}
-                onMouseEnter={e => { if (!isSel) e.currentTarget.style.background = '#F0F1F5'; }}
+                onMouseEnter={e => { if (!isSel) e.currentTarget.style.background = '#eef2f5'; }}
                 onMouseLeave={e => { if (!isSel) e.currentTarget.style.background = 'transparent'; }}
               >
                 {/* Checkbox indicator */}
@@ -183,7 +183,7 @@ function FilterDropdown({ label, options, selected, onToggle, color, multi = tru
                     width: 16,
                     height: 16,
                     borderRadius: 4,
-                    border: `1.5px solid ${isSel ? color : '#B0B4C4'}`,
+                    border: `1.5px solid ${isSel ? color : '#b8c4ce'}`,
                     background: isSel ? color : 'transparent',
                     display: 'flex',
                     alignItems: 'center',
@@ -455,7 +455,7 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
                 fontSize: 12,
                 fontFamily: FONTS.body,
                 outline: 'none',
-                background: '#F0F1F5',
+                background: '#eef2f5',
                 boxSizing: 'border-box',
               }}
               onFocus={e => (e.target.style.borderColor = color)}
@@ -890,7 +890,7 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
                     cursor: 'pointer',
                     transition: 'background 0.1s',
                   }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#F0F1F5')}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#eef2f5')}
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
                 >
                   {/* Patient Name */}
@@ -901,14 +901,14 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
                           width: 32,
                           height: 32,
                           borderRadius: '50%',
-                          background: '#F0F1F5',
+                          background: '#eef2f5',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           flexShrink: 0,
                         }}
                       >
-                        <User style={{ width: 14, height: 14, color: '#7A7F96' }} />
+                        <User style={{ width: 14, height: 14, color: '#7b8fa0' }} />
                       </div>
                       <div>
                         <span style={{ fontWeight: 600, color: COLORS.navy }}>
@@ -968,7 +968,7 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
                             borderRadius: 6,
                             fontSize: 10,
                             fontWeight: 600,
-                            background: '#F0F1F5',
+                            background: '#eef2f5',
                             color: COLORS.slate,
                             whiteSpace: 'nowrap',
                           }}
