@@ -18,9 +18,9 @@ const TH: React.CSSProperties = { padding: '8px 12px', textAlign: 'left', color:
 const TD = (i: number): React.CSSProperties => ({ padding: '8px 12px', fontSize: 12, fontFamily: FONTS.body, background: i % 2 === 0 ? COLORS.white : '#F8F9FC' });
 
 function urgencyColor(days: number) {
-  if (days < 0) return { bg: '#fee2e2', text: COLORS.rose };
-  if (days <= 14) return { bg: '#fef3c7', text: COLORS.amber };
-  return { bg: COLORS.emeraldLight, text: '#046C4E' };
+  if (days < 0) return { bg: '#fde0dc', text: COLORS.rose };
+  if (days <= 14) return { bg: '#fdf0cc', text: COLORS.amber };
+  return { bg: COLORS.emeraldLight, text: '#086e62' };
 }
 
 export function SectionQualityGaps({ patient }: Props) {
@@ -77,11 +77,11 @@ export function SectionQualityGaps({ patient }: Props) {
                       </td>
                       <td style={TD(i)}>
                         <span style={{ padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                          background: g.status === 'Closed' ? COLORS.emeraldLight : g.status === 'Pending' ? '#fef3c7' : COLORS.roseLight,
-                          color: g.status === 'Closed' ? '#046C4E' : g.status === 'Pending' ? '#9B6F12' : COLORS.rose,
+                          background: g.status === 'Closed' ? COLORS.emeraldLight : g.status === 'Pending' ? '#fdf0cc' : COLORS.roseLight,
+                          color: g.status === 'Closed' ? '#086e62' : g.status === 'Pending' ? '#c08a20' : COLORS.rose,
                         }}>{g.status}</span>
                       </td>
-                      <td style={{ ...TD(i), color: '#9B6F12', fontStyle: 'italic', maxWidth: 200 }}>{g.action}</td>
+                      <td style={{ ...TD(i), color: '#c08a20', fontStyle: 'italic', maxWidth: 200 }}>{g.action}</td>
                     </tr>
                   );
                 })}

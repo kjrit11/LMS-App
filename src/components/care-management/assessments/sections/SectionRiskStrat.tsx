@@ -27,7 +27,7 @@ function KpiCard({ label, value, sub, color }: { label: string; value: string; s
 
 export function SectionRiskStrat({ patient }: Props) {
   const { riskProfile: r, bhScores: bh } = patient;
-  const tierCfg = TIER_COLORS[r.tier] ?? { bg: '#F0F1F5', text: '#5A607F', label: r.tier };
+  const tierCfg = TIER_COLORS[r.tier] ?? { bg: '#eef2f5', text: '#7b8fa0', label: r.tier };
 
   const rafColor = r.raf >= RISK_THRESHOLDS.RAF_HIGH ? COLORS.rose : r.raf >= RISK_THRESHOLDS.RAF_RISING ? COLORS.amber : COLORS.emerald;
   const laceColor = r.lace >= RISK_THRESHOLDS.LACE_HIGH ? COLORS.rose : r.lace >= RISK_THRESHOLDS.LACE_MODERATE ? COLORS.amber : COLORS.emerald;
@@ -57,7 +57,7 @@ export function SectionRiskStrat({ patient }: Props) {
 
       {/* Readmission context */}
       {r.lastDischarge && (
-        <div style={{ background: '#fef3c7', border: `1px solid #fbbf24`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, display: 'flex', gap: 10 }}>
+        <div style={{ background: '#fdf0cc', border: `1px solid #f5d87a`, borderRadius: 8, padding: '10px 14px', marginBottom: 16, display: 'flex', gap: 10 }}>
           <span style={{ fontSize: 18 }}>⚠️</span>
           <div>
             <span style={{ fontSize: 13, fontWeight: 700, color: '#92400e', fontFamily: FONTS.head }}>Recent Discharge: </span>

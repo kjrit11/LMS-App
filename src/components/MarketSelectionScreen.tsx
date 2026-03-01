@@ -33,7 +33,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(160deg, #151744 0%, #1F234F 35%, #2A315A 65%, #1F234F 100%)',
+        background: 'linear-gradient(160deg, #032d4a 0%, #043a5c 35%, #054a6e 65%, #043a5c 100%)',
         fontFamily: FONTS.body,
         position: 'relative',
         overflow: 'hidden',
@@ -44,7 +44,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: 'radial-gradient(circle, rgba(0,102,255,0.06) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(circle, rgba(4,92,140,0.06) 1px, transparent 1px)',
           backgroundSize: '32px 32px',
           pointerEvents: 'none',
         }}
@@ -58,7 +58,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
           width: 500,
           height: 500,
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(0,102,255,0.08) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(4,92,140,0.08) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -70,7 +70,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
           width: 400,
           height: 400,
           borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(0,102,255,0.06) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(4,92,140,0.06) 0%, transparent 70%)',
           pointerEvents: 'none',
         }}
       />
@@ -121,7 +121,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
             letterSpacing: '-0.3px',
           }}
         >
-          Select Your <span style={{ color: '#0066FF' }}>Market</span>
+          Select Your <span style={{ color: '#045c8c' }}>Market</span>
         </h2>
 
         <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 28, lineHeight: 1.5 }}>
@@ -153,15 +153,15 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
                 fontSize: 14,
                 fontFamily: FONTS.body,
                 fontWeight: 500,
-                color: selected ? COLORS.navy : '#7A7F96',
+                color: selected ? COLORS.navy : '#7b8fa0',
                 outline: 'none',
                 transition: 'border-color 0.2s',
-                background: '#F0F1F5',
+                background: '#eef2f5',
                 boxSizing: 'border-box',
                 appearance: 'none',
                 cursor: 'pointer',
               }}
-              onFocus={(e) => (e.target.style.borderColor = '#1F234F')}
+              onFocus={(e) => (e.target.style.borderColor = '#043a5c')}
               onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
             >
               <option value="" disabled>
@@ -181,7 +181,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
                 transform: 'translateY(-50%)',
                 width: 18,
                 height: 18,
-                color: '#7A7F96',
+                color: '#7b8fa0',
                 pointerEvents: 'none',
               }}
             />
@@ -197,7 +197,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
             padding: '13px 0',
             borderRadius: 10,
             border: 'none',
-            background: !selected ? '#7A7F96' : '#1F234F',
+            background: !selected ? '#7b8fa0' : '#043a5c',
             color: '#fff',
             fontSize: 15,
             fontWeight: 700,
@@ -207,17 +207,17 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
             letterSpacing: '0.3px',
           }}
           onMouseEnter={(e) => {
-            if (selected) e.currentTarget.style.background = '#2A315A';
+            if (selected) e.currentTarget.style.background = '#054a6e';
           }}
           onMouseLeave={(e) => {
-            if (selected) e.currentTarget.style.background = '#1F234F';
+            if (selected) e.currentTarget.style.background = '#043a5c';
           }}
         >
           Continue
         </button>
 
         {/* Footer */}
-        <div style={{ marginTop: 28, textAlign: 'center', fontSize: 11, color: '#B0B4C4' }}>
+        <div style={{ marginTop: 28, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
           CareIntelligence v3.2 · Demo Environment
         </div>
       </div>

@@ -102,7 +102,7 @@ export default function CarePlans({
     {
       label: 'At Risk Goals', key: 'atRiskGoals',
       render: (v) => (
-        <span style={{ color: Number(v) > 0 ? '#C81E1E' : COLORS.navy, fontWeight: 700 }}>{v}</span>
+        <span style={{ color: Number(v) > 0 ? '#c43a2e' : COLORS.navy, fontWeight: 700 }}>{v}</span>
       ),
     },
   ];
@@ -424,7 +424,7 @@ export default function CarePlans({
 
                 {/* --- AI Suggested Interventions --- */}
                 {cp.aiInterventions.length > 0 && (
-                  <div style={{ padding: '10px 16px', background: '#CCE0FF' }}>
+                  <div style={{ padding: '10px 16px', background: '#d4e8f5' }}>
                     <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.blue, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
                       <Sparkles style={{ width: 11, height: 11 }} /> AI Suggested Interventions
                     </div>
@@ -483,7 +483,7 @@ export default function CarePlans({
                     <div style={{
                       display: 'flex', alignItems: 'center', gap: 6,
                       padding: '6px 14px', borderRadius: 8, background: COLORS.emeraldLight,
-                      color: '#046C4E', fontSize: 12, fontWeight: 600,
+                      color: '#086e62', fontSize: 12, fontWeight: 600,
                     }}>
                       <ShieldCheck style={{ width: 14, height: 14 }} />
                       Reviewed by D. Reyes on {formatDate(new Date())}
@@ -615,7 +615,7 @@ export default function CarePlans({
    SUB-COMPONENTS & STYLES
    ═══════════════════════════════════════════════════════════════ */
 function ProgressBar({ pct, status }: { pct: number; status: string }) {
-  const barColor = status === 'Met' ? '#10B981' : status === 'At Risk' ? '#EF4444' : status === 'Not Started' ? '#7A7F96' : '#0066FF';
+  const barColor = status === 'Met' ? '#0a8a7a' : status === 'At Risk' ? '#e85d4a' : status === 'Not Started' ? '#7b8fa0' : '#045c8c';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <div style={{ flex: 1, height: 6, borderRadius: 3, background: '#e2e8f0', overflow: 'hidden' }}>
@@ -635,7 +635,7 @@ function formatDate(d: Date): string {
    ═══════════════════════════════════════════════════════════════ */
 const goalThStyle: React.CSSProperties = {
   textAlign: 'left', padding: '5px 6px', fontSize: 9, fontWeight: 700,
-  color: '#5A607F', textTransform: 'uppercase', letterSpacing: '0.4px',
+  color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.4px',
 };
 
 const addBtnStyle: React.CSSProperties = {

@@ -19,12 +19,12 @@ import NoteEditor from './documentation/NoteEditor';
    NOTE TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const NOTE_TYPE_CFG: Record<string, { icon: typeof FileText; color: string; bg: string }> = {
-  'Progress Note':          { icon: FileText,       color: '#004CCC', bg: '#CCE0FF' },
-  'Phone Note':             { icon: Phone,          color: '#046C4E', bg: '#d1fae5' },
+  'Progress Note':          { icon: FileText,       color: '#032d4a', bg: '#d4e8f5' },
+  'Phone Note':             { icon: Phone,          color: '#086e62', bg: '#d0f0ed' },
   'Care Coordination Note': { icon: Users,          color: '#6C2BD9', bg: '#ede9fe' },
-  'Assessment Summary':     { icon: ClipboardCheck, color: '#9B6F12', bg: '#fef3c7' },
-  'Crisis Intervention':    { icon: AlertTriangle,  color: '#C81E1E', bg: '#fee2e2' },
-  'CM Discharge':           { icon: LogOut,         color: '#5A607F', bg: '#F0F1F5' },
+  'Assessment Summary':     { icon: ClipboardCheck, color: '#c08a20', bg: '#fdf0cc' },
+  'Crisis Intervention':    { icon: AlertTriangle,  color: '#c43a2e', bg: '#fde0dc' },
+  'CM Discharge':           { icon: LogOut,         color: '#7b8fa0', bg: '#eef2f5' },
 };
 
 type NoteFilterType = 'All' | CMDocumentationNote['noteType'];
@@ -416,7 +416,7 @@ export default function Documentation({
           icon={PenLine}
           trend="up"
           suffix=""
-          color="#004CCC"
+          color="#032d4a"
           delay={200}
           onClick={() => { setDrillFilter('progress'); setViewMode('drill'); }}
         />
@@ -427,7 +427,7 @@ export default function Documentation({
           icon={Phone}
           trend="up"
           suffix=""
-          color="#046C4E"
+          color="#086e62"
           delay={300}
           onClick={() => { setDrillFilter('phone'); setViewMode('drill'); }}
         />

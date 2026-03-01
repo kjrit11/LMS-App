@@ -17,8 +17,8 @@ body {
   font-feature-settings: 'liga' 1, 'calt' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: #F0F1F5;
-  color: #151744;
+  background: #eef2f5;
+  color: #2c3e50;
 }
 
 /* Scrollbar */
@@ -29,11 +29,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #B0B4C4;
+  background: #b8c4ce;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #7A7F96;
+  background: #7b8fa0;
 }
 
 /* Animations */
@@ -102,7 +102,7 @@ body {
 /* Recharts tooltip overrides */
 .recharts-default-tooltip {
   border-radius: 8px !important;
-  border: 1px solid #B0B4C4 !important;
+  border: 1px solid #b8c4ce !important;
   font-size: 12px !important;
   font-family: 'Inter', system-ui, sans-serif !important;
   box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;

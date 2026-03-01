@@ -65,7 +65,7 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
     ? LOB_CONFIG.find((l) => `lob-${l.id}` === activePage)
     : null;
   if (lobMatch && onNavigate) {
-    return <LobDetailHub lobId={lobMatch.id} persona={persona} onNavigate={onNavigate} />;
+    return <LobDetailHub lobId={lobMatch.id} persona={persona} onNavigate={onNavigate} onSelectPatient={onSelectPatient} />;
   }
 
   if (!data) {
@@ -93,12 +93,12 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-          <div style={{ width: 6, height: 6, borderRadius: 3, background: '#7A7F96' }} />
+          <div style={{ width: 6, height: 6, borderRadius: 3, background: '#7b8fa0' }} />
           <span
             style={{
               fontSize: 11,
               fontWeight: 600,
-              color: '#7A7F96',
+              color: '#7b8fa0',
               fontFamily: FONTS.body,
               textTransform: 'uppercase',
               letterSpacing: '0.5px',
@@ -109,7 +109,7 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
           <span
             style={{
               fontSize: 11,
-              color: '#7A7F96',
+              color: '#7b8fa0',
               fontFamily: FONTS.body,
               marginLeft: 4,
             }}

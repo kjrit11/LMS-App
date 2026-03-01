@@ -104,7 +104,7 @@ export default function Assessments({
     {
       label: 'Overdue', key: 'overdue',
       render: (v) => (
-        <span style={{ color: Number(v) > 0 ? '#C81E1E' : COLORS.navy, fontWeight: 700 }}>{v}</span>
+        <span style={{ color: Number(v) > 0 ? '#c43a2e' : COLORS.navy, fontWeight: 700 }}>{v}</span>
       ),
     },
     { label: 'Completed', key: 'completed' },
@@ -229,7 +229,7 @@ export default function Assessments({
 
         {/* Comprehensive CM Assessment CTA */}
         <div style={{
-          background: 'linear-gradient(135deg, #151744 0%, #2A315A 100%)',
+          background: 'linear-gradient(135deg, #032d4a 0%, #054a6e 100%)',
           borderRadius: 12, padding: '16px 20px', marginBottom: 16,
           display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
         }}>
@@ -237,7 +237,7 @@ export default function Assessments({
             <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.white, fontFamily: FONTS.head, marginBottom: 4 }}>
               Comprehensive CM Assessment
             </div>
-            <div style={{ fontSize: 12, color: '#B0B4C4', fontFamily: FONTS.body }}>
+            <div style={{ fontSize: 12, color: '#b8c4ce', fontFamily: FONTS.body }}>
               Complete an 11-section structured assessment: demographics, risk, conditions, quality gaps, utilization, SDoH, functional status, behavioral health, care plan, care team, and signatures.
             </div>
           </div>
@@ -377,7 +377,7 @@ export default function Assessments({
                 {a.riskResult && (
                   <div style={{ fontSize: 11, marginBottom: 4 }}>
                     <span style={{ fontWeight: 700, color: COLORS.slateLight }}>Risk Result: </span>
-                    <span style={{ fontWeight: 700, color: a.riskResult === 'HIGH' ? '#C81E1E' : a.riskResult === 'MEDIUM' ? '#9B6F12' : '#046C4E' }}>{a.riskResult}</span>
+                    <span style={{ fontWeight: 700, color: a.riskResult === 'HIGH' ? '#c43a2e' : a.riskResult === 'MEDIUM' ? '#c08a20' : '#086e62' }}>{a.riskResult}</span>
                   </div>
                 )}
                 {a.administeredBy && (
@@ -392,7 +392,7 @@ export default function Assessments({
             {a.workflowTrigger && (
               <div style={{
                 margin: '0 16px 10px', padding: '8px 12px', borderRadius: 6,
-                background: '#fef3c7', border: '1px solid #fde68a',
+                background: '#fdf0cc', border: '1px solid #f5d87a',
                 display: 'flex', alignItems: 'center', gap: 8,
               }}>
                 <Zap style={{ width: 13, height: 13, color: COLORS.amber, flexShrink: 0 }} />
@@ -537,14 +537,14 @@ export default function Assessments({
    ═══════════════════════════════════════════════════════════════ */
 const TYPE_COLORS: Record<string, { bg: string; color: string }> = {
   'Behavioral Health': { bg: '#ede9fe', color: '#6C2BD9' },
-  'SDOH': { bg: '#fef3c7', color: '#9B6F12' },
-  'Functional': { bg: '#CCE0FF', color: '#004CCC' },
-  'Clinical': { bg: '#d1fae5', color: '#046C4E' },
+  'SDOH': { bg: '#fdf0cc', color: '#c08a20' },
+  'Functional': { bg: '#d4e8f5', color: '#032d4a' },
+  'Clinical': { bg: '#d0f0ed', color: '#086e62' },
   'Preventive': { bg: '#cffafe', color: '#0e7490' },
 };
 
 function TypeBadge({ type }: { type: string }) {
-  const c = TYPE_COLORS[type] || { bg: '#F0F1F5', color: '#5A607F' };
+  const c = TYPE_COLORS[type] || { bg: '#eef2f5', color: '#7b8fa0' };
   return (
     <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: c.bg, fontSize: 10, fontWeight: 700, color: c.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {type}

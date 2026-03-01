@@ -31,7 +31,7 @@ export default function CMKanbanBoard({ columns, onMoveCard, onCardClick }: Prop
     }}>
       {columns.map((col, ci) => (
         <div key={col.id} style={{
-          background: '#F0F1F5', borderRadius: 10,
+          background: '#eef2f5', borderRadius: 10,
           border: `1px solid ${COLORS.border}`, padding: 10,
           display: 'flex', flexDirection: 'column',
         }}>

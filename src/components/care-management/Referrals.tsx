@@ -20,9 +20,9 @@ import ReferralForm from './referrals/ReferralForm';
    REFERRAL TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const REFERRAL_TYPE_CFG: Record<string, { icon: typeof Send; color: string; bg: string }> = {
-  'Specialist':         { icon: Users,   color: '#004CCC', bg: '#CCE0FF' },
+  'Specialist':         { icon: Users,   color: '#032d4a', bg: '#d4e8f5' },
   'Behavioral Health':  { icon: Heart,   color: '#6C2BD9', bg: '#ede9fe' },
-  'Community Resource': { icon: Users,   color: '#9B6F12', bg: '#fef3c7' },
+  'Community Resource': { icon: Users,   color: '#c08a20', bg: '#fdf0cc' },
   'DME':               { icon: Package, color: '#0e7490', bg: '#cffafe' },
 };
 
@@ -82,7 +82,7 @@ export default function Referrals({
     {
       label: 'Rejected', key: 'rejected',
       render: (v) => (
-        <span style={{ color: Number(v) > 0 ? '#C81E1E' : COLORS.navy, fontWeight: 700 }}>{v}</span>
+        <span style={{ color: Number(v) > 0 ? '#c43a2e' : COLORS.navy, fontWeight: 700 }}>{v}</span>
       ),
     },
   ];
@@ -263,7 +263,7 @@ export default function Referrals({
               {ref.linkedAssessmentTrigger && (
                 <div style={{
                   margin: '0 16px 10px', padding: '6px 10px', borderRadius: 6,
-                  background: '#fef3c7', border: '1px solid #fde68a',
+                  background: '#fdf0cc', border: '1px solid #f5d87a',
                   display: 'flex', alignItems: 'center', gap: 6,
                 }}>
                   <Zap style={{ width: 12, height: 12, color: COLORS.amber, flexShrink: 0 }} />
@@ -542,7 +542,7 @@ function StatusTimeline({ currentStatus }: { currentStatus: CMReferral['status']
       {STATUS_STEPS.map((step, i) => {
         const isActive = !isRejected && i <= currentIdx;
         const isCurrent = !isRejected && i === currentIdx;
-        const dotColor = isActive ? COLORS.emerald : '#B0B4C4';
+        const dotColor = isActive ? COLORS.emerald : '#b8c4ce';
         const lineColor = isActive && i < currentIdx ? COLORS.emerald : '#e2e8f0';
 
         return (

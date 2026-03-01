@@ -109,7 +109,7 @@ export function SectionDocumentation({ patient, callState, callDuration }: Props
                 onChange={e => { setOutcome(e.target.value); setSaved(false); }}
                 style={{
                   ...inputStyle,
-                  background: outcome.startsWith('Reached') ? '#f0fdf4' : '#fef3c7',
+                  background: outcome.startsWith('Reached') ? '#e6f5f3' : '#fdf0cc',
                   color: outcome.startsWith('Reached') ? '#065f46' : '#92400e',
                   cursor: 'pointer', fontWeight: 600,
                 }}

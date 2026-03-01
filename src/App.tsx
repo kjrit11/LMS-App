@@ -203,7 +203,7 @@ export default function App() {
       ) : isChronicDiseasePage ? (
         <ChronicDiseaseManagement onSelectPatient={(p) => setSelectedPatient(p)} />
       ) : isCohortPage ? (
-        <PatientCohorts />
+        <PatientCohorts onSelectPatient={(p) => setSelectedPatient(p)} />
       ) : (
         <Dashboard persona={activePersona} activePage={activePage} onNavigate={handleNavigate} onSelectPatient={(p) => setSelectedPatient(p)} />
       )}

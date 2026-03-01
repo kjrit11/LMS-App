@@ -62,7 +62,7 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
     <div>
       {/* Closure summary header */}
       <div style={{
-        background: 'linear-gradient(135deg, #151744 0%, #2A315A 100%)',
+        background: 'linear-gradient(135deg, #032d4a 0%, #054a6e 100%)',
         borderRadius: 12, padding: '20px 24px', marginBottom: 16,
         display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
       }}>
@@ -70,7 +70,7 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
           <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.white, fontFamily: FONTS.head, marginBottom: 4 }}>
             Complete Outreach — {getFullName(patient)}
           </div>
-          <div style={{ fontSize: 12, color: '#B0B4C4', fontFamily: FONTS.body }}>
+          <div style={{ fontSize: 12, color: '#b8c4ce', fontFamily: FONTS.body }}>
             Schedule follow-up, document escalation if needed, and close this outreach encounter.
           </div>
         </div>
@@ -142,8 +142,8 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
                         padding: '4px 12px', borderRadius: 6, fontSize: 11, fontWeight: 600,
                         fontFamily: FONTS.body, cursor: 'pointer',
                         border: `1px solid ${followUpDate === opt.date ? COLORS.primary : COLORS.border}`,
-                        background: followUpDate === opt.date ? '#CCE0FF' : COLORS.white,
-                        color: followUpDate === opt.date ? '#004CCC' : COLORS.slate,
+                        background: followUpDate === opt.date ? '#d4e8f5' : COLORS.white,
+                        color: followUpDate === opt.date ? '#032d4a' : COLORS.slate,
                       }}
                     >
                       {opt.label}
@@ -198,7 +198,7 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
                   style={{
                     width: '100%', padding: '8px 10px', fontSize: 13, fontFamily: FONTS.body,
                     border: `1px solid ${COLORS.border}`, borderRadius: 8, color: COLORS.navy,
-                    background: finalOutcome.startsWith('Reached') ? '#f0fdf4' : '#fef3c7',
+                    background: finalOutcome.startsWith('Reached') ? '#e6f5f3' : '#fdf0cc',
                     boxSizing: 'border-box', outline: 'none', cursor: 'pointer', fontWeight: 600,
                   }}
                 >
@@ -278,7 +278,7 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
                 </button>
               ) : (
                 <div style={{
-                  padding: '14px 16px', borderRadius: 10, background: '#d1fae5',
+                  padding: '14px 16px', borderRadius: 10, background: '#d0f0ed',
                   border: `1px solid ${COLORS.emerald}`,
                   display: 'flex', alignItems: 'center', gap: 10,
                 }}>
@@ -287,7 +287,7 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
                     <div style={{ fontSize: 13, fontWeight: 700, color: '#065f46', fontFamily: FONTS.head }}>
                       Ready to Close
                     </div>
-                    <div style={{ fontSize: 11, color: '#047857', fontFamily: FONTS.body }}>
+                    <div style={{ fontSize: 11, color: '#08776a', fontFamily: FONTS.body }}>
                       Click "Close Encounter" at the top of the page to finalize this outreach.
                     </div>
                   </div>

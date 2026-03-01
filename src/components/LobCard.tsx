@@ -105,7 +105,7 @@ export default function LobCard({
 
       {/* Right arrow */}
       <ChevronRight
-        style={{ width: 14, height: 14, color: '#7A7F96', flexShrink: 0 }}
+        style={{ width: 14, height: 14, color: '#7b8fa0', flexShrink: 0 }}
       />
     </button>
   );

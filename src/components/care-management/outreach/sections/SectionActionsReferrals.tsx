@@ -16,15 +16,15 @@ interface Action {
 }
 
 const PRIORITY_COLORS = {
-  High:   { bg: '#fee2e2', text: '#C81E1E' },
-  Medium: { bg: '#fef3c7', text: '#9B6F12' },
-  Low:    { bg: '#d1fae5', text: '#046C4E' },
+  High:   { bg: '#fde0dc', text: '#c43a2e' },
+  Medium: { bg: '#fdf0cc', text: '#c08a20' },
+  Low:    { bg: '#d0f0ed', text: '#086e62' },
 };
 
 const TYPE_COLORS = {
-  action:   { bg: '#CCE0FF', text: '#004CCC', label: 'Action' },
+  action:   { bg: '#d4e8f5', text: '#032d4a', label: 'Action' },
   referral: { bg: '#ede9fe', text: '#6C2BD9', label: 'Referral' },
-  resource: { bg: '#fef3c7', text: '#9B6F12', label: 'Resource' },
+  resource: { bg: '#fdf0cc', text: '#c08a20', label: 'Resource' },
 };
 
 function buildInitialActions(patient: CMDemoPatient): Action[] {
@@ -127,7 +127,7 @@ export function SectionActionsReferrals({ patient }: Props) {
             <div
               key={action.id}
               style={{
-                background: action.completed ? '#f0fdf4' : COLORS.white,
+                background: action.completed ? '#e6f5f3' : COLORS.white,
                 border: `1px solid ${action.completed ? COLORS.emerald : action.priority === 'High' ? '#fca5a5' : COLORS.border}`,
                 borderRadius: 10, padding: '12px 14px',
                 display: 'flex', alignItems: 'flex-start', gap: 12,

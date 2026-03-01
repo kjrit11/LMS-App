@@ -27,7 +27,7 @@ export function SectionConditions({ patient }: Props) {
     <div>
       {/* PDC Alert */}
       {lowPdcMeds.length > 0 && (
-        <div style={{ background: '#fee2e2', border: `1px solid #fca5a5`, borderRadius: 8, padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+        <div style={{ background: '#fde0dc', border: `1px solid #fca5a5`, borderRadius: 8, padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 12, alignItems: 'flex-start' }}>
           <span style={{ fontSize: 20 }}>⚠️</span>
           <div>
             <div style={{ fontSize: 13, fontWeight: 700, color: '#991b1b', fontFamily: FONTS.head, marginBottom: 4 }}>
@@ -65,8 +65,8 @@ export function SectionConditions({ patient }: Props) {
                   <td style={TD(i)}>
                     <span style={{
                       padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                      background: c.status === 'Active' ? COLORS.emeraldLight : c.status === 'Resolved' ? '#F0F1F5' : '#fef3c7',
-                      color: c.status === 'Active' ? '#046C4E' : c.status === 'Resolved' ? COLORS.slateLight : '#9B6F12',
+                      background: c.status === 'Active' ? COLORS.emeraldLight : c.status === 'Resolved' ? '#eef2f5' : '#fdf0cc',
+                      color: c.status === 'Active' ? '#086e62' : c.status === 'Resolved' ? COLORS.slateLight : '#c08a20',
                     }}>{c.status}</span>
                   </td>
                   <td style={{ ...TD(i), color: COLORS.slateLight }}>{c.onset}</td>
@@ -104,7 +104,7 @@ export function SectionConditions({ patient }: Props) {
                   <td style={{ ...TD(i), textAlign: 'center' }}>
                     <span style={{ fontSize: 14 }}>{m.adherent ? '✅' : '❌'}</span>
                   </td>
-                  <td style={{ ...TD(i), color: m.barriers ? '#9B6F12' : COLORS.slateLight, fontStyle: m.barriers ? 'normal' : 'italic', maxWidth: 180 }}>
+                  <td style={{ ...TD(i), color: m.barriers ? '#c08a20' : COLORS.slateLight, fontStyle: m.barriers ? 'normal' : 'italic', maxWidth: 180 }}>
                     {m.barriers ?? 'None reported'}
                   </td>
                 </tr>
@@ -134,7 +134,7 @@ export function SectionConditions({ patient }: Props) {
                     <td style={TD(i)}>
                       <span style={{
                         padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 600,
-                        background: a.severity === 'Severe' ? COLORS.roseLight : a.severity === 'Moderate' ? '#fef3c7' : '#d1fae5',
+                        background: a.severity === 'Severe' ? COLORS.roseLight : a.severity === 'Moderate' ? '#fdf0cc' : '#d0f0ed',
                         color: a.severity === 'Severe' ? COLORS.rose : a.severity === 'Moderate' ? COLORS.amber : COLORS.emerald,
                       }}>{a.severity}</span>
                     </td>

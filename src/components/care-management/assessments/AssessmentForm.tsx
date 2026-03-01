@@ -275,8 +275,8 @@ export default function AssessmentForm({ instrument, onComplete, onCancel }: Pro
               {actions.map((action, i) => (
                 <div key={i} style={{
                   display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px',
-                  background: '#fef3c7', borderRadius: 6, marginBottom: 4,
-                  border: '1px solid #fde68a',
+                  background: '#fdf0cc', borderRadius: 6, marginBottom: 4,
+                  border: '1px solid #f5d87a',
                 }}>
                   <ChevronRight style={{ width: 12, height: 12, color: '#92400e', flexShrink: 0 }} />
                   <span style={{ fontSize: 11, fontWeight: 600, color: '#92400e' }}>{action}</span>

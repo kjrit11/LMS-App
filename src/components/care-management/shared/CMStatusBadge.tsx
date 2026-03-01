@@ -1,37 +1,37 @@
 import { FONTS } from '@/config/tokens';
 
 const STATUS_COLORS: Record<string, { bg: string; text: string; dot: string }> = {
-  'Completed': { bg: '#d1fae5', text: '#046C4E', dot: '#046C4E' },
-  'Met': { bg: '#d1fae5', text: '#046C4E', dot: '#046C4E' },
-  'Active': { bg: '#d1fae5', text: '#046C4E', dot: '#046C4E' },
-  'Accepted': { bg: '#d1fae5', text: '#046C4E', dot: '#046C4E' },
-  'In Progress': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
-  'Open': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
-  'Pending': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
-  'Due': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
-  'Due Today': { bg: '#fef3c7', text: '#9B6F12', dot: '#9B6F12' },
-  'Sent': { bg: '#CCE0FF', text: '#004CCC', dot: '#004CCC' },
+  'Completed': { bg: '#d0f0ed', text: '#086e62', dot: '#086e62' },
+  'Met': { bg: '#d0f0ed', text: '#086e62', dot: '#086e62' },
+  'Active': { bg: '#d0f0ed', text: '#086e62', dot: '#086e62' },
+  'Accepted': { bg: '#d0f0ed', text: '#086e62', dot: '#086e62' },
+  'In Progress': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
+  'Open': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
+  'Pending': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
+  'Due': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
+  'Due Today': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
+  'Sent': { bg: '#d4e8f5', text: '#032d4a', dot: '#032d4a' },
   'Scheduled': { bg: '#ede9fe', text: '#6C2BD9', dot: '#6C2BD9' },
-  'Draft': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
-  'At Risk': { bg: '#fee2e2', text: '#C81E1E', dot: '#C81E1E' },
-  'Overdue': { bg: '#fee2e2', text: '#C81E1E', dot: '#C81E1E' },
-  'Rejected': { bg: '#fee2e2', text: '#C81E1E', dot: '#C81E1E' },
-  'Not Started': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
-  'Closed': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
-  'Archived': { bg: '#F0F1F5', text: '#5A607F', dot: '#5A607F' },
+  'Draft': { bg: '#eef2f5', text: '#7b8fa0', dot: '#7b8fa0' },
+  'At Risk': { bg: '#fde0dc', text: '#c43a2e', dot: '#c43a2e' },
+  'Overdue': { bg: '#fde0dc', text: '#c43a2e', dot: '#c43a2e' },
+  'Rejected': { bg: '#fde0dc', text: '#c43a2e', dot: '#c43a2e' },
+  'Not Started': { bg: '#eef2f5', text: '#7b8fa0', dot: '#7b8fa0' },
+  'Closed': { bg: '#eef2f5', text: '#7b8fa0', dot: '#7b8fa0' },
+  'Archived': { bg: '#eef2f5', text: '#7b8fa0', dot: '#7b8fa0' },
 };
 
 const PRIORITY_COLORS: Record<string, { bg: string; text: string }> = {
-  'Critical': { bg: '#fecaca', text: '#991b1b' },
-  'High': { bg: '#fee2e2', text: '#C81E1E' },
-  'Medium': { bg: '#fef3c7', text: '#9B6F12' },
-  'Low': { bg: '#d1fae5', text: '#046C4E' },
+  'Critical': { bg: '#fcd0cc', text: '#991b1b' },
+  'High': { bg: '#fde0dc', text: '#c43a2e' },
+  'Medium': { bg: '#fdf0cc', text: '#c08a20' },
+  'Low': { bg: '#d0f0ed', text: '#086e62' },
 };
 
 const RISK_COLORS: Record<string, { bg: string; text: string }> = {
-  HIGH: { bg: '#fee2e2', text: '#C81E1E' },
-  MEDIUM: { bg: '#fef3c7', text: '#9B6F12' },
-  LOW: { bg: '#d1fae5', text: '#046C4E' },
+  HIGH: { bg: '#fde0dc', text: '#c43a2e' },
+  MEDIUM: { bg: '#fdf0cc', text: '#c08a20' },
+  LOW: { bg: '#d0f0ed', text: '#086e62' },
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -63,8 +63,8 @@ export function RiskBadge({ level }: { level: string }) {
 }
 
 export function SLAIndicator({ hoursRemaining, status }: { hoursRemaining: number; status: string }) {
-  const color = status === 'breached' ? '#C81E1E' : status === 'at-risk' ? '#9B6F12' : '#046C4E';
-  const bg = status === 'breached' ? '#fee2e2' : status === 'at-risk' ? '#fef3c7' : '#d1fae5';
+  const color = status === 'breached' ? '#c43a2e' : status === 'at-risk' ? '#c08a20' : '#086e62';
+  const bg = status === 'breached' ? '#fde0dc' : status === 'at-risk' ? '#fdf0cc' : '#d0f0ed';
   const label = hoursRemaining < 0
     ? `${Math.abs(hoursRemaining)}h overdue`
     : hoursRemaining < 24
@@ -80,7 +80,7 @@ export function SLAIndicator({ hoursRemaining, status }: { hoursRemaining: numbe
 
 export function EscalationFlag() {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, background: '#fecaca', fontSize: 10, fontWeight: 700, color: '#991b1b', fontFamily: FONTS.body }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, background: '#fcd0cc', fontSize: 10, fontWeight: 700, color: '#991b1b', fontFamily: FONTS.body }}>
       ESCALATED
     </span>
   );
@@ -89,12 +89,12 @@ export function EscalationFlag() {
 export function SourceBadge({ source }: { source: string }) {
   const sourceConfig: Record<string, { label: string; bg: string; color: string }> = {
     'assessment': { label: 'Assessment', bg: '#ede9fe', color: '#6C2BD9' },
-    'outreach': { label: 'Outreach', bg: '#CCE0FF', color: '#004CCC' },
-    'care-plan': { label: 'Care Plan', bg: '#d1fae5', color: '#046C4E' },
-    'referral': { label: 'Referral', bg: '#fef3c7', color: '#9B6F12' },
-    'transition': { label: 'Transition', bg: '#fee2e2', color: '#C81E1E' },
+    'outreach': { label: 'Outreach', bg: '#d4e8f5', color: '#032d4a' },
+    'care-plan': { label: 'Care Plan', bg: '#d0f0ed', color: '#086e62' },
+    'referral': { label: 'Referral', bg: '#fdf0cc', color: '#c08a20' },
+    'transition': { label: 'Transition', bg: '#fde0dc', color: '#c43a2e' },
   };
-  const cfg = sourceConfig[source] || { label: source, bg: '#F0F1F5', color: '#5A607F' };
+  const cfg = sourceConfig[source] || { label: source, bg: '#eef2f5', color: '#7b8fa0' };
   return (
     <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: cfg.bg, fontSize: 10, fontWeight: 700, color: cfg.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {cfg.label}

@@ -210,7 +210,7 @@ export function SectionCallScript({ patient, callState }: Props) {
                   {block.label}
                 </span>
                 {block.required && (
-                  <span style={{ padding: '1px 8px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: '#fee2e2', color: COLORS.rose }}>
+                  <span style={{ padding: '1px 8px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: '#fde0dc', color: COLORS.rose }}>
                     REQUIRED
                   </span>
                 )}

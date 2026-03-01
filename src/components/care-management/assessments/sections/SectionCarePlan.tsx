@@ -28,10 +28,10 @@ interface CarePlanGoal {
 }
 
 const GOAL_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  'Active':      { bg: '#CCE0FF', text: '#004CCC' },
-  'In Progress': { bg: '#fef3c7', text: '#9B6F12' },
-  'Met':         { bg: '#d1fae5', text: '#046C4E' },
-  'Deferred':    { bg: '#F0F1F5', text: '#5A607F' },
+  'Active':      { bg: '#d4e8f5', text: '#032d4a' },
+  'In Progress': { bg: '#fdf0cc', text: '#c08a20' },
+  'Met':         { bg: '#d0f0ed', text: '#086e62' },
+  'Deferred':    { bg: '#eef2f5', text: '#7b8fa0' },
 };
 
 const CATEGORY_ACCENT: Record<string, string> = {
@@ -245,7 +245,7 @@ export function SectionCarePlan({ patient }: Props) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px',
                   borderRadius: 8, border: `1px solid ${selected ? COLORS.amber : COLORS.border}`,
-                  background: selected ? '#fffbeb' : COLORS.white, cursor: 'pointer',
+                  background: selected ? '#fef8e8' : COLORS.white, cursor: 'pointer',
                   transition: 'all 0.15s',
                 }}
               >
@@ -263,7 +263,7 @@ export function SectionCarePlan({ patient }: Props) {
           })}
         </div>
         {barriers.length > 0 && (
-          <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, background: '#fffbeb', border: `1px solid ${COLORS.amber}` }}>
+          <div style={{ marginTop: 12, padding: '10px 14px', borderRadius: 8, background: '#fef8e8', border: `1px solid ${COLORS.amber}` }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#92400e', fontFamily: FONTS.body }}>
               {barriers.length} barrier{barriers.length !== 1 ? 's' : ''} identified:
             </span>

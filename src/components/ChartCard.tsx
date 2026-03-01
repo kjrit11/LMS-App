@@ -103,7 +103,7 @@ const tooltipStyle = {
   fontFamily: FONTS.body,
 };
 
-const axisTickStyle = { fontSize: 11, fill: '#7A7F96' };
+const axisTickStyle = { fontSize: 11, fill: '#7b8fa0' };
 const legendStyle = { fontSize: 11, fontFamily: FONTS.body };
 
 export function RenderChart({ chart }: { chart: ChartConfig }) {
@@ -115,7 +115,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
     return (
       <ResponsiveContainer width="100%" height={260}>
         <LineChart data={chart.data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#F0F1F5" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#eef2f5" />
           <XAxis dataKey={xKey} tick={axisTickStyle} axisLine={false} tickLine={false} />
           <YAxis tick={axisTickStyle} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={tooltipStyle} />
@@ -144,7 +144,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
     return (
       <ResponsiveContainer width="100%" height={260}>
         <AreaChart data={chart.data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#F0F1F5" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#eef2f5" />
           <XAxis dataKey={xKey} tick={axisTickStyle} axisLine={false} tickLine={false} />
           <YAxis tick={axisTickStyle} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={tooltipStyle} />
@@ -173,7 +173,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
     return (
       <ResponsiveContainer width="100%" height={260}>
         <BarChart data={chart.data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#F0F1F5" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#eef2f5" />
           <XAxis dataKey={xKey} tick={axisTickStyle} axisLine={false} tickLine={false} />
           <YAxis tick={axisTickStyle} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={tooltipStyle} />
@@ -200,9 +200,9 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
           <PolarGrid stroke={CHART_COLORS.target} />
           <PolarAngleAxis
             dataKey="metric"
-            tick={{ fontSize: 11, fill: '#5A607F', fontFamily: FONTS.body }}
+            tick={{ fontSize: 11, fill: '#7b8fa0', fontFamily: FONTS.body }}
           />
-          <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 9, fill: '#7A7F96' }} />
+          <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 9, fill: '#7b8fa0' }} />
           <Radar name="Target" dataKey="target" stroke={CHART_COLORS.target} fill={CHART_COLORS.target} fillOpacity={0.4} />
           <Radar
             name="Score"

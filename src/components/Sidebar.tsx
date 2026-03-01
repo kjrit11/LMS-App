@@ -1,9 +1,9 @@
 import { useState, useEffect, type ComponentType } from 'react';
-import { ChevronRight, ChevronLeft, Search, FileText, LogOut } from 'lucide-react';
-import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
+import { ChevronRight, ChevronLeft, Search, LogOut } from 'lucide-react';
+import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { LOB_CONFIG } from '@/config/navigation';
-import type { Persona, QualityGroup } from '@/types';
+import type { Persona } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    INTERNAL SUB-COMPONENTS
@@ -39,11 +39,11 @@ function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isO
         fontWeight: active ? 600 : 500,
         transition: 'all 0.15s ease',
         background: active ? accentColor + '10' : 'transparent',
-        color: active ? accentColor : '#3F466F',
+        color: active ? accentColor : '#2c3e50',
         borderLeft: active && depth === 0 ? `3px solid ${accentColor}` : '3px solid transparent',
       }}
       onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = '#F0F1F5';
+        if (!active) e.currentTarget.style.background = '#eef2f5';
       }}
       onMouseLeave={(e) => {
         if (!active) e.currentTarget.style.background = 'transparent';
@@ -72,166 +72,12 @@ function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isO
           style={{
             width: 14,
             height: 14,
-            color: '#7A7F96',
+            color: '#7b8fa0',
             transition: 'transform 0.2s ease',
             transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
           }}
         />
       )}
-    </button>
-  );
-}
-
-interface CategoryHeaderProps {
-  icon: ComponentType<{ style?: React.CSSProperties }>;
-  label: string;
-  count: number;
-  isOpen: boolean;
-  onClick: () => void;
-}
-
-function CategoryHeader({ icon: Icon, label, count, isOpen, onClick }: CategoryHeaderProps) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 6,
-        width: '100%',
-        padding: '6px 12px 4px 44px',
-        border: 'none',
-        background: 'none',
-        cursor: 'pointer',
-        transition: 'opacity 0.15s',
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.7')}
-      onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
-    >
-      <ChevronRight
-        style={{
-          width: 10,
-          height: 10,
-          color: '#7A7F96',
-          transition: 'transform 0.2s ease',
-          transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-        }}
-      />
-      <Icon style={{ width: 12, height: 12, color: '#7A7F96' }} />
-      <span
-        style={{
-          fontSize: 10,
-          fontWeight: 700,
-          color: '#7A7F96',
-          letterSpacing: '1px',
-          textTransform: 'uppercase',
-          fontFamily: FONTS.body,
-          flex: 1,
-          textAlign: 'left',
-        }}
-      >
-        {label}
-      </span>
-      <span
-        style={{
-          fontSize: 10,
-          fontWeight: 700,
-          color: '#7A7F96',
-          background: '#F0F1F5',
-          borderRadius: 10,
-          padding: '1px 7px',
-          minWidth: 18,
-          textAlign: 'center',
-        }}
-      >
-        {count}
-      </span>
-    </button>
-  );
-}
-
-interface LobHeaderProps {
-  icon: ComponentType<{ style?: React.CSSProperties }>;
-  label: string;
-  count: number;
-  isOpen: boolean;
-  onClick: () => void;
-}
-
-function LobHeader({ icon: Icon, label, count, isOpen, onClick }: LobHeaderProps) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        width: '100%',
-        padding: '7px 12px 7px 12px',
-        border: 'none',
-        background: isOpen ? '#F0F1F5' : 'transparent',
-        cursor: 'pointer',
-        borderRadius: 6,
-        transition: 'all 0.15s ease',
-        marginTop: 4,
-      }}
-      onMouseEnter={(e) => { if (!isOpen) e.currentTarget.style.background = '#F0F1F5'; }}
-      onMouseLeave={(e) => { if (!isOpen) e.currentTarget.style.background = 'transparent'; }}
-    >
-      <ChevronRight
-        style={{
-          width: 11,
-          height: 11,
-          color: '#7A7F96',
-          transition: 'transform 0.2s ease',
-          transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-          flexShrink: 0,
-        }}
-      />
-      <div
-        style={{
-          width: 20,
-          height: 20,
-          borderRadius: 5,
-          background: '#F0F1F5',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          flexShrink: 0,
-        }}
-      >
-        <Icon style={{ width: 12, height: 12, color: '#5A607F' }} />
-      </div>
-      <span
-        style={{
-          fontSize: 12,
-          fontWeight: 700,
-          color: isOpen ? '#3F466F' : '#5A607F',
-          fontFamily: FONTS.body,
-          flex: 1,
-          textAlign: 'left',
-          whiteSpace: 'nowrap',
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-        }}
-      >
-        {label}
-      </span>
-      <span
-        style={{
-          fontSize: 10,
-          fontWeight: 700,
-          color: '#7A7F96',
-          background: '#F0F1F5',
-          borderRadius: 10,
-          padding: '1px 7px',
-          minWidth: 18,
-          textAlign: 'center',
-          flexShrink: 0,
-        }}
-      >
-        {count}
-      </span>
     </button>
   );
 }
@@ -250,43 +96,20 @@ interface SidebarProps {
 
 export default function Sidebar({ persona, collapsed, onToggle, activePage, onNavigate }: SidebarProps) {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
-  const [expandedLobs, setExpandedLobs] = useState<Set<string>>(new Set());
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
 
   const { navSections: allNavSections, qualityGroups } = useAppConfig();
-  const theme = PERSONA_THEMES[persona.id];
+  const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
   const filteredSections = allNavSections.filter((s) => persona.navSections.includes(s.id));
 
-  // Auto-expand quality-programs section and relevant LOB when navigating to a quality program
+  // Auto-expand quality-programs section when navigating to a LOB or quality page
   useEffect(() => {
-    if (activePage && (activePage.startsWith('ma-') || activePage.startsWith('mcaid-') || activePage.startsWith('ca-') || activePage.startsWith('comm-') || activePage.startsWith('lob-') || activePage === 'quality-programs')) {
+    if (activePage && (activePage.startsWith('lob-') || activePage === 'quality-programs')) {
       setExpandedSections((prev) => new Set([...prev, 'quality-programs']));
-      // Auto-expand the relevant LOB
-      const matchedLob = LOB_CONFIG.find((lob) => activePage.startsWith(lob.groupPrefix));
-      if (matchedLob) {
-        setExpandedLobs((prev) => new Set([...prev, matchedLob.id]));
-      }
     }
   }, [activePage]);
 
   const toggleSection = (id: string) => {
     setExpandedSections((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  };
-
-  const toggleLob = (id: string) => {
-    setExpandedLobs((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
-  };
-
-  const toggleGroup = (id: string) => {
-    setExpandedGroups((prev) => {
       const next = new Set(prev);
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
@@ -328,7 +151,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 width: 30,
                 height: 30,
                 borderRadius: 8,
-                background: '#1F234F',
+                background: '#043a5c',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -347,7 +170,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             />
           )}
           {!collapsed && (
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#1F234F', fontFamily: FONTS.head }}>
+            <span style={{ fontSize: 15, fontWeight: 700, color: '#043a5c', fontFamily: FONTS.head }}>
               CareIntelligence
             </span>
           )}
@@ -367,7 +190,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
               justifyContent: 'center',
             }}
           >
-            <ChevronLeft style={{ width: 14, height: 14, color: '#5A607F' }} />
+            <ChevronLeft style={{ width: 14, height: 14, color: '#7b8fa0' }} />
           </button>
         )}
       </div>
@@ -404,25 +227,25 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
               gap: 8,
               padding: '7px 10px',
               borderRadius: 8,
-              background: '#F0F1F5',
+              background: '#eef2f5',
               border: `1px solid ${COLORS.border}`,
               cursor: 'pointer',
               transition: 'all 0.15s',
             }}
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = theme.accent; e.currentTarget.style.background = theme.accentLight + '40'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = '#F0F1F5'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = '#eef2f5'; }}
           >
-            <Search style={{ width: 14, height: 14, color: '#7A7F96' }} />
-            <span style={{ fontSize: 13, color: '#7A7F96', fontFamily: FONTS.body }}>
+            <Search style={{ width: 14, height: 14, color: '#7b8fa0' }} />
+            <span style={{ fontSize: 13, color: '#7b8fa0', fontFamily: FONTS.body }}>
               Patient Search
             </span>
             <span
               style={{
                 marginLeft: 'auto',
                 fontSize: 10,
-                color: '#B0B4C4',
+                color: '#b8c4ce',
                 fontFamily: FONTS.body,
-                background: '#F0F1F5',
+                background: '#eef2f5',
                 padding: '1px 6px',
                 borderRadius: 4,
               }}
@@ -436,9 +259,9 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
         <div style={{ padding: '8px 4px', display: 'flex', justifyContent: 'center' }}>
           <button
             onClick={() => onNavigate('__patient_search__')}
-            style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#F0F1F5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#eef2f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
           >
-            <Search style={{ width: 16, height: 16, color: '#7A7F96' }} />
+            <Search style={{ width: 16, height: 16, color: '#7b8fa0' }} />
           </button>
         </div>
       )}
@@ -495,69 +318,27 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                     />
                   ))}
 
-                  {/* Dynamic Quality Programs — LOB > category groups > programs */}
+                  {/* Quality Programs — LOB sub-categories as flat nav items */}
                   {section.isQuality && (() => {
                     const personaProgIds = persona.qualityPrograms;
-                    const visibleGroups = qualityGroups
-                      .map((g) => ({
-                        ...g,
-                        programs: g.programs.filter((p) => personaProgIds.includes(p.id)),
-                      }))
-                      .filter((g) => g.programs.length > 0);
-
-                    // Group by LOB
-                    const lobGroupings = LOB_CONFIG.map((lob) => {
-                      const groups = visibleGroups.filter((g) =>
-                        g.programs.some((p) => p.id.startsWith(lob.groupPrefix))
-                      );
-                      const totalPrograms = groups.reduce((sum, g) => sum + g.programs.length, 0);
-                      return { lob, groups, totalPrograms };
-                    }).filter((lg) => lg.totalPrograms > 0);
+                    const lobsWithPrograms = LOB_CONFIG.filter((lob) =>
+                      qualityGroups.some((g) =>
+                        g.programs.some((p) => personaProgIds.includes(p.id) && p.id.startsWith(lob.groupPrefix))
+                      )
+                    );
 
                     return (
                       <>
-                        {lobGroupings.map(({ lob, groups, totalPrograms }) => (
-                          <div key={lob.id}>
-                            <LobHeader
-                              icon={lob.icon}
-                              label={lob.label}
-                              count={totalPrograms}
-                              isOpen={expandedLobs.has(lob.id)}
-                              onClick={() => toggleLob(lob.id)}
-                            />
-                            {expandedLobs.has(lob.id) && (
-                              <div
-                                style={{
-                                  marginLeft: 12,
-                                  paddingLeft: 10,
-                                }}
-                              >
-                                {groups.map((group: QualityGroup) => (
-                                  <div key={group.id}>
-                                    <CategoryHeader
-                                      icon={group.icon}
-                                      label={group.label}
-                                      count={group.programs.length}
-                                      isOpen={expandedGroups.has(group.id)}
-                                      onClick={() => toggleGroup(group.id)}
-                                    />
-                                    {expandedGroups.has(group.id) &&
-                                      group.programs.map((prog) => (
-                                        <NavBtn
-                                          key={prog.id}
-                                          icon={FileText}
-                                          label={prog.label}
-                                          depth={2}
-                                          active={activePage === prog.id}
-                                          accentColor={theme.accent}
-                                          onClick={() => onNavigate(prog.id)}
-                                        />
-                                      ))}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
+                        {lobsWithPrograms.map((lob) => (
+                          <NavBtn
+                            key={lob.id}
+                            icon={lob.icon}
+                            label={lob.label}
+                            depth={1}
+                            active={activePage === `lob-${lob.id}`}
+                            accentColor={theme.accent}
+                            onClick={() => onNavigate(`lob-${lob.id}`)}
+                          />
                         ))}
                       </>
                     );
@@ -581,15 +362,15 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             padding: '8px 10px',
             border: 'none',
             borderRadius: 8,
-            background: '#F0F1F5',
+            background: '#eef2f5',
             cursor: 'pointer',
             fontFamily: FONTS.body,
             fontSize: 12,
-            color: '#5A607F',
+            color: '#7b8fa0',
             fontWeight: 500,
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#F0F1F5')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = '#F0F1F5')}
+          onMouseEnter={(e) => (e.currentTarget.style.background = '#eef2f5')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = '#eef2f5')}
         >
           <ChevronLeft style={{ width: 14, height: 14 }} />
           {!collapsed && 'Switch Persona'}
@@ -608,11 +389,11 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             cursor: 'pointer',
             fontFamily: FONTS.body,
             fontSize: 12,
-            color: '#7A7F96',
+            color: '#7b8fa0',
             fontWeight: 500,
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#FEE2E2'; e.currentTarget.style.color = '#EF4444'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#7A7F96'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#fde0dc'; e.currentTarget.style.color = '#e85d4a'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#7b8fa0'; }}
         >
           <LogOut style={{ width: 13, height: 13 }} />
           {!collapsed && 'Sign Out'}

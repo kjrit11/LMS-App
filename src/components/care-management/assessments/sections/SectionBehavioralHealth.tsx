@@ -38,7 +38,7 @@ export function SectionBehavioralHealth({ patient }: Props) {
     <div>
       {/* Safety alert if risk detected */}
       {hasSafetyRisk && safetySubmitted && (
-        <div style={{ background: '#fee2e2', border: `2px solid ${COLORS.rose}`, borderRadius: 8, padding: '14px 16px', marginBottom: 16 }}>
+        <div style={{ background: '#fde0dc', border: `2px solid ${COLORS.rose}`, borderRadius: 8, padding: '14px 16px', marginBottom: 16 }}>
           <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
             <span style={{ fontSize: 24 }}>🚨</span>
             <div>
@@ -88,7 +88,7 @@ export function SectionBehavioralHealth({ patient }: Props) {
                     <td style={TD(i)}>
                       {atRisk
                         ? <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.roseLight, color: COLORS.rose, fontWeight: 700, fontSize: 10 }}>FOLLOW-UP NEEDED</span>
-                        : <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.emeraldLight, color: '#046C4E', fontWeight: 700, fontSize: 10 }}>ROUTINE MONITORING</span>}
+                        : <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.emeraldLight, color: '#086e62', fontWeight: 700, fontSize: 10 }}>ROUTINE MONITORING</span>}
                     </td>
                   </tr>
                 );

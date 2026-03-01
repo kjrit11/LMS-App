@@ -43,7 +43,7 @@ export default function CMModal({ title, onClose, width = 560, children, footer 
             {title}
           </h3>
           <button onClick={onClose} style={{
-            border: 'none', background: '#F0F1F5', borderRadius: 6, padding: 5,
+            border: 'none', background: '#eef2f5', borderRadius: 6, padding: 5,
             cursor: 'pointer', display: 'flex', alignItems: 'center',
           }}>
             <X style={{ width: 14, height: 14, color: COLORS.slate }} />
@@ -70,7 +70,7 @@ export default function CMModal({ title, onClose, width = 560, children, footer 
 /* ── Reusable button styles ── */
 export const modalBtnPrimary: React.CSSProperties = {
   padding: '7px 18px', borderRadius: 8, border: 'none',
-  background: '#0066FF', color: '#fff', fontSize: 12, fontWeight: 600,
+  background: '#045c8c', color: '#fff', fontSize: 12, fontWeight: 600,
   fontFamily: FONTS.body, cursor: 'pointer',
 };
 

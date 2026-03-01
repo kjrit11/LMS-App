@@ -23,7 +23,7 @@ const CHANGE_TYPE_CONFIG: Record<string, { color: string; bg: string; icon: Reac
   'Status Changed':  { color: COLORS.cyan,    bg: COLORS.cyanLight,    icon: RefreshCw },
 };
 
-const DEFAULT_CONFIG = { color: COLORS.slateLight, bg: '#F0F1F5', icon: FileText };
+const DEFAULT_CONFIG = { color: COLORS.slateLight, bg: '#eef2f5', icon: FileText };
 
 export default function CarePlanTimeline({ versions }: CarePlanTimelineProps) {
   // Sort newest first

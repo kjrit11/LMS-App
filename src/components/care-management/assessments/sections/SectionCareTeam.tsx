@@ -17,19 +17,19 @@ function SectionCard({ title, accent = COLORS.navy, children }: { title: string;
 }
 
 const ROLE_ACCENT: Record<string, { bg: string; text: string }> = {
-  'PCP':                { bg: '#CCE0FF', text: '#004CCC' },
-  'Cardiologist':       { bg: '#fee2e2', text: '#C81E1E' },
-  'Care Coordinator':   { bg: '#d1fae5', text: '#046C4E' },
+  'PCP':                { bg: '#d4e8f5', text: '#032d4a' },
+  'Cardiologist':       { bg: '#fde0dc', text: '#c43a2e' },
+  'Care Coordinator':   { bg: '#d0f0ed', text: '#086e62' },
   'Psychiatrist':       { bg: '#ede9fe', text: '#6C2BD9' },
   'Nephrologist':       { bg: '#cffafe', text: '#0e7490' },
-  'Pharmacist':         { bg: '#fef3c7', text: '#9B6F12' },
+  'Pharmacist':         { bg: '#fdf0cc', text: '#c08a20' },
   'Pulmonologist':      { bg: '#e0f2fe', text: '#0369a1' },
   'Endocrinologist':    { bg: '#fce7f3', text: '#9d174d' },
   'Social Worker':      { bg: '#ecfdf5', text: '#065f46' },
-  'Oncologist':         { bg: '#fee2e2', text: '#9B1C1C' },
+  'Oncologist':         { bg: '#fde0dc', text: '#c43a2e' },
   'Hematologist':       { bg: '#ede9fe', text: '#4C1D95' },
-  'Hospitalist':        { bg: '#F0F1F5', text: '#3F466F' },
-  'Default':            { bg: '#F0F1F5', text: '#5A607F' },
+  'Hospitalist':        { bg: '#eef2f5', text: '#2c3e50' },
+  'Default':            { bg: '#eef2f5', text: '#7b8fa0' },
 };
 
 function getRoleColors(role: string) {

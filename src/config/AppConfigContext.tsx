@@ -202,6 +202,10 @@ interface AppConfigActions {
   togglePersonaNavSection: (marketId: MarketId, personaId: string, sectionId: string) => void;
   togglePersonaNavSubItem: (marketId: MarketId, personaId: string, subItemId: string) => void;
   togglePersonaQualityProgram: (marketId: MarketId, personaId: string, programId: string) => void;
+  /* Persona Lifecycle (market-scoped) */
+  addPersona: (marketId: MarketId, persona: Persona) => void;
+  removePersona: (marketId: MarketId, personaId: string) => void;
+  updatePersona: (marketId: MarketId, personaId: string, updates: Partial<Pick<Persona, 'title' | 'name' | 'description' | 'icon'>>) => void;
   /* AI Models */
   addAIModel: (model: AIModel) => void;
   removeAIModel: (id: string) => void;
@@ -450,6 +454,30 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  /* ── Persona lifecycle (market-scoped) ── */
+  const addPersona = useCallback((marketId: MarketId, persona: Persona) => {
+    setPersonasByMarket((prev) => ({
+      ...prev,
+      [marketId]: [...prev[marketId], persona],
+    }));
+  }, []);
+
+  const removePersona = useCallback((marketId: MarketId, personaId: string) => {
+    setPersonasByMarket((prev) => ({
+      ...prev,
+      [marketId]: prev[marketId].filter((p) => p.id !== personaId),
+    }));
+  }, []);
+
+  const updatePersona = useCallback((marketId: MarketId, personaId: string, updates: Partial<Pick<Persona, 'title' | 'name' | 'description' | 'icon'>>) => {
+    setPersonasByMarket((prev) => ({
+      ...prev,
+      [marketId]: prev[marketId].map((p) =>
+        p.id === personaId ? { ...p, ...updates } : p
+      ),
+    }));
+  }, []);
+
   /* ── AI Model actions ── */
   const addAIModel = useCallback((model: AIModel) => {
     setAIModels((prev) => [...prev, model]);
@@ -500,6 +528,9 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     togglePersonaNavSection,
     togglePersonaNavSubItem,
     togglePersonaQualityProgram,
+    addPersona,
+    removePersona,
+    updatePersona,
     addAIModel,
     removeAIModel,
     updateAIModel,

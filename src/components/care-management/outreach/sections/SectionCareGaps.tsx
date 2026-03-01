@@ -17,21 +17,21 @@ export function SectionCareGaps({ patient }: Props) {
   const addressedCount = Object.values(addressed).filter(Boolean).length;
 
   const urgencyColor = (days: number) => {
-    if (days <= 0) return { bg: '#fee2e2', text: '#C81E1E', label: 'OVERDUE' };
-    if (days <= 7) return { bg: '#fee2e2', text: '#C81E1E', label: `${days}d` };
-    if (days <= 30) return { bg: '#fef3c7', text: '#9B6F12', label: `${days}d` };
-    return { bg: '#d1fae5', text: '#046C4E', label: `${days}d` };
+    if (days <= 0) return { bg: '#fde0dc', text: '#c43a2e', label: 'OVERDUE' };
+    if (days <= 7) return { bg: '#fde0dc', text: '#c43a2e', label: `${days}d` };
+    if (days <= 30) return { bg: '#fdf0cc', text: '#c08a20', label: `${days}d` };
+    return { bg: '#d0f0ed', text: '#086e62', label: `${days}d` };
   };
 
   const programColor = (prog: string) => {
     const map: Record<string, { bg: string; text: string }> = {
-      'HEDIS':  { bg: '#CCE0FF', text: '#004CCC' },
+      'HEDIS':  { bg: '#d4e8f5', text: '#032d4a' },
       'Stars':  { bg: '#ede9fe', text: '#6C2BD9' },
       'MSSP':   { bg: '#cffafe', text: '#0e7490' },
-      'MIPS':   { bg: '#fef3c7', text: '#9B6F12' },
-      'CAHPS':  { bg: '#d1fae5', text: '#046C4E' },
+      'MIPS':   { bg: '#fdf0cc', text: '#c08a20' },
+      'CAHPS':  { bg: '#d0f0ed', text: '#086e62' },
     };
-    return map[prog] ?? { bg: '#F0F1F5', text: '#5A607F' };
+    return map[prog] ?? { bg: '#eef2f5', text: '#7b8fa0' };
   };
 
   const renderGapRow = (gap: typeof gaps[0]) => {
@@ -43,7 +43,7 @@ export function SectionCareGaps({ patient }: Props) {
       <div
         key={gap.measure}
         style={{
-          background: isAddressed ? '#f0fdf4' : COLORS.white,
+          background: isAddressed ? '#e6f5f3' : COLORS.white,
           border: `1px solid ${isAddressed ? COLORS.emerald : gap.daysLeft <= 30 && gap.status === 'Open' ? '#fca5a5' : COLORS.border}`,
           borderRadius: 10, padding: '14px 16px', marginBottom: 10,
           transition: 'all 0.15s',
@@ -103,8 +103,8 @@ export function SectionCareGaps({ patient }: Props) {
           {/* Status badge */}
           <span style={{
             padding: '2px 10px', borderRadius: 20, fontSize: 11, fontWeight: 700,
-            background: gap.status === 'Open' ? '#fee2e2' : gap.status === 'Pending' ? '#fef3c7' : '#d1fae5',
-            color: gap.status === 'Open' ? '#C81E1E' : gap.status === 'Pending' ? '#9B6F12' : '#046C4E',
+            background: gap.status === 'Open' ? '#fde0dc' : gap.status === 'Pending' ? '#fdf0cc' : '#d0f0ed',
+            color: gap.status === 'Open' ? '#c43a2e' : gap.status === 'Pending' ? '#c08a20' : '#086e62',
             whiteSpace: 'nowrap', flexShrink: 0,
           }}>
             {gap.status}
@@ -134,7 +134,7 @@ export function SectionCareGaps({ patient }: Props) {
       {/* Urgent alert */}
       {openGaps.some(g => g.daysLeft <= 14) && (
         <div style={{
-          background: '#fef3c7', border: `1px solid ${COLORS.amber}`, borderRadius: 8,
+          background: '#fdf0cc', border: `1px solid ${COLORS.amber}`, borderRadius: 8,
           padding: '12px 16px', marginBottom: 14,
           display: 'flex', alignItems: 'center', gap: 10,
         }}>

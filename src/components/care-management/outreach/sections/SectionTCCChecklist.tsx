@@ -30,7 +30,7 @@ export function SectionTCCChecklist({ patient }: Props) {
       {/* Header warning if applicable */}
       {isTCC && patient.riskProfile.daysSinceDischarge !== undefined && patient.riskProfile.daysSinceDischarge <= 7 && (
         <div style={{
-          background: '#fee2e2', border: `1px solid #fca5a5`, borderRadius: 8,
+          background: '#fde0dc', border: `1px solid #fca5a5`, borderRadius: 8,
           padding: '12px 16px', marginBottom: 14,
           display: 'flex', alignItems: 'flex-start', gap: 10,
         }}>
@@ -59,7 +59,7 @@ export function SectionTCCChecklist({ patient }: Props) {
             {completedCount} / {totalCount} ({pct}%)
           </span>
         </div>
-        <div style={{ height: 8, borderRadius: 4, background: '#F0F1F5', overflow: 'hidden' }}>
+        <div style={{ height: 8, borderRadius: 4, background: '#eef2f5', overflow: 'hidden' }}>
           <div style={{
             width: `${pct}%`, height: '100%', borderRadius: 4, transition: 'width 0.3s',
             background: pct === 100 ? COLORS.emerald : pct >= 70 ? COLORS.primary : COLORS.amber,
@@ -82,7 +82,7 @@ export function SectionTCCChecklist({ patient }: Props) {
             <div
               key={i}
               style={{
-                background: isChecked ? '#f0fdf4' : COLORS.white,
+                background: isChecked ? '#e6f5f3' : COLORS.white,
                 border: `1px solid ${isChecked ? COLORS.emerald : isCritical ? '#fca5a5' : COLORS.border}`,
                 borderRadius: 10, overflow: 'hidden',
                 transition: 'all 0.15s',
@@ -112,7 +112,7 @@ export function SectionTCCChecklist({ patient }: Props) {
                       {item}
                     </span>
                     {isCritical && !isChecked && (
-                      <span style={{ padding: '1px 6px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: '#fee2e2', color: COLORS.rose, whiteSpace: 'nowrap' }}>
+                      <span style={{ padding: '1px 6px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: '#fde0dc', color: COLORS.rose, whiteSpace: 'nowrap' }}>
                         REQUIRED
                       </span>
                     )}
