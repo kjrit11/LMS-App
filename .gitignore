@@ -3,3 +3,7 @@ dist
 .vite
 *.local
 .DS_Store
+
+# Azure Functions API
+api/node_modules
+api/local.settings.json
