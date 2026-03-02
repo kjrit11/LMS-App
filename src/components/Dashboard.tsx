@@ -9,8 +9,7 @@ import KpiCard from './KpiCard';
 import { ChartCard, RenderChart } from './ChartCard';
 import DataTable from './DataTable';
 import DrillThroughView from './DrillThroughView';
-import QualityProgramsHub from './QualityProgramsHub';
-import LobDetailHub from './LobDetailHub';
+import LobQualityPage from './LobQualityPage';
 import { ProgressRow, AlertBanners, ActivityFeed, DonutRow } from './DashboardWidgets';
 import type { Patient } from '@/config/patientData';
 import type { Persona, DrillDetail, DashboardData } from '@/types';
@@ -55,17 +54,12 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
     setDrillDetail(null);
   }, []);
 
-  /* -- Quality Programs Hub page -- */
-  if (activePage === 'quality-programs' && onNavigate) {
-    return <QualityProgramsHub persona={persona} onNavigate={onNavigate} />;
-  }
-
-  // LOB detail pages — e.g. lob-medicare, lob-medicaid, lob-ca-medical, lob-commercial
+  // LOB quality pages — e.g. lob-medicare, lob-medicaid, lob-ca-medical, lob-commercial
   const lobMatch = activePage.startsWith('lob-')
     ? LOB_CONFIG.find((l) => `lob-${l.id}` === activePage)
     : null;
   if (lobMatch && onNavigate) {
-    return <LobDetailHub lobId={lobMatch.id} persona={persona} onNavigate={onNavigate} onSelectPatient={onSelectPatient} />;
+    return <LobQualityPage lobId={lobMatch.id} persona={persona} onNavigate={onNavigate} onSelectPatient={onSelectPatient} />;
   }
 
   if (!data) {

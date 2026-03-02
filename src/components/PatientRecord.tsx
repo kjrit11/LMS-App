@@ -270,7 +270,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
         {/* Top bar */}
         <div style={{ padding: '12px 28px', background: COLORS.white, borderBottom: `1px solid ${COLORS.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
           <button onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slate, fontSize: 13, fontWeight: 500, fontFamily: FONTS.body, padding: 0 }}>
-            <ArrowLeft style={{ width: 15, height: 15 }} /> ← Back to Patients
+            <ArrowLeft style={{ width: 15, height: 15 }} /> Back
           </button>
           <div style={{ display: 'flex', gap: 8 }}>
             <button style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 14px', borderRadius: 7, border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: 'pointer', fontSize: 12, fontWeight: 500, color: COLORS.slate, fontFamily: FONTS.body }}>

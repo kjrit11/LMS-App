@@ -26,8 +26,46 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         background: `linear-gradient(180deg, ${COLORS.navy} 0%, #054a6e 50%, ${COLORS.bg} 50%)`,
         fontFamily: FONTS.body,
         padding: '40px 20px',
+        position: 'relative',
       }}
     >
+      {/* ── Admin Link (top-right) ── */}
+      <button
+        onClick={onAdminLogin}
+        style={{
+          position: 'absolute',
+          top: 24,
+          right: 32,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '8px 16px',
+          border: '1px solid rgba(255,255,255,0.25)',
+          borderRadius: 8,
+          background: 'rgba(255,255,255,0.1)',
+          cursor: 'pointer',
+          fontSize: 13,
+          fontWeight: 600,
+          color: 'rgba(255,255,255,0.7)',
+          fontFamily: FONTS.body,
+          transition: 'all 0.2s ease',
+          zIndex: 10,
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.5)';
+          e.currentTarget.style.color = '#fff';
+          e.currentTarget.style.background = 'rgba(255,255,255,0.15)';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)';
+          e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
+          e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
+        }}
+      >
+        <Settings style={{ width: 14, height: 14 }} />
+        Admin
+      </button>
+
       {/* ── Title ── */}
       <div
         style={{
@@ -136,15 +174,15 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
                   width: 56,
                   height: 56,
                   borderRadius: 16,
-                  background: theme.gradient,
+                  background: '#E8EAF6',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   marginBottom: 16,
-                  boxShadow: `0 8px 20px ${theme.accent}30`,
+                  boxShadow: `0 8px 20px ${theme.accent}15`,
                 }}
               >
-                <persona.icon style={{ width: 26, height: 26, color: '#fff' }} />
+                <persona.icon style={{ width: 26, height: 26, color: '#151744' }} />
               </div>
 
               {/* Title */}

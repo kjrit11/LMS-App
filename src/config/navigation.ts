@@ -447,8 +447,8 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Population Health',
     icon: HeartPulse,
     subs: [
-      { id: 'chronic-disease', label: 'Chronic Disease Mgmt', icon: Activity },
       { id: 'cohorts', label: 'Patient Cohorts', icon: UsersRound },
+      { id: 'chronic-disease', label: 'Chronic Disease Mgmt', icon: Activity },
       { id: 'stratification', label: 'Risk Stratification', icon: Layers },
     ],
   },

@@ -528,7 +528,7 @@ export default function CarePlans({
               color: COLORS.navy, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: FONTS.body,
             }}
           >
-            <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Dashboard
+            <ArrowLeft style={{ width: 14, height: 14 }} /> Back
           </button>
           <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
             Showing: {drillLabels[drillFilter] ?? drillFilter}
