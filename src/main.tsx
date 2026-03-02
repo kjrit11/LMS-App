@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AuthProvider } from '@/context/AuthContext';
 import { AppConfigProvider } from '@/config/AppConfigContext';
 import { CCMTimerProvider } from '@/context/CCMTimerContext';
 import { CareManagementDataProvider } from '@/context/CareManagementDataContext';
@@ -10,15 +11,17 @@ import './styles/index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppConfigProvider>
-      <CCMTimerProvider>
-        <CareManagementDataProvider>
-          <ToastProvider>
-            <App />
-            <CMToastContainer />
-          </ToastProvider>
-        </CareManagementDataProvider>
-      </CCMTimerProvider>
-    </AppConfigProvider>
+    <AuthProvider>
+      <AppConfigProvider>
+        <CCMTimerProvider>
+          <CareManagementDataProvider>
+            <ToastProvider>
+              <App />
+              <CMToastContainer />
+            </ToastProvider>
+          </CareManagementDataProvider>
+        </CCMTimerProvider>
+      </AppConfigProvider>
+    </AuthProvider>
   </StrictMode>
 );

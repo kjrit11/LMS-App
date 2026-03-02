@@ -133,7 +133,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient }: Dr
           }}
         >
           <ArrowLeft style={{ width: 14, height: 14 }} />
-          Back to Dashboard
+          Back
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
           <div style={{ width: 4, height: 28, borderRadius: 2, background: detail.color }} />

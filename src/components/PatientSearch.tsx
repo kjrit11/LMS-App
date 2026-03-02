@@ -69,7 +69,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
       {/* Header */}
       <div style={{ padding: '20px 32px 16px', background: COLORS.white, borderBottom: `1px solid ${COLORS.border}` }}>
         <button onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slate, fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, marginBottom: 12, padding: 0 }}>
-          <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Dashboard
+          <ArrowLeft style={{ width: 14, height: 14 }} /> Back
         </button>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
           <div>

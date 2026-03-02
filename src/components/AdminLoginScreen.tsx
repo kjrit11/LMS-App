@@ -1,12 +1,7 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield, Settings, ArrowLeft } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
-
-/* ═══════════════════════════════════════════════════════════════
-   ADMIN CREDENTIALS
-   ═══════════════════════════════════════════════════════════════ */
-const ADMIN_EMAIL = 'admin@careintelligence.com';
-const ADMIN_PASSWORD = 'admin2025';
+import { useAuth } from '@/context/AuthContext';
 
 /* ═══════════════════════════════════════════════════════════════
    ADMIN LOGIN SCREEN COMPONENT
@@ -17,6 +12,7 @@ interface AdminLoginScreenProps {
 }
 
 export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScreenProps) {
+  const auth = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -24,36 +20,40 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [shakeError, setShakeError] = useState(false);
-  const [showCredentials, setShowCredentials] = useState(false);
+  const [showCredentials] = useState(false);
 
   useEffect(() => {
     setTimeout(() => setMounted(true), 50);
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      if (
-        email.toLowerCase().trim() === ADMIN_EMAIL &&
-        password === ADMIN_PASSWORD
-      ) {
-        onAdminLogin();
-        return;
-      }
+    const result = await auth.login(email.trim(), password);
 
-      setError('Invalid admin credentials. Please try again.');
+    if (result.success) {
+      // Check if the user has admin role
+      if (auth.user?.role === 'admin') {
+        onAdminLogin();
+      } else {
+        setError('This account does not have admin privileges.');
+        setShakeError(true);
+        setTimeout(() => setShakeError(false), 500);
+        setIsLoading(false);
+      }
+    } else {
+      setError(result.error || 'Invalid admin credentials. Please try again.');
       setShakeError(true);
       setTimeout(() => setShakeError(false), 500);
       setIsLoading(false);
-    }, 800);
+    }
   };
 
   const quickFill = () => {
-    setEmail(ADMIN_EMAIL);
-    setPassword(ADMIN_PASSWORD);
+    setEmail('admin@careintelligence.com');
+    setPassword('AdminCare2026!');
     setError('');
   };
 
@@ -550,115 +550,27 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
               </button>
             </form>
 
-            {/* ── Demo Credentials Toggle ── */}
-            <div style={{ marginTop: 32 }}>
-              <button
-                onClick={() => setShowCredentials(!showCredentials)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 6,
-                  width: '100%',
-                  padding: '8px 0',
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: COLORS.slateLight,
-                  fontFamily: FONTS.body,
-                  letterSpacing: '0.3px',
-                  textTransform: 'uppercase',
-                }}
-              >
-                <span
+            {/* ── Quick Fill ── */}
+            {!showCredentials && (
+              <div style={{ marginTop: 20, textAlign: 'center' }}>
+                <button
+                  onClick={quickFill}
                   style={{
-                    display: 'inline-block',
-                    transition: 'transform 0.2s',
-                    transform: showCredentials ? 'rotate(90deg)' : 'rotate(0deg)',
-                    fontSize: 10,
-                  }}
-                >
-                  ▶
-                </span>
-                Demo Admin Credentials
-              </button>
-
-              {showCredentials && (
-                <div
-                  style={{
-                    marginTop: 8,
-                    borderRadius: 12,
+                    padding: '8px 16px',
                     border: `1px solid ${COLORS.border}`,
-                    overflow: 'hidden',
-                    animation: 'fadeSlideUp 0.3s ease',
+                    borderRadius: 8,
+                    background: '#F0F1F5',
+                    cursor: 'pointer',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: COLORS.slateLight,
+                    fontFamily: FONTS.body,
                   }}
                 >
-                  <button
-                    onClick={quickFill}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      width: '100%',
-                      padding: '10px 14px',
-                      border: 'none',
-                      background: email === ADMIN_EMAIL ? '#d4e8f5' : '#fff',
-                      cursor: 'pointer',
-                      transition: 'background 0.15s',
-                      textAlign: 'left',
-                      fontFamily: FONTS.body,
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = '#eef2f5')}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = email === ADMIN_EMAIL ? '#d4e8f5' : '#fff')}
-                  >
-                    <div
-                      style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 8,
-                        background: 'linear-gradient(135deg, #045c8c 0%, #4a9ec9 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Settings style={{ width: 14, height: 14, color: '#fff' }} />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 600,
-                          color: COLORS.navy,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        Platform Administrator
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: COLORS.slateLight,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {ADMIN_EMAIL} / {ADMIN_PASSWORD}
-                      </div>
-                    </div>
-                    <span style={{ fontSize: 11, color: '#045c8c', fontWeight: 600, flexShrink: 0 }}>
-                      Use →
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
+                  Quick Fill Admin Credentials
+                </button>
+              </div>
+            )}
 
             {/* Footer */}
             <div
