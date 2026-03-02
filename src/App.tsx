@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import DemoLoginScreen from '@/components/DemoLoginScreen';
 import MarketSelectionScreen from '@/components/MarketSelectionScreen';
 import AdminLoginScreen from '@/components/AdminLoginScreen';
+import LoginScreen from '@/components/LoginScreen';
 import LandingPage from '@/components/LandingPage';
 import Sidebar from '@/components/Sidebar';
 import Dashboard from '@/components/Dashboard';
@@ -116,13 +117,11 @@ export default function App() {
     );
   }
 
-  /* ═══ LANDING PAGE (Persona Selection) ═══ */
-  if (!activePersona) {
+  /* ═══ LOGIN (Email/Password) ═══ */
+  if (!loggedInPersonaId || !activePersona) {
     return (
-      <LandingPage
-        onSelectPersona={handleSelectPersona}
-        onBack={() => setSelectedMarket(null)}
-        onSwitchMarket={(id) => setSelectedMarket(id)}
+      <LoginScreen
+        onLogin={handleLogin}
         onAdminLogin={() => setShowAdminLogin(true)}
       />
     );

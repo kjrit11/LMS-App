@@ -15,13 +15,21 @@ import {
   Cpu,
   Sparkles,
   ChevronRight,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Link,
+  Trash2,
+  UserPlus,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useAppConfig, ICON_MAP, ICON_KEYS, PLATFORM_TIER_LABELS } from '@/config/AppConfigContext';
 import { LOB_CONFIG } from '@/config/navigation';
 import { MARKET_IDS } from '@/config/markets';
 import { MARKET_LABELS } from '@/config/markets';
-import type { AIModel, AIModelCategory, MarketId } from '@/types';
+import { PERSONAS } from '@/config/personas';
+import { PERSONA_THEMES } from '@/config/tokens';
+import type { AIModel, AIModelCategory, MarketId, Credential } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    SHARED UI HELPERS
@@ -2160,10 +2168,361 @@ function AIInventoryTab() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   USERS TAB
+   ═══════════════════════════════════════════════════════════════ */
+const ALL_PERSONA_IDS = PERSONAS.map((p) => p.id);
+
+function UsersTab() {
+  const { credentials, addCredential, updateCredential, removeCredential } = useAppConfig();
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [newPersonaId, setNewPersonaId] = useState(ALL_PERSONA_IDS[0]);
+  const [addError, setAddError] = useState('');
+  const [visiblePasswords, setVisiblePasswords] = useState<Set<string>>(new Set());
+  const [editingField, setEditingField] = useState<{ id: string; field: 'email' | 'password' } | null>(null);
+  const [editDraft, setEditDraft] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+
+  const assignedPersonaIds = new Set(credentials.map((c) => c.personaId));
+  const unassignedCount = ALL_PERSONA_IDS.filter((id) => !assignedPersonaIds.has(id)).length;
+
+  const togglePasswordVisibility = (id: string) => {
+    setVisiblePasswords((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const startEdit = (id: string, field: 'email' | 'password', currentValue: string) => {
+    setEditingField({ id, field });
+    setEditDraft(currentValue);
+  };
+
+  const confirmEdit = () => {
+    if (!editingField || !editDraft.trim()) return;
+    if (editingField.field === 'email') {
+      const dup = credentials.some(
+        (c) => c.id !== editingField.id && c.email.toLowerCase() === editDraft.toLowerCase().trim()
+      );
+      if (dup) { setEditingField(null); return; }
+    }
+    updateCredential(editingField.id, { [editingField.field]: editDraft.trim() });
+    setEditingField(null);
+  };
+
+  const handleAdd = () => {
+    setAddError('');
+    if (!newEmail.trim() || !newPassword.trim()) {
+      setAddError('Email and password are required.');
+      return;
+    }
+    if (credentials.some((c) => c.email.toLowerCase() === newEmail.toLowerCase().trim())) {
+      setAddError('A user with this email already exists.');
+      return;
+    }
+    const id = `cred-${Date.now()}`;
+    addCredential({ id, email: newEmail.trim(), password: newPassword.trim(), personaId: newPersonaId });
+    setNewEmail('');
+    setNewPassword('');
+    setNewPersonaId(ALL_PERSONA_IDS[0]);
+    setShowAddForm(false);
+  };
+
+  const handleCopyInvite = async (cred: Credential) => {
+    const token = btoa(JSON.stringify({ email: cred.email, personaId: cred.personaId, ts: Date.now() }));
+    const link = `${window.location.origin}/#/invite?token=${token}`;
+    await navigator.clipboard.writeText(link);
+    setToast(`Invite link copied for ${cred.email}`);
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  const getPersonaLabel = (personaId: string) => {
+    const p = PERSONAS.find((x) => x.id === personaId);
+    return p ? `${p.name} — ${p.title}` : personaId;
+  };
+
+  return (
+    <div>
+      {/* Summary row */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
+        {[
+          { label: 'Total Users', value: credentials.length, color: '#0066FF' },
+          { label: 'Personas Assigned', value: assignedPersonaIds.size, color: '#10B981' },
+          { label: 'Unassigned Personas', value: unassignedCount, color: unassignedCount > 0 ? '#F59E0B' : '#94A3B8' },
+        ].map((s) => (
+          <SectionCard key={s.label} style={{ textAlign: 'center', padding: '14px 16px' }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: s.color, fontFamily: FONTS.head }}>{s.value}</div>
+            <div style={{ fontSize: 12, color: COLORS.slateLight, marginTop: 2 }}>{s.label}</div>
+          </SectionCard>
+        ))}
+      </div>
+
+      {/* Add button */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+        <button
+          onClick={() => setShowAddForm(!showAddForm)}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 5, padding: '7px 14px', borderRadius: 8,
+            border: `1px solid ${COLORS.border}`, background: showAddForm ? '#FEE2E2' : COLORS.white,
+            color: showAddForm ? '#ef4444' : '#5A607F', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+            fontFamily: FONTS.body, transition: 'all 0.15s',
+          }}
+        >
+          {showAddForm ? <X style={{ width: 13, height: 13 }} /> : <UserPlus style={{ width: 13, height: 13 }} />}
+          {showAddForm ? 'Cancel' : 'Add User'}
+        </button>
+      </div>
+
+      {/* Add form */}
+      {showAddForm && (
+        <SectionCard style={{ marginBottom: 16 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, marginBottom: 12 }}>New User</div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
+            <input
+              autoFocus
+              value={newEmail}
+              onChange={(e) => { setNewEmail(e.target.value); setAddError(''); }}
+              placeholder="Email address"
+              style={{
+                padding: '8px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                fontSize: 13, fontFamily: FONTS.body, outline: 'none',
+              }}
+            />
+            <input
+              value={newPassword}
+              onChange={(e) => { setNewPassword(e.target.value); setAddError(''); }}
+              placeholder="Password"
+              style={{
+                padding: '8px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                fontSize: 13, fontFamily: FONTS.body, outline: 'none',
+              }}
+            />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <select
+              value={newPersonaId}
+              onChange={(e) => setNewPersonaId(e.target.value)}
+              style={{
+                flex: 1, padding: '8px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: COLORS.white,
+              }}
+            >
+              {ALL_PERSONA_IDS.map((pid) => (
+                <option key={pid} value={pid}>{getPersonaLabel(pid)}</option>
+              ))}
+            </select>
+            <button
+              onClick={handleAdd}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 5, padding: '8px 16px', borderRadius: 8,
+                border: 'none', background: '#0066FF', color: '#fff', cursor: 'pointer',
+                fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+              }}
+            >
+              <Check style={{ width: 14, height: 14 }} />
+              Add
+            </button>
+          </div>
+          {addError && (
+            <div style={{ marginTop: 8, fontSize: 12, color: '#ef4444', fontWeight: 500 }}>{addError}</div>
+          )}
+        </SectionCard>
+      )}
+
+      {/* Credential list */}
+      {credentials.map((cred) => {
+        const persona = PERSONAS.find((p) => p.id === cred.personaId);
+        const theme = PERSONA_THEMES[cred.personaId] || { gradient: 'linear-gradient(135deg,#6366f1,#818cf8)', accentLight: '#e0e7ff' };
+        const isPasswordVisible = visiblePasswords.has(cred.id);
+
+        return (
+          <SectionCard key={cred.id}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              {/* Avatar */}
+              <div
+                style={{
+                  width: 36, height: 36, borderRadius: 10, background: theme.gradient,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+                }}
+              >
+                {persona ? <persona.icon style={{ width: 16, height: 16, color: '#fff' }} /> : <Users style={{ width: 16, height: 16, color: '#fff' }} />}
+              </div>
+
+              {/* Info */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                {/* Email row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  {editingField?.id === cred.id && editingField.field === 'email' ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1 }}>
+                      <input
+                        autoFocus
+                        value={editDraft}
+                        onChange={(e) => setEditDraft(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditingField(null); }}
+                        style={{
+                          flex: 1, padding: '3px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
+                          fontSize: 13, fontFamily: FONTS.body, outline: 'none',
+                        }}
+                      />
+                      <button onClick={confirmEdit} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
+                        <Check style={{ width: 14, height: 14, color: '#10B981' }} />
+                      </button>
+                      <button onClick={() => setEditingField(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
+                        <X style={{ width: 14, height: 14, color: '#7A7F96' }} />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {cred.email}
+                      </span>
+                      <button
+                        onClick={() => startEdit(cred.id, 'email', cred.email)}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.5, transition: 'opacity 0.15s' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.5')}
+                      >
+                        <Pencil style={{ width: 12, height: 12, color: COLORS.slate }} />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Password row */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {editingField?.id === cred.id && editingField.field === 'password' ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1 }}>
+                      <input
+                        autoFocus
+                        value={editDraft}
+                        onChange={(e) => setEditDraft(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditingField(null); }}
+                        style={{
+                          flex: 1, padding: '3px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
+                          fontSize: 12, fontFamily: FONTS.body, outline: 'none',
+                        }}
+                      />
+                      <button onClick={confirmEdit} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
+                        <Check style={{ width: 14, height: 14, color: '#10B981' }} />
+                      </button>
+                      <button onClick={() => setEditingField(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
+                        <X style={{ width: 14, height: 14, color: '#7A7F96' }} />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: 'monospace' }}>
+                        {isPasswordVisible ? cred.password : '••••••••'}
+                      </span>
+                      <button
+                        onClick={() => togglePasswordVisibility(cred.id)}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.5, transition: 'opacity 0.15s' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.5')}
+                      >
+                        {isPasswordVisible
+                          ? <EyeOff style={{ width: 12, height: 12, color: COLORS.slate }} />
+                          : <Eye style={{ width: 12, height: 12, color: COLORS.slate }} />}
+                      </button>
+                      <button
+                        onClick={() => startEdit(cred.id, 'password', cred.password)}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.5, transition: 'opacity 0.15s' }}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.5')}
+                      >
+                        <Pencil style={{ width: 12, height: 12, color: COLORS.slate }} />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Persona selector */}
+                <div style={{ marginTop: 6 }}>
+                  <select
+                    value={cred.personaId}
+                    onChange={(e) => updateCredential(cred.id, { personaId: e.target.value })}
+                    style={{
+                      padding: '4px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
+                      fontSize: 11, fontFamily: FONTS.body, outline: 'none', background: COLORS.white,
+                      color: COLORS.slate,
+                    }}
+                  >
+                    {ALL_PERSONA_IDS.map((pid) => (
+                      <option key={pid} value={pid}>{getPersonaLabel(pid)}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Actions */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+                <button
+                  onClick={() => handleCopyInvite(cred)}
+                  title="Copy invite link"
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 5, padding: '6px 10px', borderRadius: 6,
+                    border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: 'pointer',
+                    fontSize: 11, fontWeight: 600, color: '#0066FF', fontFamily: FONTS.body, transition: 'all 0.15s',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = '#EFF6FF'; e.currentTarget.style.borderColor = '#93c5fd'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = COLORS.white; e.currentTarget.style.borderColor = COLORS.border; }}
+                >
+                  <Link style={{ width: 12, height: 12 }} />
+                  Invite
+                </button>
+                <button
+                  onClick={() => {
+                    if (window.confirm(`Remove ${cred.email}?`)) removeCredential(cred.id);
+                  }}
+                  title="Remove user"
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px 10px', borderRadius: 6,
+                    border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: 'pointer',
+                    transition: 'all 0.15s',
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.background = '#FEE2E2'; e.currentTarget.style.borderColor = '#fca5a5'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = COLORS.white; e.currentTarget.style.borderColor = COLORS.border; }}
+                >
+                  <Trash2 style={{ width: 13, height: 13, color: '#ef4444' }} />
+                </button>
+              </div>
+            </div>
+          </SectionCard>
+        );
+      })}
+
+      {credentials.length === 0 && (
+        <SectionCard style={{ textAlign: 'center', padding: '32px 20px', color: COLORS.slateLight }}>
+          No users configured. Click "Add User" to create one.
+        </SectionCard>
+      )}
+
+      {/* Toast */}
+      {toast && (
+        <div
+          style={{
+            position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)',
+            padding: '10px 20px', borderRadius: 10, background: '#10B981', color: '#fff',
+            fontSize: 13, fontWeight: 600, boxShadow: '0 4px 16px rgba(0,0,0,0.15)', zIndex: 100,
+            display: 'flex', alignItems: 'center', gap: 6,
+          }}
+        >
+          <Check style={{ width: 14, height: 14 }} />
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
    MAIN ADMIN SETTINGS COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 
-type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory';
+type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory' | 'users';
 
 const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'components', label: 'Components', icon: Trophy },
@@ -2171,6 +2530,7 @@ const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'personas', label: 'Personas', icon: UserCog },
   { id: 'section-access', label: 'Section Access', icon: Users },
   { id: 'ai-inventory', label: 'AI Inventory', icon: Cpu },
+  { id: 'users', label: 'Users', icon: KeyRound },
 ];
 
 interface AdminSettingsProps {
@@ -2393,6 +2753,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
         {activeTab === 'personas' && <PersonasTab />}
         {activeTab === 'section-access' && <SectionAccessWithSubTabs />}
         {activeTab === 'ai-inventory' && <AIInventoryTab />}
+        {activeTab === 'users' && <UsersTab />}
       </div>
     </div>
   );

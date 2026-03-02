@@ -4,24 +4,6 @@ import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/t
 import { useAppConfig } from '@/config/AppConfigContext';
 
 /* ═══════════════════════════════════════════════════════════════
-   CREDENTIALS MAP
-   ═══════════════════════════════════════════════════════════════ */
-interface Credential {
-  email: string;
-  password: string;
-  personaId: string;
-}
-
-const CREDENTIALS: Credential[] = [
-  { email: 'sarah.chen@careintelligence.com',      password: 'quality2025',   personaId: 'quality-director' },
-  { email: 'marcus.rivera@careintelligence.com',    password: 'risk2025',      personaId: 'risk-director' },
-  { email: 'patricia.okafor@careintelligence.com',  password: 'exec2025',      personaId: 'executive' },
-  { email: 'james.whitfield@careintelligence.com',  password: 'finance2025',   personaId: 'cfo' },
-  { email: 'priya.sharma@careintelligence.com',     password: 'analytics2025', personaId: 'analytics-director' },
-  { email: 'diana.reyes@careintelligence.com',      password: 'care2025',      personaId: 'care-coordinator' },
-];
-
-/* ═══════════════════════════════════════════════════════════════
    LOGIN SCREEN COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 interface LoginScreenProps {
@@ -30,7 +12,7 @@ interface LoginScreenProps {
 }
 
 export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps) {
-  const { personas: PERSONAS } = useAppConfig();
+  const { personas: PERSONAS, credentials } = useAppConfig();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -51,7 +33,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
 
     // Simulate auth delay
     setTimeout(() => {
-      const match = CREDENTIALS.find(
+      const match = credentials.find(
         (c) => c.email.toLowerCase() === email.toLowerCase().trim() && c.password === password
       );
 
@@ -70,7 +52,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
     }, 800);
   };
 
-  const quickLogin = (cred: Credential) => {
+  const quickLogin = (cred: { email: string; password: string }) => {
     setEmail(cred.email);
     setPassword(cred.password);
     setError('');
@@ -455,9 +437,10 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                   animation: 'fadeSlideUp 0.3s ease',
                 }}
               >
-                {CREDENTIALS.map((cred, i) => {
-                  const persona = PERSONAS.find((p) => p.id === cred.personaId)!;
-                  const theme = PERSONA_THEMES[cred.personaId] || DEFAULT_PERSONA_THEME;
+                {credentials.map((cred, i) => {
+                  const persona = PERSONAS.find((p) => p.id === cred.personaId);
+                  const theme = PERSONA_THEMES[cred.personaId];
+                  if (!persona || !theme) return null;
                   return (
                     <button
                       key={i}
@@ -469,7 +452,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                         width: '100%',
                         padding: '10px 14px',
                         border: 'none',
-                        borderBottom: i < CREDENTIALS.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
+                        borderBottom: i < credentials.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
                         background: email === cred.email ? theme.accentLight + '40' : '#fff',
                         cursor: 'pointer',
                         transition: 'background 0.15s',

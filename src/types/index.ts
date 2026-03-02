@@ -418,6 +418,16 @@ export interface CCMActiveSession {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   CREDENTIAL TYPES
+   ═══════════════════════════════════════════════════════════════ */
+export interface Credential {
+  id: string;
+  email: string;
+  password: string;
+  personaId: string;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    AI MODEL INVENTORY TYPES
    ═══════════════════════════════════════════════════════════════ */
 
