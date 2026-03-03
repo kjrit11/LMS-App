@@ -49,8 +49,7 @@ export default function App() {
 
   const handleLogin = (personaId: string) => {
     setLoggedInPersonaId(personaId);
-    setActivePersonaId(personaId);
-    setActivePage('overview');
+    // Don't set activePersonaId — user picks from LandingPage
   };
 
   const handleAdminLogin = () => {
@@ -59,7 +58,6 @@ export default function App() {
   };
 
   const handleSelectPersona = (personaId: string) => {
-    setLoggedInPersonaId(personaId);
     setActivePersonaId(personaId);
     setActivePage('overview');
   };
@@ -118,11 +116,23 @@ export default function App() {
   }
 
   /* ═══ LOGIN (Email/Password) ═══ */
-  if (!loggedInPersonaId || !activePersona) {
+  if (!loggedInPersonaId) {
     return (
       <LoginScreen
         onLogin={handleLogin}
         onAdminLogin={() => setShowAdminLogin(true)}
+      />
+    );
+  }
+
+  /* ═══ PERSONA SELECTION ═══ */
+  if (!activePersona) {
+    return (
+      <LandingPage
+        onSelectPersona={handleSelectPersona}
+        onBack={() => setSelectedMarket(null)}
+        onSwitchMarket={(id) => setSelectedMarket(id)}
+        onAdminLogin={() => setIsAdmin(true)}
       />
     );
   }
