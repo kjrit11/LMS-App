@@ -29,7 +29,7 @@ jobs:
           action: "upload"
           ###### Repository/Build Configurations ######
           # App source code location (root of your frontend project)
-          app_location: "/"
+          app_location: "./health-plan-demo"
           # Azure Functions API location
           api_location: "api"
           # Build output directory — Vite outputs to "dist"
