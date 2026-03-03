@@ -73,3 +73,4 @@ Add to `NAV_SECTIONS` in `src/config/navigation.ts`, then include the section ID
 - **Charts**: Recharts 2
 - **Icons**: Lucide React
 - **Fonts**: Libre Franklin (headings) + Source Sans 3 (body)
+
