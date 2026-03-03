@@ -27,9 +27,7 @@ import { useAppConfig, ICON_MAP, ICON_KEYS, PLATFORM_TIER_LABELS } from '@/confi
 import { LOB_CONFIG } from '@/config/navigation';
 import { MARKET_IDS } from '@/config/markets';
 import { MARKET_LABELS } from '@/config/markets';
-import { PERSONAS } from '@/config/personas';
-import { PERSONA_THEMES } from '@/config/tokens';
-import type { AIModel, AIModelCategory, MarketId, Credential } from '@/types';
+import type { AIModel, AIModelCategory, MarketId } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    SHARED UI HELPERS
@@ -2522,7 +2520,7 @@ function UsersTab() {
    MAIN ADMIN SETTINGS COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 
-type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory' | 'users';
+type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory';
 
 const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'components', label: 'Components', icon: Trophy },

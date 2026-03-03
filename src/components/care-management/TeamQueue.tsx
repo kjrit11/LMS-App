@@ -135,7 +135,7 @@ export default function TeamQueue({
               cursor: 'pointer', fontFamily: FONTS.body,
             }}
           >
-            <ArrowLeft style={{ width: 14, height: 14 }} /> Back
+            <ArrowLeft style={{ width: 14, height: 14 }} /> Back to Dashboard
           </button>
           <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
             Showing: {drillLabel}

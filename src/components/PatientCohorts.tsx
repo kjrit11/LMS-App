@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import {
   Search, Filter, ArrowUpDown, Download, ChevronDown, ChevronRight,
   UsersRound, BarChart3, Bell, Activity, AlertTriangle, Pill,
-  TrendingUp, Clock, Target, Plus, Hammer, ArrowLeft, ExternalLink,
+  TrendingUp, Clock, Target, ArrowLeft, ExternalLink,
 } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -10,14 +10,10 @@ import {
 } from 'recharts';
 import { COLORS, FONTS, CHART_COLORS } from '@/config/tokens';
 import { COHORTS, COHORT_ALERTS, PAYER_COLORS } from '@/config/cohortData';
-import { PATIENTS } from '@/config/patientData';
 import PatientDrillList from './PatientDrillList';
 import DrillThroughView from './DrillThroughView';
+import type { CohortDefinition, CohortAlert, PatientFilter, DrillDetail } from '@/types';
 import type { Patient } from '@/config/patientData';
-import type { CohortDefinition, CohortAlert, PatientFilter, DrillDetail, DynamicCohort } from '@/types';
-import CohortBuilder from './cohorts/CohortBuilder';
-import CohortDetailView from './cohorts/CohortDetail';
-import { filterPatients } from './cohorts/cohortFilterEngine';
 
 /* ═══════════════════════════════════════════════════════════════
    COHORT → PATIENT FILTER MAPPING
@@ -274,16 +270,22 @@ function buildCohortCardDrills(cohort: CohortDefinition): Record<string, DrillDe
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   PATIENT COHORTS — 5-Tab Hub
+   PATIENT COHORTS — Cohort Management | Population Overview | Active Alerts
    ═══════════════════════════════════════════════════════════════ */
 
-type TabId = 'management' | 'builder' | 'detail' | 'overview' | 'alerts';
+type TabId = 'management' | 'overview' | 'alerts';
 type PayerFilter = 'All' | 'Medicare' | 'Medicaid' | 'Commercial';
 type SortKey = 'members' | 'pmpm' | 'gap-closure' | 'hedis';
 
 interface PatientCohortsProps {
   onSelectPatient?: (p: Patient) => void;
 }
+
+const TABS: { id: TabId; label: string; icon: typeof UsersRound }[] = [
+  { id: 'management', label: 'Cohort Management', icon: UsersRound },
+  { id: 'overview', label: 'Population Overview', icon: BarChart3 },
+  { id: 'alerts', label: 'Active Alerts', icon: Bell },
+];
 
 const PAYER_OPTIONS: PayerFilter[] = ['All', 'Medicare', 'Medicaid', 'Commercial'];
 const SORT_OPTIONS: { key: SortKey; label: string }[] = [
@@ -318,9 +320,8 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [showExportToast, setShowExportToast] = useState(false);
 
-  // Dynamic cohort state
-  const [dynamicCohorts, setDynamicCohorts] = useState<DynamicCohort[]>([]);
-  const [selectedCohortId, setSelectedCohortId] = useState<string | null>(null);
+  /* ── Cohort detail drill state ── */
+  const [selectedCohort, setSelectedCohort] = useState<CohortDefinition | null>(null);
 
   /* ── Filtering & Sorting ── */
   const filteredCohorts = useMemo(() => {
@@ -341,13 +342,6 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
     });
     return list;
   }, [payerFilter, searchQuery, sortBy, sortDir]);
-
-  // Filter dynamic cohorts too
-  const filteredDynamicCohorts = useMemo(() => {
-    if (!searchQuery) return dynamicCohorts;
-    const q = searchQuery.toLowerCase();
-    return dynamicCohorts.filter(c => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q));
-  }, [dynamicCohorts, searchQuery]);
 
   const filteredAlerts = useMemo(() => {
     let list = [...COHORT_ALERTS];
@@ -377,167 +371,170 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
     else { setSortBy(key); setSortDir('desc'); }
   };
 
-  const handleSaveCohort = (cohort: DynamicCohort) => {
-    setDynamicCohorts(prev => [...prev, cohort]);
-    setActiveTab('management');
+  const handleCohortDrill = (cohort: CohortDefinition) => {
+    setSelectedCohort(cohort);
+    window.scrollTo?.({ top: 0 });
   };
 
-  const handleSelectCohort = (id: string, type: 'predefined' | 'dynamic') => {
-    setSelectedCohortId(`${type}:${id}`);
-    setActiveTab('detail');
-  };
+  /* ═══ COHORT DETAIL VIEW ═══ */
+  if (selectedCohort && onSelectPatient) {
+    return (
+      <CohortDetailView
+        cohort={selectedCohort}
+        onBack={() => setSelectedCohort(null)}
+        onSelectPatient={onSelectPatient}
+      />
+    );
+  }
 
-  // Resolve selected cohort
-  const selectedPredefined = selectedCohortId?.startsWith('predefined:')
-    ? COHORTS.find(c => c.id === selectedCohortId.slice(11)) ?? null : null;
-  const selectedDynamic = selectedCohortId?.startsWith('dynamic:')
-    ? dynamicCohorts.find(c => c.id === selectedCohortId.slice(8)) ?? null : null;
-
-  // Build tab list
-  const tabs: { id: TabId; label: string; icon: typeof UsersRound; badge?: number }[] = [
-    { id: 'management', label: 'Cohort Management', icon: UsersRound },
-    { id: 'builder', label: 'Cohort Builder', icon: Hammer },
-    ...(selectedCohortId ? [{ id: 'detail' as TabId, label: `Detail: ${selectedPredefined?.name ?? selectedDynamic?.name ?? ''}`, icon: BarChart3 }] : []),
-    { id: 'overview', label: 'Population Overview', icon: BarChart3 },
-    { id: 'alerts', label: 'Active Alerts', icon: Bell, badge: filteredAlerts.length },
-  ];
-
-  const showToolbar = activeTab === 'management' || activeTab === 'alerts';
-
-  /* ═══ RENDER ═══ */
+  /* ═══ MAIN LIST VIEW ═══ */
   return (
-    <main style={{ flex: 1, overflow: 'hidden', background: COLORS.bg, fontFamily: FONTS.body, display: 'flex', flexDirection: 'column' }}>
+    <main style={{ flex: 1, overflow: 'auto', background: COLORS.bg, fontFamily: FONTS.body, padding: '20px 24px' }}>
       {/* Header */}
-      <div style={{ padding: '20px 24px 0', flexShrink: 0 }}>
-        <div style={{ animation: 'fadeSlideUp 0.5s ease 0ms both' }}>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
-            Patient Cohorts
-          </h1>
-          <p style={{ fontSize: 14, color: COLORS.slateLight, margin: '4px 0 16px' }}>
-            Manage and monitor clinical cohort performance across all lines of business
-          </p>
-        </div>
-
-        {/* Tab Bar */}
-        <div style={{
-          display: 'flex', gap: 0, borderBottom: `2px solid ${COLORS.border}`,
-          marginBottom: 0, animation: 'fadeSlideUp 0.5s ease 80ms both',
-        }}>
-          {tabs.map(tab => {
-            const active = activeTab === tab.id;
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 6,
-                  padding: '10px 18px', border: 'none', cursor: 'pointer',
-                  background: 'transparent', fontFamily: FONTS.body,
-                  fontSize: 12, fontWeight: active ? 700 : 500,
-                  color: active ? COLORS.navy : COLORS.slateLight,
-                  borderBottom: active ? `2px solid ${COLORS.navy}` : '2px solid transparent',
-                  marginBottom: -2, transition: 'all 0.2s ease',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <Icon size={14} /> {tab.label}
-                {tab.badge !== undefined && (
-                  <span style={{
-                    background: COLORS.rose, color: COLORS.white,
-                    fontSize: 10, fontWeight: 700, borderRadius: 10,
-                    padding: '1px 6px', marginLeft: 2,
-                  }}>
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <div style={{ animation: 'fadeSlideUp 0.5s ease 0ms both' }}>
+        <h1 style={{ fontSize: 24, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+          Patient Cohorts
+        </h1>
+        <p style={{ fontSize: 14, color: COLORS.slateLight, margin: '4px 0 20px' }}>
+          Manage and monitor clinical cohort performance across all lines of business
+        </p>
       </div>
 
-      {/* Toolbar (management + alerts only) */}
-      {showToolbar && (
+      {/* Toolbar */}
+      <div style={{
+        display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap',
+        marginBottom: 16, animation: 'fadeSlideUp 0.5s ease 80ms both',
+      }}>
+        {/* Search */}
         <div style={{
-          display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap',
-          padding: '12px 24px', flexShrink: 0, animation: 'fadeSlideUp 0.5s ease 120ms both',
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: COLORS.white, border: `1px solid ${COLORS.border}`,
+          borderRadius: 8, padding: '6px 12px', flex: '1 1 220px', maxWidth: 320,
         }}>
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 6,
-            background: COLORS.white, border: `1px solid ${COLORS.border}`,
-            borderRadius: 8, padding: '6px 12px', flex: '1 1 220px', maxWidth: 320,
-          }}>
-            <Search size={15} color={COLORS.slateLight} />
-            <input
-              type="text" placeholder="Search cohorts or alerts..."
-              value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
-              style={{ border: 'none', outline: 'none', background: 'transparent', fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, width: '100%' }}
-            />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '6px 10px' }}>
-            <Filter size={14} color={COLORS.slateLight} />
-            <select value={payerFilter} onChange={e => setPayerFilter(e.target.value as PayerFilter)} style={{ border: 'none', outline: 'none', background: 'transparent', fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer' }}>
-              {PAYER_OPTIONS.map(p => <option key={p} value={p}>{p === 'All' ? 'All Payers' : p}</option>)}
-            </select>
-          </div>
-          {activeTab === 'management' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '6px 10px' }}>
-              <ArrowUpDown size={14} color={COLORS.slateLight} />
-              <select value={sortBy} onChange={e => handleSort(e.target.value as SortKey)} style={{ border: 'none', outline: 'none', background: 'transparent', fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer' }}>
-                {SORT_OPTIONS.map(s => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
-              </select>
-              <button onClick={() => setSortDir(d => d === 'desc' ? 'asc' : 'desc')} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body }} title={sortDir === 'desc' ? 'Descending' : 'Ascending'}>
-                {sortDir === 'desc' ? '\u2193' : '\u2191'}
-              </button>
-            </div>
-          )}
-          {activeTab === 'management' && (
-            <button
-              onClick={() => setActiveTab('builder')}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                background: COLORS.blue, color: COLORS.white, border: 'none',
-                borderRadius: 8, padding: '7px 14px', cursor: 'pointer',
-                fontFamily: FONTS.body, fontSize: 13, fontWeight: 600,
-              }}
-            >
-              <Plus size={14} /> New Cohort
-            </button>
-          )}
-          <button onClick={handleExport} style={{ display: 'flex', alignItems: 'center', gap: 6, background: COLORS.navy, color: COLORS.white, border: 'none', borderRadius: 8, padding: '7px 14px', cursor: 'pointer', fontFamily: FONTS.body, fontSize: 13, fontWeight: 600 }}>
-            <Download size={14} /> Export
+          <Search size={15} color={COLORS.slateLight} />
+          <input
+            type="text"
+            placeholder="Search cohorts or alerts..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            style={{
+              border: 'none', outline: 'none', background: 'transparent',
+              fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, width: '100%',
+            }}
+          />
+        </div>
+
+        {/* Payer Filter */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: COLORS.white, border: `1px solid ${COLORS.border}`,
+          borderRadius: 8, padding: '6px 10px',
+        }}>
+          <Filter size={14} color={COLORS.slateLight} />
+          <select
+            value={payerFilter}
+            onChange={e => setPayerFilter(e.target.value as PayerFilter)}
+            style={{
+              border: 'none', outline: 'none', background: 'transparent',
+              fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer',
+            }}
+          >
+            {PAYER_OPTIONS.map(p => <option key={p} value={p}>{p === 'All' ? 'All Payers' : p}</option>)}
+          </select>
+        </div>
+
+        {/* Sort */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 6,
+          background: COLORS.white, border: `1px solid ${COLORS.border}`,
+          borderRadius: 8, padding: '6px 10px',
+        }}>
+          <ArrowUpDown size={14} color={COLORS.slateLight} />
+          <select
+            value={sortBy}
+            onChange={e => handleSort(e.target.value as SortKey)}
+            style={{
+              border: 'none', outline: 'none', background: 'transparent',
+              fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer',
+            }}
+          >
+            {SORT_OPTIONS.map(s => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
+          </select>
+          <button
+            onClick={() => setSortDir(d => d === 'desc' ? 'asc' : 'desc')}
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+              fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body,
+            }}
+            title={sortDir === 'desc' ? 'Descending' : 'Ascending'}
+          >
+            {sortDir === 'desc' ? '\u2193' : '\u2191'}
           </button>
         </div>
-      )}
+
+        {/* Export */}
+        <button
+          onClick={handleExport}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6,
+            background: COLORS.navy, color: COLORS.white, border: 'none',
+            borderRadius: 8, padding: '7px 14px', cursor: 'pointer',
+            fontFamily: FONTS.body, fontSize: 13, fontWeight: 600,
+          }}
+        >
+          <Download size={14} /> Export
+        </button>
+      </div>
+
+      {/* Tab Bar */}
+      <div style={{
+        display: 'flex', gap: 0, borderBottom: `2px solid ${COLORS.border}`,
+        marginBottom: 20, animation: 'fadeSlideUp 0.5s ease 120ms both',
+      }}>
+        {TABS.map(tab => {
+          const active = activeTab === tab.id;
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 6,
+                padding: '10px 20px', border: 'none', cursor: 'pointer',
+                background: 'transparent', fontFamily: FONTS.body,
+                fontSize: 13, fontWeight: active ? 700 : 500,
+                color: active ? COLORS.navy : COLORS.slateLight,
+                borderBottom: active ? `2px solid ${COLORS.navy}` : '2px solid transparent',
+                marginBottom: -2, transition: 'all 0.2s ease',
+              }}
+            >
+              <Icon size={15} /> {tab.label}
+              {tab.id === 'alerts' && (
+                <span style={{
+                  background: COLORS.rose, color: COLORS.white,
+                  fontSize: 10, fontWeight: 700, borderRadius: 10,
+                  padding: '1px 6px', marginLeft: 2,
+                }}>
+                  {filteredAlerts.length}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
 
       {/* Tab Content */}
-      <div style={{ flex: 1, overflow: 'auto', padding: activeTab === 'builder' || activeTab === 'detail' ? 0 : '0 24px 24px' }}>
-        <div style={{ animation: 'fadeSlideUp 0.4s ease 0ms both' }}>
-          {activeTab === 'management' && (
-            <CohortManagementTab
-              cohorts={filteredCohorts}
-              dynamicCohorts={filteredDynamicCohorts}
-              expandedId={expandedCohortId}
-              onToggle={id => setExpandedCohortId(prev => prev === id ? null : id)}
-              onSelectCohort={handleSelectCohort}
-              onNewCohort={() => setActiveTab('builder')}
-            />
-          )}
-          {activeTab === 'builder' && (
-            <CohortBuilder onSave={handleSaveCohort} onSelectPatient={onSelectPatient} />
-          )}
-          {activeTab === 'detail' && (
-            <CohortDetailView
-              cohort={selectedPredefined}
-              dynamicCohort={selectedDynamic}
-              onBack={() => setActiveTab('management')}
-              onSelectPatient={onSelectPatient}
-            />
-          )}
-          {activeTab === 'overview' && <PopulationOverviewTab cohorts={filteredCohorts} dynamicCohorts={dynamicCohorts} />}
-          {activeTab === 'alerts' && <ActiveAlertsTab alerts={filteredAlerts} />}
-        </div>
+      <div style={{ animation: 'fadeSlideUp 0.4s ease 0ms both' }}>
+        {activeTab === 'management' && (
+          <CohortManagementTab
+            cohorts={filteredCohorts}
+            expandedId={expandedCohortId}
+            onToggle={id => setExpandedCohortId(prev => prev === id ? null : id)}
+            onDrillCohort={handleCohortDrill}
+          />
+        )}
+        {activeTab === 'overview' && <PopulationOverviewTab cohorts={filteredCohorts} onDrillCohort={handleCohortDrill} />}
+        {activeTab === 'alerts' && <ActiveAlertsTab alerts={filteredAlerts} onDrillCohort={handleCohortDrill} />}
       </div>
 
       {/* Export toast */}
@@ -557,47 +554,260 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   COHORT DETAIL VIEW — shows cohort header + patient list
+   ═══════════════════════════════════════════════════════════════ */
+
+function CohortDetailView({
+  cohort,
+  onBack,
+  onSelectPatient,
+}: {
+  cohort: CohortDefinition;
+  onBack: () => void;
+  onSelectPatient: (p: Patient) => void;
+}) {
+  const [cardDrill, setCardDrill] = useState<DrillDetail | null>(null);
+
+  const hedisColor = cohort.hedisRate >= cohort.hedisTarget ? COLORS.emerald
+    : cohort.hedisRate >= cohort.hedisTarget - 5 ? COLORS.amber
+    : COLORS.rose;
+  const gapColor = cohort.gapClosure >= 65 ? COLORS.emerald
+    : cohort.gapClosure >= 45 ? COLORS.amber
+    : COLORS.rose;
+  const payerColor = PAYER_COLORS[cohort.payer];
+  const filter = getCohortFilter(cohort);
+  const drills = useMemo(() => buildCohortCardDrills(cohort), [cohort]);
+
+  /* ── Card drill view ── */
+  if (cardDrill) {
+    return (
+      <DrillThroughView
+        detail={cardDrill}
+        onBack={() => { setCardDrill(null); window.scrollTo?.({ top: 0 }); }}
+        onSelectPatient={onSelectPatient}
+      />
+    );
+  }
+
+  const metricCards: { key: string; label: string; value: string; color: string; sub?: string }[] = [
+    { key: 'members', label: 'Total Members', value: cohort.memberCount.toLocaleString(), color: COLORS.blue },
+    { key: 'hedis', label: 'HEDIS Rate', value: `${cohort.hedisRate}%`, color: hedisColor, sub: `Target: ${cohort.hedisTarget}%` },
+    { key: 'gap', label: 'Gap Closure', value: `${cohort.gapClosure}%`, color: gapColor },
+    { key: 'pmpm', label: 'PMPM Cost', value: `$${cohort.pmpm.toLocaleString()}`, color: COLORS.navy },
+    { key: 'topGap', label: 'Top Care Gap', value: cohort.topCareGaps[0]?.measure || 'N/A', color: COLORS.rose, sub: `${cohort.topCareGaps[0]?.openCount || 0} open` },
+  ];
+
+  return (
+    <main style={{ flex: 1, overflow: 'auto', background: COLORS.bg, fontFamily: FONTS.body, padding: '20px 24px' }}>
+      {/* Back + breadcrumb */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20, animation: 'fadeSlideUp 0.4s ease both' }}>
+        <button
+          onClick={onBack}
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            padding: '7px 14px', borderRadius: 8,
+            border: `1px solid ${COLORS.border}`, background: COLORS.white,
+            cursor: 'pointer', fontFamily: FONTS.body, fontSize: 13,
+            fontWeight: 600, color: COLORS.navy, transition: 'all 0.15s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.borderColor = cohort.color; e.currentTarget.style.color = cohort.color; }}
+          onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.color = COLORS.navy; }}
+        >
+          <ArrowLeft size={15} /> Back to Cohorts
+        </button>
+        <span style={{ fontSize: 12, color: COLORS.slateLight }}>
+          Patient Cohorts &rsaquo; {cohort.name}
+        </span>
+      </div>
+
+      {/* Cohort header card */}
+      <div style={{
+        background: COLORS.white, borderRadius: 12, padding: '24px 28px',
+        border: `1px solid ${COLORS.border}`, borderTop: `3px solid ${cohort.color}`,
+        marginBottom: 20, animation: 'fadeSlideUp 0.4s ease 80ms both',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 16 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+              <div style={{ width: 10, height: 10, borderRadius: '50%', background: cohort.color }} />
+              <h1 style={{ fontSize: 22, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+                {cohort.name}
+              </h1>
+              <span style={{
+                fontSize: 11, fontWeight: 700, color: payerColor,
+                background: payerColor + '14', padding: '3px 10px', borderRadius: 4,
+              }}>
+                {cohort.payer}
+              </span>
+            </div>
+            <p style={{ fontSize: 13, color: COLORS.slateLight, margin: 0 }}>
+              {cohort.description}
+            </p>
+          </div>
+        </div>
+
+        {/* Summary metrics row — drill-through cards */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16 }}>
+          {metricCards.map((m) => (
+            <div
+              key={m.key}
+              role="button"
+              tabIndex={0}
+              onClick={() => { setCardDrill(drills[m.key]); window.scrollTo?.({ top: 0 }); }}
+              onKeyDown={e => { if (e.key === 'Enter') { setCardDrill(drills[m.key]); window.scrollTo?.({ top: 0 }); } }}
+              style={{
+                background: COLORS.white, borderRadius: 8, padding: '12px 16px',
+                border: `1px solid ${COLORS.borderLight}`,
+                borderTop: `3px solid ${m.color}`,
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+                position: 'relative',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.borderColor = m.color;
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.10)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.borderColor = COLORS.borderLight;
+                e.currentTarget.style.borderTopColor = m.color;
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
+            >
+              <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: 0.3, marginBottom: 4 }}>
+                {m.label}
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: m.color, fontFamily: FONTS.head }}>
+                {m.value}
+              </div>
+              {m.sub && (
+                <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>{m.sub}</div>
+              )}
+              <div style={{
+                fontSize: 10, color: m.color, marginTop: 8, opacity: 0.7,
+                fontWeight: 600, letterSpacing: 0.2,
+              }}>
+                Click to drill →
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Charts row: Risk Distribution + Trend + Care Gaps */}
+      <div style={{
+        display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16,
+        marginBottom: 20, animation: 'fadeSlideUp 0.4s ease 160ms both',
+      }}>
+        {/* Risk Distribution */}
+        <div style={{
+          background: COLORS.white, borderRadius: 10, padding: 16,
+          border: `1px solid ${COLORS.border}`,
+        }}>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 8px' }}>
+            Risk Distribution
+          </h4>
+          <ResponsiveContainer width="100%" height={180}>
+            <PieChart>
+              <Pie
+                data={cohort.riskDistribution}
+                cx="50%" cy="50%"
+                innerRadius={45} outerRadius={70}
+                paddingAngle={3} dataKey="count" nameKey="level"
+              >
+                {cohort.riskDistribution.map((seg, j) => (
+                  <Cell key={j} fill={seg.color} stroke="none" />
+                ))}
+              </Pie>
+              <Tooltip contentStyle={tooltipStyle} />
+              <Legend
+                verticalAlign="bottom" height={30}
+                formatter={(value: string) => <span style={{ fontSize: 11, color: COLORS.slate }}>{value}</span>}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Member Trend */}
+        <div style={{
+          background: COLORS.white, borderRadius: 10, padding: 16,
+          border: `1px solid ${COLORS.border}`,
+        }}>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 8px' }}>
+            6-Month Member Trend
+          </h4>
+          <ResponsiveContainer width="100%" height={200}>
+            <LineChart data={cohort.trendData}>
+              <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} width={40} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Line type="monotone" dataKey="members" stroke={cohort.color} strokeWidth={2} dot={{ r: 3, fill: cohort.color }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Top Care Gaps */}
+        <div style={{
+          background: COLORS.white, borderRadius: 10, padding: 16,
+          border: `1px solid ${COLORS.border}`,
+        }}>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>
+            Top Care Gaps
+          </h4>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Measure</th>
+                <th style={{ textAlign: 'right', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Open</th>
+                <th style={{ textAlign: 'right', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cohort.topCareGaps.map(gap => (
+                <tr key={gap.measure}>
+                  <td style={{ padding: '6px 0', fontWeight: 600, color: COLORS.navy }}>{gap.measure}</td>
+                  <td style={{ padding: '6px 0', textAlign: 'right', color: COLORS.slate }}>{gap.openCount}</td>
+                  <td style={{ padding: '6px 0', textAlign: 'right', fontWeight: 600, color: gap.rate > 20 ? COLORS.rose : gap.rate > 12 ? COLORS.amber : COLORS.emerald }}>
+                    {gap.rate}%
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Patient list */}
+      <div style={{ animation: 'fadeSlideUp 0.4s ease 240ms both' }}>
+        <PatientDrillList
+          filter={filter}
+          color={cohort.color}
+          onSelectPatient={onSelectPatient}
+        />
+      </div>
+    </main>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
    TAB 1 — COHORT MANAGEMENT
    ═══════════════════════════════════════════════════════════════ */
 
 function CohortManagementTab({
   cohorts,
-  dynamicCohorts,
   expandedId,
   onToggle,
-  onSelectCohort,
-  onNewCohort,
+  onDrillCohort,
 }: {
   cohorts: CohortDefinition[];
-  dynamicCohorts: DynamicCohort[];
   expandedId: string | null;
   onToggle: (id: string) => void;
-  onSelectCohort: (id: string, type: 'predefined' | 'dynamic') => void;
-  onNewCohort: () => void;
+  onDrillCohort: (cohort: CohortDefinition) => void;
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 12 }}>
-      {/* Dynamic cohorts section */}
-      {dynamicCohorts.length > 0 && (
-        <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.blue, fontFamily: FONTS.head, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Custom Cohorts
-            </span>
-            <div style={{ flex: 1, height: 1, background: COLORS.border }} />
-          </div>
-          {dynamicCohorts.map((dc, i) => (
-            <DynamicCohortRow key={dc.id} cohort={dc} delay={i * 40} onClick={() => onSelectCohort(dc.id, 'dynamic')} />
-          ))}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0 4px' }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.head, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Pre-defined Cohorts
-            </span>
-            <div style={{ flex: 1, height: 1, background: COLORS.border }} />
-          </div>
-        </>
-      )}
-
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {/* Column headers */}
       <div style={{
         display: 'grid',
@@ -619,54 +829,16 @@ function CohortManagementTab({
           cohort={cohort}
           isExpanded={expandedId === cohort.id}
           onToggle={() => onToggle(cohort.id)}
-          onDetail={() => onSelectCohort(cohort.id, 'predefined')}
+          onDrill={() => onDrillCohort(cohort)}
           delay={i * 40}
         />
       ))}
 
-      {cohorts.length === 0 && dynamicCohorts.length === 0 && (
+      {cohorts.length === 0 && (
         <div style={{ textAlign: 'center', padding: 40, color: COLORS.slateLight, fontSize: 14 }}>
           No cohorts match the current filters.
-          <div style={{ marginTop: 12 }}>
-            <button onClick={onNewCohort} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: COLORS.blue, color: '#fff', border: 'none', borderRadius: 8, padding: '8px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: FONTS.body }}>
-              <Plus size={14} /> Create Your First Cohort
-            </button>
-          </div>
         </div>
       )}
-    </div>
-  );
-}
-
-/* ── Dynamic Cohort Row ── */
-function DynamicCohortRow({ cohort, delay, onClick }: { cohort: DynamicCohort; delay: number; onClick: () => void }) {
-  const patients = useMemo(() => filterPatients(PATIENTS, cohort.criteria), [cohort.criteria]);
-  const avgRaf = patients.length ? +(patients.reduce((s, p) => s + p.raf, 0) / patients.length).toFixed(2) : 0;
-  const highPct = patients.length ? Math.round(patients.filter(p => p.riskLevel === 'HIGH').length / patients.length * 100) : 0;
-
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        display: 'grid', gridTemplateColumns: '8px 1fr 100px 100px 100px',
-        gap: 12, padding: '12px 16px', alignItems: 'center',
-        background: COLORS.white, borderRadius: 10,
-        border: `1px solid ${COLORS.border}`,
-        cursor: 'pointer', transition: 'all 0.2s ease',
-        animation: `fadeSlideUp 0.4s ease ${delay}ms both`,
-      }}
-      onMouseEnter={e => { e.currentTarget.style.borderColor = cohort.color + '60'; }}
-      onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; }}
-    >
-      <div style={{ width: 8, height: 8, borderRadius: '50%', background: cohort.color }} />
-      <div>
-        <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{cohort.name}</span>
-        <span style={{ fontSize: 10, color: COLORS.blue, fontWeight: 600, marginLeft: 8, background: `${COLORS.blue}12`, padding: '1px 6px', borderRadius: 4 }}>Custom</span>
-        {cohort.description && <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>{cohort.description}</div>}
-      </div>
-      <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, textAlign: 'right' }}>{patients.length.toLocaleString()}</span>
-      <span style={{ fontSize: 12, color: COLORS.slate, textAlign: 'right' }}>RAF {avgRaf}</span>
-      <span style={{ fontSize: 12, fontWeight: 600, color: highPct > 30 ? COLORS.rose : COLORS.emerald, textAlign: 'right' }}>{highPct}% High Risk</span>
     </div>
   );
 }
@@ -676,13 +848,13 @@ function CohortRow({
   cohort,
   isExpanded,
   onToggle,
-  onDetail,
+  onDrill,
   delay,
 }: {
   cohort: CohortDefinition;
   isExpanded: boolean;
   onToggle: () => void;
-  onDetail: () => void;
+  onDrill: () => void;
   delay: number;
 }) {
   const hedisColor = cohort.hedisRate >= cohort.hedisTarget ? COLORS.emerald
@@ -697,6 +869,7 @@ function CohortRow({
 
   return (
     <div style={{ animation: `fadeSlideUp 0.4s ease ${delay}ms both` }}>
+      {/* Main row */}
       <div
         onClick={onToggle}
         style={{
@@ -711,28 +884,56 @@ function CohortRow({
         onMouseEnter={e => { if (!isExpanded) (e.currentTarget.style.borderColor = cohort.color + '60'); }}
         onMouseLeave={e => { if (!isExpanded) (e.currentTarget.style.borderColor = COLORS.border); }}
       >
+        {/* Expand icon */}
         <div style={{ color: COLORS.slateLight }}>
           {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
         </div>
+
+        {/* Name + payer badge */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: cohort.color, flexShrink: 0 }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{cohort.name}</span>
-          <span style={{ fontSize: 10, fontWeight: 700, color: payerColor, background: payerColor + '14', padding: '2px 8px', borderRadius: 4 }}>
+          <span style={{
+            fontSize: 10, fontWeight: 700, color: payerColor,
+            background: payerColor + '14', padding: '2px 8px', borderRadius: 4,
+          }}>
             {cohort.payer}
           </span>
         </div>
-        <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, textAlign: 'right' }}>{cohort.memberCount.toLocaleString()}</span>
+
+        {/* Members */}
+        <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, textAlign: 'right' }}>
+          {cohort.memberCount.toLocaleString()}
+        </span>
+
+        {/* HEDIS rate / target */}
         <div style={{ textAlign: 'right' }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: hedisColor }}>{cohort.hedisRate}%</span>
           <span style={{ fontSize: 12, color: COLORS.slateLight }}> / {cohort.hedisTarget}%</span>
         </div>
+
+        {/* Gap closure progress bar */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ flex: 1, height: 8, background: COLORS.borderLight, borderRadius: 4, overflow: 'hidden' }}>
-            <div style={{ width: `${cohort.gapClosure}%`, height: '100%', background: gapColor, borderRadius: 4, transition: 'width 0.6s ease' }} />
+          <div style={{
+            flex: 1, height: 8, background: COLORS.borderLight, borderRadius: 4, overflow: 'hidden',
+          }}>
+            <div style={{
+              width: `${cohort.gapClosure}%`, height: '100%',
+              background: gapColor, borderRadius: 4,
+              transition: 'width 0.6s ease',
+            }} />
           </div>
-          <span style={{ fontSize: 12, fontWeight: 700, color: gapColor, minWidth: 32, textAlign: 'right' }}>{cohort.gapClosure}%</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: gapColor, minWidth: 32, textAlign: 'right' }}>
+            {cohort.gapClosure}%
+          </span>
         </div>
-        <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, textAlign: 'right' }}>${cohort.pmpm.toLocaleString()}</span>
+
+        {/* PMPM */}
+        <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, textAlign: 'right' }}>
+          ${cohort.pmpm.toLocaleString()}
+        </span>
+
+        {/* Sparkline */}
         <div style={{ width: 72, height: 28 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={cohort.trendData}>
@@ -742,102 +943,154 @@ function CohortRow({
         </div>
       </div>
 
-      {isExpanded && (
+      {/* Expanded 3-panel detail + View Members CTA */}
+      {isExpanded && <CohortDetail cohort={cohort} onDrill={onDrill} />}
+    </div>
+  );
+}
+
+/* ── Expanded Detail — 3-panel view + View Members button ── */
+function CohortDetail({ cohort, onDrill }: { cohort: CohortDefinition; onDrill: () => void }) {
+  return (
+    <div style={{
+      padding: 20, background: COLORS.white,
+      borderRadius: '0 0 10px 10px',
+      border: `1px solid ${cohort.color}40`, borderTop: 'none',
+      animation: 'fadeSlideUp 0.3s ease both',
+    }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginBottom: 16 }}>
+        {/* Panel 1: Risk Distribution (Radial/Pie Chart) */}
         <div style={{
-          display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16,
-          padding: 20, background: COLORS.white,
-          borderRadius: '0 0 10px 10px',
-          border: `1px solid ${cohort.color}40`, borderTop: 'none',
-          animation: 'fadeSlideUp 0.3s ease both',
+          background: COLORS.bg, borderRadius: 10, padding: 16,
+          border: `1px solid ${COLORS.borderLight}`,
         }}>
-          {/* Risk Distribution */}
-          <div style={{ background: COLORS.bg, borderRadius: 10, padding: 16, border: `1px solid ${COLORS.borderLight}` }}>
-            <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 8px' }}>Risk Distribution</h4>
-            <ResponsiveContainer width="100%" height={180}>
-              <PieChart>
-                <Pie data={cohort.riskDistribution} cx="50%" cy="50%" innerRadius={45} outerRadius={70} paddingAngle={3} dataKey="count" nameKey="level">
-                  {cohort.riskDistribution.map((seg, j) => <Cell key={j} fill={seg.color} stroke="none" />)}
-                </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend verticalAlign="bottom" height={30} formatter={(value: string) => <span style={{ fontSize: 11, color: COLORS.slate }}>{value}</span>} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-          {/* Trend */}
-          <div style={{ background: COLORS.bg, borderRadius: 10, padding: 16, border: `1px solid ${COLORS.borderLight}` }}>
-            <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 8px' }}>6-Month Member Trend</h4>
-            <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={cohort.trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} width={40} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Line type="monotone" dataKey="members" stroke={cohort.color} strokeWidth={2} dot={{ r: 3, fill: cohort.color }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-          {/* Care Gaps + View Detail button */}
-          <div style={{ background: COLORS.bg, borderRadius: 10, padding: 16, border: `1px solid ${COLORS.borderLight}`, display: 'flex', flexDirection: 'column' }}>
-            <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>Top Care Gaps</h4>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-              <thead>
-                <tr>
-                  <th style={{ textAlign: 'left', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Measure</th>
-                  <th style={{ textAlign: 'right', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Open</th>
-                  <th style={{ textAlign: 'right', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Rate</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cohort.topCareGaps.map(gap => (
-                  <tr key={gap.measure}>
-                    <td style={{ padding: '6px 0', fontWeight: 600, color: COLORS.navy }}>{gap.measure}</td>
-                    <td style={{ padding: '6px 0', textAlign: 'right', color: COLORS.slate }}>{gap.openCount}</td>
-                    <td style={{ padding: '6px 0', textAlign: 'right', fontWeight: 600, color: gap.rate > 20 ? COLORS.rose : gap.rate > 12 ? COLORS.amber : COLORS.emerald }}>{gap.rate}%</td>
-                  </tr>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 8px' }}>
+            Risk Distribution
+          </h4>
+          <ResponsiveContainer width="100%" height={180}>
+            <PieChart>
+              <Pie
+                data={cohort.riskDistribution}
+                cx="50%" cy="50%"
+                innerRadius={45} outerRadius={70}
+                paddingAngle={3} dataKey="count" nameKey="level"
+              >
+                {cohort.riskDistribution.map((seg, j) => (
+                  <Cell key={j} fill={seg.color} stroke="none" />
                 ))}
-              </tbody>
-            </table>
-            <button
-              onClick={(e) => { e.stopPropagation(); onDetail(); }}
-              style={{
-                marginTop: 'auto', paddingTop: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-                padding: '8px 14px', borderRadius: 8, border: `1px solid ${COLORS.blue}`,
-                background: 'transparent', color: COLORS.blue, cursor: 'pointer',
-                fontSize: 12, fontWeight: 600, fontFamily: FONTS.body,
-              }}
-            >
-              View Full Detail &rarr;
-            </button>
-          </div>
+              </Pie>
+              <Tooltip contentStyle={tooltipStyle} />
+              <Legend
+                verticalAlign="bottom" height={30}
+                formatter={(value: string) => <span style={{ fontSize: 11, color: COLORS.slate }}>{value}</span>}
+              />
+            </PieChart>
+          </ResponsiveContainer>
         </div>
-      )}
+
+        {/* Panel 2: 6-Month Member Trend */}
+        <div style={{
+          background: COLORS.bg, borderRadius: 10, padding: 16,
+          border: `1px solid ${COLORS.borderLight}`,
+        }}>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 8px' }}>
+            6-Month Member Trend
+          </h4>
+          <ResponsiveContainer width="100%" height={200}>
+            <LineChart data={cohort.trendData}>
+              <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} width={40} />
+              <Tooltip contentStyle={tooltipStyle} />
+              <Line type="monotone" dataKey="members" stroke={cohort.color} strokeWidth={2} dot={{ r: 3, fill: cohort.color }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Panel 3: Top Care Gaps */}
+        <div style={{
+          background: COLORS.bg, borderRadius: 10, padding: 16,
+          border: `1px solid ${COLORS.borderLight}`,
+        }}>
+          <h4 style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>
+            Top Care Gaps
+          </h4>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Measure</th>
+                <th style={{ textAlign: 'right', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Open</th>
+                <th style={{ textAlign: 'right', padding: '4px 0', color: COLORS.slateLight, fontWeight: 600, fontSize: 11, borderBottom: `1px solid ${COLORS.border}` }}>Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cohort.topCareGaps.map(gap => (
+                <tr key={gap.measure}>
+                  <td style={{ padding: '6px 0', fontWeight: 600, color: COLORS.navy }}>{gap.measure}</td>
+                  <td style={{ padding: '6px 0', textAlign: 'right', color: COLORS.slate }}>{gap.openCount}</td>
+                  <td style={{ padding: '6px 0', textAlign: 'right', fontWeight: 600, color: gap.rate > 20 ? COLORS.rose : gap.rate > 12 ? COLORS.amber : COLORS.emerald }}>
+                    {gap.rate}%
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* View Members CTA */}
+      <button
+        onClick={(e) => { e.stopPropagation(); onDrill(); }}
+        style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          width: '100%', padding: '12px 0', borderRadius: 8,
+          border: `1.5px solid ${cohort.color}30`,
+          background: cohort.color + '08',
+          cursor: 'pointer', fontFamily: FONTS.body, fontSize: 13,
+          fontWeight: 700, color: cohort.color, transition: 'all 0.2s ease',
+        }}
+        onMouseEnter={e => {
+          e.currentTarget.style.background = cohort.color + '14';
+          e.currentTarget.style.borderColor = cohort.color + '50';
+        }}
+        onMouseLeave={e => {
+          e.currentTarget.style.background = cohort.color + '08';
+          e.currentTarget.style.borderColor = cohort.color + '30';
+        }}
+      >
+        <UsersRound size={15} />
+        View {cohort.memberCount.toLocaleString()} Cohort Members
+        <ExternalLink size={13} />
+      </button>
     </div>
   );
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   TAB 4 — POPULATION OVERVIEW
+   TAB 2 — POPULATION OVERVIEW
    ═══════════════════════════════════════════════════════════════ */
 
-function PopulationOverviewTab({ cohorts, dynamicCohorts }: { cohorts: CohortDefinition[]; dynamicCohorts: DynamicCohort[] }) {
-  const popData = cohorts.map(c => ({ name: c.name.length > 18 ? c.name.slice(0, 16) + '...' : c.name, fullName: c.name, members: c.memberCount, fill: c.color }));
-  // Add dynamic cohorts
-  const dynPopData = dynamicCohorts.map(dc => {
-    const count = filterPatients(PATIENTS, dc.criteria).length;
-    return { name: dc.name.length > 18 ? dc.name.slice(0, 16) + '...' : dc.name, fullName: dc.name, members: count, fill: dc.color };
-  });
-  const allPopData = [...dynPopData, ...popData];
+function PopulationOverviewTab({ cohorts, onDrillCohort }: { cohorts: CohortDefinition[]; onDrillCohort: (cohort: CohortDefinition) => void }) {
+  const popData = cohorts.map(c => ({ name: c.name.length > 18 ? c.name.slice(0, 16) + '...' : c.name, fullName: c.name, members: c.memberCount, fill: c.color, cohortId: c.id }));
+  const hedisData = cohorts.map(c => ({ name: c.name.length > 14 ? c.name.slice(0, 12) + '...' : c.name, fullName: c.name, rate: c.hedisRate, target: c.hedisTarget, cohortId: c.id }));
+  const pmpmData = [...cohorts].sort((a, b) => b.pmpm - a.pmpm).map(c => ({ name: c.name.length > 14 ? c.name.slice(0, 12) + '...' : c.name, fullName: c.name, pmpm: c.pmpm, fill: c.color, cohortId: c.id }));
 
-  const hedisData = cohorts.map(c => ({ name: c.name.length > 14 ? c.name.slice(0, 12) + '...' : c.name, fullName: c.name, rate: c.hedisRate, target: c.hedisTarget }));
-  const pmpmData = [...cohorts].sort((a, b) => b.pmpm - a.pmpm).map(c => ({ name: c.name.length > 14 ? c.name.slice(0, 12) + '...' : c.name, fullName: c.name, pmpm: c.pmpm, fill: c.color }));
+  const handleBarClick = (data: { cohortId?: string }) => {
+    if (data?.cohortId) {
+      const cohort = COHORTS.find(c => c.id === data.cohortId);
+      if (cohort) onDrillCohort(cohort);
+    }
+  };
 
-  const totalMembers = cohorts.reduce((s, c) => s + c.memberCount, 0) + dynPopData.reduce((s, d) => s + d.members, 0);
+  /* Summary KPIs */
+  const totalMembers = cohorts.reduce((s, c) => s + c.memberCount, 0);
   const avgHedis = cohorts.length ? (cohorts.reduce((s, c) => s + c.hedisRate, 0) / cohorts.length).toFixed(1) : '0';
   const avgGap = cohorts.length ? (cohorts.reduce((s, c) => s + c.gapClosure, 0) / cohorts.length).toFixed(0) : '0';
   const avgPmpm = cohorts.length ? Math.round(cohorts.reduce((s, c) => s + c.pmpm, 0) / cohorts.length) : 0;
 
   return (
-    <div style={{ paddingTop: 12 }}>
+    <div>
+      {/* Summary KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
         {[
           { label: 'Total Members', value: totalMembers.toLocaleString(), color: COLORS.blue, icon: UsersRound },
@@ -847,7 +1100,11 @@ function PopulationOverviewTab({ cohorts, dynamicCohorts }: { cohorts: CohortDef
         ].map((kpi, i) => {
           const Icon = kpi.icon;
           return (
-            <div key={i} style={{ background: COLORS.white, borderRadius: 10, padding: '16px 20px', border: `1px solid ${COLORS.border}`, animation: `fadeSlideUp 0.4s ease ${i * 60}ms both` }}>
+            <div key={i} style={{
+              background: COLORS.white, borderRadius: 10, padding: '16px 20px',
+              border: `1px solid ${COLORS.border}`,
+              animation: `fadeSlideUp 0.4s ease ${i * 60}ms both`,
+            }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: kpi.color + '14', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Icon size={16} color={kpi.color} />
@@ -860,24 +1117,41 @@ function PopulationOverviewTab({ cohorts, dynamicCohorts }: { cohorts: CohortDef
         })}
       </div>
 
+      {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
-        <div style={{ background: COLORS.white, borderRadius: 10, padding: 20, border: `1px solid ${COLORS.border}`, animation: 'fadeSlideUp 0.4s ease 200ms both' }}>
-          <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>Cohort Population</h3>
+        {/* Horizontal bar: Population by Cohort */}
+        <div style={{
+          background: COLORS.white, borderRadius: 10, padding: 20,
+          border: `1px solid ${COLORS.border}`,
+          animation: 'fadeSlideUp 0.4s ease 200ms both',
+        }}>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 4px' }}>
+            Cohort Population
+          </h3>
+          <p style={{ fontSize: 11, color: COLORS.slateLight, margin: '0 0 12px' }}>Click a bar to view cohort members</p>
           <ResponsiveContainer width="100%" height={320}>
-            <BarChart data={allPopData} layout="vertical" margin={{ left: 10 }}>
+            <BarChart data={popData} layout="vertical" margin={{ left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} horizontal={false} />
               <XAxis type="number" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: COLORS.slate }} axisLine={false} tickLine={false} width={120} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [v.toLocaleString(), 'Members']} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
-              <Bar dataKey="members" radius={[0, 4, 4, 0]} barSize={18}>
-                {allPopData.map((d, i) => <Cell key={i} fill={d.fill} />)}
+              <Bar dataKey="members" radius={[0, 4, 4, 0]} barSize={18} cursor="pointer" onClick={handleBarClick}>
+                {popData.map((d, i) => <Cell key={i} fill={d.fill} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div style={{ background: COLORS.white, borderRadius: 10, padding: 20, border: `1px solid ${COLORS.border}`, animation: 'fadeSlideUp 0.4s ease 260ms both' }}>
-          <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>HEDIS Performance vs Target</h3>
+        {/* HEDIS Performance vs Target */}
+        <div style={{
+          background: COLORS.white, borderRadius: 10, padding: 20,
+          border: `1px solid ${COLORS.border}`,
+          animation: 'fadeSlideUp 0.4s ease 260ms both',
+        }}>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 4px' }}>
+            HEDIS Performance vs Target
+          </h3>
+          <p style={{ fontSize: 11, color: COLORS.slateLight, margin: '0 0 12px' }}>Click a bar to view cohort members</p>
           <ResponsiveContainer width="100%" height={320}>
             <BarChart data={hedisData} margin={{ left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
@@ -885,22 +1159,30 @@ function PopulationOverviewTab({ cohorts, dynamicCohorts }: { cohorts: CohortDef
               <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} domain={[0, 100]} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
               <Legend verticalAlign="top" height={28} formatter={(v: string) => <span style={{ fontSize: 11, color: COLORS.slate }}>{v}</span>} />
-              <Bar dataKey="rate" name="HEDIS Rate" fill={COLORS.blue} radius={[4, 4, 0, 0]} barSize={14} />
+              <Bar dataKey="rate" name="HEDIS Rate" fill={COLORS.blue} radius={[4, 4, 0, 0]} barSize={14} cursor="pointer" onClick={handleBarClick} />
               <Bar dataKey="target" name="Target" fill={COLORS.borderLight} radius={[4, 4, 0, 0]} barSize={14} stroke={COLORS.slateLight} strokeWidth={1} strokeDasharray="3 3" />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div style={{ background: COLORS.white, borderRadius: 10, padding: 20, border: `1px solid ${COLORS.border}`, animation: 'fadeSlideUp 0.4s ease 320ms both' }}>
-        <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>PMPM Cost by Cohort</h3>
+      {/* PMPM Cost bar chart */}
+      <div style={{
+        background: COLORS.white, borderRadius: 10, padding: 20,
+        border: `1px solid ${COLORS.border}`,
+        animation: 'fadeSlideUp 0.4s ease 320ms both',
+      }}>
+        <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 4px' }}>
+          PMPM Cost by Cohort
+        </h3>
+        <p style={{ fontSize: 11, color: COLORS.slateLight, margin: '0 0 12px' }}>Click a bar to view cohort members</p>
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={pmpmData} margin={{ left: 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
             <XAxis dataKey="name" tick={{ fontSize: 10, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
             <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
             <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${v.toLocaleString()}`, 'PMPM']} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
-            <Bar dataKey="pmpm" radius={[4, 4, 0, 0]} barSize={24}>
+            <Bar dataKey="pmpm" radius={[4, 4, 0, 0]} barSize={24} cursor="pointer" onClick={handleBarClick}>
               {pmpmData.map((d, i) => <Cell key={i} fill={d.fill} />)}
             </Bar>
           </BarChart>
@@ -911,10 +1193,10 @@ function PopulationOverviewTab({ cohorts, dynamicCohorts }: { cohorts: CohortDef
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   TAB 5 — ACTIVE ALERTS
+   TAB 3 — ACTIVE ALERTS
    ═══════════════════════════════════════════════════════════════ */
 
-function ActiveAlertsTab({ alerts }: { alerts: CohortAlert[] }) {
+function ActiveAlertsTab({ alerts, onDrillCohort }: { alerts: CohortAlert[]; onDrillCohort: (cohort: CohortDefinition) => void }) {
   const grouped = useMemo(() => {
     const map: Record<CohortAlert['type'], CohortAlert[]> = { adt: [], 'gap-deadline': [], 'risk-escalation': [], pdc: [] };
     for (const a of alerts) map[a.type].push(a);
@@ -924,7 +1206,7 @@ function ActiveAlertsTab({ alerts }: { alerts: CohortAlert[] }) {
   const typeOrder: CohortAlert['type'][] = ['risk-escalation', 'adt', 'gap-deadline', 'pdc'];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingTop: 12 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {typeOrder.map(type => {
         const items = grouped[type];
         if (items.length === 0) return null;
@@ -933,49 +1215,124 @@ function ActiveAlertsTab({ alerts }: { alerts: CohortAlert[] }) {
         return (
           <div key={type}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <div style={{ width: 28, height: 28, borderRadius: 6, background: cfg.bgColor, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{
+                width: 28, height: 28, borderRadius: 6,
+                background: cfg.bgColor, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}>
                 <Icon size={14} color={cfg.color} />
               </div>
-              <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>{cfg.label}s</h3>
+              <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+                {cfg.label}s
+              </h3>
               <span style={{ fontSize: 12, color: COLORS.slateLight }}>({items.length})</span>
             </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {items.map((alert, i) => (
-                <AlertCard key={alert.id} alert={alert} config={cfg} delay={i * 30} />
+                <AlertCard key={alert.id} alert={alert} config={cfg} delay={i * 30} onDrillCohort={onDrillCohort} />
               ))}
             </div>
           </div>
         );
       })}
+
       {alerts.length === 0 && (
-        <div style={{ textAlign: 'center', padding: 40, color: COLORS.slateLight, fontSize: 14 }}>No alerts match the current filters.</div>
+        <div style={{ textAlign: 'center', padding: 40, color: COLORS.slateLight, fontSize: 14 }}>
+          No alerts match the current filters.
+        </div>
       )}
     </div>
   );
 }
 
-function AlertCard({ alert, config, delay }: { alert: CohortAlert; config: { label: string; color: string; bgColor: string }; delay: number }) {
+function AlertCard({
+  alert,
+  config,
+  delay,
+  onDrillCohort,
+}: {
+  alert: CohortAlert;
+  config: { label: string; color: string; bgColor: string };
+  delay: number;
+  onDrillCohort: (cohort: CohortDefinition) => void;
+}) {
   const severityColor = alert.severity === 'critical' ? COLORS.rose : alert.severity === 'warning' ? COLORS.amber : COLORS.blue;
   const cohort = COHORTS.find(c => c.id === alert.cohortId);
   const payerColor = cohort ? PAYER_COLORS[cohort.payer] : COLORS.slateLight;
 
+  const handleClick = () => {
+    if (cohort) onDrillCohort(cohort);
+  };
+
   return (
-    <div style={{
-      display: 'flex', gap: 12, padding: '12px 16px', background: COLORS.white, borderRadius: 8,
-      border: `1px solid ${COLORS.border}`, borderLeft: `3px solid ${severityColor}`,
-      animation: `fadeSlideUp 0.3s ease ${delay}ms both`,
-    }}>
-      <div style={{ width: 8, height: 8, borderRadius: '50%', background: severityColor, marginTop: 5, flexShrink: 0 }} />
+    <div
+      onClick={handleClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={e => { if (e.key === 'Enter') handleClick(); }}
+      style={{
+        display: 'flex', gap: 12, padding: '12px 16px',
+        background: COLORS.white, borderRadius: 8,
+        border: `1px solid ${COLORS.border}`,
+        borderLeft: `3px solid ${severityColor}`,
+        animation: `fadeSlideUp 0.3s ease ${delay}ms both`,
+        cursor: 'pointer', transition: 'all 0.15s ease',
+      }}
+      onMouseEnter={e => {
+        e.currentTarget.style.borderColor = severityColor + '60';
+        e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+      }}
+      onMouseLeave={e => {
+        e.currentTarget.style.borderColor = COLORS.border;
+        e.currentTarget.style.borderLeftColor = severityColor;
+        e.currentTarget.style.boxShadow = 'none';
+      }}
+    >
+      {/* Severity dot */}
+      <div style={{
+        width: 8, height: 8, borderRadius: '50%',
+        background: severityColor, marginTop: 5, flexShrink: 0,
+      }} />
+
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy }}>{alert.title}</span>
-          <span style={{ fontSize: 10, fontWeight: 600, color: severityColor, background: severityColor + '14', padding: '1px 6px', borderRadius: 4, textTransform: 'uppercase' }}>{alert.severity}</span>
+          <span style={{
+            fontSize: 10, fontWeight: 600, color: severityColor,
+            background: severityColor + '14', padding: '1px 6px', borderRadius: 4,
+            textTransform: 'uppercase',
+          }}>
+            {alert.severity}
+          </span>
         </div>
-        <p style={{ fontSize: 12, color: COLORS.slate, margin: '0 0 6px', lineHeight: 1.4 }}>{alert.detail}</p>
+        <p style={{ fontSize: 12, color: COLORS.slate, margin: '0 0 6px', lineHeight: 1.4 }}>
+          {alert.detail}
+        </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 10, fontWeight: 700, color: payerColor, background: payerColor + '14', padding: '2px 8px', borderRadius: 4 }}>{alert.cohortName}</span>
-          {alert.patientName && <span style={{ fontSize: 11, color: COLORS.slateLight }}>{alert.patientName} ({alert.mrn})</span>}
-          <span style={{ fontSize: 11, color: COLORS.slateLight, marginLeft: 'auto' }}>{alert.timestamp}</span>
+          {/* Cohort badge */}
+          <span style={{
+            fontSize: 10, fontWeight: 700, color: payerColor,
+            background: payerColor + '14', padding: '2px 8px', borderRadius: 4,
+          }}>
+            {alert.cohortName}
+          </span>
+          {/* Patient info */}
+          {alert.patientName && (
+            <span style={{ fontSize: 11, color: COLORS.slateLight }}>
+              {alert.patientName} ({alert.mrn})
+            </span>
+          )}
+          {/* View cohort link */}
+          <span style={{
+            display: 'inline-flex', alignItems: 'center', gap: 3,
+            fontSize: 11, fontWeight: 600, color: cohort?.color || COLORS.blue,
+          }}>
+            View Cohort <ChevronRight size={12} />
+          </span>
+          {/* Timestamp */}
+          <span style={{ fontSize: 11, color: COLORS.slateLight, marginLeft: 'auto' }}>
+            {alert.timestamp}
+          </span>
         </div>
       </div>
     </div>

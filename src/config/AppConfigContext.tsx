@@ -49,8 +49,7 @@ import {
 import { NAV_SECTIONS, QUALITY_GROUPS } from '@/config/navigation';
 import { PERSONAS } from '@/config/personas';
 import { MARKET_IDS } from '@/config/markets';
-import { DEFAULT_CREDENTIALS } from '@/config/credentials';
-import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory, MarketId, Credential } from '@/types';
+import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory, MarketId } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    ICON MAP — curated lucide icons for admin picker
@@ -303,6 +302,9 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   // Derived: backward-compatible personas for the selected market
   const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
 
+  // Derived: backward-compatible personas for the selected market
+  const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
+
   /* ── Quality Group actions ── */
   const addQualityGroup = useCallback((group: QualityGroup) => {
     setQualityGroups((prev) => [...prev, group]);
@@ -505,19 +507,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
         p.id === personaId ? { ...p, ...updates } : p
       ),
     }));
-  }, []);
-
-  /* ── Credential actions ── */
-  const addCredential = useCallback((cred: Credential) => {
-    setCredentials((prev) => [...prev, cred]);
-  }, []);
-
-  const updateCredential = useCallback((id: string, updates: Partial<Omit<Credential, 'id'>>) => {
-    setCredentials((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
-  }, []);
-
-  const removeCredential = useCallback((id: string) => {
-    setCredentials((prev) => prev.filter((c) => c.id !== id));
   }, []);
 
   /* ── AI Model actions ── */

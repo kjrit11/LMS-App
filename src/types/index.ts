@@ -418,16 +418,6 @@ export interface CCMActiveSession {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   CREDENTIAL TYPES
-   ═══════════════════════════════════════════════════════════════ */
-export interface Credential {
-  id: string;
-  email: string;
-  password: string;
-  personaId: string;
-}
-
-/* ═══════════════════════════════════════════════════════════════
    AI MODEL INVENTORY TYPES
    ═══════════════════════════════════════════════════════════════ */
 
@@ -498,33 +488,6 @@ export interface CohortAlert {
   timestamp: string;
   patientName?: string;
   mrn?: string;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   DYNAMIC COHORT TYPES
-   ═══════════════════════════════════════════════════════════════ */
-
-export interface DynamicCohortCriteria {
-  ageMin?: number;
-  ageMax?: number;
-  genders?: ('Male' | 'Female')[];
-  riskLevels?: ('HIGH' | 'MEDIUM' | 'LOW')[];
-  conditions?: string[];
-  rafMin?: number;
-  rafMax?: number;
-  payers?: string[];
-  programs?: string[];
-  careGapMeasures?: string[];
-  careGapStatuses?: ('Open' | 'Closed' | 'Pending')[];
-}
-
-export interface DynamicCohort {
-  id: string;
-  name: string;
-  description: string;
-  color: string;
-  criteria: DynamicCohortCriteria;
-  createdAt: string;
 }
 
 /* ═══════════════════════════════════════════════════════════════

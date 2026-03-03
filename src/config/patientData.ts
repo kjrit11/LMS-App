@@ -190,9 +190,3 @@ function gp(i:number):Patient{
 }
 
 export const PATIENTS:Patient[]=Array.from({length:2000},(_,i)=>gp(i+1));
-
-// Exported constants for cohort builder pickers
-export const CONDITION_NAMES = CN.map(c => c[0] as string);
-export const CARE_GAP_MEASURES = CG.map(c => ({ code: c[0] as string, label: c[1] as string }));
-export const PAYER_NAMES = [...PY];
-export const PROGRAM_NAMES = [...PG];

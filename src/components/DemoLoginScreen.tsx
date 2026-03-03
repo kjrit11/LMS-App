@@ -1,19 +1,20 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
-import { useAuth } from '@/context/AuthContext';
 
 /* ═══════════════════════════════════════════════════════════════
-   USER LOGIN
-   Authenticates users via the backend API.
+   DEMO ENVIRONMENT LOGIN
+   Gates the entire app behind a shared demo credential.
    ═══════════════════════════════════════════════════════════════ */
+
+const DEMO_EMAIL = 'demo@careintelligence.com';
+const DEMO_PASSWORD = 'demo2424';
 
 interface DemoLoginScreenProps {
   onAuthenticated: () => void;
 }
 
 export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProps) {
-  const auth = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -26,28 +27,25 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
     setTimeout(() => setMounted(true), 50);
   }, []);
 
-  // If already authenticated (token in localStorage), skip login
-  useEffect(() => {
-    if (auth.isAuthenticated && !auth.isLoading) {
-      onAuthenticated();
-    }
-  }, [auth.isAuthenticated, auth.isLoading, onAuthenticated]);
-
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    const result = await auth.login(email.trim(), password);
+    setTimeout(() => {
+      if (
+        email.toLowerCase().trim() === DEMO_EMAIL &&
+        password === DEMO_PASSWORD
+      ) {
+        onAuthenticated();
+        return;
+      }
 
-    if (result.success) {
-      onAuthenticated();
-    } else {
-      setError(result.error || 'Invalid credentials. Please try again.');
+      setError('Invalid credentials. Please try again.');
       setShakeError(true);
       setTimeout(() => setShakeError(false), 500);
       setIsLoading(false);
-    }
+    }, 600);
   };
 
   const keyframes = `

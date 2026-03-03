@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useAppConfig } from '@/config/AppConfigContext';
-import { useAuth } from '@/context/AuthContext';
 import DemoLoginScreen from '@/components/DemoLoginScreen';
 import MarketSelectionScreen from '@/components/MarketSelectionScreen';
 import AdminLoginScreen from '@/components/AdminLoginScreen';
@@ -25,9 +24,8 @@ const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm
 
 export default function App() {
   const { personas, selectedMarket, setSelectedMarket } = useAppConfig();
-  const auth = useAuth();
 
-  /* ── Auth environment gate ── */
+  /* ── Demo environment gate ── */
   const [isDemoAuthenticated, setIsDemoAuthenticated] = useState(false);
 
   /* ── Auth state ── */
@@ -58,6 +56,7 @@ export default function App() {
   };
 
   const handleSelectPersona = (personaId: string) => {
+    setLoggedInPersonaId(personaId);
     setActivePersonaId(personaId);
     setActivePage('overview');
   };
@@ -115,24 +114,14 @@ export default function App() {
     );
   }
 
-  /* ═══ LOGIN (Email/Password) ═══ */
-  if (!loggedInPersonaId) {
-    return (
-      <LoginScreen
-        onLogin={handleLogin}
-        onAdminLogin={() => setShowAdminLogin(true)}
-      />
-    );
-  }
-
-  /* ═══ PERSONA SELECTION ═══ */
+  /* ═══ LANDING PAGE (Persona Selection) ═══ */
   if (!activePersona) {
     return (
       <LandingPage
         onSelectPersona={handleSelectPersona}
         onBack={() => setSelectedMarket(null)}
         onSwitchMarket={(id) => setSelectedMarket(id)}
-        onAdminLogin={() => setIsAdmin(true)}
+        onAdminLogin={() => setShowAdminLogin(true)}
       />
     );
   }
@@ -196,8 +185,9 @@ export default function App() {
   /* ═══ DASHBOARD ═══ */
   const isCareCoordinator = activePersona.id === 'care-coordinator' && activePage === 'overview';
   const isCMPage = CM_PAGES.has(activePage);
-  const isCohortsPage = activePage === 'cohorts';
+  const isCohortPage = activePage === 'cohorts';
   const isChronicDiseasePage = activePage === 'chronic-disease';
+
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <Sidebar
@@ -213,7 +203,7 @@ export default function App() {
         <CareManagementDashboard activePage={activePage} onSelectPatient={(p) => setSelectedPatient(p)} onNavigate={handleNavigate} />
       ) : isChronicDiseasePage ? (
         <ChronicDiseaseManagement onSelectPatient={(p) => setSelectedPatient(p)} />
-      ) : isCohortsPage ? (
+      ) : isCohortPage ? (
         <PatientCohorts onSelectPatient={(p) => setSelectedPatient(p)} />
       ) : (
         <Dashboard persona={activePersona} activePage={activePage} onNavigate={handleNavigate} onSelectPatient={(p) => setSelectedPatient(p)} />

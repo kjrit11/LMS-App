@@ -317,14 +317,29 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                     />
                   ))}
 
-                  {/* Quality Programs — flat LOB sub-items */}
+                  {/* Quality Programs — LOB sub-categories as flat nav items */}
                   {section.isQuality && (() => {
                     const personaProgIds = persona.qualityPrograms;
-                    const visibleLobs = LOB_CONFIG.filter((lob) =>
+                    const lobsWithPrograms = LOB_CONFIG.filter((lob) =>
                       qualityGroups.some((g) =>
-                        g.id.startsWith(lob.groupPrefix) &&
-                        g.programs.some((p) => personaProgIds.includes(p.id))
+                        g.programs.some((p) => personaProgIds.includes(p.id) && p.id.startsWith(lob.groupPrefix))
                       )
+                    );
+
+                    return (
+                      <>
+                        {lobsWithPrograms.map((lob) => (
+                          <NavBtn
+                            key={lob.id}
+                            icon={lob.icon}
+                            label={lob.label}
+                            depth={1}
+                            active={activePage === `lob-${lob.id}`}
+                            accentColor={theme.accent}
+                            onClick={() => onNavigate(`lob-${lob.id}`)}
+                          />
+                        ))}
+                      </>
                     );
                     return visibleLobs.map((lob) => (
                       <NavBtn
