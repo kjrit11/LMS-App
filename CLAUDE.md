@@ -76,8 +76,8 @@ src/
 
 ## Design Guidelines
 
-- **Color palette:** Navy (#0f1a2e) base, slate grays for text, clinical status colors (blue, emerald, amber, rose) only for meaningful indicators.
-- **Typography:** Libre Franklin for headings, Source Sans 3 for body text.
+- **Color palette:** Navy (#003365) base, slate grays for text, clinical status colors (blue, emerald, amber, rose) only for meaningful indicators.
+- **Typography:** Inter font for headings and forbody text.
 - **Layout:** Sidebar + main content pattern. Sidebar is collapsible.
 - **Component style:** Mix of Tailwind classes and inline styles. No CSS modules or styled-components.
 
