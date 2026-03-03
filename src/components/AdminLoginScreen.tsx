@@ -567,70 +567,10 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                     fontFamily: FONTS.body,
                   }}
                 >
-                  <button
-                    onClick={quickFill}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 10,
-                      width: '100%',
-                      padding: '10px 14px',
-                      border: 'none',
-                      background: email === ADMIN_EMAIL ? '#d4e8f5' : '#fff',
-                      cursor: 'pointer',
-                      transition: 'background 0.15s',
-                      textAlign: 'left',
-                      fontFamily: FONTS.body,
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = '#eef2f5')}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = email === ADMIN_EMAIL ? '#d4e8f5' : '#fff')}
-                  >
-                    <div
-                      style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 8,
-                        background: 'linear-gradient(135deg, #045c8c 0%, #4a9ec9 100%)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <Settings style={{ width: 14, height: 14, color: '#fff' }} />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 600,
-                          color: COLORS.navy,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        Platform Administrator
-                      </div>
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: COLORS.slateLight,
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {ADMIN_EMAIL} / {ADMIN_PASSWORD}
-                      </div>
-                    </div>
-                    <span style={{ fontSize: 11, color: '#045c8c', fontWeight: 600, flexShrink: 0 }}>
-                      Use →
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
+                  Quick Fill Admin Credentials
+                </button>
+              </div>
+            )}
 
             {/* Footer */}
             <div

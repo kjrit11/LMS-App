@@ -11,15 +11,17 @@ import './styles/index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppConfigProvider>
-      <CCMTimerProvider>
-        <CareManagementDataProvider>
-          <ToastProvider>
-            <App />
-            <CMToastContainer />
-          </ToastProvider>
-        </CareManagementDataProvider>
-      </CCMTimerProvider>
-    </AppConfigProvider>
+    <AuthProvider>
+      <AppConfigProvider>
+        <CCMTimerProvider>
+          <CareManagementDataProvider>
+            <ToastProvider>
+              <App />
+              <CMToastContainer />
+            </ToastProvider>
+          </CareManagementDataProvider>
+        </CCMTimerProvider>
+      </AppConfigProvider>
+    </AuthProvider>
   </StrictMode>
 );

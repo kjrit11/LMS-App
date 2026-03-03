@@ -59,7 +59,7 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
     ? LOB_CONFIG.find((l) => `lob-${l.id}` === activePage)
     : null;
   if (lobMatch && onNavigate) {
-    return <LobDetailHub lobId={lobMatch.id} persona={persona} onNavigate={onNavigate} onSelectPatient={onSelectPatient} />;
+    return <LobQualityPage lobId={lobMatch.id} persona={persona} onNavigate={onNavigate} onSelectPatient={onSelectPatient} />;
   }
 
   if (!data) {
