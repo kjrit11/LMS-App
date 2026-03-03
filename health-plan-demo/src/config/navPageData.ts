@@ -1190,7 +1190,6 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   'care-gaps-outreach': careGapsOutreach,
   // Care Management
   'cm-timeline': cmTimeline,
-  'cm-care-plans': cmCarePlans,
   'cm-assessments': cmAssessments,
   'cm-tasks': cmTasks,
   'cm-outreaches': cmOutreaches,

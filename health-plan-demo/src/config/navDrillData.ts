@@ -1387,7 +1387,6 @@ export const NAV_DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
   'care-gaps-outreach': cgo,
   // Care Management
   'cm-timeline': cc,
-  'cm-care-plans': cc,
   'cm-assessments': cc,
   'cm-tasks': cc,
   'cm-outreaches': out,
