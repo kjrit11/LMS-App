@@ -96,7 +96,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient }: Dr
   };
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
+    <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, background: COLORS.bg }}>
       {/* ── Header ── */}
       <div
         style={{
