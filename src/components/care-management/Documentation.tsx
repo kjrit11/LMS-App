@@ -19,7 +19,7 @@ import NoteEditor from './documentation/NoteEditor';
    NOTE TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const NOTE_TYPE_CFG: Record<string, { icon: typeof FileText; color: string; bg: string }> = {
-  'Progress Note':          { icon: FileText,       color: '#032d4a', bg: '#d4e8f5' },
+  'Progress Note':          { icon: FileText,       color: '#151744', bg: '#e0e1f5' },
   'Phone Note':             { icon: Phone,          color: '#086e62', bg: '#d0f0ed' },
   'Care Coordination Note': { icon: Users,          color: '#6C2BD9', bg: '#ede9fe' },
   'Assessment Summary':     { icon: ClipboardCheck, color: '#c08a20', bg: '#fdf0cc' },
@@ -416,7 +416,7 @@ export default function Documentation({
           icon={PenLine}
           trend="up"
           suffix=""
-          color="#032d4a"
+          color="#151744"
           delay={200}
           onClick={() => { setDrillFilter('progress'); setViewMode('drill'); }}
         />

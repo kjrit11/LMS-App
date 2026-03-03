@@ -1,8 +1,9 @@
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { api, setToken, clearToken, getToken } from '@/lib/api';
+import { createContext, useContext, useCallback, type ReactNode } from 'react';
 
 /* ═══════════════════════════════════════════════════════════════
-   AUTH CONTEXT — Manages user authentication state
+   AUTH CONTEXT — Stub (no backend in demo mode)
+   Provides a no-op auth context so components that reference
+   useAuth() continue to compile without making API calls.
    ═══════════════════════════════════════════════════════════════ */
 
 export interface AuthUser {
@@ -27,55 +28,18 @@ type AuthContextType = AuthState & AuthActions;
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-interface LoginResponse {
-  token: string;
-  user: AuthUser;
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // On mount, check if we have a valid token
-  useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setIsLoading(false);
-      return;
-    }
-
-    api.get<AuthUser>('/api/auth/me')
-      .then((userData) => {
-        setUser(userData);
-      })
-      .catch(() => {
-        clearToken();
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+  const login = useCallback(async (_email: string, _password: string): Promise<{ success: boolean; error?: string }> => {
+    // No backend — always fail gracefully
+    return { success: false, error: 'Backend not available in demo mode' };
   }, []);
 
-  const login = useCallback(async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const data = await api.post<LoginResponse>('/api/auth/login', { email, password });
-      setToken(data.token);
-      setUser(data.user);
-      return { success: true };
-    } catch (err) {
-      return { success: false, error: (err as Error).message || 'Login failed' };
-    }
-  }, []);
-
-  const logout = useCallback(() => {
-    clearToken();
-    setUser(null);
-  }, []);
+  const logout = useCallback(() => { /* no-op */ }, []);
 
   const value: AuthContextType = {
-    user,
-    isAuthenticated: !!user,
-    isLoading,
+    user: null,
+    isAuthenticated: false,
+    isLoading: false,
     login,
     logout,
   };

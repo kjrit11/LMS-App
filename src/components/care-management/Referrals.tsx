@@ -20,7 +20,7 @@ import ReferralForm from './referrals/ReferralForm';
    REFERRAL TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const REFERRAL_TYPE_CFG: Record<string, { icon: typeof Send; color: string; bg: string }> = {
-  'Specialist':         { icon: Users,   color: '#032d4a', bg: '#d4e8f5' },
+  'Specialist':         { icon: Users,   color: '#151744', bg: '#e0e1f5' },
   'Behavioral Health':  { icon: Heart,   color: '#6C2BD9', bg: '#ede9fe' },
   'Community Resource': { icon: Users,   color: '#c08a20', bg: '#fdf0cc' },
   'DME':               { icon: Package, color: '#0e7490', bg: '#cffafe' },

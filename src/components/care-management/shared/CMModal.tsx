@@ -70,7 +70,7 @@ export default function CMModal({ title, onClose, width = 560, children, footer 
 /* ── Reusable button styles ── */
 export const modalBtnPrimary: React.CSSProperties = {
   padding: '7px 18px', borderRadius: 8, border: 'none',
-  background: '#045c8c', color: '#fff', fontSize: 12, fontWeight: 600,
+  background: '#2e3192', color: '#fff', fontSize: 12, fontWeight: 600,
   fontFamily: FONTS.body, cursor: 'pointer',
 };
 

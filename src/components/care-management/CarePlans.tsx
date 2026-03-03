@@ -424,7 +424,7 @@ export default function CarePlans({
 
                 {/* --- AI Suggested Interventions --- */}
                 {cp.aiInterventions.length > 0 && (
-                  <div style={{ padding: '10px 16px', background: '#d4e8f5' }}>
+                  <div style={{ padding: '10px 16px', background: '#e0e1f5' }}>
                     <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.blue, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
                       <Sparkles style={{ width: 11, height: 11 }} /> AI Suggested Interventions
                     </div>
@@ -615,7 +615,7 @@ export default function CarePlans({
    SUB-COMPONENTS & STYLES
    ═══════════════════════════════════════════════════════════════ */
 function ProgressBar({ pct, status }: { pct: number; status: string }) {
-  const barColor = status === 'Met' ? '#0a8a7a' : status === 'At Risk' ? '#e85d4a' : status === 'Not Started' ? '#7b8fa0' : '#045c8c';
+  const barColor = status === 'Met' ? '#0a8a7a' : status === 'At Risk' ? '#e85d4a' : status === 'Not Started' ? '#7b8fa0' : '#2e3192';
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <div style={{ flex: 1, height: 6, borderRadius: 3, background: '#e2e8f0', overflow: 'hidden' }}>

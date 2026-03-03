@@ -25,7 +25,7 @@ export function SectionCareGaps({ patient }: Props) {
 
   const programColor = (prog: string) => {
     const map: Record<string, { bg: string; text: string }> = {
-      'HEDIS':  { bg: '#d4e8f5', text: '#032d4a' },
+      'HEDIS':  { bg: '#e0e1f5', text: '#151744' },
       'Stars':  { bg: '#ede9fe', text: '#6C2BD9' },
       'MSSP':   { bg: '#cffafe', text: '#0e7490' },
       'MIPS':   { bg: '#fdf0cc', text: '#c08a20' },
