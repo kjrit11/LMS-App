@@ -27,6 +27,13 @@ export interface PersonaTheme {
   gradient: string;
 }
 
+export interface Credential {
+  id: string;
+  email: string;
+  password: string;
+  personaId: string;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    NAVIGATION TYPES
    ═══════════════════════════════════════════════════════════════ */
