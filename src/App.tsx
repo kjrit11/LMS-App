@@ -405,7 +405,7 @@ function AdminOrPersonaChoice({
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'translateY(-4px)';
               e.currentTarget.style.boxShadow = '0 20px 40px rgba(0,0,0,0.15)';
-              e.currentTarget.style.borderColor = '#045c8c';
+              e.currentTarget.style.borderColor = '#2e3192';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'translateY(0)';
@@ -418,7 +418,7 @@ function AdminOrPersonaChoice({
                 width: 56,
                 height: 56,
                 borderRadius: 16,
-                background: 'linear-gradient(135deg, #045c8c 0%, #4a9ec9 100%)',
+                background: 'linear-gradient(135deg, #2e3192 0%, #6366b0 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -453,7 +453,7 @@ function AdminOrPersonaChoice({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
-                color: '#045c8c',
+                color: '#2e3192',
                 fontSize: 12,
                 fontWeight: 600,
                 marginTop: 'auto',
@@ -481,7 +481,7 @@ function AdminOrPersonaChoice({
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'translateY(-4px)';
               e.currentTarget.style.boxShadow = '0 20px 40px rgba(0,0,0,0.15)';
-              e.currentTarget.style.borderColor = '#045c8c';
+              e.currentTarget.style.borderColor = '#2e3192';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.transform = 'translateY(0)';
@@ -494,7 +494,7 @@ function AdminOrPersonaChoice({
                 width: 56,
                 height: 56,
                 borderRadius: 16,
-                background: 'linear-gradient(135deg, #032d4a 0%, #054a6e 100%)',
+                background: 'linear-gradient(135deg, #151744 0%, #232666 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -529,7 +529,7 @@ function AdminOrPersonaChoice({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 4,
-                color: '#045c8c',
+                color: '#2e3192',
                 fontSize: 12,
                 fontWeight: 600,
                 marginTop: 'auto',
