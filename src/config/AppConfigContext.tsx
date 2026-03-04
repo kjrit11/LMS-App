@@ -48,8 +48,9 @@ import {
 } from 'lucide-react';
 import { NAV_SECTIONS, QUALITY_GROUPS } from '@/config/navigation';
 import { PERSONAS } from '@/config/personas';
+import { DEFAULT_CREDENTIALS } from '@/config/credentials';
 import { MARKET_IDS } from '@/config/markets';
-import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory, MarketId } from '@/types';
+import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory, MarketId, Credential } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    ICON MAP — curated lucide icons for admin picker
