@@ -1,12 +1,96 @@
 import { useState, useEffect, type ComponentType } from 'react';
-import { ChevronRight, ChevronLeft, Search, LogOut } from 'lucide-react';
+import { ChevronRight, ChevronLeft, ChevronDown, Search, LogOut } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { LOB_CONFIG } from '@/config/navigation';
 import type { Persona } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
-   INTERNAL SUB-COMPONENTS
+   STYLE CONSTANTS
+   ═══════════════════════════════════════════════════════════════ */
+
+const NAV = {
+  width: 232,
+  widthCollapsed: 56,
+  rowHeight: 36,
+  fontSize: 13,
+  fontWeight: 500,
+  fontWeightActive: 600,
+  lineHeight: '18px',
+  iconSize: 16,
+  iconSizeChild: 14,
+  leftPad: 16,
+  iconGap: 10,
+  childIndent: 16,
+  accentBarWidth: 3,
+  // Colors
+  activeBg: '#eef0ff',      // indigo-50 equivalent
+  activeAccent: '#4338ca',   // indigo-600
+  activeText: '#1e1b4b',     // indigo-950 (dark ink)
+  hoverBg: '#f8fafc',        // slate-50
+  textColor: '#334155',      // slate-700
+  textMuted: '#64748b',      // slate-500
+  chevronColor: '#94a3b8',   // slate-400
+  // Section headers
+  sectionFontSize: 11,
+  sectionFontWeight: 600,
+  sectionLetterSpacing: '0.06em',
+  sectionColor: '#64748b',   // slate-500
+  sectionPaddingTop: 14,
+  sectionPaddingBottom: 6,
+} as const;
+
+/** Maps nav section IDs to their visual group header */
+const SECTION_GROUPS: Record<string, string> = {
+  'overview': '',
+  'population-health': 'POPULATION HEALTH',
+  'quality-programs': 'POPULATION HEALTH',
+  'risk': 'POPULATION HEALTH',
+  'sdoh': 'POPULATION HEALTH',
+  'care-management': 'CARE MANAGEMENT',
+  'data-quality': 'ANALYTICS & DATA',
+  'ai-insights': 'ANALYTICS & DATA',
+  'contract-management': 'ADMINISTRATION',
+  'operations': 'ADMINISTRATION',
+};
+
+/**
+ * Preferred rendering order — ensures items within the same group
+ * are contiguous so section headers appear correctly.
+ */
+const SECTION_RENDER_ORDER: string[] = [
+  'overview',
+  'population-health', 'quality-programs', 'risk', 'sdoh',
+  'care-management',
+  'contract-management', 'operations',
+  'data-quality', 'ai-insights',
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   SECTION HEADER
+   ═══════════════════════════════════════════════════════════════ */
+
+function SectionHeader({ label }: { label: string }) {
+  return (
+    <div
+      style={{
+        fontSize: NAV.sectionFontSize,
+        fontWeight: NAV.sectionFontWeight,
+        letterSpacing: NAV.sectionLetterSpacing,
+        color: NAV.sectionColor,
+        textTransform: 'uppercase',
+        padding: `${NAV.sectionPaddingTop}px ${NAV.leftPad}px ${NAV.sectionPaddingBottom}px`,
+        fontFamily: FONTS.body,
+        userSelect: 'none',
+      }}
+    >
+      {label}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   NAV BUTTON
    ═══════════════════════════════════════════════════════════════ */
 
 interface NavBtnProps {
@@ -18,41 +102,58 @@ interface NavBtnProps {
   hasChevron?: boolean;
   isOpen?: boolean;
   collapsed?: boolean;
-  accentColor: string;
 }
 
-function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isOpen, collapsed, accentColor }: NavBtnProps) {
+function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isOpen, collapsed }: NavBtnProps) {
+  const leftPad = collapsed ? 0 : NAV.leftPad + depth * NAV.childIndent;
+  const iconSz = depth > 0 ? NAV.iconSizeChild : NAV.iconSize;
+
   return (
     <button
       onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      data-active={active || undefined}
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: 10,
+        gap: NAV.iconGap,
         width: '100%',
-        padding: `8px 12px 8px ${collapsed ? 12 : 12 + depth * 16}px`,
+        height: NAV.rowHeight,
+        padding: collapsed ? '0' : `0 10px 0 ${leftPad}px`,
         border: 'none',
         cursor: 'pointer',
-        borderRadius: 8,
-        fontSize: depth > 0 ? 13 : 14,
+        borderRadius: 0,
+        fontSize: NAV.fontSize,
         fontFamily: FONTS.body,
-        fontWeight: active ? 600 : 500,
-        transition: 'all 0.15s ease',
-        background: active ? accentColor + '10' : 'transparent',
-        color: active ? accentColor : '#2c3e50',
-        borderLeft: active && depth === 0 ? `3px solid ${accentColor}` : '3px solid transparent',
+        fontWeight: active ? NAV.fontWeightActive : NAV.fontWeight,
+        lineHeight: NAV.lineHeight,
+        transition: 'background-color 0.12s ease, color 0.12s ease',
+        background: active ? NAV.activeBg : 'transparent',
+        color: active ? NAV.activeText : NAV.textColor,
+        borderLeft: active && !collapsed
+          ? `${NAV.accentBarWidth}px solid ${NAV.activeAccent}`
+          : `${NAV.accentBarWidth}px solid transparent`,
+        justifyContent: collapsed ? 'center' : 'flex-start',
+        outline: 'none',
+        position: 'relative',
       }}
       onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = '#eef2f5';
+        if (!active) e.currentTarget.style.background = NAV.hoverBg;
       }}
       onMouseLeave={(e) => {
         if (!active) e.currentTarget.style.background = 'transparent';
       }}
+      onFocus={(e) => {
+        e.currentTarget.style.boxShadow = `inset 0 0 0 2px #6366f1`;
+      }}
+      onBlur={(e) => {
+        e.currentTarget.style.boxShadow = 'none';
+      }}
     >
       {collapsed ? (
-        <Icon style={{ width: 18, height: 18, opacity: active ? 1 : 0.55, margin: '0 auto' }} />
+        <Icon style={{ width: NAV.iconSize, height: NAV.iconSize, opacity: active ? 1 : 0.55, flexShrink: 0 }} />
       ) : (
-        <Icon style={{ width: depth > 0 ? 14 : 16, height: depth > 0 ? 14 : 16, opacity: active ? 1 : 0.55, flexShrink: 0 }} />
+        <Icon style={{ width: iconSz, height: iconSz, opacity: active ? 1 : 0.6, flexShrink: 0 }} />
       )}
       {!collapsed && (
         <span
@@ -72,9 +173,10 @@ function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isO
           style={{
             width: 14,
             height: 14,
-            color: '#7b8fa0',
-            transition: 'transform 0.2s ease',
+            color: NAV.chevronColor,
+            transition: 'transform 0.15s ease',
             transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
+            flexShrink: 0,
           }}
         />
       )}
@@ -99,7 +201,13 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
 
   const { navSections: allNavSections, qualityGroups } = useAppConfig();
   const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
-  const filteredSections = allNavSections.filter((s) => persona.navSections.includes(s.id));
+  const filteredSections = allNavSections
+    .filter((s) => persona.navSections.includes(s.id))
+    .sort((a, b) => {
+      const ai = SECTION_RENDER_ORDER.indexOf(a.id);
+      const bi = SECTION_RENDER_ORDER.indexOf(b.id);
+      return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+    });
 
   // Auto-expand quality-programs section when navigating to a LOB or quality page
   useEffect(() => {
@@ -116,16 +224,19 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
     });
   };
 
+  // Track which group headers have already been rendered
+  const renderedGroups = new Set<string>();
+
   return (
     <aside
       style={{
-        width: collapsed ? 60 : 260,
+        width: collapsed ? NAV.widthCollapsed : NAV.width,
         height: '100vh',
         background: COLORS.white,
         borderRight: `1px solid ${COLORS.border}`,
         display: 'flex',
         flexDirection: 'column',
-        transition: 'width 0.3s ease',
+        transition: 'width 0.25s ease',
         flexShrink: 0,
         overflow: 'hidden',
       }}
@@ -134,43 +245,43 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       <div
         onClick={collapsed ? onToggle : undefined}
         style={{
-          height: 56,
+          height: 48,
           display: 'flex',
           alignItems: 'center',
           justifyContent: collapsed ? 'center' : 'space-between',
-          padding: collapsed ? 0 : '0 16px',
+          padding: collapsed ? 0 : '0 12px 0 16px',
           borderBottom: `1px solid ${COLORS.border}`,
           flexShrink: 0,
           cursor: collapsed ? 'pointer' : 'default',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           {collapsed ? (
             <div
               style={{
-                width: 30,
-                height: 30,
-                borderRadius: 8,
+                width: 28,
+                height: 28,
+                borderRadius: 6,
                 background: '#1e2060',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                transition: 'transform 0.2s ease',
+                transition: 'transform 0.15s ease',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08)'; }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.06)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
             >
-              <ChevronRight style={{ width: 14, height: 14, color: '#fff' }} />
+              <ChevronRight style={{ width: 12, height: 12, color: '#fff' }} />
             </div>
           ) : (
             <img
               src="/careinmotion-logo.svg"
               alt="CareInMotion"
-              style={{ width: 30, height: 30, borderRadius: 8, flexShrink: 0 }}
+              style={{ width: 26, height: 26, borderRadius: 6, flexShrink: 0 }}
             />
           )}
           {!collapsed && (
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#1e2060', fontFamily: FONTS.head }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#1e2060', fontFamily: FONTS.head }}>
               CareIntelligence
             </span>
           )}
@@ -178,76 +289,91 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
         {!collapsed && (
           <button
             onClick={onToggle}
+            aria-label="Collapse sidebar"
             style={{
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              border: `1px solid ${COLORS.border}`,
+              width: 22,
+              height: 22,
+              borderRadius: 4,
+              border: `1px solid ${COLORS.borderLight}`,
               background: COLORS.white,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              outline: 'none',
             }}
+            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #6366f1'; }}
+            onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
           >
-            <ChevronLeft style={{ width: 14, height: 14, color: '#7b8fa0' }} />
+            <ChevronLeft style={{ width: 12, height: 12, color: NAV.chevronColor }} />
           </button>
         )}
       </div>
 
-      {/* ── Persona badge ── */}
+      {/* ── Persona badge with dropdown affordance ── */}
       {!collapsed && (
-        <div style={{ padding: '10px 16px', borderBottom: `1px solid ${COLORS.borderLight}` }}>
+        <div style={{ padding: '8px 12px', borderBottom: `1px solid ${COLORS.borderLight}` }}>
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 8,
-              padding: '6px 10px',
-              borderRadius: 8,
-              background: theme.accent + '08',
+              gap: 6,
+              padding: '5px 8px',
+              borderRadius: 6,
+              background: theme.accent + '0a',
+              cursor: 'pointer',
             }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = theme.accent + '14'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = theme.accent + '0a'; }}
           >
-            <persona.icon style={{ width: 14, height: 14, color: theme.accent }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: theme.accent, fontFamily: FONTS.body }}>
+            <persona.icon style={{ width: 14, height: 14, color: theme.accent, flexShrink: 0 }} />
+            <span style={{ fontSize: 12, fontWeight: 600, color: theme.accent, fontFamily: FONTS.body, flex: 1 }}>
               {persona.title}
             </span>
+            <ChevronDown style={{ width: 12, height: 12, color: theme.accent, opacity: 0.6, flexShrink: 0 }} />
           </div>
         </div>
       )}
 
       {/* ── Patient Search ── */}
       {!collapsed && (
-        <div style={{ padding: '8px 12px' }}>
+        <div style={{ padding: '6px 12px' }}>
           <div
+            role="button"
+            tabIndex={0}
             onClick={() => onNavigate('__patient_search__')}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('__patient_search__'); } }}
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              padding: '7px 10px',
-              borderRadius: 8,
-              background: '#eef2f5',
-              border: `1px solid ${COLORS.border}`,
+              height: 36,
+              padding: '0 10px',
+              borderRadius: 6,
+              background: '#f1f5f9',
+              border: `1px solid ${COLORS.borderLight}`,
               cursor: 'pointer',
-              transition: 'all 0.15s',
+              transition: 'border-color 0.12s, background 0.12s',
+              outline: 'none',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = theme.accent; e.currentTarget.style.background = theme.accentLight + '40'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.background = '#eef2f5'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#94a3b8'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.borderLight; }}
+            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #6366f1'; }}
+            onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
           >
-            <Search style={{ width: 14, height: 14, color: '#7b8fa0' }} />
-            <span style={{ fontSize: 13, color: '#7b8fa0', fontFamily: FONTS.body }}>
-              Patient Search
+            <Search style={{ width: 14, height: 14, color: '#94a3b8', flexShrink: 0 }} />
+            <span style={{ fontSize: 13, color: '#94a3b8', fontFamily: FONTS.body, flex: 1 }}>
+              Search patients or MRN
             </span>
             <span
               style={{
-                marginLeft: 'auto',
                 fontSize: 10,
-                color: '#b8c4ce',
+                color: '#cbd5e1',
                 fontFamily: FONTS.body,
-                background: '#eef2f5',
-                padding: '1px 6px',
-                borderRadius: 4,
+                background: '#e2e8f0',
+                padding: '1px 5px',
+                borderRadius: 3,
+                lineHeight: '16px',
               }}
             >
               ⌘K
@@ -256,25 +382,49 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
         </div>
       )}
       {collapsed && (
-        <div style={{ padding: '8px 4px', display: 'flex', justifyContent: 'center' }}>
+        <div style={{ padding: '6px 0', display: 'flex', justifyContent: 'center' }}>
           <button
             onClick={() => onNavigate('__patient_search__')}
-            style={{ width: 36, height: 36, borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#eef2f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            aria-label="Patient search"
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 6,
+              border: `1px solid ${COLORS.borderLight}`,
+              background: '#f1f5f9',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              outline: 'none',
+            }}
+            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #6366f1'; }}
+            onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
           >
-            <Search style={{ width: 16, height: 16, color: '#7b8fa0' }} />
+            <Search style={{ width: 14, height: 14, color: '#94a3b8' }} />
           </button>
         </div>
       )}
 
-      {/* ── Navigation items ── */}
-      <nav style={{ flex: 1, overflowY: 'auto', padding: '4px 8px' }}>
+      {/* ── Navigation items with section headers ── */}
+      <nav style={{ flex: 1, overflowY: 'auto', paddingTop: 2, paddingBottom: 4 }}>
         {filteredSections.map((section) => {
           const hasSubs = !!(section.subs || section.isQuality);
           const isOpen = expandedSections.has(section.id);
           const isActive = activePage === section.id;
 
+          // Determine if we need a group header before this item
+          const groupLabel = SECTION_GROUPS[section.id] ?? '';
+          let showGroupHeader = false;
+          if (groupLabel && !renderedGroups.has(groupLabel) && !collapsed) {
+            renderedGroups.add(groupLabel);
+            showGroupHeader = true;
+          }
+
           return (
             <div key={section.id}>
+              {showGroupHeader && <SectionHeader label={groupLabel} />}
+
               <NavBtn
                 icon={section.icon}
                 label={section.label}
@@ -282,7 +432,6 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 hasChevron={hasSubs}
                 isOpen={isOpen}
                 collapsed={collapsed}
-                accentColor={theme.accent}
                 onClick={() => {
                   if (section.isQuality) {
                     toggleSection(section.id);
@@ -294,14 +443,12 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 }}
               />
 
-              {/* Sub items with collapse animation */}
+              {/* Sub items */}
               {hasSubs && isOpen && !collapsed && (
                 <div
                   style={{
-                    marginLeft: 20,
-                    paddingLeft: 12,
                     overflow: 'hidden',
-                    transition: 'all 0.25s ease',
+                    transition: 'all 0.2s ease',
                   }}
                 >
                   {/* Static subsections (only active ones) */}
@@ -312,7 +459,6 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                       label={sub.label}
                       depth={1}
                       active={activePage === sub.id}
-                      accentColor={theme.accent}
                       onClick={() => onNavigate(sub.id)}
                     />
                   ))}
@@ -333,7 +479,6 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                         label={lob.label}
                         depth={1}
                         active={activePage === `lob-${lob.id}`}
-                        accentColor={theme.accent}
                         onClick={() => onNavigate(`lob-${lob.id}`)}
                       />
                     ));
@@ -346,7 +491,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       </nav>
 
       {/* ── Footer: Switch Persona & Sign Out ── */}
-      <div style={{ padding: 12, borderTop: `1px solid ${COLORS.border}`, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={{ padding: '8px 0', borderTop: `1px solid ${COLORS.border}`, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
         <button
           onClick={() => onNavigate('__back__')}
           style={{
@@ -354,20 +499,25 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             alignItems: 'center',
             gap: 8,
             width: '100%',
-            padding: '8px 10px',
+            height: 34,
+            padding: `0 ${NAV.leftPad}px`,
             border: 'none',
-            borderRadius: 8,
-            background: '#eef2f5',
+            borderRadius: 0,
+            background: 'transparent',
             cursor: 'pointer',
             fontFamily: FONTS.body,
             fontSize: 12,
-            color: '#7b8fa0',
+            color: NAV.textMuted,
             fontWeight: 500,
+            transition: 'background 0.12s',
+            outline: 'none',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = '#eef2f5')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = '#eef2f5')}
+          onMouseEnter={(e) => (e.currentTarget.style.background = NAV.hoverBg)}
+          onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+          onFocus={(e) => { e.currentTarget.style.boxShadow = 'inset 0 0 0 2px #6366f1'; }}
+          onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
         >
-          <ChevronLeft style={{ width: 14, height: 14 }} />
+          <ChevronLeft style={{ width: 14, height: 14, flexShrink: 0 }} />
           {!collapsed && 'Switch Persona'}
         </button>
         <button
@@ -377,20 +527,25 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             alignItems: 'center',
             gap: 8,
             width: '100%',
-            padding: '8px 10px',
+            height: 34,
+            padding: `0 ${NAV.leftPad}px`,
             border: 'none',
-            borderRadius: 8,
+            borderRadius: 0,
             background: 'transparent',
             cursor: 'pointer',
             fontFamily: FONTS.body,
             fontSize: 12,
-            color: '#7b8fa0',
+            color: NAV.textMuted,
             fontWeight: 500,
+            transition: 'background 0.12s, color 0.12s',
+            outline: 'none',
           }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#fde0dc'; e.currentTarget.style.color = '#e85d4a'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#7b8fa0'; }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#fef2f2'; e.currentTarget.style.color = '#dc2626'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = NAV.textMuted; }}
+          onFocus={(e) => { e.currentTarget.style.boxShadow = 'inset 0 0 0 2px #6366f1'; }}
+          onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
         >
-          <LogOut style={{ width: 13, height: 13 }} />
+          <LogOut style={{ width: 13, height: 13, flexShrink: 0 }} />
           {!collapsed && 'Sign Out'}
         </button>
       </div>
