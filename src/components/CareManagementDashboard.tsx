@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
 import type { Patient } from '@/config/patientData';
@@ -20,6 +21,13 @@ interface Props {
 
 export default function CareManagementDashboard({ activePage, onSelectPatient }: Props) {
   const { state } = useCMData();
+  const mainRef = useRef<HTMLElement>(null);
+
+  // Scroll to top when switching CM sub-pages
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [activePage]);
+
   const handleSelectPatient = (patientId: string) => {
     const match = state.patients.find(d => d.patient.id === patientId);
     if (match) onSelectPatient(match.patient);
@@ -51,7 +59,7 @@ export default function CareManagementDashboard({ activePage, onSelectPatient }:
   };
 
   return (
-    <main style={{
+    <main ref={mainRef} style={{
       flex: 1, overflow: 'auto', background: COLORS.bg,
       fontFamily: FONTS.body, padding: '20px 24px',
     }}>

@@ -201,7 +201,7 @@ const riskDirector: DashboardData = {
     },
     {
       title: 'Risk Tier Distribution',
-      centerValue: '842K',
+      centerValue: '913K',
       centerLabel: 'Members',
       segments: [
         { name: 'High Risk', value: 18, color: CHART_COLORS.chart5 },
@@ -252,14 +252,14 @@ const executive: DashboardData = {
     { type: 'warning', title: 'FHIR Interoperability', message: 'CMS interoperability mandate deadline approaching. FHIR rollout is at-risk — currently 68% complete.' },
   ],
   kpis: [
-    { label: 'Total Members', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Total Members', value: '913K', prev: '882K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
     { label: 'Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
     { label: 'Medical Loss Ratio', value: '84.6', prev: '86.2', icon: TrendingDown, trend: 'down', suffix: '%', color: CHART_COLORS.chart1 },
     { label: 'Net Promoter Score', value: '47', prev: '42', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
   ],
   progressItems: [
     { label: 'Star Rating Goal (4.5★)', value: 4.0, target: 4.5, color: CHART_COLORS.chart1 },
-    { label: 'Membership Target', value: 842, target: 900, color: CHART_COLORS.chart2, suffix: 'K' },
+    { label: 'Membership Target', value: 913, target: 1000, color: CHART_COLORS.chart2, suffix: 'K' },
     { label: 'MLR Reduction Goal', value: 84.6, target: 82, color: CHART_COLORS.chart4, suffix: '%' },
     { label: 'Strategic Initiatives', value: 4, target: 5, color: CHART_COLORS.chart3 },
   ],
@@ -269,8 +269,8 @@ const executive: DashboardData = {
       type: 'area',
       data: MONTHS.map((m, i) => ({
         month: m,
-        members: 790000 + i * 4500 + Math.floor(Math.random() * 2000),
-        target: 790000 + i * 5000,
+        members: 860000 + i * 4900 + Math.floor(Math.random() * 2000),
+        target: 860000 + i * 5400,
       })),
       areas: [
         { key: 'target', color: CHART_COLORS.target, name: 'Plan Target' },
@@ -293,13 +293,13 @@ const executive: DashboardData = {
   donuts: [
     {
       title: 'Membership by LOB',
-      centerValue: '842K',
+      centerValue: '913K',
       centerLabel: 'Total Members',
       segments: [
-        { name: 'Medicare', value: 340, color: CHART_COLORS.chart2 },
-        { name: 'Medicaid', value: 220, color: CHART_COLORS.chart1 },
-        { name: 'Commercial', value: 180, color: CHART_COLORS.chart3 },
-        { name: 'D-SNP', value: 102, color: CHART_COLORS.chart6 },
+        { name: 'Medicare', value: 369, color: CHART_COLORS.chart2 },
+        { name: 'Medicaid', value: 239, color: CHART_COLORS.chart1 },
+        { name: 'Commercial', value: 195, color: CHART_COLORS.chart3 },
+        { name: 'D-SNP', value: 110, color: CHART_COLORS.chart6 },
       ],
     },
     {

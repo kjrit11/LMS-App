@@ -16,7 +16,7 @@ const medicareOverview: DashboardData = {
   greeting: 'Medicare Quality Management',
   subtitle: 'Comprehensive quality program performance across all Medicare Advantage lines',
   kpis: [
-    { label: 'Total MA Members', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Total MA Members', value: '913K', prev: '882K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'Overall Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart2 },
     { label: 'HEDIS Composite', value: '78.4', prev: '74.2', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
     { label: 'Open Care Gaps', value: '42.8K', prev: '51.3K', icon: Target, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
@@ -52,7 +52,7 @@ const medicareOverview: DashboardData = {
       type: 'line',
       data: M12.map((m, i) => ({
         month: m,
-        'Members (K)': Math.round(790 + i * 4.8),
+        'Members (K)': Math.round(860 + i * 4.8),
         'Star Rating': +(3.7 + i * 0.028).toFixed(2),
       })),
       lines: [
@@ -65,12 +65,12 @@ const medicareOverview: DashboardData = {
     {
       title: 'Risk Distribution',
       segments: [
-        { name: 'High Risk', value: 168, color: '#EF4444' },
-        { name: 'Medium Risk', value: 337, color: '#F59E0B' },
-        { name: 'Low Risk', value: 337, color: '#10B981' },
+        { name: 'High Risk', value: 182, color: '#EF4444' },
+        { name: 'Medium Risk', value: 365, color: '#F59E0B' },
+        { name: 'Low Risk', value: 366, color: '#10B981' },
       ],
       centerLabel: 'Members',
-      centerValue: '842K',
+      centerValue: '913K',
     },
     {
       title: 'Star Category Performance',

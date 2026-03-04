@@ -302,28 +302,28 @@ const cohorts: DashboardData = {
   greeting: 'Patient Cohorts',
   subtitle: 'Population segmentation by risk tier, age, and clinical profile',
   kpis: [
-    { label: 'Total Population', value: '842K', prev: '814K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
-    { label: 'High-Risk Tier', value: '84.2K', prev: '82.1K', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
-    { label: 'Rising Risk', value: '168K', prev: '172K', icon: TrendingUp, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
-    { label: 'Low Risk/Healthy', value: '589K', prev: '560K', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Total Population', value: '913K', prev: '882K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'High-Risk Tier', value: '91.3K', prev: '88.4K', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Rising Risk', value: '182K', prev: '186K', icon: TrendingUp, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Low Risk/Healthy', value: '639K', prev: '607K', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
   ],
   charts: [
     { title: 'Risk Tier Distribution', type: 'bar', data: [
-      { tier: 'Healthy', members: 589, color: CHART_COLORS.chart1 }, { tier: 'Rising Risk', members: 168, color: CHART_COLORS.chart4 },
-      { tier: 'High Risk', members: 84, color: CHART_COLORS.chart2 },
+      { tier: 'Healthy', members: 639, color: CHART_COLORS.chart1 }, { tier: 'Rising Risk', members: 182, color: CHART_COLORS.chart4 },
+      { tier: 'High Risk', members: 91, color: CHART_COLORS.chart2 },
     ], bars: [{ key: 'members', color: CHART_COLORS.chart2, name: 'Members (K)' }] },
     { title: 'Age Distribution', type: 'bar', data: [
-      { age: '<40', members: 42 }, { age: '40-54', members: 86 }, { age: '55-64', members: 124 },
-      { age: '65-74', members: 318 }, { age: '75-84', members: 198 }, { age: '85+', members: 74 },
+      { age: '<40', members: 46 }, { age: '40-54', members: 93 }, { age: '55-64', members: 134 },
+      { age: '65-74', members: 345 }, { age: '75-84', members: 215 }, { age: '85+', members: 80 },
     ], bars: [{ key: 'members', color: CHART_COLORS.chart3, name: 'Members (K)' }] },
   ],
   table: { title: 'Cohort Summary', headers: ['Cohort', 'Members', 'Avg RAF', 'Avg Age', 'PMPM', 'Status'], filterableColumns: [0, 5], rows: [
-    ['Healthy / Low Risk', '589,400', '0.72', '58', '$218', 'on-track'],
-    ['Rising Risk — Chronic', '108,200', '1.14', '68', '$486', 'at-risk'],
-    ['Rising Risk — Behavioral', '59,800', '1.08', '52', '$412', 'at-risk'],
-    ['High Risk — Multi-chronic', '52,400', '1.86', '74', '$1,240', 'at-risk'],
-    ['High Risk — ESRD', '8,400', '3.21', '71', '$4,820', 'on-track'],
-    ['High Risk — SNP/Dual', '23,400', '2.12', '69', '$1,680', 'improving'],
+    ['Healthy / Low Risk', '639,800', '0.72', '58', '$218', 'on-track'],
+    ['Rising Risk — Chronic', '117,400', '1.14', '68', '$486', 'at-risk'],
+    ['Rising Risk — Behavioral', '64,800', '1.08', '52', '$412', 'at-risk'],
+    ['High Risk — Multi-chronic', '56,800', '1.86', '74', '$1,240', 'at-risk'],
+    ['High Risk — ESRD', '9,100', '3.21', '71', '$4,820', 'on-track'],
+    ['High Risk — SNP/Dual', '25,300', '2.12', '69', '$1,680', 'improving'],
   ] },
 };
 
@@ -362,8 +362,8 @@ const stratification: DashboardData = {
   greeting: 'Risk Stratification',
   subtitle: 'Population risk tiering and predictive risk scoring — filter by cohort to drill to patient level',
   kpis: [
-    { label: 'High-Risk Members', value: '84.2K', prev: '82.1K', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
-    { label: 'Rising Risk', value: '168K', prev: '172K', icon: TrendingUp, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'High-Risk Members', value: '91.3K', prev: '88.4K', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Rising Risk', value: '182K', prev: '186K', icon: TrendingUp, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
     { label: 'Model Accuracy', value: '91.3', prev: '88.7', icon: Brain, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
     { label: 'Impactability Score', value: '72.4', prev: '68.1', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
   ],

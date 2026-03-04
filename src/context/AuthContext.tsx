@@ -1,8 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
-import { api, setToken, clearToken, getToken } from '@/lib/api';
 
 /* ═══════════════════════════════════════════════════════════════
-   AUTH CONTEXT — Manages user authentication state
+   AUTH CONTEXT — Pure localStorage authentication (no backend)
    ═══════════════════════════════════════════════════════════════ */
 
 export interface AuthUser {
@@ -27,64 +26,110 @@ type AuthContextType = AuthState & AuthActions;
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-interface LoginResponse {
-  token: string;
+/* ── Built-in credential store ── */
+const LS_SESSION_KEY = 'ci-auth-session';
+
+interface BuiltInCredential {
+  email: string;
+  password: string;
   user: AuthUser;
+}
+
+const BUILT_IN_CREDENTIALS: BuiltInCredential[] = [
+  // Master admin
+  {
+    email: 'kevin.ritter@alterahealth.com',
+    password: 'kevin1173',
+    user: { id: 1, email: 'kevin.ritter@alterahealth.com', displayName: 'Kevin Ritter', role: 'admin' },
+  },
+  // Legacy admin (backwards compat)
+  {
+    email: 'admin@careintelligence.com',
+    password: 'AdminCare2026!',
+    user: { id: 2, email: 'admin@careintelligence.com', displayName: 'Platform Admin', role: 'admin' },
+  },
+  // Persona users
+  {
+    email: 'sarah.chen@careintelligence.com',
+    password: 'quality2025',
+    user: { id: 10, email: 'sarah.chen@careintelligence.com', displayName: 'Sarah Chen', role: 'user' },
+  },
+  {
+    email: 'marcus.rivera@careintelligence.com',
+    password: 'risk2025',
+    user: { id: 11, email: 'marcus.rivera@careintelligence.com', displayName: 'Marcus Rivera', role: 'user' },
+  },
+  {
+    email: 'patricia.okafor@careintelligence.com',
+    password: 'exec2025',
+    user: { id: 12, email: 'patricia.okafor@careintelligence.com', displayName: 'Dr. Patricia Okafor', role: 'user' },
+  },
+  {
+    email: 'james.whitfield@careintelligence.com',
+    password: 'finance2025',
+    user: { id: 13, email: 'james.whitfield@careintelligence.com', displayName: 'James Whitfield', role: 'user' },
+  },
+  {
+    email: 'priya.sharma@careintelligence.com',
+    password: 'analytics2025',
+    user: { id: 14, email: 'priya.sharma@careintelligence.com', displayName: 'Priya Sharma', role: 'user' },
+  },
+  {
+    email: 'diana.reyes@careintelligence.com',
+    password: 'care2025',
+    user: { id: 15, email: 'diana.reyes@careintelligence.com', displayName: 'Diana Reyes', role: 'user' },
+  },
+];
+
+function loadSession(): AuthUser | null {
+  try {
+    const stored = localStorage.getItem(LS_SESSION_KEY);
+    if (stored) return JSON.parse(stored) as AuthUser;
+  } catch { /* ignore corrupt data */ }
+  return null;
+}
+
+function saveSession(user: AuthUser) {
+  localStorage.setItem(LS_SESSION_KEY, JSON.stringify(user));
+}
+
+function clearSession() {
+  localStorage.removeItem(LS_SESSION_KEY);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // On mount, check if we have a valid token
+  // On mount, restore session from localStorage
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setIsLoading(false);
-      return;
+    const saved = loadSession();
+    if (saved) {
+      setUser(saved);
     }
-
-    // Local dev token — restore session without API call
-    if (token === 'local-dev-token') {
-      setUser({ id: 1, email: 'demo@careintelligence.com', displayName: 'Demo User', role: 'user' });
-      setIsLoading(false);
-      return;
-    }
-
-    api.get<AuthUser>('/api/auth/me')
-      .then((userData) => {
-        setUser(userData);
-      })
-      .catch(() => {
-        clearToken();
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+    setIsLoading(false);
   }, []);
 
   const login = useCallback(async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
-    try {
-      const data = await api.post<LoginResponse>('/api/auth/login', { email, password });
-      setToken(data.token);
-      setUser(data.user);
-      return { success: true };
-    } catch {
-      // Fallback for local dev without backend: create a mock session
-      const localUser: AuthUser = {
-        id: 1,
-        email,
-        displayName: email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
-        role: 'user',
-      };
-      setToken('local-dev-token');
-      setUser(localUser);
+    // Simulate brief auth delay for UX
+    await new Promise((r) => setTimeout(r, 300));
+
+    const trimmedEmail = email.toLowerCase().trim();
+    const match = BUILT_IN_CREDENTIALS.find(
+      (c) => c.email.toLowerCase() === trimmedEmail && c.password === password
+    );
+
+    if (match) {
+      setUser(match.user);
+      saveSession(match.user);
       return { success: true };
     }
+
+    return { success: false, error: 'Invalid email or password. Please try again.' };
   }, []);
 
   const logout = useCallback(() => {
-    clearToken();
+    clearSession();
     setUser(null);
   }, []);
 

@@ -38,19 +38,19 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
 
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [selectedProgram, setSelectedProgram] = useState<string | null>(null);
-  const [drillDetail, setDrillDetail] = useState<DrillDetail | null>(null);
+  const [drillStack, setDrillStack] = useState<DrillDetail[]>([]);
 
   // Reset when LOB changes
   useEffect(() => {
     setActiveTab('overview');
     setSelectedProgram(null);
-    setDrillDetail(null);
+    setDrillStack([]);
   }, [lobId]);
 
   // Reset program selection when tab changes
   useEffect(() => {
     setSelectedProgram(null);
-    setDrillDetail(null);
+    setDrillStack([]);
   }, [activeTab]);
 
   /* ── Filter quality groups for this LOB + persona ── */
@@ -84,6 +84,8 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
   }, [visibleGroups]);
 
   /* ── Drill-through helpers ── */
+  const drillDetail = drillStack.length > 0 ? drillStack[drillStack.length - 1] : null;
+
   const openDrill = useCallback(
     (key: string) => {
       const programId = selectedProgram;
@@ -91,7 +93,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
       const drillMap = NAV_DRILL_DATA[programId] || {};
       const detail = drillMap[key];
       if (detail && detail.breakdownTable) {
-        setDrillDetail(detail);
+        setDrillStack(prev => [...prev, detail]);
         window.scrollTo?.({ top: 0 });
       }
     },
@@ -99,8 +101,23 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
   );
 
   const closeDrill = useCallback(() => {
-    setDrillDetail(null);
+    setDrillStack(prev => prev.slice(0, -1));
+    window.scrollTo?.({ top: 0 });
   }, []);
+
+  const handleRowDrill = useCallback(
+    (rowIndex: number) => {
+      const programId = selectedProgram;
+      if (!programId) return;
+      const drillMap = NAV_DRILL_DATA[programId] || {};
+      const detail = drillMap[`table-${rowIndex}`];
+      if (detail && detail.breakdownTable) {
+        setDrillStack(prev => [...prev, detail]);
+        window.scrollTo?.({ top: 0 });
+      }
+    },
+    [selectedProgram],
+  );
 
   /* ── Render helpers ── */
   const LobIcon = lob.icon;
@@ -252,7 +269,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
 
     // If drill-through is active, show it
     if (drillDetail) {
-      return <DrillThroughView detail={drillDetail} onBack={closeDrill} onSelectPatient={onSelectPatient} />;
+      return <DrillThroughView detail={drillDetail} onBack={closeDrill} onSelectPatient={onSelectPatient} onRowDrill={handleRowDrill} />;
     }
 
     return (
@@ -260,7 +277,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
         {/* Back button */}
         <div style={{ padding: '16px 40px 0' }}>
           <button
-            onClick={() => { setSelectedProgram(null); setDrillDetail(null); }}
+            onClick={() => { setSelectedProgram(null); setDrillStack([]); }}
             style={{
               display: 'flex', alignItems: 'center', gap: 4,
               background: 'none', border: 'none', cursor: 'pointer',

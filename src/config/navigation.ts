@@ -449,7 +449,7 @@ export const NAV_SECTIONS: NavSection[] = [
     subs: [
       { id: 'cohorts', label: 'Patient Cohorts', icon: UsersRound },
       { id: 'chronic-disease', label: 'Chronic Disease Mgmt', icon: Activity },
-      { id: 'stratification', label: 'Risk Stratification', icon: Layers },
+      { id: 'stratification', label: 'High-Risk Patients', icon: Layers },
     ],
   },
   { id: 'quality-programs', label: 'Quality Programs', icon: Trophy, isQuality: true },

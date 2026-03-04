@@ -1,20 +1,20 @@
 import { useState, useEffect, type FormEvent } from 'react';
-import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, AlertCircle } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import { useAuth } from '@/context/AuthContext';
 
 /* ═══════════════════════════════════════════════════════════════
-   DEMO ENVIRONMENT LOGIN
-   Gates the entire app behind a shared demo credential.
+   UNIFIED LOGIN SCREEN
+   Authenticates users locally via localStorage-based auth.
+   Accepts master admin credentials and persona demo credentials.
    ═══════════════════════════════════════════════════════════════ */
-
-const DEMO_EMAIL = 'demo@careintelligence.com';
-const DEMO_PASSWORD = 'demo2424';
 
 interface DemoLoginScreenProps {
   onAuthenticated: () => void;
 }
 
 export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProps) {
+  const auth = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -27,25 +27,28 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
     setTimeout(() => setMounted(true), 50);
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
+  // If already authenticated (session in localStorage), skip login
+  useEffect(() => {
+    if (auth.isAuthenticated && !auth.isLoading) {
+      onAuthenticated();
+    }
+  }, [auth.isAuthenticated, auth.isLoading, onAuthenticated]);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      if (
-        email.toLowerCase().trim() === DEMO_EMAIL &&
-        password === DEMO_PASSWORD
-      ) {
-        onAuthenticated();
-        return;
-      }
+    const result = await auth.login(email.trim(), password);
 
-      setError('Invalid credentials. Please try again.');
+    if (result.success) {
+      onAuthenticated();
+    } else {
+      setError(result.error || 'Invalid credentials. Please try again.');
       setShakeError(true);
       setTimeout(() => setShakeError(false), 500);
       setIsLoading(false);
-    }, 600);
+    }
   };
 
   const keyframes = `
@@ -75,7 +78,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(160deg, #151744 0%, #1e2060 35%, #232666 65%, #1e2060 100%)',
+          background: 'linear-gradient(to right, #151940 0%, #1e2460 30%, #2d3090 60%, #4a3aad 100%)',
           fontFamily: FONTS.body,
           position: 'relative',
           overflow: 'hidden',
@@ -86,7 +89,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'radial-gradient(circle, rgba(4,92,140,0.06) 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(circle, rgba(74,58,173,0.06) 1px, transparent 1px)',
             backgroundSize: '32px 32px',
             pointerEvents: 'none',
           }}
@@ -100,7 +103,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             width: 500,
             height: 500,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(4,92,140,0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(74,58,173,0.08) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -112,7 +115,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             width: 400,
             height: 400,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(4,92,140,0.06) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(74,58,173,0.06) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -123,7 +126,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             position: 'relative',
             zIndex: 1,
             width: '100%',
-            maxWidth: 420,
+            maxWidth: 440,
             margin: '0 24px',
             background: '#fff',
             borderRadius: 20,
@@ -164,13 +167,13 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             }}
           >
             Data-Driven{' '}
-            <span style={{ color: '#2e3192' }}>Intelligence</span>
+            <span style={{ color: '#151744' }}>Intelligence</span>
             <br />
             for Healthcare Organizations
           </h2>
 
           <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 28, lineHeight: 1.5 }}>
-            Sign in to access the demo environment
+            Sign in to access the platform
           </p>
 
           <form onSubmit={handleSubmit}>
@@ -204,7 +207,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
-                  placeholder="demo@careintelligence.com"
+                  placeholder="name@careintelligence.com"
                   autoComplete="email"
                   style={{
                     width: '100%',
@@ -218,7 +221,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#1e2060')}
+                  onFocus={(e) => (e.target.style.borderColor = '#043a5c')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
               </div>
@@ -254,7 +257,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                  placeholder="Enter demo password"
+                  placeholder="Enter your password"
                   autoComplete="current-password"
                   style={{
                     width: '100%',
@@ -268,7 +271,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#1e2060')}
+                  onFocus={(e) => (e.target.style.borderColor = '#043a5c')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
                 <button
@@ -326,7 +329,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                 marginTop: 20,
                 borderRadius: 10,
                 border: 'none',
-                background: isLoading || !email || !password ? '#7b8fa0' : '#1e2060',
+                background: isLoading || !email || !password ? '#7b8fa0' : '#043a5c',
                 color: '#fff',
                 fontSize: 15,
                 fontWeight: 700,
@@ -341,11 +344,11 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
               }}
               onMouseEnter={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#232666';
+                  e.currentTarget.style.background = '#054a6e';
               }}
               onMouseLeave={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#1e2060';
+                  e.currentTarget.style.background = '#043a5c';
               }}
             >
               {isLoading ? (
@@ -368,62 +371,12 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             </button>
           </form>
 
-          {/* Quick Fill */}
-          <div style={{ marginTop: 20, textAlign: 'center' }}>
-            <button
-              type="button"
-              onClick={() => { setEmail(DEMO_EMAIL); setPassword(DEMO_PASSWORD); setError(''); }}
-              style={{
-                padding: '8px 16px',
-                border: `1px solid ${COLORS.border}`,
-                borderRadius: 8,
-                background: '#F0F1F5',
-                cursor: 'pointer',
-                fontSize: 12,
-                fontWeight: 600,
-                color: COLORS.slateLight,
-                fontFamily: FONTS.body,
-              }}
-            >
-              Quick Fill Demo Credentials
-            </button>
-          </div>
-
           {/* Footer */}
-          <div style={{ marginTop: 20, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
-            © 2025 CareIntelligence Platform · Demo Environment
+          <div style={{ marginTop: 24, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
+            &copy; 2025 CareIntelligence Platform &middot; Demo Environment
           </div>
         </div>
 
-        {/* Security badge */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 28,
-            left: 0,
-            right: 0,
-            display: 'flex',
-            justifyContent: 'center',
-            zIndex: 1,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '6px 14px',
-              borderRadius: 20,
-              background: 'rgba(31,41,55,0.6)',
-              border: '1px solid rgba(255,255,255,0.1)',
-            }}
-          >
-            <Shield style={{ width: 12, height: 12, color: 'rgba(255,255,255,0.35)' }} />
-            <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.35)', fontWeight: 500 }}>
-              HIPAA Compliant • SOC 2 Type II • HITRUST Certified
-            </span>
-          </div>
-        </div>
       </div>
     </>
   );

@@ -39,9 +39,10 @@ interface DrillThroughViewProps {
   detail: DrillDetail;
   onBack: () => void;
   onSelectPatient?: (p: Patient) => void;
+  onRowDrill?: (rowIndex: number) => void;
 }
 
-export default function DrillThroughView({ detail, onBack, onSelectPatient }: DrillThroughViewProps) {
+export default function DrillThroughView({ detail, onBack, onSelectPatient, onRowDrill }: DrillThroughViewProps) {
   const [activeRowFilter, setActiveRowFilter] = useState<PatientFilter | null>(null);
   const [selectedRowIdx, setSelectedRowIdx] = useState<number | null>(null);
   const patientListRef = useRef<HTMLDivElement>(null);
@@ -76,6 +77,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient }: Dr
   const tableHeaders = detail.breakdownTable?.headers ?? [];
   const tableRows = detail.breakdownTable?.rows ?? [];
   const hasRowFilters = !!(detail.rowFilters && detail.rowFilters.length > 0 && detail.patientFilter && onSelectPatient);
+  const hasRowDrill = !!onRowDrill && !hasRowFilters;
 
   const statusColor = (val: string | number) => {
     const s = String(val).toLowerCase();
@@ -273,6 +275,11 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient }: Dr
                 Click a row to filter patients below
               </span>
             )}
+            {hasRowDrill && (
+              <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, fontStyle: 'italic' }}>
+                Click any row to drill &rarr;
+              </span>
+            )}
           </div>
           <div style={{ overflowX: 'auto' }}>
             <table
@@ -307,12 +314,19 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient }: Dr
               </thead>
               <tbody>
                 {tableRows.map((row, ri) => {
-                  const isClickable = hasRowFilters && detail.rowFilters![ri];
+                  const isFilterClickable = hasRowFilters && detail.rowFilters![ri];
+                  const isClickable = isFilterClickable || hasRowDrill;
                   const isSelected = selectedRowIdx === ri;
                   return (
                     <tr
                       key={ri}
-                      onClick={isClickable ? () => handleRowClick(ri) : undefined}
+                      onClick={
+                        isFilterClickable
+                          ? () => handleRowClick(ri)
+                          : hasRowDrill
+                            ? () => onRowDrill!(ri)
+                            : undefined
+                      }
                       style={{
                         borderBottom: `1px solid ${COLORS.borderLight}`,
                         cursor: isClickable ? 'pointer' : 'default',

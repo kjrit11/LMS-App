@@ -1,21 +1,18 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield, Settings, ArrowLeft } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import { useAuth } from '@/context/AuthContext';
 
 /* ═══════════════════════════════════════════════════════════════
    ADMIN LOGIN SCREEN COMPONENT
-   Local-only auth — no backend required.
    ═══════════════════════════════════════════════════════════════ */
-
-const ADMIN_EMAIL = 'admin@careintelligence.com';
-const ADMIN_PASSWORD = 'AdminCare2026!';
-
 interface AdminLoginScreenProps {
   onAdminLogin: () => void;
   onBack: () => void;
 }
 
 export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScreenProps) {
+  const auth = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -29,31 +26,40 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
     setTimeout(() => setMounted(true), 50);
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
+  // After login succeeds and auth.user updates, check admin role
+  useEffect(() => {
+    if (auth.isAuthenticated && auth.user && isLoading) {
+      if (auth.user.role === 'admin') {
+        onAdminLogin();
+      } else {
+        auth.logout();
+        setError('This account does not have admin privileges.');
+        setShakeError(true);
+        setTimeout(() => setShakeError(false), 500);
+        setIsLoading(false);
+      }
+    }
+  }, [auth.isAuthenticated, auth.user, isLoading, onAdminLogin, auth]);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    // Local credential check — no API call
-    setTimeout(() => {
-      if (
-        email.toLowerCase().trim() === ADMIN_EMAIL &&
-        password === ADMIN_PASSWORD
-      ) {
-        onAdminLogin();
-        return;
-      }
+    const result = await auth.login(email.trim(), password);
 
-      setError('Invalid admin credentials. Please try again.');
+    if (!result.success) {
+      setError(result.error || 'Invalid admin credentials. Please try again.');
       setShakeError(true);
       setTimeout(() => setShakeError(false), 500);
       setIsLoading(false);
-    }, 600);
+    }
+    // If success, the useEffect above will pick up the auth.user change
   };
 
   const quickFill = () => {
-    setEmail('admin@careintelligence.com');
-    setPassword('AdminCare2026!');
+    setEmail('kevin.ritter@alterahealth.com');
+    setPassword('kevin1173');
     setError('');
   };
 
@@ -90,7 +96,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
         <div
           style={{
             flex: '0 0 45%',
-            background: 'linear-gradient(160deg, #151744 0%, #1e2060 35%, #232666 65%, #1e2060 100%)',
+            background: 'linear-gradient(160deg, #032d4a 0%, #043a5c 35%, #054a6e 65%, #043a5c 100%)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -153,7 +159,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                   width: 48,
                   height: 48,
                   borderRadius: 14,
-                  background: '#1e2060',
+                  background: '#043a5c',
                   backdropFilter: 'blur(8px)',
                   border: '1px solid rgba(255,255,255,0.2)',
                   display: 'flex',
@@ -186,7 +192,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
               }}
             >
               Platform{' '}
-              <span style={{ color: '#2e3192' }}>
+              <span style={{ color: '#045c8c' }}>
                 Configuration
               </span>
               <br />
@@ -227,7 +233,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                     width: 32,
                     height: 32,
                     borderRadius: 8,
-                    background: '#1e2060',
+                    background: '#043a5c',
                     border: '1px solid #ffffff',
                     display: 'flex',
                     alignItems: 'center',
@@ -263,7 +269,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                 gap: 6,
                 padding: '6px 14px',
                 borderRadius: 20,
-                background: '#1e2060',
+                background: '#043a5c',
                 border: '1px solid #ffffff',
               }}
             >
@@ -328,7 +334,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                   width: 32,
                   height: 32,
                   borderRadius: 8,
-                  background: 'linear-gradient(135deg, #2e3192 0%, #6366b0 100%)',
+                  background: 'linear-gradient(135deg, #045c8c 0%, #4a9ec9 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -397,7 +403,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                       background: '#eef2f5',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = '#2e3192')}
+                    onFocus={(e) => (e.target.style.borderColor = '#045c8c')}
                     onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                   />
                 </div>
@@ -447,7 +453,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                       background: '#eef2f5',
                       boxSizing: 'border-box',
                     }}
-                    onFocus={(e) => (e.target.style.borderColor = '#2e3192')}
+                    onFocus={(e) => (e.target.style.borderColor = '#045c8c')}
                     onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                   />
                   <button
@@ -505,7 +511,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                   border: 'none',
                   background: isLoading || !email || !password
                     ? '#7b8fa0'
-                    : '#1e2060',
+                    : '#043a5c',
                   color: '#fff',
                   fontSize: 15,
                   fontWeight: 700,

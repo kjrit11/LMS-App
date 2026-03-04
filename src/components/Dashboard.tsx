@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PERSONA_DASHBOARDS } from '@/config/dashboardData';
 import { DRILL_DATA } from '@/config/drillThroughData';
@@ -22,12 +22,18 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ persona, activePage, onNavigate, onSelectPatient }: DashboardProps) {
-  const [drillDetail, setDrillDetail] = useState<DrillDetail | null>(null);
+  const [drillStack, setDrillStack] = useState<DrillDetail[]>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   // Reset drill-through when persona or page changes
   useEffect(() => {
-    setDrillDetail(null);
+    setDrillStack([]);
   }, [persona.id, activePage]);
+
+  // Scroll to top when page changes
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [activePage]);
 
   // Determine which data & drill map to use
   const isOverview = activePage === 'overview';
@@ -39,11 +45,13 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
     ? (DRILL_DATA[persona.id] || {})
     : (NAV_DRILL_DATA[activePage] || {});
 
+  const drillDetail = drillStack.length > 0 ? drillStack[drillStack.length - 1] : null;
+
   const openDrill = useCallback(
     (key: string) => {
       const detail = drillMap?.[key];
       if (detail && detail.breakdownTable) {
-        setDrillDetail(detail);
+        setDrillStack(prev => [...prev, detail]);
         window.scrollTo?.({ top: 0 });
       }
     },
@@ -51,8 +59,20 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
   );
 
   const closeDrill = useCallback(() => {
-    setDrillDetail(null);
+    setDrillStack(prev => prev.slice(0, -1));
+    window.scrollTo?.({ top: 0 });
   }, []);
+
+  const handleRowDrill = useCallback(
+    (rowIndex: number) => {
+      const detail = drillMap?.[`table-${rowIndex}`];
+      if (detail && detail.breakdownTable) {
+        setDrillStack(prev => [...prev, detail]);
+        window.scrollTo?.({ top: 0 });
+      }
+    },
+    [drillMap]
+  );
 
   // LOB quality pages — e.g. lob-medicare, lob-medicaid, lob-ca-medical, lob-commercial
   const lobMatch = activePage.startsWith('lob-')
@@ -72,12 +92,12 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
 
   /* -- Drill-through detail view -- */
   if (drillDetail) {
-    return <DrillThroughView detail={drillDetail} onBack={closeDrill} onSelectPatient={onSelectPatient} />;
+    return <DrillThroughView detail={drillDetail} onBack={closeDrill} onSelectPatient={onSelectPatient} onRowDrill={handleRowDrill} />;
   }
 
   /* -- Main dashboard -- */
   return (
-    <div style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
+    <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
       {/* -- Header -- */}
       <div
         style={{
