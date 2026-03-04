@@ -1,4 +1,4 @@
-name: Azure Static Web Apps Deploy
+name: Azure Static Web Apps CI/CD
 
 on:
   push:
@@ -10,15 +10,15 @@ on:
       - main
 
 jobs:
-  build_and_deploy:
+  build_and_deploy_job:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
-    name: Build and Deploy
+    name: Build and Deploy Job
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v3
         with:
           submodules: true
-          fetch-depth: 0
+          lfs: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -32,21 +32,15 @@ jobs:
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_LEMON_GLACIER_0CE065110 }}
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
-          ###### Repository/Build Configurations ######
           app_location: "/"
           api_location: "api"
           output_location: "dist"
-          ###### End of Repository/Build Configurations ######
-        env:
-          # Runtime env vars must be set in Azure Portal > Static Web App > Configuration
-          # Required: NEON_DATABASE_URL, JWT_SECRET, ANTHROPIC_API_KEY
-          # Optional: SEED_SECRET
-          SKIP_API_BUILD: "true"
+          app_build_command: "npm run build"
 
-  close_pull_request:
+  close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
     name: Close Pull Request Job
@@ -55,5 +49,5 @@ jobs:
         id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_LEMON_GLACIER_0CE065110 }}
           action: "close"
