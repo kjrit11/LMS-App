@@ -519,6 +519,21 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  /* ── Credentials ── */
+  const addCredential = useCallback((cred: Credential) => {
+    setCredentials((prev) => [...prev, cred]);
+  }, []);
+
+  const updateCredential = useCallback((id: string, updates: Partial<Omit<Credential, 'id'>>) => {
+    setCredentials((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...updates } : c))
+    );
+  }, []);
+
+  const removeCredential = useCallback((id: string) => {
+    setCredentials((prev) => prev.filter((c) => c.id !== id));
+  }, []);
+
   /* ── Reset ── */
   const resetToDefaults = useCallback(() => {
     setNavSections(cloneNavSections());
