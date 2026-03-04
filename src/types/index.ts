@@ -685,3 +685,46 @@ export interface ChronicDiseaseAlert {
   patientName?: string;
   mrn?: string;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   ASSESSMENT FORM TYPES
+   ═══════════════════════════════════════════════════════════════ */
+
+export type AssessmentFormStatus = 'Draft' | 'In Progress' | 'Under Review' | 'Complete' | 'Locked';
+export type SectionCompletionStatus = 'not-started' | 'in-progress' | 'complete';
+
+export interface SectionFormData {
+  responses: Record<string, unknown>;
+  completionStatus: SectionCompletionStatus;
+  lastUpdated: string | null;
+  validationErrors: string[];
+}
+
+export interface AssessmentFormData {
+  assessmentId: string;
+  templateId: string;
+  patientId: string;
+  status: AssessmentFormStatus;
+  sections: Record<string, SectionFormData>;
+  createdAt: string;
+  updatedAt: string;
+  lockedAt?: string;
+  returnComments?: string;
+}
+
+export interface AssessmentTemplateSectionDef {
+  key: string;
+  name: string;
+  description: string;
+  required: boolean;
+}
+
+export interface AssessmentTemplate {
+  id: string;
+  name: string;
+  description: string;
+  sectionCount: number;
+  guideline: string;
+  lobBadges: string[];
+  sections: AssessmentTemplateSectionDef[];
+}
