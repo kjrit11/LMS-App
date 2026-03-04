@@ -22,7 +22,7 @@ const PRIORITY_COLORS = {
 };
 
 const TYPE_COLORS = {
-  action:   { bg: '#d4e8f5', text: '#032d4a', label: 'Action' },
+  action:   { bg: '#e0e1f5', text: '#151744', label: 'Action' },
   referral: { bg: '#ede9fe', text: '#6C2BD9', label: 'Referral' },
   resource: { bg: '#fdf0cc', text: '#c08a20', label: 'Resource' },
 };

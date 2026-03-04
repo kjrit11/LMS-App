@@ -28,7 +28,7 @@ interface CarePlanGoal {
 }
 
 const GOAL_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  'Active':      { bg: '#d4e8f5', text: '#032d4a' },
+  'Active':      { bg: '#e0e1f5', text: '#151744' },
   'In Progress': { bg: '#fdf0cc', text: '#c08a20' },
   'Met':         { bg: '#d0f0ed', text: '#086e62' },
   'Deferred':    { bg: '#eef2f5', text: '#7b8fa0' },

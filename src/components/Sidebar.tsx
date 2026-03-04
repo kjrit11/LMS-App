@@ -151,7 +151,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 width: 30,
                 height: 30,
                 borderRadius: 8,
-                background: '#043a5c',
+                background: '#1e2060',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -170,7 +170,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             />
           )}
           {!collapsed && (
-            <span style={{ fontSize: 15, fontWeight: 700, color: '#043a5c', fontFamily: FONTS.head }}>
+            <span style={{ fontSize: 15, fontWeight: 700, color: '#1e2060', fontFamily: FONTS.head }}>
               CareIntelligence
             </span>
           )}

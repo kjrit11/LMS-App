@@ -23,7 +23,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #054a6e 50%, ${COLORS.bg} 50%)`,
+        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #232666 50%, ${COLORS.bg} 50%)`,
         fontFamily: FONTS.body,
         padding: '40px 20px',
         position: 'relative',
@@ -287,7 +287,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
             }}
           >
             {MARKET_IDS.map((id) => (
-              <option key={id} value={id} style={{ color: '#032d4a', background: '#fff' }}>
+              <option key={id} value={id} style={{ color: '#151744', background: '#fff' }}>
                 {MARKET_LABELS[id]}
               </option>
             ))}
@@ -326,7 +326,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.borderColor = 'rgba(4,92,140,0.5)';
-            e.currentTarget.style.color = '#045c8c';
+            e.currentTarget.style.color = '#2e3192';
             e.currentTarget.style.background = 'rgba(4,92,140,0.1)';
           }}
           onMouseLeave={(e) => {

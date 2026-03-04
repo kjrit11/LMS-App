@@ -169,10 +169,7 @@ function cloneCredentials(): Credential[] {
 }
 
 function loadCredentials(): Credential[] {
-  try {
-    const stored = localStorage.getItem(LS_KEY_CREDENTIALS);
-    if (stored) return JSON.parse(stored) as Credential[];
-  } catch { /* ignore corrupt data */ }
+  // Always use default credentials for demo — ignore any stale localStorage data
   return cloneCredentials();
 }
 
