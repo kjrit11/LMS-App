@@ -303,7 +303,7 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
 
   // Derived: backward-compatible personas for the selected market
-  const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
+  const derivedPersonas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
 
   /* ── Quality Group actions ── */
   const addQualityGroup = useCallback((group: QualityGroup) => {
