@@ -302,8 +302,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   // Derived: backward-compatible personas for the selected market
   const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
 
-\
-
   /* ── Quality Group actions ── */
   const addQualityGroup = useCallback((group: QualityGroup) => {
     setQualityGroups((prev) => [...prev, group]);
