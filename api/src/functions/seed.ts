@@ -1,6 +1,6 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions';
 import bcrypt from 'bcryptjs';
-import { getDb, runMigration } from './_lib/db';
+import { getDb, runMigration } from '../lib/db';
 
 const SEED_USERS = [
   { email: 'sarah.chen@careintelligence.com', password: 'CareDemo2026!', displayName: 'Sarah Chen', role: 'user' },
@@ -16,21 +16,22 @@ const SEED_USERS = [
   { email: 'admin@careintelligence.com', password: 'AdminCare2026!', displayName: 'Platform Admin', role: 'admin' },
 ];
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  // Protect seed endpoint with a secret
+async function seedHandler(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
   const seedSecret = process.env.SEED_SECRET;
-  const providedSecret = req.headers['x-seed-secret'] || req.body?.secret;
 
-  if (seedSecret && providedSecret !== seedSecret) {
-    return res.status(403).json({ error: 'Invalid seed secret' });
+  if (seedSecret) {
+    let body: { secret?: string } = {};
+    try {
+      body = (await request.json()) as typeof body;
+    } catch { /* ignore */ }
+
+    const providedSecret = request.headers.get('x-seed-secret') || body.secret;
+    if (providedSecret !== seedSecret) {
+      return { status: 403, jsonBody: { error: 'Invalid seed secret' } };
+    }
   }
 
   try {
-    // Run database migration first
     await runMigration();
 
     const sql = getDb();
@@ -54,13 +55,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
     }
 
-    return res.status(200).json({
-      message: 'Seed completed',
-      tables: 'Created/verified: users, care_plans, care_plan_goals, care_plan_tasks, assessment_responses, care_plan_versions',
-      users: results,
-    });
+    return {
+      status: 200,
+      jsonBody: {
+        message: 'Seed completed',
+        tables: 'Created/verified: users, care_plans, care_plan_goals, care_plan_tasks, assessment_responses, care_plan_versions',
+        users: results,
+      },
+    };
   } catch (error) {
-    console.error('Seed error:', error);
-    return res.status(500).json({ error: 'Seed failed', details: (error as Error).message });
+    context.log('Seed error:', error);
+    return { status: 500, jsonBody: { error: 'Seed failed', details: (error as Error).message } };
   }
 }
+
+app.http('seed', {
+  methods: ['POST'],
+  authLevel: 'anonymous',
+  route: 'seed',
+  handler: seedHandler,
+});

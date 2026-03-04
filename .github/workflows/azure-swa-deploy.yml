@@ -20,6 +20,14 @@ jobs:
           submodules: true
           fetch-depth: 0
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install API dependencies
+        run: cd api && npm install
+
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
@@ -28,13 +36,15 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           action: "upload"
           ###### Repository/Build Configurations ######
-          # App source code location (root of your frontend project)
           app_location: "/"
-          # Azure Functions API location
           api_location: "api"
-          # Build output directory — Vite outputs to "dist"
           output_location: "dist"
           ###### End of Repository/Build Configurations ######
+        env:
+          # Runtime env vars must be set in Azure Portal > Static Web App > Configuration
+          # Required: NEON_DATABASE_URL, JWT_SECRET, ANTHROPIC_API_KEY
+          # Optional: SEED_SECRET
+          SKIP_API_BUILD: "true"
 
   close_pull_request:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'

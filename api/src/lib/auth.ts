@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import type { VercelRequest } from '@vercel/node';
+import type { HttpRequest } from '@azure/functions';
 
 export interface AuthUser {
   userId: number;
@@ -18,8 +18,8 @@ export function verifyToken(token: string): AuthUser {
   return jwt.verify(token, JWT_SECRET) as AuthUser;
 }
 
-export function getUserFromRequest(req: VercelRequest): AuthUser | null {
-  const authHeader = req.headers.authorization;
+export function getUserFromRequest(request: HttpRequest): AuthUser | null {
+  const authHeader = request.headers.get('authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return null;
   }
@@ -31,8 +31,8 @@ export function getUserFromRequest(req: VercelRequest): AuthUser | null {
   }
 }
 
-export function requireAuth(req: VercelRequest): AuthUser {
-  const user = getUserFromRequest(req);
+export function requireAuth(request: HttpRequest): AuthUser {
+  const user = getUserFromRequest(request);
   if (!user) {
     throw new Error('Unauthorized');
   }
