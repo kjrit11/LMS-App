@@ -33,7 +33,7 @@ export function CMPatientBanner({
   const statusColor = status === 'Completed'
     ? { bg: '#d0f0ed', text: '#086e62' }
     : status === 'Submitted'
-      ? { bg: '#d4e8f5', text: '#032d4a' }
+      ? { bg: '#e0e1f5', text: '#151744' }
       : { bg: '#fdf0cc', text: '#c08a20' };
 
   return (

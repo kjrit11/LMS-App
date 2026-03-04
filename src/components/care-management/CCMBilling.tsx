@@ -20,7 +20,7 @@ const STATUS_STYLES: Record<CCMBillableStatus, { bg: string; text: string }> = {
   'Not Started': { bg: '#7b8fa0', text: '#ffffff' },
   'In Progress': { bg: '#fdf0cc', text: '#92400e' },
   'Eligible':    { bg: '#d0f0ed', text: '#065f46' },
-  'Eligible 60+': { bg: '#d4e8f5', text: '#032d4a' },
+  'Eligible 60+': { bg: '#e0e1f5', text: '#151744' },
 };
 
 /* Row background by status */
@@ -211,7 +211,7 @@ export default function CCMBilling({ onSelectPatient }: Props) {
 
       {/* ─── Total Projected Revenue Banner ─── */}
       <div style={{
-        background: 'linear-gradient(135deg, #043a5c, #1e3a5f)', borderRadius: 10,
+        background: 'linear-gradient(135deg, #1e2060, #1e3a5f)', borderRadius: 10,
         padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12,
       }}>
         <DollarSign style={{ width: 20, height: 20, color: '#0a8a7a' }} />
@@ -444,8 +444,8 @@ export default function CCMBilling({ onSelectPatient }: Props) {
                                     {entry.durationMinutes} min
                                   </span>
                                   <span style={{
-                                    padding: '1px 6px', borderRadius: 4, background: '#d4e8f5',
-                                    color: '#032d4a', fontSize: 10, fontWeight: 600,
+                                    padding: '1px 6px', borderRadius: 4, background: '#e0e1f5',
+                                    color: '#151744', fontSize: 10, fontWeight: 600,
                                   }}>{entry.activityType}</span>
                                   <span style={{ color: COLORS.slateLight, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {entry.note}

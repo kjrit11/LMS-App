@@ -86,7 +86,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(160deg, #032d4a 0%, #043a5c 35%, #054a6e 65%, #043a5c 100%)',
+          background: 'linear-gradient(160deg, #151744 0%, #1e2060 35%, #232666 65%, #1e2060 100%)',
           fontFamily: FONTS.body,
           position: 'relative',
           overflow: 'hidden',
@@ -223,7 +223,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                     background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#043a5c')}
+                  onFocus={(e) => (e.target.style.borderColor = '#1e2060')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
               </div>
@@ -273,7 +273,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                     background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#043a5c')}
+                  onFocus={(e) => (e.target.style.borderColor = '#1e2060')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
                 <button
@@ -350,7 +350,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                 border: 'none',
                 background: isLoading || !email || !password
                   ? '#7b8fa0'
-                  : '#043a5c',
+                  : '#1e2060',
                 color: '#fff',
                 fontSize: 15,
                 fontWeight: 700,
@@ -365,11 +365,11 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
               }}
               onMouseEnter={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#054a6e';
+                  e.currentTarget.style.background = '#232666';
               }}
               onMouseLeave={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#043a5c';
+                  e.currentTarget.style.background = '#1e2060';
               }}
             >
               {isLoading ? (
@@ -533,9 +533,9 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                 transition: 'all 0.15s',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = '#045c8c';
-                e.currentTarget.style.color = '#045c8c';
-                e.currentTarget.style.background = '#d4e8f5';
+                e.currentTarget.style.borderColor = '#2e3192';
+                e.currentTarget.style.color = '#2e3192';
+                e.currentTarget.style.background = '#e0e1f5';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = COLORS.border;

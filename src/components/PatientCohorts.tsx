@@ -310,7 +310,7 @@ const tooltipStyle: React.CSSProperties = {
 };
 
 export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps) {
-  const [activeTab, setActiveTab] = useState<TabId>('management');
+  const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [expandedCohortId, setExpandedCohortId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [payerFilter, setPayerFilter] = useState<PayerFilter>('All');
@@ -395,10 +395,10 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
 
   // Build tab list
   const tabs: { id: TabId; label: string; icon: typeof UsersRound; badge?: number }[] = [
+    { id: 'overview', label: 'Population Overview', icon: BarChart3 },
     { id: 'management', label: 'Cohort Management', icon: UsersRound },
     { id: 'builder', label: 'Cohort Builder', icon: Hammer },
     ...(selectedCohortId ? [{ id: 'detail' as TabId, label: `Detail: ${selectedPredefined?.name ?? selectedDynamic?.name ?? ''}`, icon: BarChart3 }] : []),
-    { id: 'overview', label: 'Population Overview', icon: BarChart3 },
     { id: 'alerts', label: 'Active Alerts', icon: Bell, badge: filteredAlerts.length },
   ];
 

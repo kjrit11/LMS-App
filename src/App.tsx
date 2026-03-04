@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useAppConfig } from '@/config/AppConfigContext';
-import { useAuth } from '@/context/AuthContext';
 import DemoLoginScreen from '@/components/DemoLoginScreen';
 import MarketSelectionScreen from '@/components/MarketSelectionScreen';
 import AdminLoginScreen from '@/components/AdminLoginScreen';
@@ -25,9 +24,7 @@ const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm
 
 export default function App() {
   const { personas, selectedMarket, setSelectedMarket } = useAppConfig();
-  const auth = useAuth();
-
-  /* ── Auth environment gate ── */
+  /* ── Demo environment gate ── */
   const [isDemoAuthenticated, setIsDemoAuthenticated] = useState(false);
 
   /* ── Auth state ── */
@@ -67,7 +64,6 @@ export default function App() {
     if (page === '__back__') {
       setActivePersonaId(null);
     } else if (page === '__logout__') {
-      auth.logout();
       setLoggedInPersonaId(null);
       setActivePersonaId(null);
       setActivePage('overview');

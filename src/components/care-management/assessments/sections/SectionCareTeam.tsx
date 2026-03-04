@@ -17,7 +17,7 @@ function SectionCard({ title, accent = COLORS.navy, children }: { title: string;
 }
 
 const ROLE_ACCENT: Record<string, { bg: string; text: string }> = {
-  'PCP':                { bg: '#d4e8f5', text: '#032d4a' },
+  'PCP':                { bg: '#e0e1f5', text: '#151744' },
   'Cardiologist':       { bg: '#fde0dc', text: '#c43a2e' },
   'Care Coordinator':   { bg: '#d0f0ed', text: '#086e62' },
   'Psychiatrist':       { bg: '#ede9fe', text: '#6C2BD9' },

@@ -3,8 +3,8 @@
    ═══════════════════════════════════════════════════════════════ */
 
 export const COLORS = {
-  navy: '#032d4a',
-  navyLight: '#043a5c',
+  navy: '#151744',
+  navyLight: '#1e2060',
   slate: '#2c3e50',
   slateLight: '#7b8fa0',
   border: '#b8c4ce',
@@ -12,13 +12,13 @@ export const COLORS = {
   bg: '#eef2f5',
   white: '#ffffff',
   // Primary brand
-  primary: '#045c8c',
-  primaryDark: '#032d4a',
-  primaryLight: '#4a9ec9',
-  primaryLightest: '#d4e8f5',
+  primary: '#2e3192',
+  primaryDark: '#151744',
+  primaryLight: '#6366b0',
+  primaryLightest: '#e0e1f5',
   // Clinical status colors — used only for clinically meaningful badges/indicators
-  blue: '#045c8c',
-  blueLight: '#d4e8f5',
+  blue: '#2e3192',
+  blueLight: '#e0e1f5',
   emerald: '#0a8a7a',
   emeraldLight: '#d0f0ed',
   amber: '#f0a530',
@@ -33,11 +33,11 @@ export const COLORS = {
 
 /* Chart-specific palette for consistent data visualization */
 export const CHART_COLORS = {
-  chart1: '#032d4a',  // Navy — primary series, "best" status
-  chart2: '#045c8c',  // Deep blue — second series, strong accent
-  chart3: '#4a9ec9',  // Sky blue — third series
-  chart4: '#7ab8d9',  // Light sky blue — fourth series
-  chart5: '#d4e8f5',  // Pale blue — fifth series
+  chart1: '#151744',  // Navy — primary series, "best" status
+  chart2: '#2e3192',  // Indigo — second series, strong accent
+  chart3: '#6366b0',  // Medium indigo — third series
+  chart4: '#8e91c8',  // Light indigo — fourth series
+  chart5: '#e0e1f5',  // Pale indigo — fifth series
   chart6: '#7b8fa0',  // Slate — sixth series, muted differentiation
   muted:  '#7b8fa0',  // Slate — "other", "unknown", "not started"
   target: '#b8c4ce',  // Light gray — targets, baselines
@@ -56,41 +56,41 @@ export type PersonaThemeMap = Record<string, {
 
 export const PERSONA_THEMES: PersonaThemeMap = {
   'quality-director': {
-    accent: '#045c8c',
-    accentLight: '#d4e8f5',
-    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
+    accent: '#2e3192',
+    accentLight: '#e0e1f5',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
   },
   'risk-director': {
-    accent: '#045c8c',
-    accentLight: '#d4e8f5',
-    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
+    accent: '#2e3192',
+    accentLight: '#e0e1f5',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
   },
   'executive': {
-    accent: '#045c8c',
-    accentLight: '#d4e8f5',
-    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
+    accent: '#2e3192',
+    accentLight: '#e0e1f5',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
   },
   'cfo': {
-    accent: '#045c8c',
-    accentLight: '#d4e8f5',
-    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
+    accent: '#2e3192',
+    accentLight: '#e0e1f5',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
   },
   'analytics-director': {
-    accent: '#045c8c',
-    accentLight: '#d4e8f5',
-    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
+    accent: '#2e3192',
+    accentLight: '#e0e1f5',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
   },
   'care-coordinator': {
-    accent: '#045c8c',
-    accentLight: '#d4e8f5',
-    gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
+    accent: '#2e3192',
+    accentLight: '#e0e1f5',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
   },
 };
 
 export const DEFAULT_PERSONA_THEME = {
-  accent: '#045c8c',
-  accentLight: '#d4e8f5',
-  gradient: 'linear-gradient(135deg, #032d4a 0%, #045c8c 100%)',
+  accent: '#2e3192',
+  accentLight: '#e0e1f5',
+  gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
 };
 
 /* 8px spacing grid */

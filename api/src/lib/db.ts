@@ -76,7 +76,6 @@ export async function runMigration() {
     )
   `;
 
-  // Create indexes (IF NOT EXISTS is implicit for CREATE INDEX with a check)
   await sql`CREATE INDEX IF NOT EXISTS idx_care_plans_patient ON care_plans(patient_id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_care_plans_user ON care_plans(user_id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_goals_plan ON care_plan_goals(care_plan_id)`;
