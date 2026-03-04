@@ -2,6 +2,7 @@
 
 A persona-driven healthcare analytics demo for Payor segment leadership. Built with React, TypeScript, Vite, Tailwind CSS, and Recharts.
 
+
 ## Personas
 
 | Persona | Focus Areas |
