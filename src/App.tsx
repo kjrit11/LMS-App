@@ -55,6 +55,7 @@ export default function App() {
   };
 
   const handleSelectPersona = (personaId: string) => {
+    setLoggedInPersonaId(personaId);
     setActivePersonaId(personaId);
     setActivePage('overview');
   };
@@ -111,24 +112,14 @@ export default function App() {
     );
   }
 
-  /* ═══ LOGIN (Email/Password) ═══ */
-  if (!loggedInPersonaId) {
-    return (
-      <LoginScreen
-        onLogin={handleLogin}
-        onAdminLogin={() => setShowAdminLogin(true)}
-      />
-    );
-  }
-
-  /* ═══ PERSONA SELECTION ═══ */
+  /* ═══ LANDING PAGE (Persona Selection) ═══ */
   if (!activePersona) {
     return (
       <LandingPage
         onSelectPersona={handleSelectPersona}
         onBack={() => setSelectedMarket(null)}
         onSwitchMarket={(id) => setSelectedMarket(id)}
-        onAdminLogin={() => setIsAdmin(true)}
+        onAdminLogin={() => setShowAdminLogin(true)}
       />
     );
   }

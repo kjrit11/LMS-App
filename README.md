@@ -2,6 +2,7 @@
 
 A persona-driven healthcare analytics demo for Payor segment leadership. Built with React, TypeScript, Vite, Tailwind CSS, and Recharts.
 
+
 ## Personas
 
 | Persona | Focus Areas |
@@ -73,3 +74,4 @@ Add to `NAV_SECTIONS` in `src/config/navigation.ts`, then include the section ID
 - **Charts**: Recharts 2
 - **Icons**: Lucide React
 - **Fonts**: Libre Franklin (headings) + Source Sans 3 (body)
+

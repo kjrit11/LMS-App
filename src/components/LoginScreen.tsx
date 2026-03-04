@@ -437,10 +437,9 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                   animation: 'fadeSlideUp 0.3s ease',
                 }}
               >
-                {credentials.map((cred, i) => {
-                  const persona = PERSONAS.find((p) => p.id === cred.personaId);
-                  const theme = PERSONA_THEMES[cred.personaId];
-                  if (!persona || !theme) return null;
+                {CREDENTIALS.map((cred, i) => {
+                  const persona = PERSONAS.find((p) => p.id === cred.personaId)!;
+                  const theme = PERSONA_THEMES[cred.personaId] || DEFAULT_PERSONA_THEME;
                   return (
                     <button
                       key={i}
@@ -452,7 +451,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                         width: '100%',
                         padding: '10px 14px',
                         border: 'none',
-                        borderBottom: i < credentials.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
+                        borderBottom: i < CREDENTIALS.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
                         background: email === cred.email ? theme.accentLight + '40' : '#fff',
                         cursor: 'pointer',
                         transition: 'background 0.15s',
