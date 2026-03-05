@@ -14,6 +14,14 @@ const DEMO_USERS: Array<AppUser & { _pw: string }> = [
   { id: 'demo-admin-1',   email: 'kevin.ritter@alterahealth.com', displayName: 'Kevin Ritter',    role: 'admin',            personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kevin1173' },
   { id: 'demo-cc-1',      email: 'demo@careintelligence.com',     displayName: 'Sarah Chen',      role: 'care_coordinator', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareDemo2026!' },
   { id: 'demo-mgr-1',     email: 'manager@careintelligence.com',  displayName: 'Marcus Johnson',  role: 'manager',          personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareManager2026!' },
+  { id: 'demo-user-1',    email: 'corrine.micklos@alterahealth.com', displayName: 'Corrine Mecklos', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'corrine112233' },
+  { id: 'demo-user-2',    email: 'laura.lee-rodgers@alterahealth.com', displayName: 'Laura Lee Rogers', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'laura335577' },
+  { id: 'demo-user-3',    email: 'kris.geis@alterahealth.com', displayName: 'Kris Geis', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kris2468' },
+  { id: 'demo-user-4',    email: 'zeevi.vigdar@alterahealth.com', displayName: 'Zeevi Vigdar', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'zeevi11447788' },
+  { id: 'demo-user-5',    email: 'mihaela.titiliuc@alterahealth.com', displayName: 'Mihaela Titiliuc', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'amanda447799' },
+  { id: 'demo-user-6',    email: 'brooke.hill@alterahealth.com', displayName: 'Brooke Hill', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'brooke357912' },
+  { id: 'demo-user-7',    email: 'abhishek.mishra@alterahealth.com', displayName: 'Abhishek Mishra', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'abishek13579' },
+  { id: 'demo-user-8',    email: 'kylie.youngclaus@alterahealth.com', displayName: 'Kylie Youngclaus', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kylie246824' },
 ];
 
 function isNetworkError(err: unknown): boolean {
@@ -59,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             displayName: profile.displayName,
             role: profile.role as AppUser['role'],
             personaId: profile.personaId ?? null,
-            isActive: profile.isActive,
+            isActive: profile.isActive ?? true,
             createdAt: profile.createdAt ?? new Date().toISOString(),
           });
         }
@@ -86,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         displayName: result.user.displayName,
         role: result.user.role as AppUser['role'],
         personaId: result.user.personaId ?? null,
-        isActive: result.user.isActive,
+        isActive: result.user.isActive ?? true,
         createdAt: result.user.createdAt ?? new Date().toISOString(),
       });
       return { success: true };
