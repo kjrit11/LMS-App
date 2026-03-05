@@ -7,7 +7,7 @@ import { initializeDatabase } from '../lib/initContainers';
 import { writeAuditLog, AUDIT_ACTIONS } from '../lib/auditLogger';
 
 const SEED_USERS = [
-  { email: 'admin@careintelligence.com', password: 'CareAdmin2026!', displayName: 'Platform Admin', role: 'admin' },
+  { email: 'kevin.ritter@alterahealth.com', password: 'kevin1173', displayName: 'Kevin Ritter', role: 'admin' },
   { email: 'demo@careintelligence.com', password: 'CareDemo2026!', displayName: 'Sarah Chen', role: 'care_coordinator' },
   { email: 'manager@careintelligence.com', password: 'CareManager2026!', displayName: 'Marcus Johnson', role: 'manager' },
 ];
