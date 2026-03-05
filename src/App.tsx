@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { useAuth } from '@/context/AuthContext';
+import { getAllowedPagesFromAccess, getFirstAllowedPage } from '@/lib/navigationAccess';
 import DemoLoginScreen from '@/components/DemoLoginScreen';
 import AdminPanel from '@/components/AdminPanel';
 import MarketSelectionScreen from '@/components/MarketSelectionScreen';
@@ -22,7 +23,7 @@ import type { Patient } from '@/config/patientData';
 const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
 
 export default function App() {
-  const { personas, selectedMarket, setSelectedMarket } = useAppConfig();
+  const { personas, selectedMarket, setSelectedMarket, navSections, qualityGroups } = useAppConfig();
   const auth = useAuth();
 
   /* ── Auth state ── */
@@ -39,6 +40,10 @@ export default function App() {
 
   // Derive full persona object from context
   const activePersona = activePersonaId ? personas.find((p) => p.id === activePersonaId) ?? null : null;
+  const allowedPages = useMemo(() => {
+    if (!activePersona) return new Set<string>(['overview']);
+    return new Set(getAllowedPagesFromAccess(navSections, qualityGroups, activePersona));
+  }, [activePersona, navSections, qualityGroups]);
 
   /* ── Browser history — enables browser back/forward buttons ── */
   const skipNextPush = useRef(false);
@@ -114,17 +119,25 @@ export default function App() {
     if (main) main.scrollTop = 0;
   }, [activePage]);
 
-  const handleSelectPersona = (personaId: string) => {
-    setActivePersonaId(personaId);
+  // Guard selection/admin screens from stale local auth flags.
+  useEffect(() => {
+    if (!isDemoAuthenticated) return;
+    if (auth.isLoading) return;
+    if (auth.isAuthenticated) return;
+    setIsDemoAuthenticated(false);
+    setActivePersonaId(null);
     setActivePage('overview');
-  };
+    setShowPatientSearch(false);
+    setSelectedPatient(null);
+    setSelectedMarket(null);
+    setShowSearchModal(false);
+    setShowAdmin(false);
+  }, [isDemoAuthenticated, auth.isAuthenticated, auth.isLoading, setSelectedMarket]);
 
-  const handleNavigate = (page: string) => {
-    if (page === '__back__') {
-      setActivePersonaId(null);
-    } else if (page === '__logout__') {
-      // Logout (API call clears server session, clearToken removes JWT)
-      auth.logout();
+  const handleSignOut = useCallback(async () => {
+    try {
+      await auth.logout();
+    } finally {
       setActivePersonaId(null);
       setActivePage('overview');
       setShowPatientSearch(false);
@@ -132,14 +145,58 @@ export default function App() {
       setSelectedMarket(null);
       setIsDemoAuthenticated(false);
       setShowAdmin(false);
+      setShowSearchModal(false);
+      skipNextPush.current = true;
+      initializedHistory.current = false;
+      window.history.replaceState({
+        ci: true,
+        isDemoAuthenticated: false,
+        selectedMarket: null,
+        activePersonaId: null,
+        activePage: 'overview',
+        showPatientSearch: false,
+        hasPatient: false,
+      }, '');
+    }
+  }, [auth, setSelectedMarket]);
+
+  const handleSelectPersona = (personaId: string) => {
+    const persona = personas.find((p) => p.id === personaId) ?? null;
+    setActivePersonaId(personaId);
+    if (!persona) {
+      setActivePage('overview');
+      return;
+    }
+    setActivePage(getFirstAllowedPage(navSections, qualityGroups, persona));
+  };
+
+  const handleNavigate = (page: string) => {
+    if (page === '__back__') {
+      setActivePersonaId(null);
+    } else if (page === '__logout__') {
+      void handleSignOut();
     } else if (page === '__patient_search__') {
       setShowSearchModal(true);
     } else {
+      if (activePersona && !allowedPages.has(page)) {
+        setActivePage(getFirstAllowedPage(navSections, qualityGroups, activePersona));
+        setShowPatientSearch(false);
+        setSelectedPatient(null);
+        return;
+      }
       setActivePage(page);
       setShowPatientSearch(false);
       setSelectedPatient(null);
     }
   };
+
+  useEffect(() => {
+    if (!activePersona) return;
+    if (activePage === 'overview') return;
+    if (!allowedPages.has(activePage)) {
+      setActivePage(getFirstAllowedPage(navSections, qualityGroups, activePersona));
+    }
+  }, [activePersona, activePage, allowedPages, navSections, qualityGroups]);
 
   /* ═══ LOGIN GATE ═══ */
   if (!isDemoAuthenticated) {
@@ -157,6 +214,7 @@ export default function App() {
       <MarketSelectionScreen
         onSelectMarket={(id: MarketId) => setSelectedMarket(id)}
         onAdminPanel={() => setShowAdmin(true)}
+        onSignOut={() => { void handleSignOut(); }}
       />
     );
   }
@@ -168,6 +226,7 @@ export default function App() {
         onSelectPersona={handleSelectPersona}
         onBack={() => setSelectedMarket(null)}
         onSwitchMarket={(id) => setSelectedMarket(id)}
+        onSignOut={() => { void handleSignOut(); }}
       />
     );
   }

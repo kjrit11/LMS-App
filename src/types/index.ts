@@ -30,7 +30,7 @@ export interface PersonaTheme {
 /* ═══════════════════════════════════════════════════════════════
    USER / AUTH TYPES
    ═══════════════════════════════════════════════════════════════ */
-export type UserRole = 'admin' | 'care_coordinator' | 'manager';
+export type UserRole = 'admin' | 'care_coordinator' | 'manager' | 'demo_user';
 
 /** User profile as returned by the API (no password) */
 export interface AppUser {

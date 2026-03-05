@@ -74,6 +74,10 @@ export const adminService = {
     return api.put<UserProfile>(`/api/useradmin?id=${encodeURIComponent(id)}`, { isActive: true });
   },
 
+  async deleteUser(id: string): Promise<void> {
+    return api.delete<void>(`/api/useradmin?id=${encodeURIComponent(id)}`);
+  },
+
   // Audit Log
   async getAuditLog(filters: AuditFilters = {}): Promise<AuditLogResponse> {
     return api.get<AuditLogResponse>(`/api/auditlog${buildAuditParams(filters)}`);

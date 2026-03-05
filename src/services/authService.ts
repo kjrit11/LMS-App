@@ -11,6 +11,8 @@ export interface UserProfile {
   displayName: string;
   role: string;
   personaId: string | null;
+  isActive?: boolean;
+  createdAt?: string;
 }
 
 export interface RegisterData {

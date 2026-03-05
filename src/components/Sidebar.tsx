@@ -3,6 +3,7 @@ import { ChevronRight, ChevronLeft, ChevronDown, Search, LogOut } from 'lucide-r
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { LOB_CONFIG } from '@/config/navigation';
+import { buildNavFromAccess } from '@/lib/navigationAccess';
 import type { Persona } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -201,11 +202,10 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
 
   const { navSections: allNavSections, qualityGroups } = useAppConfig();
   const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
-  const filteredSections = allNavSections
-    .filter((s) => persona.navSections.includes(s.id))
+  const filteredSections = buildNavFromAccess(allNavSections, qualityGroups, persona)
     .sort((a, b) => {
-      const ai = SECTION_RENDER_ORDER.indexOf(a.id);
-      const bi = SECTION_RENDER_ORDER.indexOf(b.id);
+      const ai = SECTION_RENDER_ORDER.indexOf(a.section.id);
+      const bi = SECTION_RENDER_ORDER.indexOf(b.section.id);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
 
@@ -408,8 +408,9 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
 
       {/* ── Navigation items with section headers ── */}
       <nav style={{ flex: 1, overflowY: 'auto', paddingTop: 2, paddingBottom: 4 }}>
-        {filteredSections.map((section) => {
-          const hasSubs = !!(section.subs || section.isQuality);
+        {filteredSections.map((entry) => {
+          const section = entry.section;
+          const hasSubs = section.isQuality ? entry.allowedLobPages.length > 0 : entry.allowedSubs.length > 0;
           const isOpen = expandedSections.has(section.id);
           const isActive = activePage === section.id;
 
@@ -452,7 +453,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                   }}
                 >
                   {/* Static subsections (only active ones) */}
-                  {section.subs?.filter((sub) => sub.active !== false).map((sub) => (
+                  {entry.allowedSubs.map((sub) => (
                     <NavBtn
                       key={sub.id}
                       icon={sub.icon}
@@ -465,13 +466,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
 
                   {/* Quality Programs — flat LOB sub-items */}
                   {section.isQuality && (() => {
-                    const personaProgIds = persona.qualityPrograms;
-                    const visibleLobs = LOB_CONFIG.filter((lob) =>
-                      qualityGroups.some((g) =>
-                        g.id.startsWith(lob.groupPrefix) &&
-                        g.programs.some((p) => personaProgIds.includes(p.id))
-                      )
-                    );
+                    const visibleLobs = LOB_CONFIG.filter((lob) => entry.allowedLobPages.includes(`lob-${lob.id}`));
                     return visibleLobs.map((lob) => (
                       <NavBtn
                         key={lob.id}

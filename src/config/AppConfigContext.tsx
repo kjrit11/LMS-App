@@ -294,8 +294,11 @@ interface AppConfigActions {
   togglePersonaQualityProgram: (marketId: MarketId, personaId: string, programId: string) => void;
   /* Persona Lifecycle (market-scoped) */
   addPersona: (marketId: MarketId, persona: Persona) => void;
+  upsertPersona: (marketId: MarketId, persona: Persona) => void;
+  replaceMarketPersonas: (marketId: MarketId, personas: Persona[]) => void;
   removePersona: (marketId: MarketId, personaId: string) => void;
   updatePersona: (marketId: MarketId, personaId: string, updates: Partial<Pick<Persona, 'title' | 'name' | 'description' | 'icon'>>) => void;
+  savePersonasConfig: (snapshot?: Record<MarketId, Persona[]>) => Promise<void>;
   /* AI Models */
   addAIModel: (model: AIModel) => void;
   removeAIModel: (id: string) => void;
@@ -652,10 +655,36 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const upsertPersona = useCallback((marketId: MarketId, persona: Persona) => {
+    setPersonasByMarket((prev) => {
+      const existing = prev[marketId] || [];
+      const idx = existing.findIndex((p) => p.id === persona.id);
+      if (idx === -1) {
+        return {
+          ...prev,
+          [marketId]: [...existing, persona],
+        };
+      }
+      const next = [...existing];
+      next[idx] = persona;
+      return {
+        ...prev,
+        [marketId]: next,
+      };
+    });
+  }, []);
+
   const removePersona = useCallback((marketId: MarketId, personaId: string) => {
     setPersonasByMarket((prev) => ({
       ...prev,
       [marketId]: prev[marketId].filter((p) => p.id !== personaId),
+    }));
+  }, []);
+
+  const replaceMarketPersonas = useCallback((marketId: MarketId, personas: Persona[]) => {
+    setPersonasByMarket((prev) => ({
+      ...prev,
+      [marketId]: personas,
     }));
   }, []);
 
@@ -667,6 +696,22 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
       ),
     }));
   }, []);
+
+  const savePersonasConfig = useCallback(async (snapshot?: Record<MarketId, Persona[]>) => {
+    const toPersist = snapshot || personasByMarket;
+    await configService.save('personas', {
+      personasByMarket: serializePersonasByMarket(toPersist),
+    });
+
+    // Read-after-write keeps UI aligned with what was actually committed.
+    const persisted = await configService.get('personas');
+    if (persisted) {
+      const personasData = persisted as { personasByMarket?: Record<MarketId, SerializedPersona[]> };
+      if (personasData.personasByMarket && typeof personasData.personasByMarket === 'object') {
+        setPersonasByMarket(deserializePersonasByMarket(personasData.personasByMarket));
+      }
+    }
+  }, [personasByMarket]);
 
   /* ── AI Model actions ── */
   const addAIModel = useCallback((model: AIModel) => {
@@ -732,8 +777,11 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     togglePersonaNavSubItem,
     togglePersonaQualityProgram,
     addPersona,
+    upsertPersona,
+    replaceMarketPersonas,
     removePersona,
     updatePersona,
+    savePersonasConfig,
     addAIModel,
     removeAIModel,
     updateAIModel,
