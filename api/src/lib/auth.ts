@@ -23,11 +23,19 @@ export function verifyToken(token: string): AuthUser {
 }
 
 export function getUserFromRequest(request: HttpRequest): AuthUser | null {
+  // Azure SWA strips the standard Authorization header — use X-Auth-Token instead,
+  // with fallback to Authorization for non-SWA environments.
+  const customHeader = request.headers.get('x-auth-token');
   const authHeader = request.headers.get('authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return null;
+  let token: string | null = null;
+
+  if (customHeader) {
+    token = customHeader;
+  } else if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.slice(7);
   }
-  const token = authHeader.slice(7);
+
+  if (!token) return null;
   try {
     return verifyToken(token);
   } catch {

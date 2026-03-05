@@ -28,7 +28,8 @@ async function request<T>(
   };
 
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    // Azure SWA strips the Authorization header; use a custom header instead
+    headers['X-Auth-Token'] = token;
   }
 
   const response = await fetch(url, {
@@ -57,7 +58,7 @@ async function requestBlob(url: string): Promise<Blob> {
   const token = getToken();
   const headers: Record<string, string> = {};
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers['X-Auth-Token'] = token;
   }
 
   const response = await fetch(url, { headers });
