@@ -218,6 +218,9 @@ export interface DrillDetail {
   title: string;
   subtitle: string;
   color: string;
+  metricId?: string;
+  destinationRoute?: string;
+  queryContext?: DrillQueryContext;
   summaryCards: DrillSummaryCard[];
   breakdownTable: {
     headers: string[];
@@ -235,6 +238,13 @@ export interface DrillDetail {
 export interface DrillContext {
   type: 'kpi' | 'chart' | 'table-row';
   key: string;
+}
+
+export interface DrillQueryContext {
+  sourceType: 'kpi' | 'chart' | 'donut' | 'table-row';
+  metricId: string;
+  filters: Record<string, string | number | boolean>;
+  timeframe: string;
 }
 
 /* ═══════════════════════════════════════════════════════════════

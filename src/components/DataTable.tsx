@@ -27,9 +27,11 @@ const STATUS_COLORS: Record<string, string> = {
 interface DataTableProps extends TableConfig {
   delay: number;
   onRowClick?: (rowIndex: number) => void;
+  dataTestId?: string;
+  rowTestIdPrefix?: string;
 }
 
-export default function DataTable({ title, headers, rows, delay, onRowClick, filterableColumns }: DataTableProps) {
+export default function DataTable({ title, headers, rows, delay, onRowClick, filterableColumns, dataTestId, rowTestIdPrefix = 'dashboard-table-row' }: DataTableProps) {
   const getStatusColor = (val: string) => STATUS_COLORS[val] || COLORS.slateLight;
 
   // Filter state: one active filter value per filterable column index
@@ -66,6 +68,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
 
   return (
     <div
+      data-testid={dataTestId}
       style={{
         background: COLORS.white,
         borderRadius: 12,
@@ -195,6 +198,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
             {filteredRows.map(({ row, originalIndex }) => (
               <tr
                 key={originalIndex}
+                data-testid={`${rowTestIdPrefix}-${originalIndex}`}
                 onClick={onRowClick ? () => onRowClick(originalIndex) : undefined}
                 style={{
                   borderBottom: `1px solid ${COLORS.borderLight}`,

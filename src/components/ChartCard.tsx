@@ -29,14 +29,17 @@ export function ChartCard({
   children,
   delay,
   onClick,
+  dataTestId,
 }: {
   title: string;
   children: React.ReactNode;
   delay: number;
   onClick?: () => void;
+  dataTestId?: string;
 }) {
   return (
     <div
+      data-testid={dataTestId}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}

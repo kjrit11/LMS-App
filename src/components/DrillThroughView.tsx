@@ -76,6 +76,9 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
 
   const tableHeaders = detail.breakdownTable?.headers ?? [];
   const tableRows = detail.breakdownTable?.rows ?? [];
+  const expectedCount = Number(detail.queryContext?.filters?.summaryCount);
+  const hasExpectedCount = Number.isFinite(expectedCount) && expectedCount >= 0;
+  const countMatches = hasExpectedCount ? expectedCount === tableRows.length : null;
   const hasRowFilters = !!(detail.rowFilters && detail.rowFilters.length > 0 && detail.patientFilter && onSelectPatient);
   const hasRowDrill = !!onRowDrill && !hasRowFilters;
 
@@ -98,7 +101,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
   };
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
+    <div data-testid="drilldown-detail-view" style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
       {/* ── Header ── */}
       <div
         style={{
@@ -141,6 +144,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
           <div style={{ width: 4, height: 28, borderRadius: 2, background: detail.color }} />
           <div>
             <h1
+              data-testid="drilldown-metric-title"
               style={{
                 fontSize: 22,
                 fontWeight: 800,
@@ -154,6 +158,40 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
             <p style={{ fontSize: 13, color: COLORS.slateLight, fontFamily: FONTS.body }}>
               {detail.subtitle}
             </p>
+            {detail.queryContext && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                <span
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    color: COLORS.slateLight,
+                    fontFamily: FONTS.body,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                  }}
+                >
+                  {detail.queryContext.timeframe}
+                </span>
+                {Object.entries(detail.queryContext.filters).map(([key, value]) => (
+                  <span
+                    key={key}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '3px 8px',
+                      borderRadius: 999,
+                      border: `1px solid ${COLORS.border}`,
+                      fontSize: 11,
+                      color: COLORS.slate,
+                      fontFamily: FONTS.body,
+                      background: COLORS.white,
+                    }}
+                  >
+                    {key}: {String(value)}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -249,6 +287,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
 
         {/* Breakdown Table */}
         <div
+          data-testid="drilldown-breakdown-table"
           style={{
             background: COLORS.white,
             borderRadius: 12,
@@ -270,6 +309,24 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
             >
               Detailed Breakdown
             </h3>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <span data-testid="drilldown-row-count" style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body }}>
+                {tableRows.length} record{tableRows.length === 1 ? '' : 's'}
+              </span>
+              {hasExpectedCount && (
+                <span
+                  data-testid="drilldown-summary-match"
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 600,
+                    color: countMatches ? COLORS.emerald : COLORS.amber,
+                    fontFamily: FONTS.body,
+                  }}
+                >
+                  {countMatches ? 'Summary matched' : 'Summary differs'}
+                </span>
+              )}
+            </div>
             {hasRowFilters && (
               <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, fontStyle: 'italic' }}>
                 Click a row to filter patients below
@@ -320,6 +377,7 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
                   return (
                     <tr
                       key={ri}
+                      data-testid={`drilldown-breakdown-row-${ri}`}
                       onClick={
                         isFilterClickable
                           ? () => handleRowClick(ri)

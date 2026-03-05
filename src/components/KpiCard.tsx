@@ -5,9 +5,10 @@ import type { KpiData } from '@/types';
 interface KpiCardProps extends KpiData {
   delay: number;
   onClick?: () => void;
+  dataTestId?: string;
 }
 
-export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix, color, delay, onClick }: KpiCardProps) {
+export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix, color, delay, onClick, dataTestId }: KpiCardProps) {
   const isPositiveTrend =
     (trend === 'up' && !label.includes('Below') && !label.includes('Risk') && !label.includes('Suspected')) ||
     (trend === 'down' &&
@@ -20,6 +21,7 @@ export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix,
 
   return (
     <div
+      data-testid={dataTestId}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}

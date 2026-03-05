@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const appBaseUrl = process.env.APP_BASE_URL || 'http://127.0.0.1:4173';
 const isLocalBaseUrl = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i.test(appBaseUrl);
+const skipWebServer = process.env.PLAYWRIGHT_SKIP_WEBSERVER === '1';
 
 export default defineConfig({
   testDir: './e2e',
@@ -22,7 +23,7 @@ export default defineConfig({
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
   },
-  webServer: isLocalBaseUrl
+  webServer: isLocalBaseUrl && !skipWebServer
     ? {
         command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
         url: appBaseUrl,

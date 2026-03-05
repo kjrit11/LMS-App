@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { User, ChevronRight, Search, X, Filter, ChevronDown, RotateCcw } from 'lucide-react';
+import { Search, X, Filter, ChevronDown, RotateCcw } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
+import PatientTable from './PatientTable';
 import type { PatientFilter } from '@/types';
 
 interface Props {
@@ -14,8 +15,6 @@ interface Props {
 }
 
 const RISK_COLORS = { HIGH: '#c94a3a', MEDIUM: '#d09020', LOW: '#08776a' };
-const PAGE_SIZE = 10;
-
 function applyFilter(list: Patient[], filter: PatientFilter): Patient[] {
   let result = list;
 
@@ -211,7 +210,6 @@ function FilterDropdown({ label, options, selected, onToggle, color, multi = tru
 /* ── Main component ── */
 export default function PatientDrillList({ filter, color, onSelectPatient, activeRowFilter, onClearRowFilter }: Props) {
   const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
 
   // Local inline filters
   const [riskFilter, setRiskFilter] = useState<string[]>([]);
@@ -228,11 +226,6 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
     filter.careGapStatus?.length ||
     activeRowFilter?.careGapMeasures?.length
   );
-
-  // Reset page when filter changes
-  useEffect(() => {
-    setPage(0);
-  }, [activeRowFilter, riskFilter, conditionFilter, pcpFilter, payerFilter, gapFilter]);
 
   /* ── Build the base list (respecting parent-level + row filter) ── */
   const baseList = useMemo(() => {
@@ -330,9 +323,6 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
 
     return list;
   }, [baseList, riskFilter, conditionFilter, pcpFilter, payerFilter, gapFilter, search]);
-
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   const activeInlineFilterCount = riskFilter.length + conditionFilter.length + pcpFilter.length + payerFilter.length + gapFilter.length;
 
@@ -445,7 +435,7 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
             />
             <input
               value={search}
-              onChange={e => { setSearch(e.target.value); setPage(0); }}
+              onChange={e => { setSearch(e.target.value); }}
               placeholder="Search patients..."
               style={{
                 width: '100%',
@@ -846,236 +836,12 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
         <div style={{ height: 12 }} />
       )}
 
-      {/* Table */}
-      <div style={{ overflowX: 'auto' }}>
-        <table
-          style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            fontFamily: FONTS.body,
-            fontSize: 13,
-          }}
-        >
-          <thead>
-            <tr>
-              {['Patient', 'DOB / Age', 'Risk', 'RAF', 'Active Conditions', 'PCP', ''].map(h => (
-                <th
-                  key={h}
-                  style={{
-                    textAlign: 'left',
-                    padding: '8px 12px',
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: COLORS.slateLight,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
-                    borderBottom: `2px solid ${COLORS.border}`,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {paged.map(p => {
-              const activeConditions = p.conditions.filter(c => c.status === 'Active').slice(0, 3);
-              return (
-                <tr
-                  key={p.id}
-                  onClick={() => onSelectPatient(p)}
-                  style={{
-                    borderBottom: `1px solid ${COLORS.borderLight}`,
-                    cursor: 'pointer',
-                    transition: 'background 0.1s',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#eef2f5')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                >
-                  {/* Patient Name */}
-                  <td style={{ padding: '10px 12px', whiteSpace: 'nowrap' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: '50%',
-                          background: '#eef2f5',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
-                        <User style={{ width: 14, height: 14, color: '#7b8fa0' }} />
-                      </div>
-                      <div>
-                        <span style={{ fontWeight: 600, color: COLORS.navy }}>
-                          {p.lastName}, {p.firstName}
-                        </span>
-                        <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 1 }}>
-                          MRN: {p.mrn}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  {/* DOB / Age */}
-                  <td style={{ padding: '10px 12px', color: COLORS.slate, whiteSpace: 'nowrap' }}>
-                    <div>{p.dob}</div>
-                    <div style={{ fontSize: 11, color: COLORS.slateLight }}>{p.age}yo</div>
-                  </td>
-
-                  {/* Risk */}
-                  <td style={{ padding: '10px 12px' }}>
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        padding: '2px 10px',
-                        borderRadius: 20,
-                        fontSize: 11,
-                        fontWeight: 700,
-                        background: RISK_COLORS[p.riskLevel] + '18',
-                        color: RISK_COLORS[p.riskLevel],
-                      }}
-                    >
-                      {p.riskLevel}
-                    </span>
-                  </td>
-
-                  {/* RAF */}
-                  <td
-                    style={{
-                      padding: '10px 12px',
-                      fontWeight: 600,
-                      color: COLORS.navy,
-                      fontFamily: FONTS.head,
-                    }}
-                  >
-                    {p.raf}
-                  </td>
-
-                  {/* Conditions */}
-                  <td style={{ padding: '10px 12px', maxWidth: 260 }}>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                      {activeConditions.map(c => (
-                        <span
-                          key={c.name}
-                          style={{
-                            display: 'inline-block',
-                            padding: '2px 8px',
-                            borderRadius: 6,
-                            fontSize: 10,
-                            fontWeight: 600,
-                            background: '#eef2f5',
-                            color: COLORS.slate,
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {c.name.length > 24 ? c.name.slice(0, 22) + '...' : c.name}
-                        </span>
-                      ))}
-                      {p.conditions.filter(c => c.status === 'Active').length > 3 && (
-                        <span
-                          style={{
-                            fontSize: 10,
-                            color: COLORS.slateLight,
-                            fontWeight: 500,
-                            padding: '2px 4px',
-                          }}
-                        >
-                          +{p.conditions.filter(c => c.status === 'Active').length - 3} more
-                        </span>
-                      )}
-                    </div>
-                  </td>
-
-                  {/* PCP */}
-                  <td style={{ padding: '10px 12px', color: COLORS.slate, fontSize: 12, whiteSpace: 'nowrap' }}>
-                    {p.pcp}
-                  </td>
-
-                  {/* Arrow */}
-                  <td style={{ padding: '10px 8px', width: 28 }}>
-                    <ChevronRight style={{ width: 16, height: 16, color: COLORS.slateLight }} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Empty state */}
-      {paged.length === 0 && (
-        <div
-          style={{
-            textAlign: 'center',
-            padding: '24px 0',
-            color: COLORS.slateLight,
-            fontSize: 13,
-            fontFamily: FONTS.body,
-          }}
-        >
-          No patients found matching criteria.
-        </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginTop: 12,
-            paddingTop: 12,
-            borderTop: `1px solid ${COLORS.borderLight}`,
-          }}
-        >
-          <span style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: FONTS.body }}>
-            Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} of{' '}
-            {filtered.length}
-          </span>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              disabled={page === 0}
-              onClick={() => setPage(p => p - 1)}
-              style={{
-                padding: '5px 12px',
-                borderRadius: 6,
-                border: `1px solid ${COLORS.border}`,
-                background: COLORS.white,
-                fontSize: 12,
-                fontFamily: FONTS.body,
-                fontWeight: 500,
-                color: page === 0 ? COLORS.borderLight : COLORS.slate,
-                cursor: page === 0 ? 'default' : 'pointer',
-              }}
-            >
-              Prev
-            </button>
-            <button
-              disabled={page >= totalPages - 1}
-              onClick={() => setPage(p => p + 1)}
-              style={{
-                padding: '5px 12px',
-                borderRadius: 6,
-                border: `1px solid ${COLORS.border}`,
-                background: COLORS.white,
-                fontSize: 12,
-                fontFamily: FONTS.body,
-                fontWeight: 500,
-                color: page >= totalPages - 1 ? COLORS.borderLight : COLORS.slate,
-                cursor: page >= totalPages - 1 ? 'default' : 'pointer',
-              }}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
+      <PatientTable
+        patients={filtered}
+        accentColor={color}
+        onSelectPatient={onSelectPatient}
+        dataTestId="drilldown-patient-table"
+      />
     </div>
   );
 }

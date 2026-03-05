@@ -291,7 +291,9 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
                 <h2 style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+                  <span data-testid="patient-record-name">
                   {p.lastName}, {p.firstName}
+                  </span>
                 </h2>
                 <span style={{ fontSize: 13, color: COLORS.slateLight }}>{p.dob} ({p.age}y) • {p.gender}</span>
               </div>

@@ -186,7 +186,7 @@ const tooltipStyle = {
   fontFamily: FONTS.body,
 };
 
-export function DonutRow({ donuts, delay, onDonutClick }: { donuts: DonutConfig[]; delay: number; onDonutClick?: (index: number) => void }) {
+export function DonutRow({ donuts, delay, onDonutClick, testIdPrefix = 'dashboard-donut-card' }: { donuts: DonutConfig[]; delay: number; onDonutClick?: (index: number) => void; testIdPrefix?: string }) {
   return (
     <div
       style={{
@@ -202,6 +202,7 @@ export function DonutRow({ donuts, delay, onDonutClick }: { donuts: DonutConfig[
         return (
         <div
           key={i}
+          data-testid={`${testIdPrefix}-${i}`}
           onClick={clickable ? () => onDonutClick(i) : undefined}
           role={clickable ? 'button' : undefined}
           tabIndex={clickable ? 0 : undefined}
