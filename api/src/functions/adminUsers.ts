@@ -158,6 +158,53 @@ async function adminUsersHandler(request: HttpRequest, _context: InvocationConte
       return { status: 200, jsonBody: stripPassword(updated) };
     }
 
+    // ── DELETE: Remove user ──
+    if (method === 'DELETE') {
+      const id = url.searchParams.get('id');
+      if (!id) return { status: 400, jsonBody: { error: 'id is required' } };
+
+      const { resources: existing } = await container.items
+        .query({ query: 'SELECT * FROM c WHERE c.id = @id', parameters: [{ name: '@id', value: id }] })
+        .fetchAll();
+
+      if (existing.length === 0) return { status: 404, jsonBody: { error: 'User not found' } };
+
+      const user = existing[0];
+
+      // Prevent deleting yourself
+      if (user.email === caller.email) {
+        return { status: 400, jsonBody: { error: 'Cannot delete your own account' } };
+      }
+
+      // Prevent deleting the last active admin account
+      if (user.role === 'admin' && user.isActive !== false) {
+        const { resources: adminCounts } = await container.items
+          .query({
+            query: "SELECT VALUE COUNT(1) FROM c WHERE c.role = 'admin' AND (NOT IS_DEFINED(c.isActive) OR c.isActive = true)",
+          })
+          .fetchAll();
+        const activeAdminCount = Number(adminCounts[0] ?? 0);
+        if (activeAdminCount <= 1) {
+          return { status: 400, jsonBody: { error: 'Cannot delete the last active admin account' } };
+        }
+      }
+
+      await container.item(id, user.email as string).delete();
+
+      writeAuditLog({
+        performedBy: caller.email,
+        performedByName: caller.displayName,
+        role: caller.role,
+        action: AUDIT_ACTIONS.USER_DELETED,
+        entity: CONTAINERS.USERS,
+        entityId: id,
+        previousValue: stripPassword(user),
+        ...meta,
+      });
+
+      return { status: 200, jsonBody: { success: true } };
+    }
+
     return { status: 405, jsonBody: { error: 'Method not allowed' } };
   } catch (error) {
     _context.log('Admin users error:', error);
@@ -166,7 +213,7 @@ async function adminUsersHandler(request: HttpRequest, _context: InvocationConte
 }
 
 app.http('adminUsers', {
-  methods: ['GET', 'POST', 'PUT'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
   authLevel: 'anonymous',
   route: 'useradmin',
   handler: adminUsersHandler,
