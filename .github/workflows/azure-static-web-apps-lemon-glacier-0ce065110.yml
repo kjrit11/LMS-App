@@ -25,8 +25,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install API dependencies
-        run: cd api && npm install
+      - name: Install and build API
+        run: cd api && npm install && npm run build
 
       - name: Build And Deploy
         id: builddeploy

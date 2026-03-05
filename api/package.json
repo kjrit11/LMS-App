@@ -2,7 +2,10 @@
   "name": "health-plan-demo-api",
   "version": "1.0.0",
   "private": true,
-  "main": "src/functions/*.js",
+  "main": "dist/functions/*.js",
+  "scripts": {
+    "build": "tsc"
+  },
   "dependencies": {
     "@azure/cosmos": "^4.2.0",
     "@azure/functions": "^4.0.0",
