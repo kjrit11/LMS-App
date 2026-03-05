@@ -50,7 +50,7 @@ export function SectionFunctional({ patient }: Props) {
       </div>
 
       {/* ADL Table */}
-      <SectionCard title="Activities of Daily Living (ADLs)" accent="#7c3aed">
+      <SectionCard title="Activities of Daily Living (ADLs)" accent="#2563EB">
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>

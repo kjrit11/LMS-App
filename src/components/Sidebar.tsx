@@ -24,9 +24,9 @@ const NAV = {
   childIndent: 16,
   accentBarWidth: 3,
   // Colors
-  activeBg: '#eef0ff',      // indigo-50 equivalent
-  activeAccent: '#4338ca',   // indigo-600
-  activeText: '#1e1b4b',     // indigo-950 (dark ink)
+  activeBg: '#EFF6FF',      // ci-accent-soft (blue-50)
+  activeAccent: '#2563EB',   // ci-accent (blue-600)
+  activeText: '#0F172A',     // slate-900 (dark ink)
   hoverBg: '#f8fafc',        // slate-50
   textColor: '#334155',      // slate-700
   textMuted: '#64748b',      // slate-500
@@ -262,7 +262,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 width: 28,
                 height: 28,
                 borderRadius: 6,
-                background: '#1e2060',
+                background: '#1E293B',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -281,7 +281,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             />
           )}
           {!collapsed && (
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#1e2060', fontFamily: FONTS.head }}>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#1E293B', fontFamily: FONTS.head }}>
               CareIntelligence
             </span>
           )}

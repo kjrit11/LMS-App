@@ -10,8 +10,8 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; dot: string }> =
   'Pending': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
   'Due': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
   'Due Today': { bg: '#fdf0cc', text: '#c08a20', dot: '#c08a20' },
-  'Sent': { bg: '#e0e1f5', text: '#151744', dot: '#151744' },
-  'Scheduled': { bg: '#ede9fe', text: '#6C2BD9', dot: '#6C2BD9' },
+  'Sent': { bg: '#EFF6FF', text: '#151744', dot: '#151744' },
+  'Scheduled': { bg: '#EFF6FF', text: '#1D4ED8', dot: '#1D4ED8' },
   'Draft': { bg: '#eef2f5', text: '#7b8fa0', dot: '#7b8fa0' },
   'At Risk': { bg: '#fde0dc', text: '#c43a2e', dot: '#c43a2e' },
   'Overdue': { bg: '#fde0dc', text: '#c43a2e', dot: '#c43a2e' },
@@ -88,8 +88,8 @@ export function EscalationFlag() {
 
 export function SourceBadge({ source }: { source: string }) {
   const sourceConfig: Record<string, { label: string; bg: string; color: string }> = {
-    'assessment': { label: 'Assessment', bg: '#ede9fe', color: '#6C2BD9' },
-    'outreach': { label: 'Outreach', bg: '#e0e1f5', color: '#151744' },
+    'assessment': { label: 'Assessment', bg: '#EFF6FF', color: '#1D4ED8' },
+    'outreach': { label: 'Outreach', bg: '#EFF6FF', color: '#151744' },
     'care-plan': { label: 'Care Plan', bg: '#d0f0ed', color: '#086e62' },
     'referral': { label: 'Referral', bg: '#fdf0cc', color: '#c08a20' },
     'transition': { label: 'Transition', bg: '#fde0dc', color: '#c43a2e' },

@@ -174,8 +174,8 @@ export interface CPTCodeDef {
 }
 
 export const CPT_CODES: CPTCodeDef[] = [
-  { code: '99490', description: 'CCM (first 20 min)', minuteThreshold: 20, reimbursementRate: 62.69, color: '#2e3192' },
-  { code: '99439', description: 'CCM (each add\'l 20 min)', minuteThreshold: 40, reimbursementRate: 47.48, color: '#7c3aed' },
+  { code: '99490', description: 'CCM (first 20 min)', minuteThreshold: 20, reimbursementRate: 62.69, color: '#2563EB' },
+  { code: '99439', description: 'CCM (each add\'l 20 min)', minuteThreshold: 40, reimbursementRate: 47.48, color: '#2563EB' },
   { code: '99487', description: 'Complex CCM (first 60 min)', minuteThreshold: 60, reimbursementRate: 131.83, color: '#0a8a7a' },
   { code: '99489', description: 'Complex CCM (each add\'l 30 min)', minuteThreshold: 90, reimbursementRate: 72.47, color: '#f0a530' },
 ];

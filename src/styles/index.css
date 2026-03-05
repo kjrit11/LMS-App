@@ -3,6 +3,24 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════════
+   CI DESIGN TOKENS (CSS Custom Properties)
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --ci-brand: #151744;
+  --ci-brand-light: #1E293B;
+  --ci-accent: #2563EB;
+  --ci-accent-hover: #1D4ED8;
+  --ci-accent-mid: #3B82F6;
+  --ci-accent-soft: #EFF6FF;
+  --ci-text: #1E293B;
+  --ci-chart-1: #3B82F6;
+  --ci-chart-2: #60A5FA;
+  --ci-chart-3: #93C5FD;
+  --ci-chart-4: #BFDBFE;
+  --ci-chart-5: #DBEAFE;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    GLOBAL RESETS & ANIMATIONS
    ═══════════════════════════════════════════════════════════════ */
 

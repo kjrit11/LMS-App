@@ -132,7 +132,7 @@ export function SectionSignatures({ patient, assessmentId }: Props) {
           <div style={{ fontSize: 12, color: COLORS.slate, fontFamily: FONTS.body, lineHeight: 1.6 }}>
             Please review and acknowledge each item below. By signing, the member (or authorized representative) confirms understanding of and consent to the care management program.
             {patient.demographics.interpreterNeeded && (
-              <span style={{ display: 'inline-block', marginLeft: 8, padding: '1px 8px', borderRadius: 10, background: '#ede9fe', color: '#6C2BD9', fontSize: 10, fontWeight: 700 }}>
+              <span style={{ display: 'inline-block', marginLeft: 8, padding: '1px 8px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', fontSize: 10, fontWeight: 700 }}>
                 INTERPRETER REQUIRED — {patient.demographics.language}
               </span>
             )}

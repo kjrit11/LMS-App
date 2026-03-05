@@ -33,7 +33,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(160deg, #151744 0%, #1e2060 35%, #232666 65%, #1e2060 100%)',
+        background: 'linear-gradient(160deg, #151744 0%, #1E293B 35%, #1E293B 65%, #1E293B 100%)',
         fontFamily: FONTS.body,
         position: 'relative',
         overflow: 'hidden',
@@ -121,7 +121,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
             letterSpacing: '-0.3px',
           }}
         >
-          Select Your <span style={{ color: '#2e3192' }}>Market</span>
+          Select Your <span style={{ color: '#2563EB' }}>Market</span>
         </h2>
 
         <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 28, lineHeight: 1.5 }}>
@@ -161,7 +161,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
                 appearance: 'none',
                 cursor: 'pointer',
               }}
-              onFocus={(e) => (e.target.style.borderColor = '#1e2060')}
+              onFocus={(e) => (e.target.style.borderColor = '#1E293B')}
               onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
             >
               <option value="" disabled>
@@ -197,7 +197,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
             padding: '13px 0',
             borderRadius: 10,
             border: 'none',
-            background: !selected ? '#7b8fa0' : '#1e2060',
+            background: !selected ? '#7b8fa0' : '#1E293B',
             color: '#fff',
             fontSize: 15,
             fontWeight: 700,
@@ -207,10 +207,10 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
             letterSpacing: '0.3px',
           }}
           onMouseEnter={(e) => {
-            if (selected) e.currentTarget.style.background = '#232666';
+            if (selected) e.currentTarget.style.background = '#1E293B';
           }}
           onMouseLeave={(e) => {
-            if (selected) e.currentTarget.style.background = '#1e2060';
+            if (selected) e.currentTarget.style.background = '#1E293B';
           }}
         >
           Continue

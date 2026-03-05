@@ -81,8 +81,8 @@ export const LOB_CONFIG: LobDefinition[] = [
     label: 'Medicare',
     shortLabel: 'MA',
     icon: Landmark,
-    color: '#2e3192',
-    colorLight: '#e0e1f5',
+    color: '#2563EB',
+    colorLight: '#EFF6FF',
     groupPrefix: 'ma-',
   },
   {

@@ -141,7 +141,7 @@ export function SectionMemberSnapshot({ patient }: Props) {
         )}
 
         {/* BH scores */}
-        <SnapshotCard title="Behavioral Health Screening" accent="#7C3AED">
+        <SnapshotCard title="Behavioral Health Screening" accent="#2563EB">
           <DataRow label="PHQ-9 (Depression)" value={`${bhScores.phq9Score} — ${bhScores.phq9Severity}`} highlight={bhScores.phq9Score >= 10} />
           <DataRow label="GAD-7 (Anxiety)" value={`${bhScores.gad7Score} — ${bhScores.gad7Severity}`} highlight={bhScores.gad7Score >= 10} />
           <DataRow label="AUDIT-C (Alcohol)" value={`${bhScores.auditC} — ${bhScores.auditCSeverity}`} />

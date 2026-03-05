@@ -23,7 +23,7 @@ const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
   'Observation':  { bg: '#fdf0cc',            text: '#c08a20' },
   'Specialist':   { bg: COLORS.blueLight,     text: COLORS.primary },
   'PCP':          { bg: COLORS.emeraldLight,  text: '#086e62' },
-  'Urgent Care':  { bg: '#ede9fe',            text: '#6C2BD9' },
+  'Urgent Care':  { bg: '#EFF6FF',            text: '#1D4ED8' },
 };
 
 export function SectionUtilization({ patient }: Props) {

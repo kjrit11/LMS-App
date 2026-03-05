@@ -23,7 +23,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #232666 50%, ${COLORS.bg} 50%)`,
+        background: `linear-gradient(180deg, ${COLORS.navy} 0%, #1E293B 50%, ${COLORS.bg} 50%)`,
         fontFamily: FONTS.body,
         padding: '40px 20px',
         position: 'relative',
@@ -326,7 +326,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.borderColor = 'rgba(4,92,140,0.5)';
-            e.currentTarget.style.color = '#2e3192';
+            e.currentTarget.style.color = '#2563EB';
             e.currentTarget.style.background = 'rgba(4,92,140,0.1)';
           }}
           onMouseLeave={(e) => {

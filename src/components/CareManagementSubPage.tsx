@@ -15,7 +15,7 @@ const ACCENT = '#334155';
 
 const PROGRAM_COLORS: Record<string, { bg: string; text: string }> = {
   CCM: { bg: '#dbeafe', text: '#2563eb' },
-  BHI: { bg: '#ede9fe', text: '#7c3aed' },
+  BHI: { bg: '#EFF6FF', text: '#2563EB' },
   PCM: { bg: '#fce7f3', text: '#db2777' },
   TCM: { bg: '#fef3c7', text: '#d97706' },
   RPM: { bg: '#d1fae5', text: '#059669' },

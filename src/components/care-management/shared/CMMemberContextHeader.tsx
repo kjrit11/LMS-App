@@ -31,8 +31,8 @@ export default function CMMemberContextHeader({ patient, cmData, onBack }: Props
         </svg>
       </button>
 
-      <div style={{ width: 34, height: 34, borderRadius: 17, background: '#e0e1f5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <User style={{ width: 16, height: 16, color: '#2e3192' }} />
+      <div style={{ width: 34, height: 34, borderRadius: 17, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <User style={{ width: 16, height: 16, color: '#2563EB' }} />
       </div>
 
       <div style={{ flex: 1, minWidth: 180 }}>
@@ -67,7 +67,7 @@ export default function CMMemberContextHeader({ patient, cmData, onBack }: Props
       <div style={{ display: 'flex', gap: 12, flexShrink: 0 }}>
         {activePlans > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Calendar style={{ width: 11, height: 11, color: '#2e3192' }} />
+            <Calendar style={{ width: 11, height: 11, color: '#2563EB' }} />
             <span style={{ fontSize: 10, fontWeight: 600, color: COLORS.slate }}>{activePlans} plan{activePlans > 1 ? 's' : ''}</span>
           </div>
         )}

@@ -110,7 +110,7 @@ Are there any appointments you need help scheduling?
   {
     id: 'careplan',
     label: '6 — Care Plan Goals Review',
-    accent: '#7C3AED',
+    accent: '#2563EB',
     required: false,
     content: (p) => `"I'd like to talk with you about your health goals.
 

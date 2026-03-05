@@ -37,7 +37,7 @@ export const TIER_RULES = {
 export const TIER_COLORS: Record<string, { bg: string; text: string; label: string }> = {
   'Tier 1': { bg: '#fde0dc', text: '#c43a2e', label: 'Tier 1 — Urgent' },
   'Tier 2': { bg: '#fdf0cc', text: '#c08a20', label: 'Tier 2 — This Week' },
-  'Tier 3': { bg: '#e0e1f5', text: '#151744', label: 'Tier 3 — This Month' },
+  'Tier 3': { bg: '#EFF6FF', text: '#151744', label: 'Tier 3 — This Month' },
 };
 
 /* ─── Urgency Score Weights (composite 0–100) ─── */
@@ -67,21 +67,21 @@ export function urgencyColor(score: number): string {
 export function urgencyBg(score: number): string {
   if (score >= 80) return '#fde0dc';
   if (score >= 50) return '#fdf0cc';
-  return '#e0e1f5';
+  return '#EFF6FF';
 }
 
 /* ─── Assessment Section Definitions (11 sections) ─── */
 export const ASSESSMENT_SECTIONS = [
   { id: 1,  key: 'demographics',     label: 'Demographics',       accent: '#151744' },
-  { id: 2,  key: 'riskStrat',        label: 'Risk Stratification', accent: '#2e3192' },
-  { id: 3,  key: 'conditions',       label: 'Conditions',          accent: '#1e2060' },
+  { id: 2,  key: 'riskStrat',        label: 'Risk Stratification', accent: '#2563EB' },
+  { id: 3,  key: 'conditions',       label: 'Conditions',          accent: '#1E293B' },
   { id: 4,  key: 'qualityGaps',      label: 'Quality Gaps',        accent: '#c08a20' },
   { id: 5,  key: 'utilization',      label: 'Utilization',         accent: '#151744' },
   { id: 6,  key: 'sdoh',             label: 'SDoH',                accent: '#0891b2' },
-  { id: 7,  key: 'functional',       label: 'Functional',          accent: '#7c3aed' },
+  { id: 7,  key: 'functional',       label: 'Functional',          accent: '#2563EB' },
   { id: 8,  key: 'behavioralHealth', label: 'Behavioral Health',   accent: '#c43a2e' },
   { id: 9,  key: 'carePlan',         label: 'Care Plan',           accent: '#086e62' },
-  { id: 10, key: 'careTeam',         label: 'Care Team',           accent: '#2e3192' },
+  { id: 10, key: 'careTeam',         label: 'Care Team',           accent: '#2563EB' },
   { id: 11, key: 'signatures',       label: 'Signatures',          accent: '#086e62' },
 ] as const;
 
@@ -92,11 +92,11 @@ export const OUTREACH_SECTIONS = [
   { id: 1, key: 'activeCall',    label: 'Active Call',      accent: '#086e62' },
   { id: 2, key: 'snapshot',      label: 'Member Snapshot',  accent: '#151744' },
   { id: 3, key: 'checklist',     label: 'Checklist',        accent: '#151744' },
-  { id: 4, key: 'script',        label: 'Script',           accent: '#1e2060' },
-  { id: 5, key: 'documentation', label: 'Documentation',    accent: '#7c3aed' },
+  { id: 4, key: 'script',        label: 'Script',           accent: '#1E293B' },
+  { id: 5, key: 'documentation', label: 'Documentation',    accent: '#2563EB' },
   { id: 6, key: 'history',       label: 'Contact History',  accent: '#7b8fa0' },
   { id: 7, key: 'careGaps',      label: 'Care Gaps',        accent: '#c08a20' },
-  { id: 8, key: 'actions',       label: 'Actions & Referrals', accent: '#2e3192' },
+  { id: 8, key: 'actions',       label: 'Actions & Referrals', accent: '#2563EB' },
   { id: 9, key: 'followUp',      label: 'Follow-up',        accent: '#086e62' },
 ] as const;
 

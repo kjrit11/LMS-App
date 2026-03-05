@@ -257,7 +257,7 @@ export default function OutreachEngagement({
     <div style={{ fontFamily: FONTS.body }}>
       {/* Priority Worklist CTA */}
       <div style={{
-        background: 'linear-gradient(135deg, #151744 0%, #232666 50%, #2c3e50 100%)',
+        background: 'linear-gradient(135deg, #151744 0%, #1E293B 50%, #2c3e50 100%)',
         borderRadius: 12, padding: '16px 20px', marginBottom: 20,
         display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
       }}>

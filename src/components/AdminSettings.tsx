@@ -266,13 +266,13 @@ function EditableLabel({
             flex: 1,
             padding: '3px 8px',
             borderRadius: 6,
-            border: `1.5px solid #2e3192`,
+            border: `1.5px solid #2563EB`,
             fontSize,
             fontWeight,
             fontFamily,
             color,
             outline: 'none',
-            background: '#e0e1f5',
+            background: '#EFF6FF',
           }}
         />
         <button
@@ -336,12 +336,12 @@ function EditableLabel({
         setDraft(value);
         setEditing(true);
       }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = '#e0e1f5')}
+      onMouseEnter={(e) => (e.currentTarget.style.background = '#EFF6FF')}
       onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
       title="Click to edit"
     >
       <span style={{ flex: 1, fontSize, fontWeight, color, fontFamily }}>{value}</span>
-      <Pencil style={{ width: 11, height: 11, color: '#6366b0', flexShrink: 0 }} />
+      <Pencil style={{ width: 11, height: 11, color: '#3B82F6', flexShrink: 0 }} />
     </div>
   );
 }
@@ -1259,9 +1259,9 @@ function PersonasTab() {
             marginTop: 4,
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = '#2e3192';
-            e.currentTarget.style.color = '#2e3192';
-            e.currentTarget.style.background = '#e0e1f520';
+            e.currentTarget.style.borderColor = '#2563EB';
+            e.currentTarget.style.color = '#2563EB';
+            e.currentTarget.style.background = '#EFF6FF20';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.borderColor = COLORS.border;
@@ -1670,7 +1670,7 @@ function SectionAccessWithSubTabs() {
 const STATUS_COLORS: Record<string, { bg: string; text: string; label: string }> = {
   active:      { bg: '#dcfce7', text: '#15803d', label: 'Active' },
   mvp:         { bg: '#fdf0cc', text: '#b45309', label: 'MVP' },
-  development: { bg: '#e0e1f5', text: '#151744', label: 'In Development' },
+  development: { bg: '#EFF6FF', text: '#151744', label: 'In Development' },
   planned:     { bg: '#eef2f5', text: '#7b8fa0', label: 'Planned' },
 };
 
@@ -2456,7 +2456,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
               width: 30,
               height: 30,
               borderRadius: 8,
-              background: '#1e2060',
+              background: '#1E293B',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -2464,7 +2464,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
           >
             <Settings style={{ width: 15, height: 15, color: '#fff' }} />
           </div>
-          <span style={{ fontSize: 15, fontWeight: 700, color: '#1e2060', fontFamily: FONTS.head }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: '#1E293B', fontFamily: FONTS.head }}>
             CareIntelligence Admin
           </span>
         </div>
@@ -2527,7 +2527,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
                 width: 40,
                 height: 40,
                 borderRadius: 12,
-                background: 'linear-gradient(135deg, #2e3192 0%, #6366b0 100%)',
+                background: 'linear-gradient(135deg, #2563EB 0%, #3B82F6 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -2617,7 +2617,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
                   padding: '10px 16px',
                   borderRadius: 10,
                   border: 'none',
-                  background: active ? '#2e3192' : 'transparent',
+                  background: active ? '#2563EB' : 'transparent',
                   color: active ? '#fff' : '#7b8fa0',
                   cursor: 'pointer',
                   fontSize: 13,

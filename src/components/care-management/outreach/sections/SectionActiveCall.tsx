@@ -63,7 +63,7 @@ export function SectionActiveCall({ patient, callState, setCallState, callDurati
           ? 'linear-gradient(135deg, #92400e 0%, #b45309 100%)'
           : callState === 'ended'
           ? 'linear-gradient(135deg, #991b1b 0%, #b91c1c 100%)'
-          : 'linear-gradient(135deg, #151744 0%, #232666 100%)',
+          : 'linear-gradient(135deg, #151744 0%, #1E293B 100%)',
         borderRadius: 16, padding: '32px 24px', marginBottom: 16,
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24,
       }}>

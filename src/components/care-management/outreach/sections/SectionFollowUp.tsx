@@ -62,7 +62,7 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
     <div>
       {/* Closure summary header */}
       <div style={{
-        background: 'linear-gradient(135deg, #151744 0%, #232666 100%)',
+        background: 'linear-gradient(135deg, #151744 0%, #1E293B 100%)',
         borderRadius: 12, padding: '20px 24px', marginBottom: 16,
         display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
       }}>
@@ -142,7 +142,7 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
                         padding: '4px 12px', borderRadius: 6, fontSize: 11, fontWeight: 600,
                         fontFamily: FONTS.body, cursor: 'pointer',
                         border: `1px solid ${followUpDate === opt.date ? COLORS.primary : COLORS.border}`,
-                        background: followUpDate === opt.date ? '#e0e1f5' : COLORS.white,
+                        background: followUpDate === opt.date ? '#EFF6FF' : COLORS.white,
                         color: followUpDate === opt.date ? '#151744' : COLORS.slate,
                       }}
                     >

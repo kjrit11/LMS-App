@@ -7,9 +7,9 @@ interface Props { onBack: () => void; onSelectPatient: (p: Patient) => void; }
 
 const RISK_COLORS = { HIGH: '#c94a3a', MEDIUM: '#d09020', LOW: '#08776a' };
 const PROGRAM_COLORS: Record<string, { bg: string; fg: string }> = {
-  BHI: { bg: '#ede9fe', fg: '#7c3aed' }, PCM: { bg: '#cffafe', fg: '#0891b2' },
-  CCM: { bg: '#e0e1f5', fg: '#2e3192' }, TCM: { bg: '#fff7ed', fg: '#ea580c' },
-  RPM: { bg: '#d0f0ed', fg: '#059669' }, AWV: { bg: '#ede9fe', fg: '#8b5cf6' },
+  BHI: { bg: '#EFF6FF', fg: '#2563EB' }, PCM: { bg: '#cffafe', fg: '#0891b2' },
+  CCM: { bg: '#EFF6FF', fg: '#2563EB' }, TCM: { bg: '#fff7ed', fg: '#ea580c' },
+  RPM: { bg: '#d0f0ed', fg: '#059669' }, AWV: { bg: '#EFF6FF', fg: '#3B82F6' },
 };
 const PAGE_SIZE = 25;
 

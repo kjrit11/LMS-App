@@ -203,7 +203,7 @@ export default function MyWorkQueue({
       {/* ── Greeting Bar ─────────────────────────────────────────── */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #1e2060 0%, #1e3a5f 100%)',
+          background: 'linear-gradient(135deg, #1E293B 0%, #1e3a5f 100%)',
           borderRadius: 14,
           padding: '22px 28px',
           color: COLORS.white,

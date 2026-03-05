@@ -13,9 +13,9 @@ import { TIER_COLORS } from '@/config/clinicalConstants';
 
 const TYPE_COLORS: Record<string, { bg: string; text: string }> = {
   'Post-Discharge TCC':     { bg: '#fde0dc', text: '#c43a2e' },
-  'CHF Remote Monitoring':  { bg: '#e0e1f5', text: '#151744' },
+  'CHF Remote Monitoring':  { bg: '#EFF6FF', text: '#151744' },
   'Medication Management':  { bg: '#fdf0cc', text: '#c08a20' },
-  'Complex Case Review':    { bg: '#ede9fe', text: '#6C2BD9' },
+  'Complex Case Review':    { bg: '#EFF6FF', text: '#1D4ED8' },
   'Preventive Outreach':    { bg: '#d0f0ed', text: '#086e62' },
   'Default':                { bg: '#eef2f5', text: '#7b8fa0' },
 };

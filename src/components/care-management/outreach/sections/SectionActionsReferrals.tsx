@@ -22,8 +22,8 @@ const PRIORITY_COLORS = {
 };
 
 const TYPE_COLORS = {
-  action:   { bg: '#e0e1f5', text: '#151744', label: 'Action' },
-  referral: { bg: '#ede9fe', text: '#6C2BD9', label: 'Referral' },
+  action:   { bg: '#EFF6FF', text: '#151744', label: 'Action' },
+  referral: { bg: '#EFF6FF', text: '#1D4ED8', label: 'Referral' },
   resource: { bg: '#fdf0cc', text: '#c08a20', label: 'Resource' },
 };
 
@@ -107,7 +107,7 @@ export function SectionActionsReferrals({ patient }: Props) {
         {[
           { label: 'Total Actions', value: actions.length, color: COLORS.navy },
           { label: 'High Priority', value: actions.filter(a => a.priority === 'High').length, color: COLORS.rose },
-          { label: 'Referrals', value: actions.filter(a => a.type === 'referral').length, color: '#7C3AED' },
+          { label: 'Referrals', value: actions.filter(a => a.type === 'referral').length, color: '#2563EB' },
           { label: 'Completed', value: completedCount, color: COLORS.emerald },
         ].map(kpi => (
           <div key={kpi.label} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '14px 16px', textAlign: 'center' }}>

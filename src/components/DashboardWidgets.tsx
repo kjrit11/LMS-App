@@ -73,7 +73,7 @@ const ALERT_CONFIG = {
   positive: { icon: CheckCircle2, bg: '#e6f5f3', border: '#a3e8e0', color: COLORS.emerald },
   negative: { icon: XCircle, bg: '#fef2f0', border: '#fcd0cc', color: COLORS.rose },
   warning:  { icon: AlertTriangle, bg: '#fef8e8', border: '#f5d87a', color: COLORS.amber },
-  info:     { icon: Info, bg: '#e0e1f5', border: '#6366b0', color: COLORS.blue },
+  info:     { icon: Info, bg: '#EFF6FF', border: '#3B82F6', color: COLORS.blue },
 };
 
 export function AlertBanners({ alerts, delay }: { alerts: AlertItem[]; delay: number }) {

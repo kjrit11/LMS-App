@@ -32,7 +32,7 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
           <div style={{ flex: 1, height: 6, borderRadius: 3, background: COLORS.border }}>
             <div style={{
               height: 6, borderRadius: 3, width: `${pct}%`,
-              background: pct === 100 ? '#0a8a7a' : '#2e3192',
+              background: pct === 100 ? '#0a8a7a' : '#2563EB',
               transition: 'width 0.3s ease',
             }} />
           </div>
@@ -55,8 +55,8 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
         }} />
 
         {steps.map((step, i) => {
-          const color = step.completed ? '#0a8a7a' : step.overdue ? '#e85d4a' : '#2e3192';
-          const bg = step.completed ? '#d0f0ed' : step.overdue ? '#fde0dc' : '#e0e1f5';
+          const color = step.completed ? '#0a8a7a' : step.overdue ? '#e85d4a' : '#2563EB';
+          const bg = step.completed ? '#d0f0ed' : step.overdue ? '#fde0dc' : '#EFF6FF';
           return (
             <div
               key={step.id}

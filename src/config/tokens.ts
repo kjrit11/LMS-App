@@ -1,43 +1,46 @@
 /* ═══════════════════════════════════════════════════════════════
-   DESIGN TOKENS
+   DESIGN TOKENS — CareIntelligence Clinical Blue Palette
    ═══════════════════════════════════════════════════════════════ */
 
 export const COLORS = {
-  navy: '#151744',
-  navyLight: '#1e2060',
+  /* ── Brand & Accent ───────────────────────────────────────── */
+  navy: '#151744',          // ci-brand  — deep navy, sidebar/header bg
+  navyLight: '#1E293B',     // ci-brand-light — slightly lighter navy
   slate: '#2c3e50',
   slateLight: '#7b8fa0',
   border: '#b8c4ce',
   borderLight: '#d0d8e0',
   bg: '#eef2f5',
   white: '#ffffff',
-  // Primary brand
-  primary: '#2e3192',
-  primaryDark: '#151744',
-  primaryLight: '#6366b0',
-  primaryLightest: '#e0e1f5',
-  // Clinical status colors — used only for clinically meaningful badges/indicators
-  blue: '#2e3192',
-  blueLight: '#e0e1f5',
+
+  /* ── Primary accent (clinical blue) ───────────────────────── */
+  primary: '#2563EB',       // ci-accent — enterprise blue
+  primaryDark: '#1D4ED8',   // ci-accent-hover — darker blue
+  primaryLight: '#3B82F6',  // ci-accent-mid — medium blue
+  primaryLightest: '#EFF6FF', // ci-accent-soft — soft blue bg
+
+  /* ── Clinical status colors — meaningful indicators only ──── */
+  blue: '#2563EB',          // ci-accent
+  blueLight: '#EFF6FF',     // ci-accent-soft
   emerald: '#0a8a7a',
   emeraldLight: '#d0f0ed',
   amber: '#f0a530',
   amberLight: '#fdf0cc',
   rose: '#e85d4a',
   roseLight: '#fde0dc',
-  violet: '#7c3aed',
-  violetLight: '#ede9fe',
+  violet: '#2563EB',        // mapped to ci-accent (no more purple)
+  violetLight: '#EFF6FF',   // mapped to ci-accent-soft
   cyan: '#0891b2',
   cyanLight: '#cffafe',
 } as const;
 
 /* Chart-specific palette for consistent data visualization */
 export const CHART_COLORS = {
-  chart1: '#151744',  // Navy — primary series, "best" status
-  chart2: '#2e3192',  // Indigo — second series, strong accent
-  chart3: '#6366b0',  // Medium indigo — third series
-  chart4: '#8e91c8',  // Light indigo — fourth series
-  chart5: '#e0e1f5',  // Pale indigo — fifth series
+  chart1: '#151744',  // ci-brand — primary series, "best" status
+  chart2: '#2563EB',  // ci-accent — second series, strong accent
+  chart3: '#3B82F6',  // ci-chart-1 — third series
+  chart4: '#60A5FA',  // ci-chart-2 — fourth series
+  chart5: '#DBEAFE',  // ci-chart-5 — fifth series, lightest blue
   chart6: '#7b8fa0',  // Slate — sixth series, muted differentiation
   muted:  '#7b8fa0',  // Slate — "other", "unknown", "not started"
   target: '#b8c4ce',  // Light gray — targets, baselines
@@ -56,41 +59,41 @@ export type PersonaThemeMap = Record<string, {
 
 export const PERSONA_THEMES: PersonaThemeMap = {
   'quality-director': {
-    accent: '#2e3192',
-    accentLight: '#e0e1f5',
-    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
+    accent: '#2563EB',
+    accentLight: '#EFF6FF',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'risk-director': {
-    accent: '#2e3192',
-    accentLight: '#e0e1f5',
-    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
+    accent: '#2563EB',
+    accentLight: '#EFF6FF',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'executive': {
-    accent: '#2e3192',
-    accentLight: '#e0e1f5',
-    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
+    accent: '#2563EB',
+    accentLight: '#EFF6FF',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'cfo': {
-    accent: '#2e3192',
-    accentLight: '#e0e1f5',
-    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
+    accent: '#2563EB',
+    accentLight: '#EFF6FF',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'analytics-director': {
-    accent: '#2e3192',
-    accentLight: '#e0e1f5',
-    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
+    accent: '#2563EB',
+    accentLight: '#EFF6FF',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'care-coordinator': {
-    accent: '#2e3192',
-    accentLight: '#e0e1f5',
-    gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
+    accent: '#2563EB',
+    accentLight: '#EFF6FF',
+    gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
 };
 
 export const DEFAULT_PERSONA_THEME = {
-  accent: '#2e3192',
-  accentLight: '#e0e1f5',
-  gradient: 'linear-gradient(135deg, #151744 0%, #2e3192 100%)',
+  accent: '#2563EB',
+  accentLight: '#EFF6FF',
+  gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
 };
 
 /* 8px spacing grid */

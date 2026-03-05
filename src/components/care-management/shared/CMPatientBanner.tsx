@@ -33,7 +33,7 @@ export function CMPatientBanner({
   const statusColor = status === 'Completed'
     ? { bg: '#d0f0ed', text: '#086e62' }
     : status === 'Submitted'
-      ? { bg: '#e0e1f5', text: '#151744' }
+      ? { bg: '#EFF6FF', text: '#151744' }
       : { bg: '#fdf0cc', text: '#c08a20' };
 
   return (
@@ -85,7 +85,7 @@ export function CMPatientBanner({
           <span style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: FONTS.body }}>
             {d.age}y · {d.sex} · {d.language}
             {d.interpreterNeeded && (
-              <span style={{ marginLeft: 6, padding: '1px 6px', borderRadius: 10, background: '#ede9fe', color: '#6C2BD9', fontSize: 10, fontWeight: 700 }}>
+              <span style={{ marginLeft: 6, padding: '1px 6px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', fontSize: 10, fontWeight: 700 }}>
                 INTERPRETER
               </span>
             )}

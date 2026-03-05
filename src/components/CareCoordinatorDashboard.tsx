@@ -68,12 +68,12 @@ const STATUS_COLORS: Record<PatientStatus, { bg: string; text: string }> = {
   'On Track': { bg: '#d0f0ed', text: '#0a8a7a' },
   'Attention': { bg: '#fdf0cc', text: '#f0a530' },
   'At Risk': { bg: '#fde0dc', text: '#e85d4a' },
-  'New': { bg: '#e0e1f5', text: '#2e3192' },
+  'New': { bg: '#EFF6FF', text: '#2563EB' },
 };
 
 const PROGRAM_COLORS: Record<string, { bg: string; text: string }> = {
-  CCM: { bg: '#e0e1f5', text: '#2e3192' },
-  BHI: { bg: '#ede9fe', text: '#7c3aed' },
+  CCM: { bg: '#EFF6FF', text: '#2563EB' },
+  BHI: { bg: '#EFF6FF', text: '#2563EB' },
   PCM: { bg: '#fce7f3', text: '#db2777' },
   TCM: { bg: '#fdf0cc', text: '#f0a530' },
   RPM: { bg: '#d0f0ed', text: '#0a8a7a' },
@@ -81,9 +81,9 @@ const PROGRAM_COLORS: Record<string, { bg: string; text: string }> = {
 };
 
 const COHORT_CONDITIONS = [
-  { key: 'Diabetes', label: 'Diabetes', color: '#2e3192', bg: '#e0e1f5' },
+  { key: 'Diabetes', label: 'Diabetes', color: '#2563EB', bg: '#EFF6FF' },
   { key: 'Hypertension', label: 'Hypertension', color: '#e85d4a', bg: '#fde0dc' },
-  { key: 'Heart Failure', label: 'Heart Failure', color: '#7c3aed', bg: '#ede9fe' },
+  { key: 'Heart Failure', label: 'Heart Failure', color: '#2563EB', bg: '#EFF6FF' },
   { key: 'COPD', label: 'COPD', color: '#f0a530', bg: '#fdf0cc' },
   { key: 'CKD', label: 'CKD', color: '#0891b2', bg: '#cffafe' },
   { key: 'Depression', label: 'Depression', color: '#0a8a7a', bg: '#d0f0ed' },
@@ -556,8 +556,8 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
             { label: 'My Patients', value: String(assignedPatients.length), icon: Users, color: ACCENT, bg: ACCENT_LIGHT },
             { label: 'Tasks Due Today', value: String(todayCount), icon: ClipboardList, color: '#f0a530', bg: '#fef8e8' },
             { label: 'Overdue', value: String(overdue), icon: AlertTriangle, color: '#e85d4a', bg: '#fde0dc' },
-            { label: 'Outreach Pending', value: String(outreachPending), icon: Phone, color: '#7c3aed', bg: '#f5f3ff' },
-            { label: 'CCM Minutes', value: String(ccmMinutes), icon: Clock, color: '#2e3192', bg: '#e0e1f5' },
+            { label: 'Outreach Pending', value: String(outreachPending), icon: Phone, color: '#2563EB', bg: '#f5f3ff' },
+            { label: 'CCM Minutes', value: String(ccmMinutes), icon: Clock, color: '#2563EB', bg: '#EFF6FF' },
           ].map((m, i) => (
             <div
               key={i}

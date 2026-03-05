@@ -229,7 +229,7 @@ export default function Assessments({
 
         {/* Comprehensive CM Assessment CTA */}
         <div style={{
-          background: 'linear-gradient(135deg, #151744 0%, #232666 100%)',
+          background: 'linear-gradient(135deg, #151744 0%, #1E293B 100%)',
           borderRadius: 12, padding: '16px 20px', marginBottom: 16,
           display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
         }}>
@@ -513,7 +513,7 @@ export default function Assessments({
           icon={Zap}
           trend="up"
           suffix=""
-          color="#7c3aed"
+          color="#2563EB"
           delay={300}
           onClick={() => { setDrillFilter('triggers'); setViewMode('drill'); }}
         />
@@ -536,9 +536,9 @@ export default function Assessments({
    SUB-COMPONENTS
    ═══════════════════════════════════════════════════════════════ */
 const TYPE_COLORS: Record<string, { bg: string; color: string }> = {
-  'Behavioral Health': { bg: '#ede9fe', color: '#6C2BD9' },
+  'Behavioral Health': { bg: '#EFF6FF', color: '#1D4ED8' },
   'SDOH': { bg: '#fdf0cc', color: '#c08a20' },
-  'Functional': { bg: '#e0e1f5', color: '#151744' },
+  'Functional': { bg: '#EFF6FF', color: '#151744' },
   'Clinical': { bg: '#d0f0ed', color: '#086e62' },
   'Preventive': { bg: '#cffafe', color: '#0e7490' },
 };

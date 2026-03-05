@@ -20,8 +20,8 @@ import ReferralForm from './referrals/ReferralForm';
    REFERRAL TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const REFERRAL_TYPE_CFG: Record<string, { icon: typeof Send; color: string; bg: string }> = {
-  'Specialist':         { icon: Users,   color: '#151744', bg: '#e0e1f5' },
-  'Behavioral Health':  { icon: Heart,   color: '#6C2BD9', bg: '#ede9fe' },
+  'Specialist':         { icon: Users,   color: '#151744', bg: '#EFF6FF' },
+  'Behavioral Health':  { icon: Heart,   color: '#1D4ED8', bg: '#EFF6FF' },
   'Community Resource': { icon: Users,   color: '#c08a20', bg: '#fdf0cc' },
   'DME':               { icon: Package, color: '#0e7490', bg: '#cffafe' },
 };
@@ -139,7 +139,7 @@ export default function Referrals({
   /* ---------- Kanban data ---------- */
   const kanbanColumns = useMemo(() => {
     const columnColors: Record<string, string> = {
-      Pending: COLORS.amber, Sent: COLORS.blue, Accepted: '#7c3aed',
+      Pending: COLORS.amber, Sent: COLORS.blue, Accepted: '#2563EB',
       Completed: COLORS.emerald, Rejected: COLORS.rose,
     };
     return ALL_STATUSES.map(status => ({

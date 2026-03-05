@@ -90,8 +90,8 @@ export function CMPatientList({ data, columns, kpis, onSelect }: {
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                 <td style={{ padding: '8px 10px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <div style={{ width: 28, height: 28, borderRadius: 14, background: '#e0e1f5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <User style={{ width: 14, height: 14, color: '#2e3192' }} />
+                    <div style={{ width: 28, height: 28, borderRadius: 14, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <User style={{ width: 14, height: 14, color: '#2563EB' }} />
                     </div>
                     <div>
                       <div style={{ fontWeight: 600, color: COLORS.navy, fontSize: 12 }}>{d.patient.firstName} {d.patient.lastName}</div>
@@ -129,8 +129,8 @@ export function CMPatientHeader({ patient, onBack }: { patient: Patient; onBack:
       <button onClick={onBack} style={{ border: 'none', background: '#f0f4fa', borderRadius: 6, padding: 6, cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2c3e50" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
       </button>
-      <div style={{ width: 32, height: 32, borderRadius: 16, background: '#e0e1f5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <User style={{ width: 16, height: 16, color: '#2e3192' }} />
+      <div style={{ width: 32, height: 32, borderRadius: 16, background: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        <User style={{ width: 16, height: 16, color: '#2563EB' }} />
       </div>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{patient.firstName} {patient.lastName}</div>

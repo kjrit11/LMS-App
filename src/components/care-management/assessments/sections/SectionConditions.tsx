@@ -59,7 +59,7 @@ export function SectionConditions({ patient }: Props) {
                   <td style={{ ...TD(i), fontWeight: c.status === 'Active' ? 600 : 400, color: c.status === 'Resolved' ? COLORS.slateLight : COLORS.navy }}>{c.description}</td>
                   <td style={{ ...TD(i), textAlign: 'center' }}>
                     {c.hcc
-                      ? <span style={{ padding: '2px 7px', borderRadius: 20, background: '#ede9fe', color: '#6C2BD9', fontWeight: 700, fontSize: 11 }}>HCC {c.hcc}</span>
+                      ? <span style={{ padding: '2px 7px', borderRadius: 20, background: '#EFF6FF', color: '#1D4ED8', fontWeight: 700, fontSize: 11 }}>HCC {c.hcc}</span>
                       : <span style={{ color: COLORS.slateLight }}>—</span>}
                   </td>
                   <td style={TD(i)}>

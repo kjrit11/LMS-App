@@ -129,22 +129,22 @@ const STATUS_COLORS: Record<string, string> = {
   Observation:   CLR.warning,   // Obs stay = borderline
 
   // Programs — informational
-  BHI:           '#7c3aed',     // Behavioral health — purple
+  BHI:           '#2563EB',     // Behavioral health — purple
   PCM:           '#0891b2',     // Principal care — teal
   CCM:           '#2563eb',     // Chronic care — blue
   TCM:           '#ea580c',     // Transitional care — orange (post-discharge urgency)
   RPM:           '#059669',     // Remote monitoring — green
-  AWV:           '#8b5cf6',     // Annual wellness — violet
+  AWV:           '#3B82F6',     // Annual wellness — violet
 };
 
 // Program-specific badge colors
 const PROGRAM_COLORS: Record<string, { bg: string; fg: string }> = {
-  BHI: { bg: '#ede9fe', fg: '#7c3aed' },
+  BHI: { bg: '#EFF6FF', fg: '#2563EB' },
   PCM: { bg: '#cffafe', fg: '#0891b2' },
   CCM: { bg: '#dbeafe', fg: '#2563eb' },
   TCM: { bg: '#fff7ed', fg: '#ea580c' },
   RPM: { bg: '#d0f0ed', fg: '#059669' },
-  AWV: { bg: '#ede9fe', fg: '#8b5cf6' },
+  AWV: { bg: '#EFF6FF', fg: '#3B82F6' },
 };
 
 /* ─── CCM formatting helpers ─── */
@@ -584,7 +584,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               <thead><tr style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}><TH>Role</TH><TH>Name</TH><TH>Phone</TH><TH>Facility</TH><TH>Since</TH></tr></thead>
               <tbody>{p.careTeam.map((t, i) => (
                 <tr key={i} style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
-                  <TD><Badge text={t.role} color={t.role === 'PCP' ? CLR.info : t.role === 'Care Manager' ? CLR.resolved : t.role === 'BH Specialist' ? '#7c3aed' : t.role === 'Specialist' ? CLR.high : t.role === 'RPM Coordinator' ? CLR.normal : CLR.info} /></TD>
+                  <TD><Badge text={t.role} color={t.role === 'PCP' ? CLR.info : t.role === 'Care Manager' ? CLR.resolved : t.role === 'BH Specialist' ? '#2563EB' : t.role === 'Specialist' ? CLR.high : t.role === 'RPM Coordinator' ? CLR.normal : CLR.info} /></TD>
                   <TD bold>{t.name}</TD><TD>{t.phone}</TD><TD>{t.facility}</TD><TD>{t.since}</TD>
                 </tr>
               ))}</tbody>

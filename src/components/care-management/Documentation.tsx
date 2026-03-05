@@ -19,9 +19,9 @@ import NoteEditor from './documentation/NoteEditor';
    NOTE TYPE CONFIG
    ═══════════════════════════════════════════════════════════════ */
 const NOTE_TYPE_CFG: Record<string, { icon: typeof FileText; color: string; bg: string }> = {
-  'Progress Note':          { icon: FileText,       color: '#151744', bg: '#e0e1f5' },
+  'Progress Note':          { icon: FileText,       color: '#151744', bg: '#EFF6FF' },
   'Phone Note':             { icon: Phone,          color: '#086e62', bg: '#d0f0ed' },
-  'Care Coordination Note': { icon: Users,          color: '#6C2BD9', bg: '#ede9fe' },
+  'Care Coordination Note': { icon: Users,          color: '#1D4ED8', bg: '#EFF6FF' },
   'Assessment Summary':     { icon: ClipboardCheck, color: '#c08a20', bg: '#fdf0cc' },
   'Crisis Intervention':    { icon: AlertTriangle,  color: '#c43a2e', bg: '#fde0dc' },
   'CM Discharge':           { icon: LogOut,         color: '#7b8fa0', bg: '#eef2f5' },

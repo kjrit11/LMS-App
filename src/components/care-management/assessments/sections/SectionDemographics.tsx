@@ -84,7 +84,7 @@ export function SectionDemographics({ patient }: Props) {
           </FieldGrid>
         </SectionCard>
 
-        <SectionCard title="Legal &amp; Advance Directives" accent="#7c3aed">
+        <SectionCard title="Legal &amp; Advance Directives" accent="#2563EB">
           <FieldGrid>
             <Field label="Advance Directive on File" value={d.advanceDirective ? 'Yes ✓' : 'No'} />
             <Field label="Medical POA" value={d.medicalPowerOfAttorney} />

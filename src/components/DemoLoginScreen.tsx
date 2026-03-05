@@ -221,7 +221,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#1e2060')}
+                  onFocus={(e) => (e.target.style.borderColor = '#1E293B')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
               </div>
@@ -271,7 +271,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                     background: '#eef2f5',
                     boxSizing: 'border-box',
                   }}
-                  onFocus={(e) => (e.target.style.borderColor = '#1e2060')}
+                  onFocus={(e) => (e.target.style.borderColor = '#1E293B')}
                   onBlur={(e) => (e.target.style.borderColor = error ? '#fca5a5' : COLORS.border)}
                 />
                 <button
@@ -329,7 +329,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                 marginTop: 20,
                 borderRadius: 10,
                 border: 'none',
-                background: isLoading || !email || !password ? '#7b8fa0' : '#1e2060',
+                background: isLoading || !email || !password ? '#7b8fa0' : '#1E293B',
                 color: '#fff',
                 fontSize: 15,
                 fontWeight: 700,
@@ -344,11 +344,11 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
               }}
               onMouseEnter={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#232666';
+                  e.currentTarget.style.background = '#1E293B';
               }}
               onMouseLeave={(e) => {
                 if (!isLoading && email && password)
-                  e.currentTarget.style.background = '#1e2060';
+                  e.currentTarget.style.background = '#1E293B';
               }}
             >
               {isLoading ? (
