@@ -18,7 +18,8 @@ const DEMO_USERS: Array<AppUser & { _pw: string }> = [
 
 function isNetworkError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
-  return /fetch|network|failed to fetch|err_connection|err_name_not_resolved|load failed/i.test(msg);
+  // Matches real network failures AND "Request failed" (Vite dev server 404 = no backend)
+  return /fetch|network|failed to fetch|err_connection|err_name_not_resolved|load failed|request failed/i.test(msg);
 }
 
 interface AuthContextType {
