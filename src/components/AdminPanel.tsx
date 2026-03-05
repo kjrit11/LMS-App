@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Shield, Users, FileText, RefreshCw, CheckCircle, XCircle, Download, Lock, Check, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Shield, Users, FileText, RefreshCw, CheckCircle, XCircle, Download, Lock, Check, ChevronRight, UserPlus, Trash2, X } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { adminService } from '@/services/adminService';
 import type { UserProfile } from '@/services/authService';
 import type { AuditEntry, AuditFilters } from '@/services/adminService';
 import { useAppConfig } from '@/config/AppConfigContext';
+import { useToast } from '@/context/ToastContext';
 import { MARKET_IDS, MARKET_LABELS } from '@/config/markets';
-import type { MarketId } from '@/types';
+import type { MarketId, Persona } from '@/types';
+import { useAuth } from '@/context/AuthContext';
 
 interface AdminPanelProps {
   onBack: () => void;
@@ -16,6 +18,7 @@ const ROLE_COLORS: Record<string, { bg: string; text: string }> = {
   admin: { bg: '#dbeafe', text: '#1d4ed8' },
   care_coordinator: { bg: '#dcfce7', text: '#15803d' },
   manager: { bg: '#fef9c3', text: '#a16207' },
+  demo_user: { bg: '#ede9fe', text: '#5b21b6' },
 };
 
 function RoleBadge({ role }: { role: string }) {
@@ -37,25 +40,138 @@ function RoleBadge({ role }: { role: string }) {
   );
 }
 
+/* ─── Add User Form ────────────────────────────────────────── */
+const ROLES = [
+  { value: 'care_coordinator', label: 'Care Coordinator' },
+  { value: 'manager', label: 'Manager' },
+  { value: 'admin', label: 'Admin' },
+  { value: 'demo_user', label: 'Demo User' },
+];
+
+function AddUserForm({ onSuccess, onCancel, mode = 'standard' }: { onSuccess: () => void; onCancel: () => void; mode?: 'standard' | 'demo' }) {
+  const [email, setEmail] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState(mode === 'demo' ? 'demo_user' : 'care_coordinator');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      await adminService.createUser({ email, password, displayName, role });
+      onSuccess();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create user');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const inputStyle: React.CSSProperties = {
+    padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0',
+    fontSize: 13, fontFamily: FONTS.body, color: COLORS.navy,
+    background: '#fff', outline: 'none', width: '100%', boxSizing: 'border-box',
+  };
+
+  return (
+    <div data-testid={mode === 'demo' ? 'add-demo-user-form' : 'add-user-form'} style={{
+      background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 12,
+      padding: '20px 24px', marginBottom: 20,
+    }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{mode === 'demo' ? 'Add Demo User' : 'Add New User'}</div>
+        <button onClick={onCancel} style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slateLight }}>
+          <X size={16} />
+        </button>
+      </div>
+      {mode === 'demo' && (
+        <div style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', borderRadius: 8, padding: '8px 10px', fontSize: 12, color: '#5b21b6', marginBottom: 12 }}>
+          Demo users can access all markets and personas, but cannot add or delete users.
+        </div>
+      )}
+      {error && (
+        <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '8px 12px', fontSize: 13, color: '#dc2626', marginBottom: 12 }}>
+          {error}
+        </div>
+      )}
+      <form onSubmit={submit}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+          <div>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4, fontFamily: FONTS.body }}>Full Name *</label>
+            <input data-testid="user-form-name-input" required value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Jane Smith" style={inputStyle} />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4, fontFamily: FONTS.body }}>Email *</label>
+            <input data-testid="user-form-email-input" required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="jane@example.com" style={inputStyle} />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4, fontFamily: FONTS.body }}>Password *</label>
+            <input data-testid="user-form-password-input" required type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Min 8 characters" style={inputStyle} />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4, fontFamily: FONTS.body }}>Role</label>
+            {mode === 'demo' ? (
+              <input value="Demo User" disabled style={{ ...inputStyle, background: '#f8fafc', color: '#64748b' }} />
+            ) : (
+              <select value={role} onChange={e => setRole(e.target.value)} style={{ ...inputStyle, appearance: 'none' }}>
+                {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+              </select>
+            )}
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button data-testid="user-form-cancel-button" type="button" onClick={onCancel} style={{ ...iconBtnStyle, padding: '8px 16px', fontSize: 13 }}>Cancel</button>
+          <button
+            data-testid="user-form-submit-button"
+            type="submit"
+            disabled={saving}
+            style={{
+              padding: '8px 20px', borderRadius: 8, border: 'none',
+              background: saving ? '#93c5fd' : '#2563eb', color: '#fff',
+              fontSize: 13, fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer',
+              fontFamily: FONTS.body,
+            }}
+          >
+            {saving ? 'Creating...' : 'Create User'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 /* ─── Users Tab ────────────────────────────────────────────── */
 function UsersTab() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [forbidden, setForbidden] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [addFormMode, setAddFormMode] = useState<'none' | 'standard' | 'demo'>('none');
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    setForbidden(false);
     try {
       const result = await adminService.listUsers();
       setUsers(result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load users');
+      const message = err instanceof Error ? err.message : 'Failed to load users';
+      if (!isAdmin && /403|forbidden|admin access required/i.test(message)) {
+        setForbidden(true);
+      } else {
+        setError(message);
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -75,8 +191,36 @@ function UsersTab() {
     }
   };
 
+  const deleteUser = async (user: UserProfile) => {
+    if (!window.confirm(`Delete "${user.displayName}" (${user.email})? This cannot be undone.`)) return;
+    setActionLoading(user.id);
+    try {
+      await adminService.deleteUser(user.id);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   if (loading) return <LoadingState />;
   if (error) return <ErrorState message={error} onRetry={load} />;
+  if (forbidden) {
+    return (
+      <div
+        data-testid="users-forbidden-state"
+        style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 20 }}
+      >
+        <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 6 }}>
+          User Management
+        </div>
+        <div style={{ fontSize: 13, color: COLORS.slateLight }}>
+          You do not have permission to manage users.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -85,23 +229,63 @@ function UsersTab() {
           <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>User Management</div>
           <div style={{ fontSize: 13, color: COLORS.slateLight, marginTop: 2 }}>{users.length} users total</div>
         </div>
-        <button onClick={load} style={iconBtnStyle}>
-          <RefreshCw size={15} />
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button data-testid="users-refresh-button" onClick={load} style={iconBtnStyle}><RefreshCw size={15} /></button>
+          {isAdmin && (
+            <>
+              <button
+                data-testid="add-user-button"
+                onClick={() => setAddFormMode((prev) => prev === 'standard' ? 'none' : 'standard')}
+                style={{
+                  ...iconBtnStyle,
+                  gap: 6, padding: '7px 14px', fontSize: 13, fontWeight: 600,
+                  background: addFormMode === 'standard' ? '#eff6ff' : '#fff',
+                  color: addFormMode === 'standard' ? '#2563eb' : COLORS.slate,
+                  borderColor: addFormMode === 'standard' ? '#bfdbfe' : '#e2e8f0',
+                }}
+              >
+                <UserPlus size={15} />
+                Add User
+              </button>
+              <button
+                data-testid="add-demo-user-button"
+                onClick={() => setAddFormMode((prev) => prev === 'demo' ? 'none' : 'demo')}
+                style={{
+                  ...iconBtnStyle,
+                  gap: 6, padding: '7px 14px', fontSize: 13, fontWeight: 600,
+                  background: addFormMode === 'demo' ? '#ede9fe' : '#fff',
+                  color: addFormMode === 'demo' ? '#5b21b6' : COLORS.slate,
+                  borderColor: addFormMode === 'demo' ? '#c4b5fd' : '#e2e8f0',
+                }}
+              >
+                <UserPlus size={15} />
+                Add Demo User
+              </button>
+            </>
+          )}
+        </div>
       </div>
+
+      {isAdmin && addFormMode !== 'none' && (
+        <AddUserForm
+          mode={addFormMode}
+          onSuccess={() => { setAddFormMode('none'); load(); }}
+          onCancel={() => setAddFormMode('none')}
+        />
+      )}
 
       <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-              {['Name', 'Email', 'Role', 'Status', 'Created', 'Actions'].map(h => (
+              {['Name', 'Email', 'Role', 'Status', 'Created', ...(isAdmin ? ['Actions'] : [])].map(h => (
                 <th key={h} style={thStyle}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {users.map((user, i) => (
-              <tr key={user.id} style={{ borderBottom: i < users.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
+              <tr key={user.id} data-testid={`user-row-${user.id}`} style={{ borderBottom: i < users.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
                 <td style={tdStyle}>
                   <div style={{ fontWeight: 600, color: COLORS.navy, fontSize: 14 }}>{user.displayName}</div>
                 </td>
@@ -113,11 +297,7 @@ function UsersTab() {
                 </td>
                 <td style={tdStyle}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    {user.isActive ? (
-                      <CheckCircle size={14} color="#16a34a" />
-                    ) : (
-                      <XCircle size={14} color="#dc2626" />
-                    )}
+                    {user.isActive ? <CheckCircle size={14} color="#16a34a" /> : <XCircle size={14} color="#dc2626" />}
                     <span style={{ fontSize: 13, color: user.isActive ? '#16a34a' : '#dc2626', fontWeight: 500 }}>
                       {user.isActive ? 'Active' : 'Inactive'}
                     </span>
@@ -128,26 +308,44 @@ function UsersTab() {
                     {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}
                   </div>
                 </td>
-                <td style={tdStyle}>
-                  <button
-                    onClick={() => toggleActive(user)}
-                    disabled={actionLoading === user.id}
-                    style={{
-                      padding: '5px 14px',
-                      borderRadius: 6,
-                      border: `1px solid ${user.isActive ? '#fca5a5' : '#86efac'}`,
-                      background: user.isActive ? '#fef2f2' : '#f0fdf4',
-                      color: user.isActive ? '#dc2626' : '#16a34a',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: actionLoading === user.id ? 'not-allowed' : 'pointer',
-                      opacity: actionLoading === user.id ? 0.5 : 1,
-                      fontFamily: FONTS.body,
-                    }}
-                  >
-                    {user.isActive ? 'Deactivate' : 'Activate'}
-                  </button>
-                </td>
+                {isAdmin && (
+                  <td style={tdStyle}>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        data-testid={`toggle-user-active-${user.id}`}
+                        onClick={() => toggleActive(user)}
+                        disabled={actionLoading === user.id}
+                        style={{
+                          padding: '5px 14px', borderRadius: 6,
+                          border: `1px solid ${user.isActive ? '#fca5a5' : '#86efac'}`,
+                          background: user.isActive ? '#fef2f2' : '#f0fdf4',
+                          color: user.isActive ? '#dc2626' : '#16a34a',
+                          fontSize: 12, fontWeight: 600,
+                          cursor: actionLoading === user.id ? 'not-allowed' : 'pointer',
+                          opacity: actionLoading === user.id ? 0.5 : 1,
+                          fontFamily: FONTS.body,
+                        }}
+                      >
+                        {user.isActive ? 'Deactivate' : 'Activate'}
+                      </button>
+                      <button
+                        data-testid={`delete-user-${user.id}`}
+                        onClick={() => deleteUser(user)}
+                        disabled={actionLoading === user.id}
+                        title="Delete user"
+                        style={{
+                          padding: '5px 8px', borderRadius: 6,
+                          border: '1px solid #fca5a5', background: '#fef2f2', color: '#dc2626',
+                          cursor: actionLoading === user.id ? 'not-allowed' : 'pointer',
+                          opacity: actionLoading === user.id ? 0.5 : 1,
+                          display: 'flex', alignItems: 'center',
+                        }}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -407,9 +605,11 @@ const filterInputStyle: React.CSSProperties = {
 };
 
 /* ─── Toggle Button ────────────────────────────────────────── */
-function ToggleBtn({ enabled, onClick, size = 28 }: { enabled: boolean; onClick: () => void; size?: number }) {
+function ToggleBtn({ enabled, onClick, size = 28, dataTestId }: { enabled: boolean; onClick: () => void; size?: number; dataTestId?: string }) {
   return (
     <button
+      data-testid={dataTestId}
+      aria-pressed={enabled}
       onClick={onClick}
       style={{
         width: size, height: size, borderRadius: 8,
@@ -432,14 +632,104 @@ function SectionAccessTab() {
     navSections,
     qualityGroups,
     personasByMarket,
-    togglePersonaNavSection,
-    togglePersonaNavSubItem,
-    togglePersonaQualityProgram,
+    replaceMarketPersonas,
+    savePersonasConfig,
   } = useAppConfig();
+  const { addToast } = useToast();
 
   const [adminMarket, setAdminMarket] = useState<MarketId>('medicare');
-  const personas = personasByMarket[adminMarket] || [];
+  const [draftByMarket, setDraftByMarket] = useState<Record<MarketId, Persona[]>>(personasByMarket);
+  const [isDirty, setIsDirty] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const [editorMode, setEditorMode] = useState<'create' | 'edit'>('create');
+  const [editorMarket, setEditorMarket] = useState<MarketId>('medicare');
+  const [editorPersonaId, setEditorPersonaId] = useState('');
+  const [personaTitle, setPersonaTitle] = useState('');
+  const [personaName, setPersonaName] = useState('');
+  const [personaDescription, setPersonaDescription] = useState('');
+  const [personaSections, setPersonaSections] = useState<string[]>([]);
+  const [isPersonaDirty, setIsPersonaDirty] = useState(false);
+
+  const personas = draftByMarket[adminMarket] || [];
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!isDirty) setDraftByMarket(personasByMarket);
+  }, [personasByMarket, isDirty]);
+
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!isDirty) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isDirty]);
+
+  const editorPersonas = draftByMarket[editorMarket] || [];
+  const editorPersona = editorPersonas.find((p) => p.id === editorPersonaId) || null;
+
+  useEffect(() => {
+    if (editorMode !== 'edit') return;
+    if (!editorPersona) return;
+    setPersonaTitle(editorPersona.title);
+    setPersonaName(editorPersona.name);
+    setPersonaDescription(editorPersona.description);
+    setPersonaSections([...editorPersona.navSections]);
+    setIsPersonaDirty(false);
+  }, [editorMode, editorPersona]);
+
+  const resetPersonaEditor = () => {
+    setEditorMode('create');
+    setEditorPersonaId('');
+    setPersonaTitle('');
+    setPersonaName('');
+    setPersonaDescription('');
+    setPersonaSections([]);
+    setIsPersonaDirty(false);
+  };
+
+  const confirmLosePersonaChanges = (): boolean => {
+    if (!isPersonaDirty) return true;
+    return window.confirm('You have unsaved persona changes. Discard them?');
+  };
+
+  const allQualityProgramIds = qualityGroups.flatMap((g) => g.programs.map((p) => p.id));
+  const sectionById = new Map(navSections.map((s) => [s.id, s]));
+  const sectionParentBySubId = new Map<string, string>();
+  for (const section of navSections) {
+    for (const sub of section.subs || []) sectionParentBySubId.set(sub.id, section.id);
+  }
+
+  const applySnapshot = async (snapshot: Record<MarketId, Persona[]>, successMessage: string) => {
+    setIsSaving(true);
+    try {
+      for (const market of MARKET_IDS) {
+        replaceMarketPersonas(market, snapshot[market] || []);
+      }
+      await savePersonasConfig(snapshot);
+      setDraftByMarket(snapshot);
+      setIsDirty(false);
+      addToast(successMessage, 'success');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save access settings';
+      addToast(message, 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const setPersonaInDraft = (market: MarketId, personaId: string, updater: (persona: Persona) => Persona) => {
+    setDraftByMarket((prev) => ({
+      ...prev,
+      [market]: (prev[market] || []).map((persona) => (
+        persona.id === personaId ? updater(persona) : persona
+      )),
+    }));
+    setIsDirty(true);
+  };
 
   const toggle = (id: string) =>
     setCollapsed(prev => {
@@ -447,6 +737,155 @@ function SectionAccessTab() {
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
+
+  const handleToggleSection = (market: MarketId, personaId: string, sectionId: string) => {
+    const section = sectionById.get(sectionId);
+    setPersonaInDraft(market, personaId, (persona) => {
+      const has = persona.navSections.includes(sectionId);
+      const sectionSubs = (section?.subs || []).filter((sub) => sub.active !== false).map((sub) => sub.id);
+      const nextSections = has
+        ? persona.navSections.filter((id) => id !== sectionId)
+        : [...persona.navSections, sectionId];
+      const nextSubItems = has
+        ? (persona.navSubItems || []).filter((id) => !sectionSubs.includes(id))
+        : Array.from(new Set([...(persona.navSubItems || []), ...sectionSubs]));
+      const nextPrograms = sectionId === 'quality-programs'
+        ? (has ? persona.qualityPrograms.filter((id) => !allQualityProgramIds.includes(id)) : Array.from(new Set([...persona.qualityPrograms, ...allQualityProgramIds])))
+        : persona.qualityPrograms;
+
+      return {
+        ...persona,
+        navSections: nextSections,
+        navSubItems: nextSubItems,
+        qualityPrograms: nextPrograms,
+      };
+    });
+  };
+
+  const handleToggleSub = (market: MarketId, personaId: string, subId: string) => {
+    const parentId = sectionParentBySubId.get(subId);
+    setPersonaInDraft(market, personaId, (persona) => {
+      const has = (persona.navSubItems || []).includes(subId);
+      const nextSubItems = has
+        ? (persona.navSubItems || []).filter((id) => id !== subId)
+        : [...(persona.navSubItems || []), subId];
+      const nextSections = !has && parentId && !persona.navSections.includes(parentId)
+        ? [...persona.navSections, parentId]
+        : persona.navSections;
+      return { ...persona, navSections: nextSections, navSubItems: nextSubItems };
+    });
+  };
+
+  const handleToggleProgram = (market: MarketId, personaId: string, programId: string) => {
+    setPersonaInDraft(market, personaId, (persona) => {
+      const has = persona.qualityPrograms.includes(programId);
+      const nextPrograms = has
+        ? persona.qualityPrograms.filter((id) => id !== programId)
+        : [...persona.qualityPrograms, programId];
+      const nextSections = !has && !persona.navSections.includes('quality-programs')
+        ? [...persona.navSections, 'quality-programs']
+        : persona.navSections;
+      return { ...persona, navSections: nextSections, qualityPrograms: nextPrograms };
+    });
+  };
+
+  const makePersonaId = (title: string) =>
+    title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || `persona-${Date.now()}`;
+
+  const handleSavePersona = async () => {
+    if (!personaTitle.trim() || !editorMarket) return;
+
+    const sectionIds = Array.from(new Set(personaSections));
+    const subIds = navSections
+      .filter((section) => sectionIds.includes(section.id))
+      .flatMap((section) => (section.subs || []).filter((sub) => sub.active !== false).map((sub) => sub.id));
+    const programIds = sectionIds.includes('quality-programs') ? allQualityProgramIds : [];
+
+    const snapshot: Record<MarketId, Persona[]> = {
+      ...draftByMarket,
+      medicaid: [...(draftByMarket.medicaid || [])],
+      medicare: [...(draftByMarket.medicare || [])],
+      'payer-all': [...(draftByMarket['payer-all'] || [])],
+      acos: [...(draftByMarket.acos || [])],
+      'health-system': [...(draftByMarket['health-system'] || [])],
+    };
+
+    const marketList = [...(snapshot[editorMarket] || [])];
+    const existing = editorMode === 'edit' ? marketList.find((p) => p.id === editorPersonaId) || null : null;
+
+    let id = existing?.id || makePersonaId(personaTitle);
+    if (!existing) {
+      const ids = new Set(marketList.map((p) => p.id));
+      let suffix = 1;
+      while (ids.has(id)) {
+        id = `${makePersonaId(personaTitle)}-${suffix}`;
+        suffix += 1;
+      }
+    }
+
+    const nextPersona: Persona = {
+      id,
+      title: personaTitle.trim(),
+      name: personaName.trim() || personaTitle.trim(),
+      description: personaDescription.trim() || 'Custom persona',
+      icon: existing?.icon || marketList[0]?.icon || navSections[0].icon,
+      navSections: sectionIds,
+      navSubItems: Array.from(new Set(subIds)),
+      qualityPrograms: Array.from(new Set(programIds)),
+    };
+
+    const idx = marketList.findIndex((p) => p.id === id);
+    if (idx === -1) marketList.push(nextPersona);
+    else marketList[idx] = nextPersona;
+    snapshot[editorMarket] = marketList;
+
+    await applySnapshot(snapshot, editorMode === 'create' ? 'Persona created and access saved' : 'Persona updated and access saved');
+
+    if (editorMarket === adminMarket) {
+      setEditorPersonaId(id);
+    }
+    if (editorMode === 'create') setEditorMode('edit');
+    setIsPersonaDirty(false);
+  };
+
+  const handleSaveAccess = async () => {
+    await applySnapshot(draftByMarket, 'Selection Access saved');
+  };
+
+  const switchAdminMarket = (nextMarket: MarketId) => {
+    if (isDirty && !window.confirm('You have unsaved Selection Access changes. Discard them and switch market?')) {
+      return;
+    }
+    setAdminMarket(nextMarket);
+    setDraftByMarket(personasByMarket);
+    setIsDirty(false);
+  };
+
+  const handleDiscardAccessChanges = () => {
+    if (!isDirty) return;
+    if (!window.confirm('Discard unsaved Selection Access changes?')) return;
+    setDraftByMarket(personasByMarket);
+    setIsDirty(false);
+    addToast('Unsaved changes discarded', 'info');
+  };
+
+  const handleDiscardPersonaChanges = () => {
+    if (!isPersonaDirty) return;
+    if (!window.confirm('Discard unsaved persona changes?')) return;
+    if (editorMode === 'edit' && editorPersona) {
+      setPersonaTitle(editorPersona.title);
+      setPersonaName(editorPersona.name);
+      setPersonaDescription(editorPersona.description);
+      setPersonaSections([...editorPersona.navSections]);
+    } else {
+      setPersonaTitle('');
+      setPersonaName('');
+      setPersonaDescription('');
+      setPersonaSections([]);
+    }
+    setIsPersonaDirty(false);
+    addToast('Unsaved persona changes discarded', 'info');
+  };
 
   type Row =
     | { kind: 'section'; section: typeof navSections[0] }
@@ -474,6 +913,108 @@ function SectionAccessTab() {
 
   return (
     <div>
+      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 18, marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Persona Create / Edit</div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              onClick={() => {
+                if (!confirmLosePersonaChanges()) return;
+                resetPersonaEditor();
+              }}
+              style={{ ...iconBtnStyle, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
+            >Create</button>
+            <button
+              onClick={() => {
+                if (!confirmLosePersonaChanges()) return;
+                setEditorMode('edit');
+                setIsPersonaDirty(false);
+              }}
+              style={{ ...iconBtnStyle, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
+            >Edit</button>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 1fr', gap: 10, marginBottom: 10 }}>
+          <select value={editorMarket} onChange={(e) => {
+            if (!confirmLosePersonaChanges()) return;
+            setEditorMarket(e.target.value as MarketId);
+            setEditorPersonaId('');
+            setIsPersonaDirty(false);
+          }} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}>
+            {MARKET_IDS.map((m) => <option key={m} value={m}>{MARKET_LABELS[m]}</option>)}
+          </select>
+          {editorMode === 'edit' && (
+            <select value={editorPersonaId} onChange={(e) => {
+              if (!confirmLosePersonaChanges()) return;
+              setEditorPersonaId(e.target.value);
+              setIsPersonaDirty(false);
+            }} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}>
+              <option value="">Select persona...</option>
+              {editorPersonas.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+            </select>
+          )}
+          <input value={personaTitle} onChange={(e) => { setPersonaTitle(e.target.value); setIsPersonaDirty(true); }} placeholder="Persona title (required)" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
+          <input value={personaName} onChange={(e) => { setPersonaName(e.target.value); setIsPersonaDirty(true); }} placeholder="Display name" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
+          <input value={personaDescription} onChange={(e) => { setPersonaDescription(e.target.value); setIsPersonaDirty(true); }} placeholder="Description" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginBottom: 12 }}>
+          {navSections.map((section) => {
+            const enabled = personaSections.includes(section.id);
+            return (
+              <label key={section.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid #e2e8f0', borderRadius: 8, cursor: 'pointer', background: enabled ? '#eff6ff' : '#fff' }}>
+                <input
+                  type="checkbox"
+                  checked={enabled}
+                  onChange={() => {
+                    setPersonaSections((prev) => prev.includes(section.id) ? prev.filter((id) => id !== section.id) : [...prev, section.id]);
+                    setIsPersonaDirty(true);
+                  }}
+                />
+                <span style={{ fontSize: 12, color: COLORS.navy }}>{section.label}</span>
+              </label>
+            );
+          })}
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          {isPersonaDirty ? (
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#b45309', fontFamily: FONTS.body }}>
+              Unsaved persona changes
+            </span>
+          ) : <span />}
+          <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            onClick={handleDiscardPersonaChanges}
+            disabled={!isPersonaDirty || isSaving}
+            style={{
+              padding: '8px 14px', borderRadius: 8,
+              border: `1px solid ${COLORS.border}`,
+              background: !isPersonaDirty || isSaving ? '#f1f5f9' : '#fff',
+              color: !isPersonaDirty || isSaving ? '#94a3b8' : COLORS.slate,
+              fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
+              cursor: !isPersonaDirty || isSaving ? 'not-allowed' : 'pointer',
+            }}
+          >
+            Discard
+          </button>
+          <button
+            onClick={handleSavePersona}
+            disabled={isSaving || !isPersonaDirty || !personaTitle.trim() || !editorMarket || (editorMode === 'edit' && !editorPersonaId)}
+            style={{
+              padding: '8px 14px', borderRadius: 8, border: 'none',
+              background: isSaving || !isPersonaDirty || !personaTitle.trim() || (editorMode === 'edit' && !editorPersonaId) ? '#94a3b8' : '#2563eb',
+              color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
+              cursor: isSaving || !isPersonaDirty || !personaTitle.trim() || (editorMode === 'edit' && !editorPersonaId) ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {isSaving ? 'Saving...' : 'Save Persona'}
+          </button>
+          </div>
+        </div>
+      </div>
+
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
           <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Section Access</div>
@@ -482,10 +1023,16 @@ function SectionAccessTab() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {isDirty && (
+            <span style={{ fontSize: 12, fontWeight: 700, color: '#b45309', fontFamily: FONTS.body }}>
+              Unsaved changes
+            </span>
+          )}
           <label style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>Market:</label>
           <select
+            data-testid="section-access-market-select"
             value={adminMarket}
-            onChange={e => setAdminMarket(e.target.value as MarketId)}
+            onChange={e => switchAdminMarket(e.target.value as MarketId)}
             style={{
               padding: '7px 32px 7px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
               fontSize: 13, fontFamily: FONTS.body, fontWeight: 500, color: COLORS.navy,
@@ -495,6 +1042,33 @@ function SectionAccessTab() {
           >
             {MARKET_IDS.map(m => <option key={m} value={m}>{MARKET_LABELS[m]}</option>)}
           </select>
+          <button
+            onClick={handleDiscardAccessChanges}
+            disabled={!isDirty || isSaving}
+            style={{
+              padding: '8px 14px', borderRadius: 8,
+              border: `1px solid ${COLORS.border}`,
+              background: !isDirty || isSaving ? '#f1f5f9' : '#fff',
+              color: !isDirty || isSaving ? '#94a3b8' : COLORS.slate,
+              fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
+              cursor: !isDirty || isSaving ? 'not-allowed' : 'pointer',
+            }}
+          >
+            Discard
+          </button>
+          <button
+            data-testid="section-access-save-button"
+            onClick={handleSaveAccess}
+            disabled={!isDirty || isSaving}
+            style={{
+              padding: '8px 14px', borderRadius: 8, border: 'none',
+              background: !isDirty || isSaving ? '#94a3b8' : '#2563eb',
+              color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
+              cursor: !isDirty || isSaving ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {isSaving ? 'Saving...' : 'Save Access'}
+          </button>
         </div>
       </div>
 
@@ -538,7 +1112,11 @@ function SectionAccessTab() {
                       const enabled = p.navSections.includes(row.section.id);
                       return (
                         <td key={p.id} style={{ textAlign: 'center', padding: '10px 12px', borderBottom: `1px solid ${COLORS.border}`, background: '#eef2f5' }}>
-                          <ToggleBtn enabled={enabled} onClick={() => togglePersonaNavSection(adminMarket, p.id, row.section.id)} />
+                          <ToggleBtn
+                            enabled={enabled}
+                            onClick={() => handleToggleSection(adminMarket, p.id, row.section.id)}
+                            dataTestId={`section-toggle-${adminMarket}-${p.id}-${row.section.id}`}
+                          />
                         </td>
                       );
                     })}
@@ -562,7 +1140,12 @@ function SectionAccessTab() {
                       const enabled = (p.navSubItems || []).includes(row.subId);
                       return (
                         <td key={p.id} style={{ textAlign: 'center', padding: '8px 12px', borderBottom: `1px solid #f1f5f9` }}>
-                          <ToggleBtn enabled={enabled} onClick={() => togglePersonaNavSubItem(adminMarket, p.id, row.subId)} size={24} />
+                          <ToggleBtn
+                            enabled={enabled}
+                            onClick={() => handleToggleSub(adminMarket, p.id, row.subId)}
+                            size={24}
+                            dataTestId={`sub-toggle-${adminMarket}-${p.id}-${row.subId}`}
+                          />
                         </td>
                       );
                     })}
@@ -604,7 +1187,12 @@ function SectionAccessTab() {
                       const enabled = p.qualityPrograms.includes(row.programId);
                       return (
                         <td key={p.id} style={{ textAlign: 'center', padding: '7px 12px', borderBottom: `1px solid #f1f5f9` }}>
-                          <ToggleBtn enabled={enabled} onClick={() => togglePersonaQualityProgram(adminMarket, p.id, row.programId)} size={24} />
+                          <ToggleBtn
+                            enabled={enabled}
+                            onClick={() => handleToggleProgram(adminMarket, p.id, row.programId)}
+                            size={24}
+                            dataTestId={`program-toggle-${adminMarket}-${p.id}-${row.programId}`}
+                          />
                         </td>
                       );
                     })}
@@ -648,6 +1236,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
           boxShadow: '0 1px 0 rgba(255,255,255,0.06)',
         }}>
           <button
+            data-testid="admin-back-button"
             onClick={onBack}
             style={{
               background: 'none', border: 'none', cursor: 'pointer',
@@ -668,6 +1257,7 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
           <div style={{ display: 'flex', gap: 4, marginLeft: 'auto' }}>
             {tabs.map(tab => (
               <button
+                data-testid={`admin-tab-${tab.id}`}
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 style={{

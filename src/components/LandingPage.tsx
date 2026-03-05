@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown, LogOut } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS, MARKET_IDS } from '@/config/markets';
@@ -8,14 +8,16 @@ interface LandingPageProps {
   onSelectPersona: (personaId: string) => void;
   onBack: () => void;
   onSwitchMarket: (id: MarketId) => void;
+  onSignOut: () => void;
 }
 
-export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket }: LandingPageProps) {
+export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, onSignOut }: LandingPageProps) {
   const { personas: PERSONAS, selectedMarket } = useAppConfig();
   const marketLabel = selectedMarket ? MARKET_LABELS[selectedMarket] : '';
 
   return (
     <div
+      data-testid="persona-selection-screen"
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -28,8 +30,42 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket }:
         position: 'relative',
       }}
     >
+      <div style={{ position: 'absolute', top: 18, right: 20, zIndex: 2 }}>
+        <button
+          data-testid="persona-signout-button"
+          onClick={onSignOut}
+          style={{
+            background: 'rgba(255,255,255,0.10)',
+            border: '1px solid rgba(255,255,255,0.18)',
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: 12,
+            color: 'rgba(255,255,255,0.85)',
+            fontFamily: FONTS.body,
+            fontWeight: 600,
+            padding: '7px 10px',
+            borderRadius: 8,
+            transition: 'background 0.15s, color 0.15s',
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.background = 'rgba(255,255,255,0.16)';
+            e.currentTarget.style.color = '#fff';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.background = 'rgba(255,255,255,0.10)';
+            e.currentTarget.style.color = 'rgba(255,255,255,0.85)';
+          }}
+        >
+          <LogOut style={{ width: 13, height: 13 }} />
+          Sign Out
+        </button>
+      </div>
+
       {/* ── Title ── */}
       <div
+        data-testid="persona-cards"
         style={{
           textAlign: 'center',
           marginBottom: 48,
@@ -90,6 +126,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket }:
           const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
           return (
             <button
+              data-testid={`persona-card-${persona.id}`}
               key={persona.id}
               onClick={() => onSelectPersona(persona.id)}
               style={{

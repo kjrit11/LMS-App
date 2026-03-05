@@ -26,6 +26,40 @@ npm run dev
 npm run build
 ```
 
+## E2E Testing (Playwright)
+
+Install dependencies and Playwright browsers:
+
+```bash
+npm install
+npx playwright install
+```
+
+Set test env vars (example):
+
+```bash
+export APP_BASE_URL="http://127.0.0.1:4173"
+export API_BASE_URL="http://127.0.0.1:7071"
+export TEST_ADMIN_EMAIL="kevin.ritter@alterahealth.com"
+export TEST_ADMIN_PASSWORD="kevin1173"
+export TEST_DEMO_EMAIL="demo@careintelligence.com"
+export TEST_DEMO_PASSWORD="CareDemo2026!"
+```
+
+Run E2E:
+
+```bash
+npm run test:e2e
+npm run test:e2e:headed
+npm run test:e2e:ui
+```
+
+Open the HTML report:
+
+```bash
+npx playwright show-report
+```
+
 ## Project Structure
 
 ```
@@ -74,4 +108,3 @@ Add to `NAV_SECTIONS` in `src/config/navigation.ts`, then include the section ID
 - **Charts**: Recharts 2
 - **Icons**: Lucide React
 - **Fonts**: Libre Franklin (headings) + Source Sans 3 (body)
-

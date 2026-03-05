@@ -16,7 +16,7 @@ export default function CMToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div style={{
+    <div data-testid="toast-container" style={{
       position: 'fixed', bottom: 24, right: 24, zIndex: 10000,
       display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 360,
     }}>
@@ -25,6 +25,7 @@ export default function CMToastContainer() {
         const Icon = s.icon;
         return (
           <div
+            data-testid={`toast-${toast.type}`}
             key={toast.id}
             style={{
               display: 'flex', alignItems: 'center', gap: 10,

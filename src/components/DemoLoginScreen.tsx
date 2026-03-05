@@ -73,6 +73,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
     <>
       <style>{keyframes}</style>
       <div
+        data-testid="login-screen"
         style={{
           minHeight: '100vh',
           display: 'flex',
@@ -204,6 +205,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                   }}
                 />
                 <input
+                  data-testid="login-email-input"
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
@@ -254,6 +256,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                   }}
                 />
                 <input
+                  data-testid="login-password-input"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setError(''); }}
@@ -301,6 +304,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             {/* Error */}
             {error && (
               <div
+                data-testid="login-error"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -321,6 +325,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
 
             {/* Submit */}
             <button
+              data-testid="login-submit-button"
               type="submit"
               disabled={isLoading || !email || !password}
               style={{

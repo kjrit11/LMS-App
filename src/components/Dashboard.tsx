@@ -136,6 +136,7 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
           </span>
         </div>
         <h1
+          data-testid="dashboard-title"
           style={{
             fontSize: 26,
             fontWeight: 800,

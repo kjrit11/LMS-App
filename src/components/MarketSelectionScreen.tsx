@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ChevronDown, Settings } from 'lucide-react';
+import { ChevronDown, Settings, LogOut } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { MARKET_OPTIONS } from '@/config/markets';
 import { useAuth } from '@/context/AuthContext';
@@ -8,10 +8,12 @@ import type { MarketId } from '@/types';
 interface MarketSelectionScreenProps {
   onSelectMarket: (id: MarketId) => void;
   onAdminPanel?: () => void;
+  onSignOut: () => void;
 }
 
-export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: MarketSelectionScreenProps) {
+export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, onSignOut }: MarketSelectionScreenProps) {
   const { user } = useAuth();
+  const canOpenAdminPanel = user?.role === 'admin' || user?.role === 'demo_user';
   const [selected, setSelected] = useState('');
   const [mounted, setMounted] = useState(false);
 
@@ -26,6 +28,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: 
 
   return (
     <div
+      data-testid="market-selection-screen"
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -91,7 +94,8 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: 
         }}
       >
         {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 32 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <img
             src="/careinmotion-logo.svg"
             alt="CareInMotion"
@@ -105,6 +109,37 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: 
               Healthcare Organization Intelligence Platform
             </div>
           </div>
+          </div>
+          <button
+            data-testid="market-signout-button"
+            onClick={onSignOut}
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 12,
+              color: COLORS.slateLight,
+              fontFamily: FONTS.body,
+              fontWeight: 600,
+              padding: '6px 8px',
+              borderRadius: 6,
+              transition: 'background 0.15s, color 0.15s',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.background = '#f1f5f9';
+              e.currentTarget.style.color = COLORS.slate;
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.color = COLORS.slateLight;
+            }}
+          >
+            <LogOut size={13} />
+            Sign Out
+          </button>
         </div>
 
         {/* Title */}
@@ -141,6 +176,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: 
           </label>
           <div style={{ position: 'relative' }}>
             <select
+              data-testid="market-select-dropdown"
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
               style={{
@@ -188,6 +224,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: 
 
         {/* Continue button */}
         <button
+          data-testid="market-continue-button"
           onClick={handleContinue}
           disabled={!selected}
           style={{
@@ -215,9 +252,10 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: 
         </button>
 
         {/* Admin link — only for admin role */}
-        {user?.role === 'admin' && onAdminPanel && (
+        {canOpenAdminPanel && onAdminPanel && (
           <div style={{ marginTop: 16, textAlign: 'center' }}>
             <button
+              data-testid="admin-panel-button"
               onClick={onAdminPanel}
               style={{
                 background: 'none',
