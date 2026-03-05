@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode, type ComponentType } from 'react';
+import { createContext, useContext, useState, useCallback, type ReactNode, type ComponentType } from 'react';
 import {
   LayoutGrid,
   HeartPulse,
@@ -48,9 +48,8 @@ import {
 } from 'lucide-react';
 import { NAV_SECTIONS, QUALITY_GROUPS } from '@/config/navigation';
 import { PERSONAS } from '@/config/personas';
-import { DEFAULT_CREDENTIALS } from '@/config/credentials';
 import { MARKET_IDS } from '@/config/markets';
-import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory, MarketId, Credential } from '@/types';
+import type { NavSection, NavSubItem, QualityGroup, QualityProgram, Persona, AIModel, AIModelCategory, MarketId } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    ICON MAP — curated lucide icons for admin picker
@@ -159,20 +158,6 @@ function cloneAIModels(): AIModel[] {
   return DEFAULT_AI_MODELS.map((m) => ({ ...m }));
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   CREDENTIALS — localStorage persistence
-   ═══════════════════════════════════════════════════════════════ */
-const LS_KEY_CREDENTIALS = 'ci-admin-credentials';
-
-function cloneCredentials(): Credential[] {
-  return DEFAULT_CREDENTIALS.map((c) => ({ ...c }));
-}
-
-function loadCredentials(): Credential[] {
-  // Always use default credentials for demo — ignore any stale localStorage data
-  return cloneCredentials();
-}
-
 export const PLATFORM_TIER_LABELS: Record<number, string> = {
   0: 'Core Components',
   1: 'Ingestion / Ingress',
@@ -190,7 +175,6 @@ interface AppConfigState {
   personasByMarket: Record<MarketId, Persona[]>;
   selectedMarket: MarketId | null;
   aiModels: AIModel[];
-  credentials: Credential[];
 }
 
 interface AppConfigActions {
@@ -226,10 +210,6 @@ interface AppConfigActions {
   addAIModel: (model: AIModel) => void;
   removeAIModel: (id: string) => void;
   updateAIModel: (id: string, updates: Partial<AIModel>) => void;
-  /* Credentials */
-  addCredential: (cred: Credential) => void;
-  updateCredential: (id: string, updates: Partial<Omit<Credential, 'id'>>) => void;
-  removeCredential: (id: string) => void;
   /* Reset */
   resetToDefaults: () => void;
 }
@@ -290,12 +270,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   const [personasByMarket, setPersonasByMarket] = useState<Record<MarketId, Persona[]>>(clonePersonasByMarket);
   const [selectedMarket, setSelectedMarket] = useState<MarketId | null>(null);
   const [aiModels, setAIModels] = useState<AIModel[]>(cloneAIModels);
-  const [credentials, setCredentials] = useState<Credential[]>(loadCredentials);
-
-  // Persist credentials to localStorage
-  useEffect(() => {
-    localStorage.setItem(LS_KEY_CREDENTIALS, JSON.stringify(credentials));
-  }, [credentials]);
 
   // Derived: backward-compatible personas for the selected market
   const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
@@ -519,29 +493,12 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  /* ── Credentials ── */
-  const addCredential = useCallback((cred: Credential) => {
-    setCredentials((prev) => [...prev, cred]);
-  }, []);
-
-  const updateCredential = useCallback((id: string, updates: Partial<Omit<Credential, 'id'>>) => {
-    setCredentials((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, ...updates } : c))
-    );
-  }, []);
-
-  const removeCredential = useCallback((id: string) => {
-    setCredentials((prev) => prev.filter((c) => c.id !== id));
-  }, []);
-
   /* ── Reset ── */
   const resetToDefaults = useCallback(() => {
     setNavSections(cloneNavSections());
     setQualityGroups(cloneQualityGroups());
     setPersonasByMarket(clonePersonasByMarket());
     setAIModels(cloneAIModels());
-    setCredentials(cloneCredentials());
-    localStorage.removeItem(LS_KEY_CREDENTIALS);
   }, []);
 
   const value: AppConfigContextType = {
@@ -551,7 +508,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     personasByMarket,
     selectedMarket,
     aiModels,
-    credentials,
     addQualityGroup,
     removeQualityGroup,
     renameQualityGroup,
@@ -578,9 +534,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     addAIModel,
     removeAIModel,
     updateAIModel,
-    addCredential,
-    updateCredential,
-    removeCredential,
     resetToDefaults,
   };
 

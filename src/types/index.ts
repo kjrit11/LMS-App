@@ -27,11 +27,19 @@ export interface PersonaTheme {
   gradient: string;
 }
 
-export interface Credential {
+/* ═══════════════════════════════════════════════════════════════
+   USER / AUTH TYPES
+   ═══════════════════════════════════════════════════════════════ */
+export type UserRole = 'admin' | 'demo';
+
+export interface AppUser {
   id: string;
   email: string;
   password: string;
-  personaId: string;
+  displayName: string;
+  role: UserRole;
+  personaId: string | null;
+  createdAt: string;
 }
 
 /* ═══════════════════════════════════════════════════════════════

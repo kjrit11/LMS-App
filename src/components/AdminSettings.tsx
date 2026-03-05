@@ -19,6 +19,10 @@ import {
   Eye,
   EyeOff,
   Link,
+  Trash2,
+  UserPlus,
+  Save,
+  AlertTriangle,
 } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
 import { useAppConfig, ICON_MAP, ICON_KEYS, PLATFORM_TIER_LABELS } from '@/config/AppConfigContext';
@@ -26,7 +30,8 @@ import { PERSONAS } from '@/config/personas';
 import { LOB_CONFIG } from '@/config/navigation';
 import { MARKET_IDS } from '@/config/markets';
 import { MARKET_LABELS } from '@/config/markets';
-import type { AIModel, AIModelCategory, MarketId, Credential } from '@/types';
+import { useAuth } from '@/context/AuthContext';
+import type { AIModel, AIModelCategory, MarketId, AppUser } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    SHARED UI HELPERS
@@ -2170,13 +2175,29 @@ function AIInventoryTab() {
 const ALL_PERSONA_IDS = PERSONAS.map((p) => p.id);
 
 function UsersTab() {
-  const { credentials, updateCredential } = useAppConfig();
-  const [visiblePasswords, setVisiblePasswords] = useState<Set<string>>(new Set());
-  const [editingField, setEditingField] = useState<{ id: string; field: 'email' | 'password' } | null>(null);
-  const [editDraft, setEditDraft] = useState('');
+  const auth = useAuth();
+  const isAdmin = auth.user?.role === 'admin';
   const [toast, setToast] = useState<string | null>(null);
+  const [editingUser, setEditingUser] = useState<AppUser | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<AppUser | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [visiblePasswords, setVisiblePasswords] = useState<Set<string>>(new Set());
 
-  const assignedPersonaIds = new Set(credentials.map((c) => c.personaId));
+  // Add User form state
+  const [addName, setAddName] = useState('');
+  const [addEmail, setAddEmail] = useState('');
+  const [addPassword, setAddPassword] = useState('');
+  const [addRole, setAddRole] = useState<'demo' | 'admin'>('demo');
+  const [addPersonaId, setAddPersonaId] = useState<string | null>(null);
+  const [addError, setAddError] = useState('');
+
+  // Edit User form state
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPassword, setEditPassword] = useState('');
+  const [editRole, setEditRole] = useState<'demo' | 'admin'>('demo');
+  const [editPersonaId, setEditPersonaId] = useState<string | null>(null);
+  const [editError, setEditError] = useState('');
 
   const togglePasswordVisibility = (id: string) => {
     setVisiblePasswords((prev) => {
@@ -2187,50 +2208,157 @@ function UsersTab() {
     });
   };
 
-  const startEdit = (id: string, field: 'email' | 'password', currentValue: string) => {
-    setEditingField({ id, field });
-    setEditDraft(currentValue);
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
   };
 
-  const confirmEdit = () => {
-    if (!editingField || !editDraft.trim()) return;
-    if (editingField.field === 'email') {
-      const dup = credentials.some(
-        (c) => c.id !== editingField.id && c.email.toLowerCase() === editDraft.toLowerCase().trim()
-      );
-      if (dup) { setEditingField(null); return; }
+  const handleSaveAll = () => {
+    auth.saveAllUsers();
+    showToast('All changes saved');
+  };
+
+  const handleAddUser = () => {
+    if (!addName.trim() || !addEmail.trim() || !addPassword.trim()) {
+      setAddError('All fields are required');
+      return;
     }
-    updateCredential(editingField.id, { [editingField.field]: editDraft.trim() });
-    setEditingField(null);
+    if (addPassword.trim().length < 4) {
+      setAddError('Password must be at least 4 characters');
+      return;
+    }
+    const dup = auth.users.some((u) => u.email.toLowerCase() === addEmail.toLowerCase().trim());
+    if (dup) {
+      setAddError('A user with this email already exists');
+      return;
+    }
+    auth.addUser({
+      displayName: addName.trim(),
+      email: addEmail.trim(),
+      password: addPassword.trim(),
+      role: addRole,
+      personaId: addPersonaId,
+    });
+    setAddName('');
+    setAddEmail('');
+    setAddPassword('');
+    setAddRole('demo');
+    setAddPersonaId(null);
+    setAddError('');
+    setShowAddForm(false);
+    showToast(`User "${addName.trim()}" added successfully`);
   };
 
-  const handleCopyInvite = async (cred: Credential) => {
-    const token = btoa(JSON.stringify({ email: cred.email, personaId: cred.personaId, ts: Date.now() }));
-    const link = `${window.location.origin}/#/invite?token=${token}`;
-    await navigator.clipboard.writeText(link);
-    setToast(`Invite link copied for ${cred.email}`);
-    setTimeout(() => setToast(null), 2500);
+  const openEditModal = (u: AppUser) => {
+    setEditingUser(u);
+    setEditName(u.displayName);
+    setEditEmail(u.email);
+    setEditPassword(u.password);
+    setEditRole(u.role);
+    setEditPersonaId(u.personaId);
+    setEditError('');
   };
 
-  const getPersonaLabel = (personaId: string) => {
+  const handleEditSave = () => {
+    if (!editingUser) return;
+    if (!editName.trim() || !editEmail.trim() || !editPassword.trim()) {
+      setEditError('All fields are required');
+      return;
+    }
+    if (editPassword.trim().length < 4) {
+      setEditError('Password must be at least 4 characters');
+      return;
+    }
+    const dup = auth.users.some(
+      (u) => u.id !== editingUser.id && u.email.toLowerCase() === editEmail.toLowerCase().trim()
+    );
+    if (dup) {
+      setEditError('A user with this email already exists');
+      return;
+    }
+    // Prevent demoting yourself from admin
+    if (editingUser.id === auth.user?.id && editingUser.role === 'admin' && editRole !== 'admin') {
+      setEditError('You cannot demote yourself from admin');
+      return;
+    }
+    auth.editUser(editingUser.id, {
+      displayName: editName.trim(),
+      email: editEmail.trim(),
+      password: editPassword.trim(),
+      role: editRole,
+      personaId: editPersonaId,
+    });
+    setEditingUser(null);
+    showToast(`User "${editName.trim()}" updated`);
+  };
+
+  const handleDelete = (u: AppUser) => {
+    if (u.id === auth.user?.id) {
+      showToast('You cannot delete your own account');
+      return;
+    }
+    setDeleteConfirm(u);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteConfirm) return;
+    auth.deleteUser(deleteConfirm.id);
+    showToast(`User "${deleteConfirm.displayName}" deleted`);
+    setDeleteConfirm(null);
+  };
+
+  const getPersonaLabel = (personaId: string | null) => {
+    if (!personaId) return 'All Access';
     const p = PERSONAS.find((x) => x.id === personaId);
-    return p ? `${p.name} — ${p.title}` : personaId;
+    return p ? p.title : personaId;
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: '100%', padding: '10px 12px', borderRadius: 8,
+    border: `1.5px solid ${COLORS.border}`, fontSize: 13,
+    fontFamily: FONTS.body, outline: 'none', background: '#fff',
+    boxSizing: 'border-box' as const, transition: 'border-color 0.15s',
+  };
+
+  const labelStyle: React.CSSProperties = {
+    display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4,
   };
 
   return (
     <div>
-      {/* Header blurb */}
-      <SectionCard style={{ marginBottom: 16, padding: '12px 16px' }}>
-        <div style={{ fontSize: 13, color: COLORS.slateLight, lineHeight: '20px' }}>
-          Demo login credentials. Each credential maps to a persona. Edit email, password, or persona assignment below.
+      {/* Header with Save button */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+        <div>
+          <h3 style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+            User Management
+          </h3>
+          <p style={{ fontSize: 13, color: COLORS.slateLight, margin: '4px 0 0' }}>
+            {isAdmin ? 'Manage application user accounts' : 'Application user accounts'}
+          </p>
         </div>
-      </SectionCard>
+        {isAdmin && (
+          <button
+            onClick={handleSaveAll}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 6, padding: '9px 18px', borderRadius: 8,
+              border: 'none', background: '#2563EB', color: '#fff', cursor: 'pointer',
+              fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, transition: 'all 0.15s',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#1D4ED8')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = '#2563EB')}
+          >
+            <Save style={{ width: 14, height: 14 }} />
+            Save
+          </button>
+        )}
+      </div>
 
-      {/* Summary row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12, marginBottom: 20 }}>
+      {/* Summary */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
         {[
-          { label: 'Demo Users', value: credentials.length, color: '#0066FF' },
-          { label: 'Personas Assigned', value: assignedPersonaIds.size, color: '#10B981' },
+          { label: 'Total Users', value: auth.users.length, color: '#2563EB' },
+          { label: 'Admins', value: auth.users.filter((u) => u.role === 'admin').length, color: '#151744' },
+          { label: 'Demo Users', value: auth.users.filter((u) => u.role === 'demo').length, color: '#3B82F6' },
         ].map((s) => (
           <SectionCard key={s.label} style={{ textAlign: 'center', padding: '14px 16px' }}>
             <div style={{ fontSize: 22, fontWeight: 800, color: s.color, fontFamily: FONTS.head }}>{s.value}</div>
@@ -2239,152 +2367,384 @@ function UsersTab() {
         ))}
       </div>
 
-      {/* Credential list */}
-      {credentials.map((cred) => {
-        const persona = PERSONAS.find((p) => p.id === cred.personaId);
-        const theme = PERSONA_THEMES[cred.personaId] || { gradient: 'linear-gradient(135deg,#6366f1,#818cf8)', accentLight: '#e0e7ff' };
-        const isPasswordVisible = visiblePasswords.has(cred.id);
+      {/* Read-only message for demo users */}
+      {!isAdmin && (
+        <SectionCard style={{ marginBottom: 16, padding: '12px 16px', background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
+          <div style={{ fontSize: 13, color: '#1E40AF', lineHeight: '20px' }}>
+            Contact an administrator to manage user accounts.
+          </div>
+        </SectionCard>
+      )}
 
-        return (
-          <SectionCard key={cred.id}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              {/* Avatar */}
-              <div
-                style={{
-                  width: 36, height: 36, borderRadius: 10, background: theme.gradient,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                }}
+      {/* Add User button (admin only) */}
+      {isAdmin && !showAddForm && (
+        <button
+          onClick={() => setShowAddForm(true)}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 6, padding: '10px 16px', borderRadius: 10,
+            border: `1.5px dashed ${COLORS.border}`, background: 'transparent', cursor: 'pointer',
+            fontSize: 13, fontWeight: 600, color: '#2563EB', fontFamily: FONTS.body,
+            width: '100%', justifyContent: 'center', marginBottom: 16, transition: 'all 0.15s',
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = '#EFF6FF'; e.currentTarget.style.borderColor = '#93c5fd'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = COLORS.border; }}
+        >
+          <UserPlus style={{ width: 15, height: 15 }} />
+          Add New User
+        </button>
+      )}
+
+      {/* Add User Form (admin only) */}
+      {isAdmin && showAddForm && (
+        <SectionCard style={{ marginBottom: 16, padding: '20px', border: '1.5px solid #93c5fd' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+            <h4 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+              Add New User
+            </h4>
+            <button onClick={() => { setShowAddForm(false); setAddError(''); }} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}>
+              <X style={{ width: 16, height: 16, color: COLORS.slateLight }} />
+            </button>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div>
+              <label style={labelStyle}>Display Name *</label>
+              <input
+                value={addName} onChange={(e) => { setAddName(e.target.value); setAddError(''); }}
+                placeholder="Jane Doe" style={inputStyle}
+                onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+                onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>Email *</label>
+              <input
+                type="email" value={addEmail} onChange={(e) => { setAddEmail(e.target.value); setAddError(''); }}
+                placeholder="jane@careintelligence.com" style={inputStyle}
+                onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+                onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>Password *</label>
+              <input
+                value={addPassword} onChange={(e) => { setAddPassword(e.target.value); setAddError(''); }}
+                placeholder="Min 4 characters" style={inputStyle}
+                onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+                onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+              />
+            </div>
+            <div>
+              <label style={labelStyle}>Role</label>
+              <select
+                value={addRole} onChange={(e) => setAddRole(e.target.value as 'demo' | 'admin')}
+                style={{ ...inputStyle, cursor: 'pointer' }}
               >
-                {persona ? <persona.icon style={{ width: 16, height: 16, color: '#fff' }} /> : <Users style={{ width: 16, height: 16, color: '#fff' }} />}
-              </div>
+                <option value="demo">Demo User</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <label style={labelStyle}>Default Persona</label>
+              <select
+                value={addPersonaId ?? ''} onChange={(e) => setAddPersonaId(e.target.value || null)}
+                style={{ ...inputStyle, cursor: 'pointer' }}
+              >
+                <option value="">All Access (no default)</option>
+                {PERSONAS.map((p) => (
+                  <option key={p.id} value={p.id}>{p.title} — {p.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {addError && (
+            <div style={{ marginTop: 12, padding: '8px 12px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', fontSize: 12, color: '#DC2626', fontWeight: 500 }}>
+              {addError}
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+            <button
+              onClick={() => { setShowAddForm(false); setAddError(''); }}
+              style={{
+                padding: '8px 16px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                background: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: COLORS.slate, fontFamily: FONTS.body,
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleAddUser}
+              style={{
+                padding: '8px 16px', borderRadius: 8, border: 'none',
+                background: '#2563EB', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+              }}
+            >
+              Add User
+            </button>
+          </div>
+        </SectionCard>
+      )}
 
-              {/* Info */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                {/* Email row */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                  {editingField?.id === cred.id && editingField.field === 'email' ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1 }}>
-                      <input
-                        autoFocus
-                        value={editDraft}
-                        onChange={(e) => setEditDraft(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditingField(null); }}
-                        style={{
-                          flex: 1, padding: '3px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
-                          fontSize: 13, fontFamily: FONTS.body, outline: 'none',
-                        }}
-                      />
-                      <button onClick={confirmEdit} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
-                        <Check style={{ width: 14, height: 14, color: '#10B981' }} />
-                      </button>
-                      <button onClick={() => setEditingField(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
-                        <X style={{ width: 14, height: 14, color: '#7A7F96' }} />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {cred.email}
-                      </span>
-                      <button
-                        onClick={() => startEdit(cred.id, 'email', cred.email)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.5, transition: 'opacity 0.15s' }}
-                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
-                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.5')}
-                      >
-                        <Pencil style={{ width: 12, height: 12, color: COLORS.slate }} />
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {/* Password row */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {editingField?.id === cred.id && editingField.field === 'password' ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flex: 1 }}>
-                      <input
-                        autoFocus
-                        value={editDraft}
-                        onChange={(e) => setEditDraft(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === 'Enter') confirmEdit(); if (e.key === 'Escape') setEditingField(null); }}
-                        style={{
-                          flex: 1, padding: '3px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
-                          fontSize: 12, fontFamily: FONTS.body, outline: 'none',
-                        }}
-                      />
-                      <button onClick={confirmEdit} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
-                        <Check style={{ width: 14, height: 14, color: '#10B981' }} />
-                      </button>
-                      <button onClick={() => setEditingField(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2 }}>
-                        <X style={{ width: 14, height: 14, color: '#7A7F96' }} />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <span style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: 'monospace' }}>
-                        {isPasswordVisible ? cred.password : '••••••••'}
-                      </span>
-                      <button
-                        onClick={() => togglePasswordVisibility(cred.id)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.5, transition: 'opacity 0.15s' }}
-                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
-                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.5')}
-                      >
-                        {isPasswordVisible
-                          ? <EyeOff style={{ width: 12, height: 12, color: COLORS.slate }} />
-                          : <Eye style={{ width: 12, height: 12, color: COLORS.slate }} />}
-                      </button>
-                      <button
-                        onClick={() => startEdit(cred.id, 'password', cred.password)}
-                        style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.5, transition: 'opacity 0.15s' }}
-                        onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
-                        onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.5')}
-                      >
-                        <Pencil style={{ width: 12, height: 12, color: COLORS.slate }} />
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {/* Persona selector */}
-                <div style={{ marginTop: 6 }}>
-                  <select
-                    value={cred.personaId}
-                    onChange={(e) => updateCredential(cred.id, { personaId: e.target.value })}
-                    style={{
-                      padding: '4px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
-                      fontSize: 11, fontFamily: FONTS.body, outline: 'none', background: COLORS.white,
-                      color: COLORS.slate,
-                    }}
-                  >
-                    {ALL_PERSONA_IDS.map((pid) => (
-                      <option key={pid} value={pid}>{getPersonaLabel(pid)}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Invite action */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                <button
-                  onClick={() => handleCopyInvite(cred)}
-                  title="Copy invite link"
+      {/* User List Table */}
+      <SectionCard style={{ padding: 0, overflow: 'hidden' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: FONTS.body }}>
+          <thead>
+            <tr style={{ background: '#f8fafc', borderBottom: `1px solid ${COLORS.borderLight}` }}>
+              {['Name', 'Email', 'Role', 'Default Persona', 'Created', ...(isAdmin ? ['Actions'] : [])].map((h) => (
+                <th
+                  key={h}
                   style={{
-                    display: 'flex', alignItems: 'center', gap: 5, padding: '6px 10px', borderRadius: 6,
-                    border: `1px solid ${COLORS.border}`, background: COLORS.white, cursor: 'pointer',
-                    fontSize: 11, fontWeight: 600, color: '#0066FF', fontFamily: FONTS.body, transition: 'all 0.15s',
+                    padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 600,
+                    color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.05em',
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = '#EFF6FF'; e.currentTarget.style.borderColor = '#93c5fd'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = COLORS.white; e.currentTarget.style.borderColor = COLORS.border; }}
                 >
-                  <Link style={{ width: 12, height: 12 }} />
-                  Invite
-                </button>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {auth.users.map((u, idx) => {
+              const isPasswordVisible = visiblePasswords.has(u.id);
+              return (
+                <tr
+                  key={u.id}
+                  style={{
+                    borderBottom: idx < auth.users.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
+                    transition: 'background 0.1s',
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f8fafc')}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <td style={{ padding: '12px 14px', fontWeight: 600, color: COLORS.navy }}>
+                    {u.displayName}
+                    {u.id === auth.user?.id && (
+                      <span style={{ fontSize: 10, color: COLORS.slateLight, marginLeft: 6 }}>(you)</span>
+                    )}
+                  </td>
+                  <td style={{ padding: '12px 14px', color: COLORS.slate }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <span>{u.email}</span>
+                      {isAdmin && (
+                        <button
+                          onClick={() => togglePasswordVisibility(u.id)}
+                          title={isPasswordVisible ? 'Hide password' : 'Show password'}
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.4, transition: 'opacity 0.15s' }}
+                          onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                          onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.4')}
+                        >
+                          {isPasswordVisible
+                            ? <EyeOff style={{ width: 12, height: 12, color: COLORS.slate }} />
+                            : <Eye style={{ width: 12, height: 12, color: COLORS.slate }} />}
+                        </button>
+                      )}
+                    </div>
+                    {isAdmin && isPasswordVisible && (
+                      <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: 'monospace', marginTop: 2 }}>
+                        pw: {u.password}
+                      </div>
+                    )}
+                  </td>
+                  <td style={{ padding: '12px 14px' }}>
+                    <span
+                      style={{
+                        display: 'inline-block', padding: '2px 10px', borderRadius: 20,
+                        fontSize: 11, fontWeight: 600,
+                        background: u.role === 'admin' ? '#151744' : '#2563EB',
+                        color: '#fff',
+                      }}
+                    >
+                      {u.role === 'admin' ? 'Admin' : 'Demo User'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 14px', color: COLORS.slate, fontSize: 12 }}>
+                    {getPersonaLabel(u.personaId)}
+                  </td>
+                  <td style={{ padding: '12px 14px', color: COLORS.slateLight, fontSize: 12 }}>
+                    {new Date(u.createdAt).toLocaleDateString()}
+                  </td>
+                  {isAdmin && (
+                    <td style={{ padding: '12px 14px' }}>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button
+                          onClick={() => openEditModal(u)}
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6,
+                            border: `1px solid ${COLORS.border}`, background: '#fff', cursor: 'pointer',
+                            fontSize: 11, fontWeight: 600, color: '#2563EB', fontFamily: FONTS.body,
+                          }}
+                        >
+                          <Pencil style={{ width: 11, height: 11 }} />
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDelete(u)}
+                          disabled={u.id === auth.user?.id}
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6,
+                            border: `1px solid ${u.id === auth.user?.id ? COLORS.borderLight : '#FECACA'}`,
+                            background: u.id === auth.user?.id ? '#f8fafc' : '#fff', cursor: u.id === auth.user?.id ? 'not-allowed' : 'pointer',
+                            fontSize: 11, fontWeight: 600, color: u.id === auth.user?.id ? COLORS.slateLight : '#DC2626', fontFamily: FONTS.body,
+                            opacity: u.id === auth.user?.id ? 0.5 : 1,
+                          }}
+                        >
+                          <Trash2 style={{ width: 11, height: 11 }} />
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </SectionCard>
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)',
+          }}
+          onClick={() => setEditingUser(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#fff', borderRadius: 16, padding: '28px 28px 24px', width: '100%', maxWidth: 480,
+              boxShadow: '0 24px 64px rgba(0,0,0,0.2)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+                Edit User
+              </h3>
+              <button onClick={() => setEditingUser(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}>
+                <X style={{ width: 18, height: 18, color: COLORS.slateLight }} />
+              </button>
+            </div>
+            <div style={{ display: 'grid', gap: 14 }}>
+              <div>
+                <label style={labelStyle}>Display Name</label>
+                <input value={editName} onChange={(e) => { setEditName(e.target.value); setEditError(''); }} style={inputStyle}
+                  onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+                  onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Email</label>
+                <input type="email" value={editEmail} onChange={(e) => { setEditEmail(e.target.value); setEditError(''); }} style={inputStyle}
+                  onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+                  onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Password</label>
+                <input value={editPassword} onChange={(e) => { setEditPassword(e.target.value); setEditError(''); }} style={inputStyle}
+                  onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+                  onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+                />
+              </div>
+              <div>
+                <label style={labelStyle}>Role</label>
+                <select value={editRole} onChange={(e) => setEditRole(e.target.value as 'demo' | 'admin')} style={{ ...inputStyle, cursor: 'pointer' }}>
+                  <option value="demo">Demo User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <div>
+                <label style={labelStyle}>Default Persona</label>
+                <select value={editPersonaId ?? ''} onChange={(e) => setEditPersonaId(e.target.value || null)} style={{ ...inputStyle, cursor: 'pointer' }}>
+                  <option value="">All Access (no default)</option>
+                  {PERSONAS.map((p) => (
+                    <option key={p.id} value={p.id}>{p.title} — {p.name}</option>
+                  ))}
+                </select>
               </div>
             </div>
-          </SectionCard>
-        );
-      })}
+            {editError && (
+              <div style={{ marginTop: 12, padding: '8px 12px', borderRadius: 8, background: '#FEF2F2', border: '1px solid #FECACA', fontSize: 12, color: '#DC2626', fontWeight: 500 }}>
+                {editError}
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 20 }}>
+              <button
+                onClick={() => setEditingUser(null)}
+                style={{
+                  padding: '9px 18px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                  background: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: COLORS.slate, fontFamily: FONTS.body,
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleEditSave}
+                style={{
+                  padding: '9px 18px', borderRadius: 8, border: 'none',
+                  background: '#2563EB', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+                }}
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirm && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)',
+          }}
+          onClick={() => setDeleteConfirm(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#fff', borderRadius: 16, padding: '28px', width: '100%', maxWidth: 400,
+              boxShadow: '0 24px 64px rgba(0,0,0,0.2)', textAlign: 'center',
+            }}
+          >
+            <div
+              style={{
+                width: 48, height: 48, borderRadius: 12, background: '#FEF2F2',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px',
+              }}
+            >
+              <AlertTriangle style={{ width: 24, height: 24, color: '#DC2626' }} />
+            </div>
+            <h3 style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 8 }}>
+              Delete User
+            </h3>
+            <p style={{ fontSize: 13, color: COLORS.slateLight, lineHeight: 1.5, marginBottom: 20 }}>
+              Are you sure you want to delete <strong>{deleteConfirm.displayName}</strong>? This cannot be undone.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
+              <button
+                onClick={() => setDeleteConfirm(null)}
+                style={{
+                  padding: '9px 20px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                  background: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: COLORS.slate, fontFamily: FONTS.body,
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                style={{
+                  padding: '9px 20px', borderRadius: 8, border: 'none',
+                  background: '#DC2626', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast */}
       {toast && (
@@ -2392,7 +2752,7 @@ function UsersTab() {
           style={{
             position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)',
             padding: '10px 20px', borderRadius: 10, background: '#10B981', color: '#fff',
-            fontSize: 13, fontWeight: 600, boxShadow: '0 4px 16px rgba(0,0,0,0.15)', zIndex: 100,
+            fontSize: 13, fontWeight: 600, boxShadow: '0 4px 16px rgba(0,0,0,0.15)', zIndex: 1001,
             display: 'flex', alignItems: 'center', gap: 6,
           }}
         >
@@ -2416,7 +2776,7 @@ const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'personas', label: 'Personas', icon: UserCog },
   { id: 'section-access', label: 'Section Access', icon: Users },
   { id: 'ai-inventory', label: 'AI Inventory', icon: Cpu },
-  { id: 'users', label: 'Demo Users', icon: KeyRound },
+  { id: 'users', label: 'User Management', icon: KeyRound },
 ];
 
 interface AdminSettingsProps {

@@ -20,7 +20,6 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
   const [isLoading, setIsLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [shakeError, setShakeError] = useState(false);
-  const [showCredentials] = useState(false);
 
   useEffect(() => {
     setTimeout(() => setMounted(true), 50);
@@ -557,26 +556,24 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
             </form>
 
             {/* ── Quick Fill ── */}
-            {!showCredentials && (
-              <div style={{ marginTop: 20, textAlign: 'center' }}>
-                <button
-                  onClick={quickFill}
-                  style={{
-                    padding: '8px 16px',
-                    border: `1px solid ${COLORS.border}`,
-                    borderRadius: 8,
-                    background: '#F0F1F5',
-                    cursor: 'pointer',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: COLORS.slateLight,
-                    fontFamily: FONTS.body,
-                  }}
-                >
-                  Quick Fill Admin Credentials
-                </button>
-              </div>
-            )}
+            <div style={{ marginTop: 20, textAlign: 'center' }}>
+              <button
+                onClick={quickFill}
+                style={{
+                  padding: '8px 16px',
+                  border: `1px solid ${COLORS.border}`,
+                  borderRadius: 8,
+                  background: '#F0F1F5',
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: COLORS.slateLight,
+                  fontFamily: FONTS.body,
+                }}
+              >
+                Quick Fill Admin Credentials
+              </button>
+            </div>
 
             {/* Footer */}
             <div
