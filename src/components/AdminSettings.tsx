@@ -2521,7 +2521,7 @@ function UsersTab() {
    MAIN ADMIN SETTINGS COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 
-type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory';
+type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory' | 'users';
 
 const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'components', label: 'Components', icon: Trophy },

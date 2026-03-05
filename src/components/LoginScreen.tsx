@@ -2,6 +2,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock, Mail, AlertCircle, Shield, Settings } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
+import type { Credential } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    LOGIN SCREEN COMPONENT
@@ -437,7 +438,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                   animation: 'fadeSlideUp 0.3s ease',
                 }}
               >
-                {CREDENTIALS.map((cred, i) => {
+                {credentials.map((cred: Credential, i: number) => {
                   const persona = PERSONAS.find((p) => p.id === cred.personaId)!;
                   const theme = PERSONA_THEMES[cred.personaId] || DEFAULT_PERSONA_THEME;
                   return (
@@ -451,7 +452,7 @@ export default function LoginScreen({ onLogin, onAdminLogin }: LoginScreenProps)
                         width: '100%',
                         padding: '10px 14px',
                         border: 'none',
-                        borderBottom: i < CREDENTIALS.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
+                        borderBottom: i < credentials.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
                         background: email === cred.email ? theme.accentLight + '40' : '#fff',
                         cursor: 'pointer',
                         transition: 'background 0.15s',
