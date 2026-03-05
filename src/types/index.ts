@@ -36,6 +36,7 @@ export type UserRole = 'admin' | 'care_coordinator' | 'manager' | 'demo_user';
 export interface AppUser {
   id: string;
   email: string;
+  firstName?: string;
   displayName: string;
   role: UserRole;
   personaId: string | null;

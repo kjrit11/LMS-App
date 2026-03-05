@@ -13,6 +13,8 @@ interface MarketSelectionScreenProps {
 
 export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, onSignOut }: MarketSelectionScreenProps) {
   const { user } = useAuth();
+  const firstName = user?.firstName?.trim() || user?.displayName?.trim().split(/\s+/)[0] || '';
+  const welcomeMessage = firstName ? `Welcome, ${firstName}` : 'Welcome';
   const canOpenAdminPanel = user?.role === 'admin' || user?.role === 'demo_user';
   const [selected, setSelected] = useState('');
   const [mounted, setMounted] = useState(false);
@@ -141,6 +143,22 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
             Sign Out
           </button>
         </div>
+
+        {/* Welcome */}
+        <h1
+          data-testid="welcome-message"
+          style={{
+            fontSize: 22,
+            fontWeight: 600,
+            color: COLORS.navy,
+            fontFamily: FONTS.head,
+            lineHeight: 1.25,
+            marginBottom: 10,
+            letterSpacing: '-0.2px',
+          }}
+        >
+          {welcomeMessage}
+        </h1>
 
         {/* Title */}
         <h2

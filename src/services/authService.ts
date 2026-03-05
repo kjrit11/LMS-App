@@ -8,6 +8,7 @@ export interface LoginResponse {
 export interface UserProfile {
   id: string;
   email: string;
+  firstName?: string;
   displayName: string;
   role: string;
   personaId: string | null;

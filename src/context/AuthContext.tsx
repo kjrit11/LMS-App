@@ -11,7 +11,7 @@ import { getToken, clearToken } from '@/lib/api';
 
 /** Hardcoded demo users — used only when the API backend is unreachable */
 const DEMO_USERS: Array<AppUser & { _pw: string }> = [
-  { id: 'demo-admin-1',   email: 'kevin.ritter@alterahealth.com', displayName: 'Kevin Ritter',    role: 'admin',            personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kevin1173' },
+      { id: 'demo-admin-1',   email: 'kevin.ritter@alterahealth.com', displayName: 'Kevin Ritter',    role: 'admin',            personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kevin1173' },
   { id: 'demo-cc-1',      email: 'demo@careintelligence.com',     displayName: 'Sarah Chen',      role: 'care_coordinator', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareDemo2026!' },
   { id: 'demo-mgr-1',     email: 'manager@careintelligence.com',  displayName: 'Marcus Johnson',  role: 'manager',          personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareManager2026!' },
   { id: 'demo-user-1',    email: 'corrine.micklos@alterahealth.com', displayName: 'Corrine Mecklos', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'corrine112233' },
@@ -21,8 +21,15 @@ const DEMO_USERS: Array<AppUser & { _pw: string }> = [
   { id: 'demo-user-5',    email: 'mihaela.titiliuc@alterahealth.com', displayName: 'Mihaela Titiliuc', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'amanda447799' },
   { id: 'demo-user-6',    email: 'brooke.hill@alterahealth.com', displayName: 'Brooke Hill', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'brooke357912' },
   { id: 'demo-user-7',    email: 'abhishek.mishra@alterahealth.com', displayName: 'Abhishek Mishra', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'abishek13579' },
-  { id: 'demo-user-8',    email: 'kylie.youngclaus@alterahealth.com', displayName: 'Kylie Youngclaus', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kylie246824' },
+      { id: 'demo-user-8',    email: 'kylie.youngclaus@alterahealth.com', displayName: 'Kylie Youngclaus', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kylie246824' },
 ];
+
+function deriveFirstName(profile: { firstName?: string; displayName?: string }): string | undefined {
+  const explicit = profile.firstName?.trim();
+  if (explicit) return explicit;
+  const fromDisplay = profile.displayName?.trim().split(/\s+/)[0];
+  return fromDisplay || undefined;
+}
 
 function isNetworkError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
@@ -64,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser({
             id: profile.id,
             email: profile.email,
+            firstName: deriveFirstName(profile),
             displayName: profile.displayName,
             role: profile.role as AppUser['role'],
             personaId: profile.personaId ?? null,
@@ -91,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser({
         id: result.user.id,
         email: result.user.email,
+        firstName: deriveFirstName(result.user),
         displayName: result.user.displayName,
         role: result.user.role as AppUser['role'],
         personaId: result.user.personaId ?? null,
