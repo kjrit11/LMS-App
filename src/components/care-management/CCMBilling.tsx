@@ -64,7 +64,7 @@ const PATIENT_MAP = new Map(PATIENTS.map(p => [p.id, p]));
    COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 interface Props {
-  onSelectPatient: (patientId: string) => void;
+  onSelectPatient: (memberId: string) => void;
 }
 
 export default function CCMBilling({ onSelectPatient }: Props) {

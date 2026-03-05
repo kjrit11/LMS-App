@@ -26,7 +26,7 @@ import type { CMDemoPatient } from '@/config/cmPatients';
 export default function OutreachEngagement({
   onSelectPatient,
 }: {
-  onSelectPatient?: (patientId: string) => void;
+  onSelectPatient?: (memberId: string) => void;
 }) {
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
@@ -94,20 +94,20 @@ export default function OutreachEngagement({
       case 'unreached':
         return allRows.filter(r => Number(r.stats.engScore) < 40);
       case 'pending-followup': {
-        const patientIdsWithPending = new Set(
+        const memberIdsWithPending = new Set(
           state.patients
             .filter(d => d.outreach.some(o => o.followUpDate && !o.closedLoop))
             .map(d => d.patient.id)
         );
-        return allRows.filter(r => patientIdsWithPending.has(r.patient.id));
+        return allRows.filter(r => memberIdsWithPending.has(r.patient.id));
       }
       case 'closed-loop': {
-        const patientIdsClosedLoop = new Set(
+        const memberIdsClosedLoop = new Set(
           state.patients
             .filter(d => d.outreach.length > 0 && d.outreach.every(o => o.closedLoop))
             .map(d => d.patient.id)
         );
-        return allRows.filter(r => patientIdsClosedLoop.has(r.patient.id));
+        return allRows.filter(r => memberIdsClosedLoop.has(r.patient.id));
       }
       default:
         return allRows;
@@ -203,8 +203,8 @@ export default function OutreachEngagement({
             onSave={(record) => {
               dispatch({
                 type: 'ADD_OUTREACH_RECORD',
-                patientId: selectedPatientId!,
-                record: { ...record, patientId: selectedPatientId! },
+                memberId: selectedPatientId!,
+                record: { ...record, memberId: selectedPatientId! },
               });
               addToast('Contact logged successfully');
               setShowContactLog(false);

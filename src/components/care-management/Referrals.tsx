@@ -35,7 +35,7 @@ const ALL_STATUSES: CMReferral['status'][] = ['Pending', 'Sent', 'Accepted', 'Co
 export default function Referrals({
   onSelectPatient,
 }: {
-  onSelectPatient?: (patientId: string) => void;
+  onSelectPatient?: (memberId: string) => void;
 }) {
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
@@ -148,7 +148,7 @@ export default function Referrals({
       referrals: state.patients.flatMap(p =>
         p.referrals.filter(r => r.status === status).map(r => ({
           ...r,
-          patientId: p.patient.id,
+          memberId: p.patient.id,
           patientName: `${p.patient.firstName} ${p.patient.lastName}`,
         }))
       ),
@@ -156,14 +156,14 @@ export default function Referrals({
   }, [state.patients]);
 
   /* ---------- Kanban move handler ---------- */
-  const moveReferral = (patientId: string, referralId: string, currentStatus: CMReferral['status'], direction: -1 | 1) => {
+  const moveReferral = (memberId: string, referralId: string, currentStatus: CMReferral['status'], direction: -1 | 1) => {
     const idx = ALL_STATUSES.indexOf(currentStatus);
     const newIdx = idx + direction;
     if (newIdx < 0 || newIdx >= ALL_STATUSES.length) return;
     const newStatus = ALL_STATUSES[newIdx];
     dispatch({
       type: 'UPDATE_REFERRAL',
-      patientId,
+      memberId,
       referralId,
       updates: { status: newStatus, lastUpdated: '02/27/2026' },
     });
@@ -174,8 +174,8 @@ export default function Referrals({
     if (!selectedPatientId) return;
     dispatch({
       type: 'ADD_REFERRAL',
-      patientId: selectedPatientId,
-      referral: { ...referral, patientId: selectedPatientId },
+      memberId: selectedPatientId,
+      referral: { ...referral, memberId: selectedPatientId },
     });
     addToast('Referral created successfully');
     setShowNewReferral(false);
@@ -411,7 +411,7 @@ export default function Referrals({
                       {/* Move buttons */}
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <button
-                          onClick={() => moveReferral(ref.patientId, ref.id, ref.status, -1)}
+                          onClick={() => moveReferral(ref.memberId, ref.id, ref.status, -1)}
                           disabled={statusIdx <= 0}
                           style={{
                             border: `1px solid ${COLORS.border}`, background: COLORS.white,
@@ -426,7 +426,7 @@ export default function Referrals({
                           {ref.receivingProvider.length > 18 ? ref.receivingProvider.slice(0, 18) + '...' : ref.receivingProvider}
                         </span>
                         <button
-                          onClick={() => moveReferral(ref.patientId, ref.id, ref.status, 1)}
+                          onClick={() => moveReferral(ref.memberId, ref.id, ref.status, 1)}
                           disabled={statusIdx >= ALL_STATUSES.length - 1}
                           style={{
                             border: `1px solid ${COLORS.border}`, background: COLORS.white,

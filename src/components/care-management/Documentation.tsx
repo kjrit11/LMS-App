@@ -36,7 +36,7 @@ const FILTER_TABS: NoteFilterType[] = ['All', 'Progress Note', 'Phone Note', 'Ca
 export default function Documentation({
   onSelectPatient,
 }: {
-  onSelectPatient?: (patientId: string) => void;
+  onSelectPatient?: (memberId: string) => void;
 }) {
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
@@ -150,7 +150,7 @@ export default function Documentation({
     if (!selectedPatientId) return;
     const newNote: CMDocumentationNote = {
       id: `note-${Date.now()}`,
-      patientId: selectedPatientId,
+      memberId: selectedPatientId,
       noteType: noteData.noteType as CMDocumentationNote['noteType'],
       date: new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' }),
       author: 'D. Reyes',
@@ -159,7 +159,7 @@ export default function Documentation({
       linkedEntityType: '',
       linkedEntityId: '',
     };
-    dispatch({ type: 'ADD_NOTE', patientId: selectedPatientId, note: newNote });
+    dispatch({ type: 'ADD_NOTE', memberId: selectedPatientId, note: newNote });
     addToast('Note saved successfully');
     setShowAddModal(false);
   };
@@ -337,7 +337,7 @@ export default function Documentation({
         {/* NoteEditor Modal */}
         {showAddModal && selectedPatientId && (
           <NoteEditor
-            patientId={selectedPatientId}
+            memberId={selectedPatientId}
             patientData={patientDataForEditor}
             onSave={handleNoteSave}
             onClose={() => setShowAddModal(false)}

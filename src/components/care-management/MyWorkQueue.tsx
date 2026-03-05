@@ -18,7 +18,7 @@ import type { CMAlert, ScheduleItem } from '@/types';
    ═══════════════════════════════════════════════════════════════ */
 const LOGGED_IN_USER = 'D. Reyes';
 
-/** Build a quick lookup map: patientId -> Patient */
+/** Build a quick lookup map: memberId -> Patient */
 const PATIENT_MAP: Record<string, Patient> = {};
 for (const p of PATIENTS) { PATIENT_MAP[p.id] = p; }
 
@@ -48,7 +48,7 @@ const PERFORMANCE_KPIS = [
 export default function MyWorkQueue({
   onSelectPatient,
 }: {
-  onSelectPatient?: (patientId: string) => void;
+  onSelectPatient?: (memberId: string) => void;
 }) {
   const { state, dispatch, fullWorkQueue } = useCMData();
   const [viewMode, setViewMode] = useState<'dashboard' | 'drill'>('dashboard');
@@ -77,12 +77,12 @@ export default function MyWorkQueue({
   const rows: PatientRow[] = useMemo(() => {
     const grouped: Record<string, typeof myQueue> = {};
     for (const item of myQueue) {
-      if (!grouped[item.patientId]) grouped[item.patientId] = [];
-      grouped[item.patientId].push(item);
+      if (!grouped[item.memberId]) grouped[item.memberId] = [];
+      grouped[item.memberId].push(item);
     }
 
-    return Object.entries(grouped).map(([patientId, items]) => {
-      const patient = PATIENT_MAP[patientId];
+    return Object.entries(grouped).map(([memberId, items]) => {
+      const patient = PATIENT_MAP[memberId];
       if (!patient) return null;
 
       const totalItems = items.length;
@@ -129,21 +129,21 @@ export default function MyWorkQueue({
 
     if (drillFilter === 'due-today') {
       const patientsWithDueToday = new Set(
-        myQueue.filter(i => i.slaHoursRemaining >= 0 && i.slaHoursRemaining <= 8).map(i => i.patientId),
+        myQueue.filter(i => i.slaHoursRemaining >= 0 && i.slaHoursRemaining <= 8).map(i => i.memberId),
       );
       return rows.filter(r => patientsWithDueToday.has(r.patient.id));
     }
 
     if (drillFilter === 'overdue') {
       const patientsWithOverdue = new Set(
-        myQueue.filter(i => i.slaStatus === 'breached').map(i => i.patientId),
+        myQueue.filter(i => i.slaStatus === 'breached').map(i => i.memberId),
       );
       return rows.filter(r => patientsWithOverdue.has(r.patient.id));
     }
 
     if (drillFilter === 'escalated') {
       const patientsWithEscalated = new Set(
-        myQueue.filter(i => i.escalated).map(i => i.patientId),
+        myQueue.filter(i => i.escalated).map(i => i.memberId),
       );
       return rows.filter(r => patientsWithEscalated.has(r.patient.id));
     }
@@ -254,7 +254,7 @@ export default function MyWorkQueue({
               <div
                 key={item.id}
                 onClick={() => {
-                  if (item.patientId) onSelectPatient?.(item.patientId);
+                  if (item.memberId) onSelectPatient?.(item.memberId);
                 }}
                 style={{
                   minWidth: 140,
@@ -264,7 +264,7 @@ export default function MyWorkQueue({
                   border: `1px solid ${COLORS.border}`,
                   background: COLORS.white,
                   opacity: isCompleted ? 0.5 : 1,
-                  cursor: item.patientId ? 'pointer' : 'default',
+                  cursor: item.memberId ? 'pointer' : 'default',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 4,
@@ -272,7 +272,7 @@ export default function MyWorkQueue({
                   transition: 'border-color 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  if (item.patientId) e.currentTarget.style.borderColor = COLORS.blue;
+                  if (item.memberId) e.currentTarget.style.borderColor = COLORS.blue;
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.borderColor = COLORS.border;

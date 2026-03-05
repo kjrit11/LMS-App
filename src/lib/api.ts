@@ -1,19 +1,20 @@
 /* ═══════════════════════════════════════════════════════════════
    API CLIENT — Thin fetch wrapper with JWT authentication
+   Uses sessionStorage (not localStorage) for token per requirements
    ═══════════════════════════════════════════════════════════════ */
 
 const TOKEN_KEY = 'ci_auth_token';
 
 export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function setToken(token: string): void {
-  localStorage.setItem(TOKEN_KEY, token);
+  sessionStorage.setItem(TOKEN_KEY, token);
 }
 
 export function clearToken(): void {
-  localStorage.removeItem(TOKEN_KEY);
+  sessionStorage.removeItem(TOKEN_KEY);
 }
 
 async function request<T>(
@@ -37,7 +38,6 @@ async function request<T>(
 
   if (response.status === 401) {
     clearToken();
-    // Don't auto-redirect — let AuthContext handle it
     throw new Error('Unauthorized');
   }
 
@@ -46,7 +46,31 @@ async function request<T>(
     throw new Error(errorData.error || `HTTP ${response.status}`);
   }
 
-  return response.json();
+  // Handle empty responses (204 No Content, etc.)
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text);
+}
+
+/** Fetch a blob response (for CSV exports etc.) */
+async function requestBlob(url: string): Promise<Blob> {
+  const token = getToken();
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const response = await fetch(url, { headers });
+
+  if (response.status === 401) {
+    clearToken();
+    throw new Error('Unauthorized');
+  }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+
+  return response.blob();
 }
 
 export const api = {
@@ -63,4 +87,9 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(body),
     }),
+
+  delete: <T>(url: string) =>
+    request<T>(url, { method: 'DELETE' }),
+
+  blob: (url: string) => requestBlob(url),
 };

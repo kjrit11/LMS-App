@@ -37,7 +37,7 @@ const CAPACITY_LABEL: Record<string, string> = {
 export default function TeamQueue({
   onSelectPatient,
 }: {
-  onSelectPatient?: (patientId: string) => void;
+  onSelectPatient?: (memberId: string) => void;
 }) {
   const { state, dispatch, fullWorkQueue, teamWorkloads } = useCMData();
   const [viewMode, setViewMode] = useState<'dashboard' | 'drill'>('dashboard');
@@ -61,12 +61,12 @@ export default function TeamQueue({
     return (items: typeof fullWorkQueue): PatientRow[] => {
       const grouped: Record<string, typeof items> = {};
       for (const item of items) {
-        if (!grouped[item.patientId]) grouped[item.patientId] = [];
-        grouped[item.patientId].push(item);
+        if (!grouped[item.memberId]) grouped[item.memberId] = [];
+        grouped[item.memberId].push(item);
       }
 
-      return Object.entries(grouped).map(([patientId, patientItems]) => {
-        const patient = PATIENT_MAP[patientId];
+      return Object.entries(grouped).map(([memberId, patientItems]) => {
+        const patient = PATIENT_MAP[memberId];
         if (!patient) return null;
 
         const totalItems = patientItems.length;
@@ -102,7 +102,7 @@ export default function TeamQueue({
     if (drillFilter === 'all') return allRows;
     if (drillFilter === 'overdue') {
       const overduePatientIds = new Set(
-        fullWorkQueue.filter(i => i.slaStatus === 'breached').map(i => i.patientId),
+        fullWorkQueue.filter(i => i.slaStatus === 'breached').map(i => i.memberId),
       );
       return allRows.filter(r => overduePatientIds.has(r.patient.id));
     }

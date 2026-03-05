@@ -30,16 +30,17 @@ export interface PersonaTheme {
 /* ═══════════════════════════════════════════════════════════════
    USER / AUTH TYPES
    ═══════════════════════════════════════════════════════════════ */
-export type UserRole = 'admin' | 'demo';
+export type UserRole = 'admin' | 'care_coordinator' | 'manager';
 
+/** User profile as returned by the API (no password) */
 export interface AppUser {
   id: string;
   email: string;
-  password: string;
   displayName: string;
   role: UserRole;
   personaId: string | null;
-  createdAt: string;
+  createdAt?: string;
+  isActive?: boolean;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -247,7 +248,7 @@ export type CMPriority = 'Critical' | 'High' | 'Medium' | 'Low';
 
 export interface WorkQueueItem {
   id: string;
-  patientId: string;
+  memberId: string;
   patientName: string;
   mrn: string;
   riskLevel: 'HIGH' | 'MEDIUM' | 'LOW';
@@ -266,7 +267,7 @@ export interface WorkQueueItem {
 
 export interface CMCarePlan {
   id: string;
-  patientId: string;
+  memberId: string;
   templateName: string;
   condition: string;
   status: 'Active' | 'Draft' | 'Completed' | 'Archived';
@@ -310,7 +311,7 @@ export interface AIIntervention {
 
 export interface CMAssessment {
   id: string;
-  patientId: string;
+  memberId: string;
   name: string;
   type: string;
   status: 'Due' | 'Overdue' | 'Completed' | 'In Progress';
@@ -324,7 +325,7 @@ export interface CMAssessment {
 
 export interface CMOutreachRecord {
   id: string;
-  patientId: string;
+  memberId: string;
   date: string;
   channel: 'Phone' | 'SMS' | 'Email' | 'Mail';
   direction: 'Outbound' | 'Inbound';
@@ -336,7 +337,7 @@ export interface CMOutreachRecord {
 }
 
 export interface CMEngagementScore {
-  patientId: string;
+  memberId: string;
   score: number;
   responseRate: number;
   appointmentAdherence: number;
@@ -347,7 +348,7 @@ export interface CMEngagementScore {
 
 export interface CMReferral {
   id: string;
-  patientId: string;
+  memberId: string;
   referralType: 'Specialist' | 'Behavioral Health' | 'Community Resource' | 'DME';
   referringProvider: string;
   receivingProvider: string;
@@ -362,7 +363,7 @@ export interface CMReferral {
 
 export interface CMTransition {
   id: string;
-  patientId: string;
+  memberId: string;
   transitionType: 'Inpatient → Home' | 'SNF → Home' | 'ED → Outpatient' | 'Inpatient → SNF' | 'Home → Inpatient';
   facility: string;
   admitDate: string;
@@ -375,7 +376,7 @@ export interface CMTransition {
 
 export interface CMDocumentationNote {
   id: string;
-  patientId: string;
+  memberId: string;
   noteType: 'Progress Note' | 'Phone Note' | 'Care Coordination Note' | 'Assessment Summary' | 'Crisis Intervention' | 'CM Discharge';
   date: string;
   author: string;
@@ -658,7 +659,7 @@ export interface CMAlert {
   title: string;
   detail: string;
   timestamp: string;
-  patientId: string;
+  memberId: string;
   patientName: string;
   dismissed: boolean;
 }
@@ -674,7 +675,7 @@ export interface CCMBillingCode {
 export interface ScheduleItem {
   id: string;
   time: string;
-  patientId: string;
+  memberId: string;
   patientName: string;
   taskType: string;
   duration: number;
@@ -711,7 +712,7 @@ export interface SectionFormData {
 export interface AssessmentFormData {
   assessmentId: string;
   templateId: string;
-  patientId: string;
+  memberId: string;
   status: AssessmentFormStatus;
   sections: Record<string, SectionFormData>;
   createdAt: string;

@@ -1,0 +1,85 @@
+import { api } from '@/lib/api';
+import type { UserProfile } from './authService';
+
+export interface AuditEntry {
+  id: string;
+  performedBy: string;
+  performedByName: string;
+  role: string;
+  action: string;
+  entity: string;
+  entityId: string;
+  memberId: string | null;
+  memberName: string | null;
+  previousValue: Record<string, unknown> | null;
+  newValue: Record<string, unknown> | null;
+  timestamp: string;
+}
+
+export interface AuditLogResponse {
+  total: number;
+  offset: number;
+  limit: number;
+  results: AuditEntry[];
+}
+
+export interface AuditFilters {
+  startDate?: string;
+  endDate?: string;
+  performedBy?: string;
+  action?: string;
+  entity?: string;
+  memberId?: string;
+  limit?: number;
+  offset?: number;
+}
+
+function buildAuditParams(filters: AuditFilters): string {
+  const params = new URLSearchParams();
+  if (filters.startDate) params.set('startDate', filters.startDate);
+  if (filters.endDate) params.set('endDate', filters.endDate);
+  if (filters.performedBy) params.set('performedBy', filters.performedBy);
+  if (filters.action) params.set('action', filters.action);
+  if (filters.entity) params.set('entity', filters.entity);
+  if (filters.memberId) params.set('memberId', filters.memberId);
+  if (filters.limit) params.set('limit', String(filters.limit));
+  if (filters.offset) params.set('offset', String(filters.offset));
+  const str = params.toString();
+  return str ? `?${str}` : '';
+}
+
+export const adminService = {
+  // User Management
+  async listUsers(): Promise<UserProfile[]> {
+    return api.get<UserProfile[]>('/api/admin/users');
+  },
+
+  async getUser(id: string): Promise<UserProfile> {
+    return api.get<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`);
+  },
+
+  async createUser(data: { email: string; password: string; displayName: string; role?: string; personaId?: string }): Promise<UserProfile> {
+    return api.post<UserProfile>('/api/admin/users', data);
+  },
+
+  async updateUser(id: string, data: Record<string, unknown>): Promise<UserProfile> {
+    return api.put<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`, data);
+  },
+
+  async deactivateUser(id: string): Promise<UserProfile> {
+    return api.put<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`, { isActive: false });
+  },
+
+  async reactivateUser(id: string): Promise<UserProfile> {
+    return api.put<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`, { isActive: true });
+  },
+
+  // Audit Log
+  async getAuditLog(filters: AuditFilters = {}): Promise<AuditLogResponse> {
+    return api.get<AuditLogResponse>(`/api/auditlog${buildAuditParams(filters)}`);
+  },
+
+  async exportAuditCsv(filters: AuditFilters = {}): Promise<Blob> {
+    return api.blob(`/api/auditlog/export${buildAuditParams(filters)}`);
+  },
+};

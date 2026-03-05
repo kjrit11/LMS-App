@@ -27,7 +27,7 @@ import type { CMDemoPatient } from '@/config/cmPatients';
 export default function Assessments({
   onSelectPatient,
 }: {
-  onSelectPatient?: (patientId: string) => void;
+  onSelectPatient?: (memberId: string) => void;
 }) {
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
@@ -152,7 +152,7 @@ export default function Assessments({
     );
     const newAssessment: CMAssessment = {
       id: `asmnt-new-${Date.now()}`,
-      patientId: selectedPatientId,
+      memberId: selectedPatientId,
       name: response.instrumentName,
       type: ASSESSMENT_INSTRUMENTS.find(i => i.id === response.instrumentId)?.category || 'Clinical',
       status: 'Completed',
@@ -169,8 +169,8 @@ export default function Assessments({
     };
 
     // Dispatch both actions
-    dispatch({ type: 'ADD_ASSESSMENT', patientId: selectedPatientId, assessment: newAssessment });
-    dispatch({ type: 'ADD_ASSESSMENT_RESPONSE', patientId: selectedPatientId, response });
+    dispatch({ type: 'ADD_ASSESSMENT', memberId: selectedPatientId, assessment: newAssessment });
+    dispatch({ type: 'ADD_ASSESSMENT_RESPONSE', memberId: selectedPatientId, response });
     addToast('Assessment completed successfully');
 
     // Clear instrument selection

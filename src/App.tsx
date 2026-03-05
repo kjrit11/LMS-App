@@ -25,7 +25,7 @@ import type { Patient } from '@/config/patientData';
 const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
 
 export default function App() {
-  const { personas, selectedMarket, setSelectedMarket, saveAll } = useAppConfig();
+  const { personas, selectedMarket, setSelectedMarket } = useAppConfig();
   const auth = useAuth();
 
   /* ── Auth state ── */
@@ -142,9 +142,7 @@ export default function App() {
     if (page === '__back__') {
       setActivePersonaId(null);
     } else if (page === '__logout__') {
-      // Flush all config to localStorage before clearing session
-      saveAll();
-      auth.saveAllUsers();
+      // Logout (API call clears server session, clearToken removes JWT)
       auth.logout();
       setActivePersonaId(null);
       setActivePage('overview');

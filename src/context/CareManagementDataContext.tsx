@@ -10,7 +10,12 @@ import type {
   CMAlert, CMCampaign, AssessmentResponse, CarePlanVersion,
 } from '@/types';
 import { useAuth } from '@/context/AuthContext';
-import { api, getToken } from '@/lib/api';
+import { getToken } from '@/lib/api';
+import { carePlanService } from '@/services/carePlanService';
+import { assessmentService } from '@/services/assessmentService';
+import { notesService } from '@/services/notesService';
+import { outreachService } from '@/services/outreachService';
+import { referralService } from '@/services/referralService';
 
 /* ═══════════════════════════════════════════════════════════════
    STATE SHAPE
@@ -19,7 +24,7 @@ export interface CMState {
   patients: PatientCMData[];
   alerts: CMAlert[];
   campaigns: CMCampaign[];
-  assessmentResponses: Record<string, AssessmentResponse[]>; // patientId -> responses
+  assessmentResponses: Record<string, AssessmentResponse[]>; // memberId -> responses
   carePlanVersions: Record<string, CarePlanVersion[]>; // carePlanId -> versions
 }
 
@@ -27,19 +32,19 @@ export interface CMState {
    ACTIONS
    ═══════════════════════════════════════════════════════════════ */
 type CMAction =
-  | { type: 'UPDATE_CARE_PLAN'; patientId: string; planId: string; updates: Partial<CMCarePlan> }
-  | { type: 'ADD_GOAL'; patientId: string; planId: string; goal: CMGoal }
-  | { type: 'UPDATE_GOAL'; patientId: string; planId: string; goalId: string; updates: Partial<CMGoal> }
-  | { type: 'ADD_TASK'; patientId: string; planId: string; task: CMTask }
-  | { type: 'UPDATE_TASK'; patientId: string; planId: string; taskId: string; updates: Partial<CMTask> }
-  | { type: 'ADD_ASSESSMENT'; patientId: string; assessment: CMAssessment }
-  | { type: 'UPDATE_ASSESSMENT'; patientId: string; assessmentId: string; updates: Partial<CMAssessment> }
-  | { type: 'ADD_ASSESSMENT_RESPONSE'; patientId: string; response: AssessmentResponse }
-  | { type: 'ADD_OUTREACH_RECORD'; patientId: string; record: CMOutreachRecord }
-  | { type: 'ADD_REFERRAL'; patientId: string; referral: CMReferral }
-  | { type: 'UPDATE_REFERRAL'; patientId: string; referralId: string; updates: Partial<CMReferral> }
-  | { type: 'UPDATE_TRANSITION'; patientId: string; transitionId: string; updates: Partial<CMTransition> }
-  | { type: 'ADD_NOTE'; patientId: string; note: CMDocumentationNote }
+  | { type: 'UPDATE_CARE_PLAN'; memberId: string; planId: string; updates: Partial<CMCarePlan> }
+  | { type: 'ADD_GOAL'; memberId: string; planId: string; goal: CMGoal }
+  | { type: 'UPDATE_GOAL'; memberId: string; planId: string; goalId: string; updates: Partial<CMGoal> }
+  | { type: 'ADD_TASK'; memberId: string; planId: string; task: CMTask }
+  | { type: 'UPDATE_TASK'; memberId: string; planId: string; taskId: string; updates: Partial<CMTask> }
+  | { type: 'ADD_ASSESSMENT'; memberId: string; assessment: CMAssessment }
+  | { type: 'UPDATE_ASSESSMENT'; memberId: string; assessmentId: string; updates: Partial<CMAssessment> }
+  | { type: 'ADD_ASSESSMENT_RESPONSE'; memberId: string; response: AssessmentResponse }
+  | { type: 'ADD_OUTREACH_RECORD'; memberId: string; record: CMOutreachRecord }
+  | { type: 'ADD_REFERRAL'; memberId: string; referral: CMReferral }
+  | { type: 'UPDATE_REFERRAL'; memberId: string; referralId: string; updates: Partial<CMReferral> }
+  | { type: 'UPDATE_TRANSITION'; memberId: string; transitionId: string; updates: Partial<CMTransition> }
+  | { type: 'ADD_NOTE'; memberId: string; note: CMDocumentationNote }
   | { type: 'UPDATE_WORK_QUEUE_ITEM'; itemId: string; updates: Partial<WorkQueueItem> }
   | { type: 'DISMISS_ALERT'; alertId: string }
   | { type: 'ADD_CAMPAIGN'; campaign: CMCampaign }
@@ -49,17 +54,21 @@ type CMAction =
 
 /** Data shape returned from the API on load */
 interface UserPersistedData {
-  goals: Array<{ carePlanId: string; patientId: string; data: CMGoal }>;
-  tasks: Array<{ carePlanId: string; patientId: string; data: CMTask }>;
-  assessmentResponses: Array<{ patientId: string; data: AssessmentResponse }>;
+  goals: Array<{ carePlanId: string; memberId: string; data: CMGoal }>;
+  tasks: Array<{ carePlanId: string; memberId: string; data: CMTask }>;
+  assessmentResponses: Array<{ memberId: string; data: AssessmentResponse }>;
   carePlanVersions: Array<{ carePlanId: string; data: CarePlanVersion }>;
+  outreach: Array<{ memberId: string; data: CMOutreachRecord }>;
+  referrals: Array<{ memberId: string; data: CMReferral }>;
+  notes: Array<{ memberId: string; data: CMDocumentationNote }>;
+  assessments: Array<{ memberId: string; data: CMAssessment }>;
 }
 
 /* ═══════════════════════════════════════════════════════════════
    HELPERS
    ═══════════════════════════════════════════════════════════════ */
-function updatePatient(patients: PatientCMData[], patientId: string, updater: (p: PatientCMData) => PatientCMData): PatientCMData[] {
-  return patients.map(p => p.patient.id === patientId ? updater(p) : p);
+function updatePatient(patients: PatientCMData[], memberId: string, updater: (p: PatientCMData) => PatientCMData): PatientCMData[] {
+  return patients.map(p => p.patient.id === memberId ? updater(p) : p);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -70,7 +79,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'UPDATE_CARE_PLAN':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           carePlans: p.carePlans.map(cp => cp.id === action.planId ? { ...cp, ...action.updates } : cp),
         })),
@@ -79,7 +88,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'ADD_GOAL':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           carePlans: p.carePlans.map(cp => cp.id === action.planId ? { ...cp, goals: [...cp.goals, action.goal] } : cp),
         })),
@@ -88,7 +97,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'UPDATE_GOAL':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           carePlans: p.carePlans.map(cp => cp.id === action.planId
             ? { ...cp, goals: cp.goals.map(g => g.id === action.goalId ? { ...g, ...action.updates } : g) }
@@ -99,7 +108,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'ADD_TASK':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           carePlans: p.carePlans.map(cp => cp.id === action.planId ? { ...cp, tasks: [...cp.tasks, action.task] } : cp),
         })),
@@ -108,7 +117,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'UPDATE_TASK':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           carePlans: p.carePlans.map(cp => cp.id === action.planId
             ? { ...cp, tasks: cp.tasks.map(t => t.id === action.taskId ? { ...t, ...action.updates } : t) }
@@ -119,7 +128,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'ADD_ASSESSMENT':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           assessments: [...p.assessments, action.assessment],
         })),
@@ -128,7 +137,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'UPDATE_ASSESSMENT':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           assessments: p.assessments.map(a => a.id === action.assessmentId ? { ...a, ...action.updates } : a),
         })),
@@ -139,14 +148,14 @@ function cmReducer(state: CMState, action: CMAction): CMState {
         ...state,
         assessmentResponses: {
           ...state.assessmentResponses,
-          [action.patientId]: [...(state.assessmentResponses[action.patientId] || []), action.response],
+          [action.memberId]: [...(state.assessmentResponses[action.memberId] || []), action.response],
         },
       };
 
     case 'ADD_OUTREACH_RECORD':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           outreach: [action.record, ...p.outreach],
         })),
@@ -155,7 +164,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'ADD_REFERRAL':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           referrals: [...p.referrals, action.referral],
         })),
@@ -164,7 +173,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'UPDATE_REFERRAL':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           referrals: p.referrals.map(r => r.id === action.referralId ? { ...r, ...action.updates } : r),
         })),
@@ -173,7 +182,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'UPDATE_TRANSITION':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           transitions: p.transitions.map(t => t.id === action.transitionId ? { ...t, ...action.updates } : t),
         })),
@@ -182,7 +191,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
     case 'ADD_NOTE':
       return {
         ...state,
-        patients: updatePatient(state.patients, action.patientId, p => ({
+        patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           documentation: [action.note, ...p.documentation],
         })),
@@ -222,18 +231,19 @@ function cmReducer(state: CMState, action: CMAction): CMState {
       };
 
     case 'LOAD_USER_DATA': {
-      const { goals, tasks, assessmentResponses: apiResponses, carePlanVersions: apiVersions } = action.payload;
+      const {
+        goals, tasks, assessmentResponses: apiResponses, carePlanVersions: apiVersions,
+        outreach: apiOutreach, referrals: apiReferrals, notes: apiNotes, assessments: apiAssessments,
+      } = action.payload;
 
-      // Merge goals and tasks into existing patient care plans
       let mergedPatients = state.patients;
 
       // Add persisted goals to their care plans
       for (const g of goals) {
-        mergedPatients = updatePatient(mergedPatients, g.patientId, p => ({
+        mergedPatients = updatePatient(mergedPatients, g.memberId, p => ({
           ...p,
           carePlans: p.carePlans.map(cp => {
             if (cp.id !== g.carePlanId) return cp;
-            // Avoid duplicates by checking id
             if (cp.goals.some(existing => existing.id === g.data.id)) return cp;
             return { ...cp, goals: [...cp.goals, g.data] };
           }),
@@ -242,7 +252,7 @@ function cmReducer(state: CMState, action: CMAction): CMState {
 
       // Add persisted tasks to their care plans
       for (const t of tasks) {
-        mergedPatients = updatePatient(mergedPatients, t.patientId, p => ({
+        mergedPatients = updatePatient(mergedPatients, t.memberId, p => ({
           ...p,
           carePlans: p.carePlans.map(cp => {
             if (cp.id !== t.carePlanId) return cp;
@@ -252,16 +262,47 @@ function cmReducer(state: CMState, action: CMAction): CMState {
         }));
       }
 
-      // Merge assessment responses (keyed by patientId)
+      // Add persisted outreach records
+      for (const o of apiOutreach) {
+        mergedPatients = updatePatient(mergedPatients, o.memberId, p => {
+          if (p.outreach.some(existing => existing.id === o.data.id)) return p;
+          return { ...p, outreach: [o.data, ...p.outreach] };
+        });
+      }
+
+      // Add persisted referrals
+      for (const r of apiReferrals) {
+        mergedPatients = updatePatient(mergedPatients, r.memberId, p => {
+          if (p.referrals.some(existing => existing.id === r.data.id)) return p;
+          return { ...p, referrals: [...p.referrals, r.data] };
+        });
+      }
+
+      // Add persisted notes
+      for (const n of apiNotes) {
+        mergedPatients = updatePatient(mergedPatients, n.memberId, p => {
+          if (p.documentation.some(existing => existing.id === n.data.id)) return p;
+          return { ...p, documentation: [n.data, ...p.documentation] };
+        });
+      }
+
+      // Add persisted assessments
+      for (const a of apiAssessments) {
+        mergedPatients = updatePatient(mergedPatients, a.memberId, p => {
+          if (p.assessments.some(existing => existing.id === a.data.id)) return p;
+          return { ...p, assessments: [...p.assessments, a.data] };
+        });
+      }
+
+      // Merge assessment responses (keyed by memberId)
       const mergedResponses = { ...state.assessmentResponses };
       for (const r of apiResponses) {
-        const existing = mergedResponses[r.patientId] || [];
-        // Simple dedup by checking instrumentId + completedDate
+        const existing = mergedResponses[r.memberId] || [];
         const isDupe = existing.some(
           e => e.instrumentId === r.data.instrumentId && e.completedDate === r.data.completedDate
         );
         if (!isDupe) {
-          mergedResponses[r.patientId] = [...existing, r.data];
+          mergedResponses[r.memberId] = [...existing, r.data];
         }
       }
 
@@ -329,7 +370,7 @@ function buildInitialAlerts(): CMAlert[] {
       title: `${item.title}: ${p.firstName} ${p.lastName}`,
       detail: `${p.firstName} ${p.lastName} ${item.detail}`,
       timestamp: ts,
-      patientId: p.id,
+      memberId: p.id,
       patientName: `${p.firstName} ${p.lastName}`,
       dismissed: false,
     });
@@ -372,63 +413,91 @@ const CMContext = createContext<CMContextValue | null>(null);
    API SYNC — fire-and-forget background persistence
    ═══════════════════════════════════════════════════════════════ */
 function syncToApi(action: CMAction): void {
-  // Only sync if user is authenticated
   if (!getToken()) return;
 
   try {
     switch (action.type) {
+      // Care Plan updates
+      case 'UPDATE_CARE_PLAN':
+        carePlanService.update(action.planId, { memberId: action.memberId, ...action.updates }).catch(console.error);
+        break;
+
+      // Goals
       case 'ADD_GOAL':
-        api.post('/api/care-plans/goals', {
-          id: action.goal.id,
-          carePlanId: action.planId,
-          patientId: action.patientId,
-          data: action.goal,
+        carePlanService.createGoal({
+          id: action.goal.id, carePlanId: action.planId, memberId: action.memberId, data: action.goal,
         }).catch(console.error);
         break;
-
       case 'UPDATE_GOAL':
-        api.put('/api/care-plans/goals', {
-          id: action.goalId,
-          carePlanId: action.planId,
-          patientId: action.patientId,
-          data: action.updates,
+        carePlanService.updateGoal(action.goalId, {
+          carePlanId: action.planId, memberId: action.memberId, data: action.updates,
         }).catch(console.error);
         break;
 
+      // Tasks
       case 'ADD_TASK':
-        api.post('/api/care-plans/tasks', {
-          id: action.task.id,
-          carePlanId: action.planId,
-          patientId: action.patientId,
-          data: action.task,
+        carePlanService.createTask({
+          id: action.task.id, carePlanId: action.planId, memberId: action.memberId, data: action.task,
         }).catch(console.error);
         break;
-
       case 'UPDATE_TASK':
-        api.put('/api/care-plans/tasks', {
-          id: action.taskId,
-          carePlanId: action.planId,
-          patientId: action.patientId,
-          data: action.updates,
+        carePlanService.updateTask(action.taskId, {
+          carePlanId: action.planId, memberId: action.memberId, data: action.updates,
         }).catch(console.error);
         break;
 
+      // Assessments
+      case 'ADD_ASSESSMENT':
+        assessmentService.create({
+          id: action.assessment.id, memberId: action.memberId, data: action.assessment,
+        }).catch(console.error);
+        break;
+      case 'UPDATE_ASSESSMENT':
+        assessmentService.update(action.assessmentId, {
+          memberId: action.memberId, data: action.updates,
+        }).catch(console.error);
+        break;
       case 'ADD_ASSESSMENT_RESPONSE':
-        api.post('/api/assessments/responses', {
-          patientId: action.patientId,
-          instrumentId: action.response.instrumentId,
-          data: action.response,
+        assessmentService.create({
+          memberId: action.memberId, instrumentId: action.response.instrumentId,
+          docType: 'response', data: action.response,
         }).catch(console.error);
         break;
 
+      // Outreach
+      case 'ADD_OUTREACH_RECORD':
+        outreachService.create({
+          id: action.record.id, memberId: action.memberId, data: action.record,
+        }).catch(console.error);
+        break;
+
+      // Referrals
+      case 'ADD_REFERRAL':
+        referralService.create({
+          id: action.referral.id, memberId: action.memberId, data: action.referral,
+        }).catch(console.error);
+        break;
+      case 'UPDATE_REFERRAL':
+        referralService.update(action.referralId, {
+          memberId: action.memberId, data: action.updates,
+        }).catch(console.error);
+        break;
+
+      // Notes
+      case 'ADD_NOTE':
+        notesService.create({
+          id: action.note.id, memberId: action.memberId, data: action.note,
+        }).catch(console.error);
+        break;
+
+      // Versions
       case 'ADD_CARE_PLAN_VERSION':
-        api.post('/api/versions', {
-          planId: action.planId,
-          data: action.version,
+        carePlanService.createVersion({
+          planId: action.planId, data: action.version,
         }).catch(console.error);
         break;
 
-      // Other actions are local-only (alerts, campaigns, work queue, etc.)
+      // Local-only: alerts, campaigns, work queue items
       default:
         break;
     }
@@ -459,24 +528,22 @@ export function CareManagementDataProvider({ children }: { children: ReactNode }
     if (!isAuthenticated || dataLoadedRef.current) return;
     dataLoadedRef.current = true;
 
+    // Cosmos DB returns camelCase fields (carePlanId, memberId, etc.)
+    type ApiDoc = Record<string, unknown>;
+
     async function loadUserData() {
       try {
-        const [goalsRes, tasksRes, responsesRes, versionsRes] = await Promise.all([
-          api.get<Array<{ id: string; care_plan_id: string; data: CMGoal }>>('/api/care-plans/goals'),
-          api.get<Array<{ id: string; care_plan_id: string; data: CMTask }>>('/api/care-plans/tasks'),
-          api.get<Array<{ id: number; patient_id: string; data: AssessmentResponse }>>('/api/assessments/responses'),
-          api.get<Array<{ id: number; care_plan_id: string; data: CarePlanVersion }>>('/api/versions'),
+        const [goalsRes, tasksRes, versionsRes, outreachRes, referralsRes, notesRes, assessmentsRes] = await Promise.all([
+          carePlanService.listGoals('*').catch(() => [] as ApiDoc[]),
+          carePlanService.listTasks('*').catch(() => [] as ApiDoc[]),
+          carePlanService.listVersions('*').catch(() => [] as ApiDoc[]),
+          outreachService.list().catch(() => [] as ApiDoc[]),
+          referralService.list().catch(() => [] as ApiDoc[]),
+          notesService.list().catch(() => [] as ApiDoc[]),
+          assessmentService.list().catch(() => [] as ApiDoc[]),
         ]);
 
-        // Map API responses to the UserPersistedData shape.
-        // Goals and tasks need patientId — we stored it in the JSONB data or can derive it
-        // from the API row. For goals/tasks, the API stores patientId as part of the data
-        // we send, but the DB doesn't have a patientId column on goals/tasks.
-        // We'll need to look up patientId from the care plan.
-        // Simpler approach: include patientId in the JSONB data when we persist.
-
-        // For now, we need to match care_plan_id to a patient.
-        // Build a quick lookup from carePlanId -> patientId
+        // Build carePlanId -> memberId lookup from mock data
         const planToPatient: Record<string, string> = {};
         for (const p of ALL_CM_DATA) {
           for (const cp of p.carePlans) {
@@ -484,31 +551,51 @@ export function CareManagementDataProvider({ children }: { children: ReactNode }
           }
         }
 
-        const goals = goalsRes.map(g => ({
-          carePlanId: g.care_plan_id,
-          patientId: planToPatient[g.care_plan_id] || '',
-          data: g.data,
+        const goals = (goalsRes as ApiDoc[]).map(g => ({
+          carePlanId: (g.carePlanId as string) || '',
+          memberId: (g.memberId as string) || planToPatient[(g.carePlanId as string)] || '',
+          data: (g.data as CMGoal) || g,
         }));
 
-        const tasks = tasksRes.map(t => ({
-          carePlanId: t.care_plan_id,
-          patientId: planToPatient[t.care_plan_id] || '',
-          data: t.data,
+        const tasks = (tasksRes as ApiDoc[]).map(t => ({
+          carePlanId: (t.carePlanId as string) || '',
+          memberId: (t.memberId as string) || planToPatient[(t.carePlanId as string)] || '',
+          data: (t.data as CMTask) || t,
         }));
 
-        const assessmentResponses = responsesRes.map(r => ({
-          patientId: r.patient_id,
-          data: r.data,
+        const carePlanVersions = (versionsRes as ApiDoc[]).map(v => ({
+          carePlanId: (v.carePlanId as string) || (v.planId as string) || '',
+          data: (v.data as CarePlanVersion) || v,
         }));
 
-        const carePlanVersions = versionsRes.map(v => ({
-          carePlanId: v.care_plan_id,
-          data: v.data,
+        const outreach = (outreachRes as ApiDoc[]).map(o => ({
+          memberId: (o.memberId as string) || '',
+          data: (o.data as CMOutreachRecord) || o,
+        }));
+
+        const referrals = (referralsRes as ApiDoc[]).map(r => ({
+          memberId: (r.memberId as string) || '',
+          data: (r.data as CMReferral) || r,
+        }));
+
+        const notes = (notesRes as ApiDoc[]).map(n => ({
+          memberId: (n.memberId as string) || '',
+          data: (n.data as CMDocumentationNote) || n,
+        }));
+
+        const assessments = (assessmentsRes as ApiDoc[]).filter(a => (a.docType as string) !== 'response').map(a => ({
+          memberId: (a.memberId as string) || '',
+          data: (a.data as CMAssessment) || a,
+        }));
+
+        const assessmentResponses = (assessmentsRes as ApiDoc[]).filter(a => (a.docType as string) === 'response').map(r => ({
+          memberId: (r.memberId as string) || '',
+          data: (r.data as AssessmentResponse) || r,
         }));
 
         rawDispatch({
           type: 'LOAD_USER_DATA',
-          payload: { goals, tasks, assessmentResponses, carePlanVersions },
+          payload: { goals, tasks, assessmentResponses, carePlanVersions, outreach, referrals, notes, assessments },
         });
       } catch (err) {
         // If API is unavailable (e.g. local dev without backend), silently continue

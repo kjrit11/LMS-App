@@ -47,7 +47,7 @@ function daysColor(days: number): string {
 export default function TransitionsOfCare({
   onSelectPatient,
 }: {
-  onSelectPatient?: (patientId: string) => void;
+  onSelectPatient?: (memberId: string) => void;
 }) {
   const { state, dispatch } = useCMData();
   const [viewMode, setViewMode] = useState<'dashboard' | 'drill' | 'detail'>('dashboard');
@@ -182,7 +182,7 @@ export default function TransitionsOfCare({
     );
     dispatch({
       type: 'UPDATE_TRANSITION',
-      patientId: selectedPatientId!,
+      memberId: selectedPatientId!,
       transitionId,
       updates: { followUpChecklist: updated },
     });

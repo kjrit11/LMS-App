@@ -13,7 +13,7 @@ import type { NoteTemplate } from '@/types';
    PROPS
    ═══════════════════════════════════════════════════════════════ */
 interface NoteEditorProps {
-  patientId: string;
+  memberId: string;
   patientData: {
     conditions: string[];
     medications?: string[];
@@ -120,7 +120,7 @@ const authorFieldStyle: React.CSSProperties = {
 /* ═══════════════════════════════════════════════════════════════
    COMPONENT
    ═══════════════════════════════════════════════════════════════ */
-export default function NoteEditor({ patientId, patientData, onSave, onClose }: NoteEditorProps) {
+export default function NoteEditor({ memberId, patientData, onSave, onClose }: NoteEditorProps) {
   const [selectedTemplateId, setSelectedTemplateId] = useState('');
   const [sectionValues, setSectionValues] = useState<Record<string, string>>({});
 

@@ -28,7 +28,7 @@ interface Task {
   id: string;
   priority: TaskPriority;
   patientName: string;
-  patientId: string;
+  memberId: string;
   taskType: TaskType;
   dueDate: string;
   program: string;
@@ -219,7 +219,7 @@ function generateTasks(patients: Patient[]): Task[] {
       id: `task-${i}`,
       priority,
       patientName: `${p.firstName} ${p.lastName}`,
-      patientId: p.id,
+      memberId: p.id,
       taskType: type,
       dueDate: due,
       program: pk(programs, r),
@@ -419,7 +419,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
   const completeTask = (id: string) => setCompletedTasks(prev => new Set(prev).add(id));
   const snoozeTask = (id: string) => setSnoozedTasks(prev => new Set(prev).add(id));
 
-  const findPatient = (patientId: string) => PATIENTS.find(p => p.id === patientId);
+  const findPatient = (memberId: string) => PATIENTS.find(p => p.id === memberId);
 
   const today = 'February 8, 2026';
   const alertCount = overdue + activeTasks.filter(t => t.priority === 'Today' && t.taskType === 'Outreach').length;
@@ -993,7 +993,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                       <td style={{ padding: '10px 16px' }}>
                         <button
                           onClick={() => {
-                            const patient = findPatient(task.patientId);
+                            const patient = findPatient(task.memberId);
                             if (patient) onSelectPatient(patient);
                           }}
                           style={{
@@ -1109,7 +1109,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                           </button>
                           <button
                             onClick={() => {
-                              const patient = findPatient(task.patientId);
+                              const patient = findPatient(task.memberId);
                               if (patient) onSelectPatient(patient);
                             }}
                             title="Open Record"

@@ -1,7 +1,8 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions';
 import bcrypt from 'bcryptjs';
-import { getDb } from '../lib/db';
+import { getContainer, CONTAINERS } from '../lib/cosmosClient';
 import { signToken } from '../lib/auth';
+import { writeAuditLog, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
 
 async function loginHandler(request: HttpRequest, _context: InvocationContext): Promise<HttpResponseInit> {
   let body: { email?: string; password?: string };
@@ -17,20 +18,27 @@ async function loginHandler(request: HttpRequest, _context: InvocationContext): 
   }
 
   try {
-    const sql = getDb();
-    const rows = await sql`
-      SELECT id, email, password_hash, display_name, role
-      FROM users
-      WHERE email = ${email.toLowerCase().trim()}
-    `;
+    const container = getContainer(CONTAINERS.USERS);
+    const trimmedEmail = email.toLowerCase().trim();
 
-    if (rows.length === 0) {
+    const { resources } = await container.items
+      .query({
+        query: 'SELECT * FROM c WHERE c.email = @email',
+        parameters: [{ name: '@email', value: trimmedEmail }],
+      })
+      .fetchAll();
+
+    if (resources.length === 0) {
       return { status: 401, jsonBody: { error: 'Invalid credentials' } };
     }
 
-    const user = rows[0];
-    const isValid = await bcrypt.compare(password, user.password_hash);
+    const user = resources[0];
 
+    if (user.isActive === false) {
+      return { status: 401, jsonBody: { error: 'Account has been deactivated' } };
+    }
+
+    const isValid = await bcrypt.compare(password, user.passwordHash);
     if (!isValid) {
       return { status: 401, jsonBody: { error: 'Invalid credentials' } };
     }
@@ -38,8 +46,19 @@ async function loginHandler(request: HttpRequest, _context: InvocationContext): 
     const token = signToken({
       userId: user.id,
       email: user.email,
-      displayName: user.display_name,
+      displayName: user.displayName,
       role: user.role,
+    });
+
+    const meta = getRequestMeta(request);
+    writeAuditLog({
+      performedBy: user.email,
+      performedByName: user.displayName,
+      role: user.role,
+      action: AUDIT_ACTIONS.USER_LOGIN,
+      entity: CONTAINERS.USERS,
+      entityId: user.id,
+      ...meta,
     });
 
     return {
@@ -49,8 +68,9 @@ async function loginHandler(request: HttpRequest, _context: InvocationContext): 
         user: {
           id: user.id,
           email: user.email,
-          displayName: user.display_name,
+          displayName: user.displayName,
           role: user.role,
+          personaId: user.personaId ?? null,
         },
       },
     };

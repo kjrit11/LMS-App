@@ -28,8 +28,8 @@ export default function CareManagementDashboard({ activePage, onSelectPatient }:
     if (mainRef.current) mainRef.current.scrollTop = 0;
   }, [activePage]);
 
-  const handleSelectPatient = (patientId: string) => {
-    const match = state.patients.find(d => d.patient.id === patientId);
+  const handleSelectPatient = (memberId: string) => {
+    const match = state.patients.find(d => d.patient.id === memberId);
     if (match) onSelectPatient(match.patient);
   };
 

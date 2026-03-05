@@ -118,7 +118,7 @@ function generateCarePlans(p: Patient, idx: number): CMCarePlan[] {
 
       const dOff = Math.floor(r() * 90);
       plans.push({
-        id: planId, patientId: p.id, templateName: `${templateKey} Management Plan`,
+        id: planId, memberId: p.id, templateName: `${templateKey} Management Plan`,
         condition: templateKey, status, createdDate: dateStr(new Date(2026, 1, 14 - dOff)),
         lastUpdated: dateStr(new Date(2026, 1, 14 - Math.floor(r() * 14))), goals, tasks, aiInterventions,
       });
@@ -126,7 +126,7 @@ function generateCarePlans(p: Patient, idx: number): CMCarePlan[] {
   }
   if (plans.length === 0) {
     plans.push({
-      id: `cp-${p.id}-0`, patientId: p.id, templateName: 'General Wellness Plan',
+      id: `cp-${p.id}-0`, memberId: p.id, templateName: 'General Wellness Plan',
       condition: 'General', status: 'Active', createdDate: dateStr(new Date(2025, 10, 1)),
       lastUpdated: dateStr(new Date(2026, 1, 10)),
       goals: [{ id: `goal-${p.id}-gen-0`, title: 'Medication adherence > 90%', category: 'Self-Management', status: 'In Progress', priority: 'High', targetDate: 'Ongoing', baseline: '72%', current: '85%', progressPct: 65 }],
@@ -164,7 +164,7 @@ function generateAssessments(p: Patient, idx: number): CMAssessment[] {
     const d = new Date(2026, 1, 14 - dayOff);
     const statuses: CMAssessment['status'][] = completed ? ['Completed'] : ['Due', 'Overdue', 'In Progress'];
     return {
-      id: `as-${p.id}-${i}`, patientId: p.id, name: a.name, type: a.type,
+      id: `as-${p.id}-${i}`, memberId: p.id, name: a.name, type: a.type,
       status: pick(statuses, r),
       dueDate: dateStr(d), completedDate: completed ? dateStr(d) : '',
       score: completed ? a.scoreGen(r) : '', riskResult: completed && a.type === 'Clinical' ? p.riskLevel : '',
@@ -191,7 +191,7 @@ function generateOutreach(p: Patient, idx: number): CMOutreachRecord[] {
     const staff = pick(STAFF, r);
     const reached = outcome.includes('Reached') || outcome.includes('Delivered');
     return {
-      id: `or-${p.id}-${i}`, patientId: p.id, date: dateStr(d), channel: ch,
+      id: `or-${p.id}-${i}`, memberId: p.id, date: dateStr(d), channel: ch,
       direction: r() > 0.15 ? 'Outbound' as const : 'Inbound' as const,
       performedBy: ch === 'Mail' ? 'System' : `${staff.name}, ${staff.role}`,
       outcome, summary: reached ? 'Discussed care plan progress and upcoming tasks.' : outcome.includes('Voicemail') ? 'Left voicemail with callback number.' : 'Attempted contact.',
@@ -208,7 +208,7 @@ function generateEngagementScore(p: Patient, outreach: CMOutreachRecord[]): CMEn
   const adherence = p.riskLevel === 'LOW' ? 70 + Math.floor(Math.random() * 25) : p.riskLevel === 'MEDIUM' ? 50 + Math.floor(Math.random() * 30) : 30 + Math.floor(Math.random() * 40);
   const score = Math.round((rate * 0.4 + adherence * 0.6));
   return {
-    patientId: p.id, score, responseRate: rate, appointmentAdherence: adherence,
+    memberId: p.id, score, responseRate: rate, appointmentAdherence: adherence,
     lastContactDate: outreach[0]?.date || '', totalAttempts: total, successfulContacts: reached,
   };
 }
@@ -240,7 +240,7 @@ function generateReferrals(p: Patient, idx: number): CMReferral[] {
     const d = new Date(2026, 1, 14 - dayOff);
     const priorities: CMPriority[] = ['Critical', 'High', 'Medium', 'Low'];
     return {
-      id: `ref-${p.id}-${i}`, patientId: p.id, referralType: type,
+      id: `ref-${p.id}-${i}`, memberId: p.id, referralType: type,
       referringProvider: 'Diana Reyes, RN (Care Coordinator)',
       receivingProvider: pick(REFERRAL_PROVIDERS[type] || ['TBD'], r),
       reason: pick(reasons, r), urgency: pick(priorities, r), status: pick(statuses, r),
@@ -278,7 +278,7 @@ function generateTransitions(p: Patient, idx: number): CMTransition[] {
     const hasOverdue = daysSince > 7 && !allComplete;
 
     return {
-      id: `toc-${p.id}-${i}`, patientId: p.id, transitionType: type,
+      id: `toc-${p.id}-${i}`, memberId: p.id, transitionType: type,
       facility: pick(FACILITIES, r), admitDate: dateStr(admitDate), dischargeDate: dateStr(dischargeDate),
       daysSinceDischarge: daysSince,
       readmissionRisk: riskRoll < 0.3 ? 'High' : riskRoll < 0.6 ? 'Medium' : 'Low',
@@ -325,7 +325,7 @@ function generateDocumentation(p: Patient, idx: number): CMDocumentationNote[] {
     const d = new Date(2026, 1, 14 - dayOff);
     const staff = pick(STAFF, r);
     return {
-      id: `doc-${p.id}-${i}`, patientId: p.id, noteType, date: dateStr(d),
+      id: `doc-${p.id}-${i}`, memberId: p.id, noteType, date: dateStr(d),
       author: staff.name, authorRole: staff.role,
       content: pick(NOTE_CONTENT_POOL[noteType] || ['Activity documented.'], r),
       linkedEntityType: r() > 0.6 ? pick(['Care Plan', 'Assessment', 'Referral'], r) : '',
@@ -352,7 +352,7 @@ function generateWorkQueue(
       if (task.status === 'Overdue' || task.status === 'Due Today' || task.status === 'Pending') {
         const slaHrs = task.status === 'Overdue' ? -(1 + Math.floor(r() * 48)) : task.status === 'Due Today' ? Math.floor(r() * 8) : 24 + Math.floor(r() * 72);
         items.push({
-          id: `wq-cp-${task.id}`, patientId: p.id,
+          id: `wq-cp-${task.id}`, memberId: p.id,
           patientName: `${p.firstName} ${p.lastName}`, mrn: p.mrn, riskLevel: p.riskLevel,
           source: 'care-plan', title: task.title, description: `Care Plan: ${cp.templateName}`,
           priority: task.priority as CMPriority,
@@ -371,7 +371,7 @@ function generateWorkQueue(
     if (a.status === 'Due' || a.status === 'Overdue') {
       const slaHrs = a.status === 'Overdue' ? -(1 + Math.floor(r() * 72)) : 8 + Math.floor(r() * 48);
       items.push({
-        id: `wq-as-${a.id}`, patientId: p.id,
+        id: `wq-as-${a.id}`, memberId: p.id,
         patientName: `${p.firstName} ${p.lastName}`, mrn: p.mrn, riskLevel: p.riskLevel,
         source: 'assessment', title: `Complete ${a.name}`, description: `${a.type} assessment`,
         priority: a.status === 'Overdue' ? 'High' : 'Medium',
@@ -390,7 +390,7 @@ function generateWorkQueue(
       const diff = dueDate.getTime() - new Date(2026, 1, 26).getTime();
       const slaHrs = Math.floor(diff / 3600000);
       items.push({
-        id: `wq-or-${o.id}`, patientId: p.id,
+        id: `wq-or-${o.id}`, memberId: p.id,
         patientName: `${p.firstName} ${p.lastName}`, mrn: p.mrn, riskLevel: p.riskLevel,
         source: 'outreach', title: `Follow-up: ${o.channel} outreach`, description: `Last outcome: ${o.outcome}`,
         priority: slaHrs < 0 ? 'High' : 'Medium',
@@ -407,7 +407,7 @@ function generateWorkQueue(
     if (ref.status === 'Pending' || ref.status === 'Sent') {
       const slaHrs = ref.status === 'Pending' ? 12 + Math.floor(r() * 48) : 24 + Math.floor(r() * 72);
       items.push({
-        id: `wq-ref-${ref.id}`, patientId: p.id,
+        id: `wq-ref-${ref.id}`, memberId: p.id,
         patientName: `${p.firstName} ${p.lastName}`, mrn: p.mrn, riskLevel: p.riskLevel,
         source: 'referral', title: `${ref.referralType} referral: ${ref.reason.slice(0, 40)}`,
         description: `To: ${ref.receivingProvider}`, priority: ref.urgency,
@@ -426,7 +426,7 @@ function generateWorkQueue(
       if (incomplete.length > 0) {
         const slaHrs = t.status === 'Overdue' ? -(t.daysSinceDischarge * 24) : Math.max(0, (7 - t.daysSinceDischarge) * 24);
         items.push({
-          id: `wq-toc-${t.id}`, patientId: p.id,
+          id: `wq-toc-${t.id}`, memberId: p.id,
           patientName: `${p.firstName} ${p.lastName}`, mrn: p.mrn, riskLevel: p.riskLevel,
           source: 'transition', title: `Transition follow-up: ${incomplete[0].item}`,
           description: `${t.transitionType} - ${t.facility} - Day ${t.daysSinceDischarge}`,

@@ -10,7 +10,7 @@ import type { CMOutreachRecord } from '@/types';
 
 interface Props {
   patientName: string;
-  onSave: (record: Omit<CMOutreachRecord, 'patientId'>) => void;
+  onSave: (record: Omit<CMOutreachRecord, 'memberId'>) => void;
   onClose: () => void;
 }
 
@@ -47,7 +47,7 @@ export default function ContactLogModal({ patientName, onSave, onClose }: Props)
 
   const handleSave = () => {
     if (!isValid) return;
-    const record: Omit<CMOutreachRecord, 'patientId'> = {
+    const record: Omit<CMOutreachRecord, 'memberId'> = {
       id: `out-new-${Date.now()}`,
       date: '02/27/2026',
       channel: channel as CMOutreachRecord['channel'],

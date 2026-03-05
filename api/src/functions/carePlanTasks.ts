@@ -1,87 +1,121 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions';
-import { getDb } from '../lib/db';
+import { v4 as uuidv4 } from 'uuid';
+import { getContainer, CONTAINERS } from '../lib/cosmosClient';
 import { requireAuth } from '../lib/auth';
+import { writeAuditLog, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
 
-async function carePlanTasksHandler(request: HttpRequest, context: InvocationContext): Promise<HttpResponseInit> {
-  let user;
+async function carePlanTasksHandler(request: HttpRequest, _context: InvocationContext): Promise<HttpResponseInit> {
+  let caller;
   try {
-    user = requireAuth(request);
+    caller = requireAuth(request);
   } catch {
     return { status: 401, jsonBody: { error: 'Unauthorized' } };
   }
 
-  const sql = getDb();
+  const container = getContainer(CONTAINERS.CAREPLANS);
+  const url = new URL(request.url);
+  const method = request.method.toUpperCase();
+  const meta = getRequestMeta(request);
 
-  if (request.method === 'GET') {
-    const carePlanId = request.query.get('carePlanId');
-    try {
-      const rows = carePlanId
-        ? await sql`SELECT * FROM care_plan_tasks WHERE user_id = ${user.userId} AND care_plan_id = ${carePlanId} ORDER BY created_at DESC`
-        : await sql`SELECT * FROM care_plan_tasks WHERE user_id = ${user.userId} ORDER BY created_at DESC`;
-      return { status: 200, jsonBody: rows };
-    } catch (error) {
-      context.log('Get tasks error:', error);
-      return { status: 500, jsonBody: { error: 'Failed to fetch tasks' } };
+  try {
+    if (method === 'GET') {
+      const carePlanId = url.searchParams.get('carePlanId');
+      if (!carePlanId) return { status: 400, jsonBody: { error: 'carePlanId is required' } };
+
+      const { resources } = await container.items
+        .query({
+          query: 'SELECT * FROM c WHERE c.carePlanId = @cpId AND c.docType = "task" AND (NOT IS_DEFINED(c.deleted) OR c.deleted = false)',
+          parameters: [{ name: '@cpId', value: carePlanId }],
+        })
+        .fetchAll();
+
+      return { status: 200, jsonBody: resources };
     }
+
+    if (method === 'POST') {
+      let body: Record<string, unknown>;
+      try { body = (await request.json()) as Record<string, unknown>; } catch { return { status: 400, jsonBody: { error: 'Invalid JSON' } }; }
+
+      const now = new Date().toISOString();
+      const doc = {
+        ...body,
+        id: (body.id as string) || uuidv4(),
+        docType: 'task',
+        createdAt: now,
+        updatedAt: now,
+        createdBy: caller.email,
+        deleted: false,
+      };
+
+      const { resource } = await container.items.create(doc);
+
+      writeAuditLog({
+        performedBy: caller.email,
+        performedByName: caller.displayName,
+        role: caller.role,
+        action: AUDIT_ACTIONS.CREATE_CAREPLAN,
+        entity: 'carePlanTasks',
+        entityId: doc.id,
+        memberId: (body.memberId as string) || null,
+        newValue: doc,
+        ...meta,
+      });
+
+      return { status: 201, jsonBody: resource };
+    }
+
+    if (method === 'PUT') {
+      const id = url.searchParams.get('id');
+      if (!id) return { status: 400, jsonBody: { error: 'id is required' } };
+
+      let body: Record<string, unknown>;
+      try { body = (await request.json()) as Record<string, unknown>; } catch { return { status: 400, jsonBody: { error: 'Invalid JSON' } }; }
+
+      const { resources: existing } = await container.items
+        .query({ query: 'SELECT * FROM c WHERE c.id = @id', parameters: [{ name: '@id', value: id }] })
+        .fetchAll();
+
+      if (existing.length === 0) return { status: 404, jsonBody: { error: 'Task not found' } };
+
+      const prev = existing[0];
+      const updated = {
+        ...prev,
+        ...body,
+        id,
+        memberId: prev.memberId,
+        docType: 'task',
+        updatedAt: new Date().toISOString(),
+        updatedBy: caller.email,
+      };
+
+      const { resource } = await container.item(id, prev.memberId as string).replace(updated);
+
+      writeAuditLog({
+        performedBy: caller.email,
+        performedByName: caller.displayName,
+        role: caller.role,
+        action: AUDIT_ACTIONS.UPDATE_CAREPLAN,
+        entity: 'carePlanTasks',
+        entityId: id,
+        memberId: (prev.memberId as string) || null,
+        previousValue: prev,
+        newValue: updated,
+        ...meta,
+      });
+
+      return { status: 200, jsonBody: resource };
+    }
+
+    return { status: 405, jsonBody: { error: 'Method not allowed' } };
+  } catch (error) {
+    _context.log('CarePlanTasks error:', error);
+    return { status: 500, jsonBody: { error: 'Internal server error' } };
   }
-
-  if (request.method === 'POST') {
-    let body: { id?: string; carePlanId?: string; data?: unknown };
-    try {
-      body = (await request.json()) as typeof body;
-    } catch {
-      return { status: 400, jsonBody: { error: 'Invalid JSON' } };
-    }
-
-    const { id, carePlanId, data } = body;
-    if (!id || !carePlanId || !data) {
-      return { status: 400, jsonBody: { error: 'id, carePlanId, and data are required' } };
-    }
-    try {
-      await sql`
-        INSERT INTO care_plan_tasks (id, care_plan_id, user_id, data)
-        VALUES (${id}, ${carePlanId}, ${user.userId}, ${JSON.stringify(data)})
-        ON CONFLICT (id) DO UPDATE SET
-          data = ${JSON.stringify(data)},
-          updated_at = NOW()
-      `;
-      return { status: 201, jsonBody: { success: true, id } };
-    } catch (error) {
-      context.log('Create task error:', error);
-      return { status: 500, jsonBody: { error: 'Failed to create task' } };
-    }
-  }
-
-  if (request.method === 'PUT') {
-    let body: { id?: string; data?: unknown };
-    try {
-      body = (await request.json()) as typeof body;
-    } catch {
-      return { status: 400, jsonBody: { error: 'Invalid JSON' } };
-    }
-
-    const { id, data } = body;
-    if (!id || !data) {
-      return { status: 400, jsonBody: { error: 'id and data are required' } };
-    }
-    try {
-      await sql`
-        UPDATE care_plan_tasks SET data = data || ${JSON.stringify(data)}::jsonb, updated_at = NOW()
-        WHERE id = ${id} AND user_id = ${user.userId}
-      `;
-      return { status: 200, jsonBody: { success: true, id } };
-    } catch (error) {
-      context.log('Update task error:', error);
-      return { status: 500, jsonBody: { error: 'Failed to update task' } };
-    }
-  }
-
-  return { status: 405, jsonBody: { error: 'Method not allowed' } };
 }
 
 app.http('carePlanTasks', {
   methods: ['GET', 'POST', 'PUT'],
   authLevel: 'anonymous',
-  route: 'care-plans/tasks',
+  route: 'care-plan-tasks',
   handler: carePlanTasksHandler,
 });

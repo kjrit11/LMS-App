@@ -41,7 +41,7 @@ export default function ReferralForm({ onSave, onClose }: Props) {
 
     const referral: CMReferral = {
       id: `ref-new-${Date.now()}`,
-      patientId: '',
+      memberId: '',
       referralType: referralType as CMReferral['referralType'],
       referringProvider,
       receivingProvider: receivingProvider.trim(),

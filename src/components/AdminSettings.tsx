@@ -16,13 +16,10 @@ import {
   Sparkles,
   ChevronRight,
   KeyRound,
-  Eye,
-  EyeOff,
-  Link,
-  Trash2,
   UserPlus,
-  Save,
   AlertTriangle,
+  FileText,
+  Download,
 } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES } from '@/config/tokens';
 import { useAppConfig, ICON_MAP, ICON_KEYS, PLATFORM_TIER_LABELS } from '@/config/AppConfigContext';
@@ -31,7 +28,8 @@ import { LOB_CONFIG } from '@/config/navigation';
 import { MARKET_IDS } from '@/config/markets';
 import { MARKET_LABELS } from '@/config/markets';
 import { useAuth } from '@/context/AuthContext';
-import type { AIModel, AIModelCategory, MarketId, AppUser } from '@/types';
+import { adminService, type AuditEntry, type AuditFilters } from '@/services';
+import type { AIModel, AIModelCategory, MarketId } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    SHARED UI HELPERS
@@ -2172,53 +2170,65 @@ function AIInventoryTab() {
 /* ═══════════════════════════════════════════════════════════════
    USERS TAB
    ═══════════════════════════════════════════════════════════════ */
-const ALL_PERSONA_IDS = PERSONAS.map((p) => p.id);
+
+interface AdminUserProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  role: string;
+  personaId?: string | null;
+  isActive?: boolean;
+  createdAt?: string;
+}
 
 function UsersTab() {
   const auth = useAuth();
   const isAdmin = auth.user?.role === 'admin';
+
+  const [users, setUsers] = useState<AdminUserProfile[]>([]);
+  const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
-  const [editingUser, setEditingUser] = useState<AppUser | null>(null);
-  const [deleteConfirm, setDeleteConfirm] = useState<AppUser | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [visiblePasswords, setVisiblePasswords] = useState<Set<string>>(new Set());
+  const [editingUser, setEditingUser] = useState<AdminUserProfile | null>(null);
+  const [deactivateConfirm, setDeactivateConfirm] = useState<AdminUserProfile | null>(null);
 
   // Add User form state
   const [addName, setAddName] = useState('');
   const [addEmail, setAddEmail] = useState('');
   const [addPassword, setAddPassword] = useState('');
-  const [addRole, setAddRole] = useState<'demo' | 'admin'>('demo');
+  const [addRole, setAddRole] = useState<string>('care_coordinator');
   const [addPersonaId, setAddPersonaId] = useState<string | null>(null);
   const [addError, setAddError] = useState('');
 
   // Edit User form state
   const [editName, setEditName] = useState('');
   const [editEmail, setEditEmail] = useState('');
-  const [editPassword, setEditPassword] = useState('');
-  const [editRole, setEditRole] = useState<'demo' | 'admin'>('demo');
+  const [editRole, setEditRole] = useState<string>('care_coordinator');
   const [editPersonaId, setEditPersonaId] = useState<string | null>(null);
   const [editError, setEditError] = useState('');
-
-  const togglePasswordVisibility = (id: string) => {
-    setVisiblePasswords((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
   };
 
-  const handleSaveAll = () => {
-    auth.saveAllUsers();
-    showToast('All changes saved');
+  const loadUsers = async () => {
+    setLoading(true);
+    try {
+      const data = await adminService.listUsers();
+      setUsers(data as AdminUserProfile[]);
+    } catch (err) {
+      console.error('Failed to load users:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleAddUser = () => {
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const handleAddUser = async () => {
     if (!addName.trim() || !addEmail.trim() || !addPassword.trim()) {
       setAddError('All fields are required');
       return;
@@ -2227,90 +2237,116 @@ function UsersTab() {
       setAddError('Password must be at least 4 characters');
       return;
     }
-    const dup = auth.users.some((u) => u.email.toLowerCase() === addEmail.toLowerCase().trim());
-    if (dup) {
-      setAddError('A user with this email already exists');
-      return;
+    try {
+      await adminService.createUser({
+        displayName: addName.trim(),
+        email: addEmail.trim(),
+        password: addPassword.trim(),
+        role: addRole,
+        personaId: addPersonaId ?? undefined,
+      });
+      setAddName('');
+      setAddEmail('');
+      setAddPassword('');
+      setAddRole('care_coordinator');
+      setAddPersonaId(null);
+      setAddError('');
+      setShowAddForm(false);
+      showToast(`User "${addName.trim()}" added successfully`);
+      await loadUsers();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create user';
+      setAddError(message);
     }
-    auth.addUser({
-      displayName: addName.trim(),
-      email: addEmail.trim(),
-      password: addPassword.trim(),
-      role: addRole,
-      personaId: addPersonaId,
-    });
-    setAddName('');
-    setAddEmail('');
-    setAddPassword('');
-    setAddRole('demo');
-    setAddPersonaId(null);
-    setAddError('');
-    setShowAddForm(false);
-    showToast(`User "${addName.trim()}" added successfully`);
   };
 
-  const openEditModal = (u: AppUser) => {
+  const openEditModal = (u: AdminUserProfile) => {
     setEditingUser(u);
     setEditName(u.displayName);
     setEditEmail(u.email);
-    setEditPassword(u.password);
     setEditRole(u.role);
-    setEditPersonaId(u.personaId);
+    setEditPersonaId(u.personaId ?? null);
     setEditError('');
   };
 
-  const handleEditSave = () => {
+  const handleEditSave = async () => {
     if (!editingUser) return;
-    if (!editName.trim() || !editEmail.trim() || !editPassword.trim()) {
-      setEditError('All fields are required');
+    if (!editName.trim() || !editEmail.trim()) {
+      setEditError('Name and email are required');
       return;
     }
-    if (editPassword.trim().length < 4) {
-      setEditError('Password must be at least 4 characters');
-      return;
-    }
-    const dup = auth.users.some(
-      (u) => u.id !== editingUser.id && u.email.toLowerCase() === editEmail.toLowerCase().trim()
-    );
-    if (dup) {
-      setEditError('A user with this email already exists');
-      return;
-    }
-    // Prevent demoting yourself from admin
     if (editingUser.id === auth.user?.id && editingUser.role === 'admin' && editRole !== 'admin') {
       setEditError('You cannot demote yourself from admin');
       return;
     }
-    auth.editUser(editingUser.id, {
-      displayName: editName.trim(),
-      email: editEmail.trim(),
-      password: editPassword.trim(),
-      role: editRole,
-      personaId: editPersonaId,
-    });
-    setEditingUser(null);
-    showToast(`User "${editName.trim()}" updated`);
+    try {
+      await adminService.updateUser(editingUser.id, {
+        displayName: editName.trim(),
+        email: editEmail.trim(),
+        role: editRole,
+        personaId: editPersonaId,
+      });
+      setEditingUser(null);
+      showToast(`User "${editName.trim()}" updated`);
+      await loadUsers();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to update user';
+      setEditError(message);
+    }
   };
 
-  const handleDelete = (u: AppUser) => {
+  const handleDeactivate = (u: AdminUserProfile) => {
     if (u.id === auth.user?.id) {
-      showToast('You cannot delete your own account');
+      showToast('You cannot deactivate your own account');
       return;
     }
-    setDeleteConfirm(u);
+    setDeactivateConfirm(u);
   };
 
-  const confirmDelete = () => {
-    if (!deleteConfirm) return;
-    auth.deleteUser(deleteConfirm.id);
-    showToast(`User "${deleteConfirm.displayName}" deleted`);
-    setDeleteConfirm(null);
+  const confirmDeactivate = async () => {
+    if (!deactivateConfirm) return;
+    try {
+      await adminService.deactivateUser(deactivateConfirm.id);
+      showToast(`User "${deactivateConfirm.displayName}" deactivated`);
+      setDeactivateConfirm(null);
+      await loadUsers();
+    } catch (err) {
+      console.error('Failed to deactivate user:', err);
+    }
   };
 
-  const getPersonaLabel = (personaId: string | null) => {
+  const handleReactivate = async (u: AdminUserProfile) => {
+    try {
+      await adminService.reactivateUser(u.id);
+      showToast(`User "${u.displayName}" reactivated`);
+      await loadUsers();
+    } catch (err) {
+      console.error('Failed to reactivate user:', err);
+    }
+  };
+
+  const getPersonaLabel = (personaId: string | null | undefined) => {
     if (!personaId) return 'All Access';
     const p = PERSONAS.find((x) => x.id === personaId);
     return p ? p.title : personaId;
+  };
+
+  const getRoleLabel = (role: string) => {
+    switch (role) {
+      case 'admin': return 'Admin';
+      case 'care_coordinator': return 'Care Coordinator';
+      case 'manager': return 'Manager';
+      default: return role;
+    }
+  };
+
+  const getRoleBadgeColor = (role: string) => {
+    switch (role) {
+      case 'admin': return '#151744';
+      case 'care_coordinator': return '#2563EB';
+      case 'manager': return '#7C3AED';
+      default: return '#64748B';
+    }
   };
 
   const inputStyle: React.CSSProperties = {
@@ -2324,9 +2360,24 @@ function UsersTab() {
     display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4,
   };
 
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 0' }}>
+        <div style={{
+          width: 32, height: 32, border: '3px solid #e2e8f0', borderTopColor: '#2563EB',
+          borderRadius: '50%', animation: 'spin 0.8s linear infinite',
+        }} />
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        <span style={{ marginLeft: 12, fontSize: 14, color: COLORS.slateLight, fontFamily: FONTS.body }}>
+          Loading users...
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div>
-      {/* Header with Save button */}
+      {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
         <div>
           <h3 style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
@@ -2338,27 +2389,28 @@ function UsersTab() {
         </div>
         {isAdmin && (
           <button
-            onClick={handleSaveAll}
+            onClick={loadUsers}
             style={{
               display: 'flex', alignItems: 'center', gap: 6, padding: '9px 18px', borderRadius: 8,
-              border: 'none', background: '#2563EB', color: '#fff', cursor: 'pointer',
+              border: `1px solid ${COLORS.border}`, background: COLORS.white, color: COLORS.slate, cursor: 'pointer',
               fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, transition: 'all 0.15s',
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = '#1D4ED8')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = '#2563EB')}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = COLORS.white)}
           >
-            <Save style={{ width: 14, height: 14 }} />
-            Save
+            <RotateCcw style={{ width: 14, height: 14 }} />
+            Refresh
           </button>
         )}
       </div>
 
       {/* Summary */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 20 }}>
         {[
-          { label: 'Total Users', value: auth.users.length, color: '#2563EB' },
-          { label: 'Admins', value: auth.users.filter((u) => u.role === 'admin').length, color: '#151744' },
-          { label: 'Demo Users', value: auth.users.filter((u) => u.role === 'demo').length, color: '#3B82F6' },
+          { label: 'Total Users', value: users.length, color: '#2563EB' },
+          { label: 'Active', value: users.filter((u) => u.isActive !== false).length, color: '#10B981' },
+          { label: 'Admins', value: users.filter((u) => u.role === 'admin').length, color: '#151744' },
+          { label: 'Inactive', value: users.filter((u) => u.isActive === false).length, color: '#64748B' },
         ].map((s) => (
           <SectionCard key={s.label} style={{ textAlign: 'center', padding: '14px 16px' }}>
             <div style={{ fontSize: 22, fontWeight: 800, color: s.color, fontFamily: FONTS.head }}>{s.value}</div>
@@ -2367,7 +2419,7 @@ function UsersTab() {
         ))}
       </div>
 
-      {/* Read-only message for demo users */}
+      {/* Read-only message for non-admins */}
       {!isAdmin && (
         <SectionCard style={{ marginBottom: 16, padding: '12px 16px', background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
           <div style={{ fontSize: 13, color: '#1E40AF', lineHeight: '20px' }}>
@@ -2427,7 +2479,7 @@ function UsersTab() {
             <div>
               <label style={labelStyle}>Password *</label>
               <input
-                value={addPassword} onChange={(e) => { setAddPassword(e.target.value); setAddError(''); }}
+                type="password" value={addPassword} onChange={(e) => { setAddPassword(e.target.value); setAddError(''); }}
                 placeholder="Min 4 characters" style={inputStyle}
                 onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
                 onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
@@ -2436,10 +2488,11 @@ function UsersTab() {
             <div>
               <label style={labelStyle}>Role</label>
               <select
-                value={addRole} onChange={(e) => setAddRole(e.target.value as 'demo' | 'admin')}
+                value={addRole} onChange={(e) => setAddRole(e.target.value)}
                 style={{ ...inputStyle, cursor: 'pointer' }}
               >
-                <option value="demo">Demo User</option>
+                <option value="care_coordinator">Care Coordinator</option>
+                <option value="manager">Manager</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
@@ -2489,7 +2542,7 @@ function UsersTab() {
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: FONTS.body }}>
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: `1px solid ${COLORS.borderLight}` }}>
-              {['Name', 'Email', 'Role', 'Default Persona', 'Created', ...(isAdmin ? ['Actions'] : [])].map((h) => (
+              {['Name', 'Email', 'Role', 'Status', 'Default Persona', 'Created', ...(isAdmin ? ['Actions'] : [])].map((h) => (
                 <th
                   key={h}
                   style={{
@@ -2503,99 +2556,114 @@ function UsersTab() {
             </tr>
           </thead>
           <tbody>
-            {auth.users.map((u, idx) => {
-              const isPasswordVisible = visiblePasswords.has(u.id);
-              return (
-                <tr
-                  key={u.id}
-                  style={{
-                    borderBottom: idx < auth.users.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
-                    transition: 'background 0.1s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = '#f8fafc')}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-                >
-                  <td style={{ padding: '12px 14px', fontWeight: 600, color: COLORS.navy }}>
-                    {u.displayName}
-                    {u.id === auth.user?.id && (
-                      <span style={{ fontSize: 10, color: COLORS.slateLight, marginLeft: 6 }}>(you)</span>
-                    )}
-                  </td>
-                  <td style={{ padding: '12px 14px', color: COLORS.slate }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span>{u.email}</span>
-                      {isAdmin && (
-                        <button
-                          onClick={() => togglePasswordVisibility(u.id)}
-                          title={isPasswordVisible ? 'Hide password' : 'Show password'}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, opacity: 0.4, transition: 'opacity 0.15s' }}
-                          onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
-                          onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.4')}
-                        >
-                          {isPasswordVisible
-                            ? <EyeOff style={{ width: 12, height: 12, color: COLORS.slate }} />
-                            : <Eye style={{ width: 12, height: 12, color: COLORS.slate }} />}
-                        </button>
-                      )}
-                    </div>
-                    {isAdmin && isPasswordVisible && (
-                      <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: 'monospace', marginTop: 2 }}>
-                        pw: {u.password}
-                      </div>
-                    )}
-                  </td>
+            {users.map((u, idx) => (
+              <tr
+                key={u.id}
+                style={{
+                  borderBottom: idx < users.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none',
+                  transition: 'background 0.1s',
+                  opacity: u.isActive === false ? 0.6 : 1,
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#f8fafc')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+              >
+                <td style={{ padding: '12px 14px', fontWeight: 600, color: COLORS.navy }}>
+                  {u.displayName}
+                  {u.id === auth.user?.id && (
+                    <span style={{ fontSize: 10, color: COLORS.slateLight, marginLeft: 6 }}>(you)</span>
+                  )}
+                </td>
+                <td style={{ padding: '12px 14px', color: COLORS.slate }}>
+                  {u.email}
+                </td>
+                <td style={{ padding: '12px 14px' }}>
+                  <span
+                    style={{
+                      display: 'inline-block', padding: '2px 10px', borderRadius: 20,
+                      fontSize: 11, fontWeight: 600,
+                      background: getRoleBadgeColor(u.role),
+                      color: '#fff',
+                    }}
+                  >
+                    {getRoleLabel(u.role)}
+                  </span>
+                </td>
+                <td style={{ padding: '12px 14px' }}>
+                  <span
+                    style={{
+                      display: 'inline-block', padding: '2px 10px', borderRadius: 20,
+                      fontSize: 11, fontWeight: 600,
+                      background: u.isActive !== false ? '#DCFCE7' : '#F1F5F9',
+                      color: u.isActive !== false ? '#15803D' : '#64748B',
+                    }}
+                  >
+                    {u.isActive !== false ? 'Active' : 'Inactive'}
+                  </span>
+                </td>
+                <td style={{ padding: '12px 14px', color: COLORS.slate, fontSize: 12 }}>
+                  {getPersonaLabel(u.personaId)}
+                </td>
+                <td style={{ padding: '12px 14px', color: COLORS.slateLight, fontSize: 12 }}>
+                  {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}
+                </td>
+                {isAdmin && (
                   <td style={{ padding: '12px 14px' }}>
-                    <span
-                      style={{
-                        display: 'inline-block', padding: '2px 10px', borderRadius: 20,
-                        fontSize: 11, fontWeight: 600,
-                        background: u.role === 'admin' ? '#151744' : '#2563EB',
-                        color: '#fff',
-                      }}
-                    >
-                      {u.role === 'admin' ? 'Admin' : 'Demo User'}
-                    </span>
-                  </td>
-                  <td style={{ padding: '12px 14px', color: COLORS.slate, fontSize: 12 }}>
-                    {getPersonaLabel(u.personaId)}
-                  </td>
-                  <td style={{ padding: '12px 14px', color: COLORS.slateLight, fontSize: 12 }}>
-                    {new Date(u.createdAt).toLocaleDateString()}
-                  </td>
-                  {isAdmin && (
-                    <td style={{ padding: '12px 14px' }}>
-                      <div style={{ display: 'flex', gap: 6 }}>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        onClick={() => openEditModal(u)}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6,
+                          border: `1px solid ${COLORS.border}`, background: '#fff', cursor: 'pointer',
+                          fontSize: 11, fontWeight: 600, color: '#2563EB', fontFamily: FONTS.body,
+                        }}
+                      >
+                        <Pencil style={{ width: 11, height: 11 }} />
+                        Edit
+                      </button>
+                      {u.isActive !== false ? (
                         <button
-                          onClick={() => openEditModal(u)}
-                          style={{
-                            display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6,
-                            border: `1px solid ${COLORS.border}`, background: '#fff', cursor: 'pointer',
-                            fontSize: 11, fontWeight: 600, color: '#2563EB', fontFamily: FONTS.body,
-                          }}
-                        >
-                          <Pencil style={{ width: 11, height: 11 }} />
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(u)}
+                          onClick={() => handleDeactivate(u)}
                           disabled={u.id === auth.user?.id}
                           style={{
                             display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6,
                             border: `1px solid ${u.id === auth.user?.id ? COLORS.borderLight : '#FECACA'}`,
-                            background: u.id === auth.user?.id ? '#f8fafc' : '#fff', cursor: u.id === auth.user?.id ? 'not-allowed' : 'pointer',
-                            fontSize: 11, fontWeight: 600, color: u.id === auth.user?.id ? COLORS.slateLight : '#DC2626', fontFamily: FONTS.body,
+                            background: u.id === auth.user?.id ? '#f8fafc' : '#fff',
+                            cursor: u.id === auth.user?.id ? 'not-allowed' : 'pointer',
+                            fontSize: 11, fontWeight: 600,
+                            color: u.id === auth.user?.id ? COLORS.slateLight : '#DC2626',
+                            fontFamily: FONTS.body,
                             opacity: u.id === auth.user?.id ? 0.5 : 1,
                           }}
                         >
-                          <Trash2 style={{ width: 11, height: 11 }} />
-                          Delete
+                          <X style={{ width: 11, height: 11 }} />
+                          Deactivate
                         </button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              );
-            })}
+                      ) : (
+                        <button
+                          onClick={() => handleReactivate(u)}
+                          style={{
+                            display: 'flex', alignItems: 'center', gap: 4, padding: '5px 10px', borderRadius: 6,
+                            border: `1px solid #BBF7D0`,
+                            background: '#fff', cursor: 'pointer',
+                            fontSize: 11, fontWeight: 600, color: '#15803D', fontFamily: FONTS.body,
+                          }}
+                        >
+                          <Check style={{ width: 11, height: 11 }} />
+                          Reactivate
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))}
+            {users.length === 0 && (
+              <tr>
+                <td colSpan={isAdmin ? 7 : 6} style={{ padding: '32px 14px', textAlign: 'center', color: COLORS.slateLight, fontStyle: 'italic' }}>
+                  No users found.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </SectionCard>
@@ -2640,16 +2708,10 @@ function UsersTab() {
                 />
               </div>
               <div>
-                <label style={labelStyle}>Password</label>
-                <input value={editPassword} onChange={(e) => { setEditPassword(e.target.value); setEditError(''); }} style={inputStyle}
-                  onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
-                  onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
-                />
-              </div>
-              <div>
                 <label style={labelStyle}>Role</label>
-                <select value={editRole} onChange={(e) => setEditRole(e.target.value as 'demo' | 'admin')} style={{ ...inputStyle, cursor: 'pointer' }}>
-                  <option value="demo">Demo User</option>
+                <select value={editRole} onChange={(e) => setEditRole(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }}>
+                  <option value="care_coordinator">Care Coordinator</option>
+                  <option value="manager">Manager</option>
                   <option value="admin">Admin</option>
                 </select>
               </div>
@@ -2692,14 +2754,14 @@ function UsersTab() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deleteConfirm && (
+      {/* Deactivate Confirmation Modal */}
+      {deactivateConfirm && (
         <div
           style={{
             position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)',
           }}
-          onClick={() => setDeleteConfirm(null)}
+          onClick={() => setDeactivateConfirm(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -2717,14 +2779,14 @@ function UsersTab() {
               <AlertTriangle style={{ width: 24, height: 24, color: '#DC2626' }} />
             </div>
             <h3 style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 8 }}>
-              Delete User
+              Deactivate User
             </h3>
             <p style={{ fontSize: 13, color: COLORS.slateLight, lineHeight: 1.5, marginBottom: 20 }}>
-              Are you sure you want to delete <strong>{deleteConfirm.displayName}</strong>? This cannot be undone.
+              Are you sure you want to deactivate <strong>{deactivateConfirm.displayName}</strong>? They will no longer be able to log in.
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
               <button
-                onClick={() => setDeleteConfirm(null)}
+                onClick={() => setDeactivateConfirm(null)}
                 style={{
                   padding: '9px 20px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
                   background: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: COLORS.slate, fontFamily: FONTS.body,
@@ -2733,13 +2795,13 @@ function UsersTab() {
                 Cancel
               </button>
               <button
-                onClick={confirmDelete}
+                onClick={confirmDeactivate}
                 style={{
                   padding: '9px 20px', borderRadius: 8, border: 'none',
                   background: '#DC2626', color: '#fff', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: FONTS.body,
                 }}
               >
-                Delete
+                Deactivate
               </button>
             </div>
           </div>
@@ -2765,10 +2827,459 @@ function UsersTab() {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   AUDIT LOG TAB
+   ═══════════════════════════════════════════════════════════════ */
+
+const AUDIT_ACTION_OPTIONS = [
+  '', 'CREATE', 'REGISTER', 'UPDATE', 'EDIT', 'DELETE', 'DEACTIVATE',
+  'LOGIN', 'LOGOUT', 'VIEW', 'EXPORT',
+];
+
+const AUDIT_ENTITY_OPTIONS = [
+  '', 'USER', 'MEMBER', 'CARE_PLAN', 'ASSESSMENT', 'CARE_GAP', 'NOTE',
+  'OUTREACH', 'REFERRAL', 'CONFIG', 'SESSION',
+];
+
+function getActionBadgeColor(action: string): string {
+  const upper = action.toUpperCase();
+  if (upper.includes('CREATE') || upper.includes('REGISTER')) return '#10B981';
+  if (upper.includes('UPDATE') || upper.includes('EDIT')) return '#2563EB';
+  if (upper.includes('DELETE') || upper.includes('DEACTIVAT')) return '#DC2626';
+  if (upper.includes('LOGIN') || upper.includes('LOGOUT')) return '#F59E0B';
+  return '#64748B';
+}
+
+interface AuditLogData {
+  total: number;
+  offset: number;
+  limit: number;
+  results: AuditEntry[];
+}
+
+function AuditLogTab() {
+  const [auditData, setAuditData] = useState<AuditLogData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(0);
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [filters, setFilters] = useState<AuditFilters>({
+    startDate: '',
+    endDate: '',
+    performedBy: '',
+    action: '',
+    entity: '',
+  });
+
+  const loadAuditLog = async () => {
+    setLoading(true);
+    try {
+      const cleanFilters: AuditFilters = {};
+      if (filters.startDate) cleanFilters.startDate = filters.startDate;
+      if (filters.endDate) cleanFilters.endDate = filters.endDate;
+      if (filters.performedBy) cleanFilters.performedBy = filters.performedBy;
+      if (filters.action) cleanFilters.action = filters.action;
+      if (filters.entity) cleanFilters.entity = filters.entity;
+
+      const response = await adminService.getAuditLog({
+        ...cleanFilters,
+        limit: 25,
+        offset: page * 25,
+      });
+      setAuditData(response);
+    } catch (err) {
+      console.error('Failed to load audit log:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAuditLog();
+  }, [page]);
+
+  const handleApplyFilters = () => {
+    setPage(0);
+    loadAuditLog();
+  };
+
+  const handleClearFilters = () => {
+    setFilters({ startDate: '', endDate: '', performedBy: '', action: '', entity: '' });
+    setPage(0);
+    // loadAuditLog will be called by the page change effect
+    setTimeout(() => loadAuditLog(), 0);
+  };
+
+  const handleExport = async () => {
+    try {
+      const cleanFilters: AuditFilters = {};
+      if (filters.startDate) cleanFilters.startDate = filters.startDate;
+      if (filters.endDate) cleanFilters.endDate = filters.endDate;
+      if (filters.performedBy) cleanFilters.performedBy = filters.performedBy;
+      if (filters.action) cleanFilters.action = filters.action;
+      if (filters.entity) cleanFilters.entity = filters.entity;
+
+      const blob = await adminService.exportAuditCsv(cleanFilters);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `audit-log-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Failed to export:', err);
+    }
+  };
+
+  const totalPages = auditData ? Math.ceil(auditData.total / 25) : 0;
+
+  const filterInputStyle: React.CSSProperties = {
+    padding: '8px 10px', borderRadius: 8,
+    border: `1.5px solid ${COLORS.border}`, fontSize: 12,
+    fontFamily: FONTS.body, outline: 'none', background: '#fff',
+    boxSizing: 'border-box' as const, transition: 'border-color 0.15s',
+    width: '100%',
+  };
+
+  const filterLabelStyle: React.CSSProperties = {
+    display: 'block', fontSize: 11, fontWeight: 600, color: COLORS.slateLight,
+    marginBottom: 4, textTransform: 'uppercase', letterSpacing: '0.03em',
+  };
+
+  return (
+    <div>
+      {/* Header */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+        <div>
+          <h3 style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+            Audit Log
+          </h3>
+          <p style={{ fontSize: 13, color: COLORS.slateLight, margin: '4px 0 0' }}>
+            Track all user actions and system changes
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            onClick={handleExport}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 6, padding: '9px 18px', borderRadius: 8,
+              border: `1px solid ${COLORS.border}`, background: COLORS.white, color: COLORS.slate, cursor: 'pointer',
+              fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, transition: 'all 0.15s',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = COLORS.white)}
+          >
+            <Download style={{ width: 14, height: 14 }} />
+            Export CSV
+          </button>
+          <button
+            onClick={loadAuditLog}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 6, padding: '9px 18px', borderRadius: 8,
+              border: `1px solid ${COLORS.border}`, background: COLORS.white, color: COLORS.slate, cursor: 'pointer',
+              fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, transition: 'all 0.15s',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.background = '#f1f5f9')}
+            onMouseLeave={(e) => (e.currentTarget.style.background = COLORS.white)}
+          >
+            <RotateCcw style={{ width: 14, height: 14 }} />
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <SectionCard style={{ marginBottom: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 12 }}>
+          <div>
+            <label style={filterLabelStyle}>Start Date</label>
+            <input
+              type="date"
+              value={filters.startDate || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, startDate: e.target.value }))}
+              style={filterInputStyle}
+              onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+              onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+            />
+          </div>
+          <div>
+            <label style={filterLabelStyle}>End Date</label>
+            <input
+              type="date"
+              value={filters.endDate || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, endDate: e.target.value }))}
+              style={filterInputStyle}
+              onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+              onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+            />
+          </div>
+          <div>
+            <label style={filterLabelStyle}>Performed By</label>
+            <input
+              type="text"
+              placeholder="User name or email"
+              value={filters.performedBy || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, performedBy: e.target.value }))}
+              style={filterInputStyle}
+              onFocus={(e) => (e.target.style.borderColor = '#2563EB')}
+              onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
+            />
+          </div>
+          <div>
+            <label style={filterLabelStyle}>Action</label>
+            <select
+              value={filters.action || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value }))}
+              style={{ ...filterInputStyle, cursor: 'pointer' }}
+            >
+              <option value="">All Actions</option>
+              {AUDIT_ACTION_OPTIONS.filter(Boolean).map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label style={filterLabelStyle}>Entity</label>
+            <select
+              value={filters.entity || ''}
+              onChange={(e) => setFilters((f) => ({ ...f, entity: e.target.value }))}
+              style={{ ...filterInputStyle, cursor: 'pointer' }}
+            >
+              <option value="">All Entities</option>
+              {AUDIT_ENTITY_OPTIONS.filter(Boolean).map((e) => (
+                <option key={e} value={e}>{e}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button
+            onClick={handleClearFilters}
+            style={{
+              padding: '7px 14px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+              background: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600, color: COLORS.slate, fontFamily: FONTS.body,
+            }}
+          >
+            Clear
+          </button>
+          <button
+            onClick={handleApplyFilters}
+            style={{
+              padding: '7px 14px', borderRadius: 8, border: 'none',
+              background: '#2563EB', color: '#fff', cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: FONTS.body,
+            }}
+          >
+            Apply Filters
+          </button>
+        </div>
+      </SectionCard>
+
+      {/* Results Summary */}
+      {auditData && !loading && (
+        <div style={{ fontSize: 12, color: COLORS.slateLight, marginBottom: 8, fontFamily: FONTS.body }}>
+          Showing {auditData.results.length} of {auditData.total} entries
+          {totalPages > 1 && ` (page ${page + 1} of ${totalPages})`}
+        </div>
+      )}
+
+      {/* Loading State */}
+      {loading && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '60px 0' }}>
+          <div style={{
+            width: 32, height: 32, border: '3px solid #e2e8f0', borderTopColor: '#2563EB',
+            borderRadius: '50%', animation: 'spin 0.8s linear infinite',
+          }} />
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+          <span style={{ marginLeft: 12, fontSize: 14, color: COLORS.slateLight, fontFamily: FONTS.body }}>
+            Loading audit log...
+          </span>
+        </div>
+      )}
+
+      {/* Audit Log Table */}
+      {!loading && auditData && (
+        <>
+          <SectionCard style={{ padding: 0, overflow: 'hidden' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: FONTS.body }}>
+              <thead>
+                <tr style={{ background: '#f8fafc', borderBottom: `1px solid ${COLORS.borderLight}` }}>
+                  {['Timestamp', 'User', 'Action', 'Entity', 'Entity ID', 'Member'].map((h) => (
+                    <th
+                      key={h}
+                      style={{
+                        padding: '10px 14px', textAlign: 'left', fontSize: 11, fontWeight: 600,
+                        color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.05em',
+                      }}
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {auditData.results.map((entry, idx) => {
+                  const isExpanded = expandedRow === entry.id;
+                  const badgeColor = getActionBadgeColor(entry.action);
+                  return (
+                    <>
+                      <tr
+                        key={entry.id}
+                        onClick={() => setExpandedRow(isExpanded ? null : entry.id)}
+                        style={{
+                          borderBottom: isExpanded ? 'none' : (idx < auditData.results.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none'),
+                          transition: 'background 0.1s',
+                          cursor: 'pointer',
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.background = '#f8fafc')}
+                        onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+                      >
+                        <td style={{ padding: '10px 14px', color: COLORS.slateLight, fontSize: 12, whiteSpace: 'nowrap' }}>
+                          {new Date(entry.timestamp).toLocaleString()}
+                        </td>
+                        <td style={{ padding: '10px 14px', fontWeight: 500, color: COLORS.navy }}>
+                          <div>{entry.performedByName}</div>
+                          <div style={{ fontSize: 11, color: COLORS.slateLight }}>{entry.role}</div>
+                        </td>
+                        <td style={{ padding: '10px 14px' }}>
+                          <span
+                            style={{
+                              display: 'inline-block', padding: '2px 10px', borderRadius: 20,
+                              fontSize: 11, fontWeight: 600,
+                              background: `${badgeColor}18`,
+                              color: badgeColor,
+                            }}
+                          >
+                            {entry.action}
+                          </span>
+                        </td>
+                        <td style={{ padding: '10px 14px', color: COLORS.slate, fontSize: 12 }}>
+                          {entry.entity}
+                        </td>
+                        <td style={{ padding: '10px 14px', color: COLORS.slateLight, fontSize: 12, fontFamily: 'monospace' }}>
+                          {entry.entityId ? entry.entityId.slice(0, 12) : '—'}
+                        </td>
+                        <td style={{ padding: '10px 14px', color: COLORS.slate, fontSize: 12 }}>
+                          {entry.memberName || '—'}
+                        </td>
+                      </tr>
+                      {isExpanded && (
+                        <tr key={`${entry.id}-detail`} style={{ borderBottom: idx < auditData.results.length - 1 ? `1px solid ${COLORS.borderLight}` : 'none' }}>
+                          <td colSpan={6} style={{ padding: '0 14px 14px', background: '#f8fafc' }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, paddingTop: 8 }}>
+                              <div>
+                                <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, marginBottom: 6, textTransform: 'uppercase' }}>
+                                  Previous Value
+                                </div>
+                                <pre
+                                  style={{
+                                    margin: 0, padding: 12, borderRadius: 8, background: '#fff',
+                                    border: `1px solid ${COLORS.border}`, fontSize: 11,
+                                    fontFamily: 'monospace', color: COLORS.slate, overflow: 'auto',
+                                    maxHeight: 200, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+                                  }}
+                                >
+                                  {entry.previousValue ? JSON.stringify(entry.previousValue, null, 2) : '(none)'}
+                                </pre>
+                              </div>
+                              <div>
+                                <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, marginBottom: 6, textTransform: 'uppercase' }}>
+                                  New Value
+                                </div>
+                                <pre
+                                  style={{
+                                    margin: 0, padding: 12, borderRadius: 8, background: '#fff',
+                                    border: `1px solid ${COLORS.border}`, fontSize: 11,
+                                    fontFamily: 'monospace', color: COLORS.slate, overflow: 'auto',
+                                    maxHeight: 200, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+                                  }}
+                                >
+                                  {entry.newValue ? JSON.stringify(entry.newValue, null, 2) : '(none)'}
+                                </pre>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </>
+                  );
+                })}
+                {auditData.results.length === 0 && (
+                  <tr>
+                    <td colSpan={6} style={{ padding: '32px 14px', textAlign: 'center', color: COLORS.slateLight, fontStyle: 'italic' }}>
+                      No audit entries found matching the current filters.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </SectionCard>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 16 }}>
+              <button
+                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                disabled={page === 0}
+                style={{
+                  padding: '7px 14px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                  background: page === 0 ? '#f8fafc' : '#fff', cursor: page === 0 ? 'not-allowed' : 'pointer',
+                  fontSize: 12, fontWeight: 600, color: page === 0 ? COLORS.slateLight : COLORS.slate,
+                  fontFamily: FONTS.body, opacity: page === 0 ? 0.5 : 1,
+                }}
+              >
+                Previous
+              </button>
+              {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                let pageNum: number;
+                if (totalPages <= 7) {
+                  pageNum = i;
+                } else if (page < 3) {
+                  pageNum = i;
+                } else if (page > totalPages - 4) {
+                  pageNum = totalPages - 7 + i;
+                } else {
+                  pageNum = page - 3 + i;
+                }
+                return (
+                  <button
+                    key={pageNum}
+                    onClick={() => setPage(pageNum)}
+                    style={{
+                      width: 32, height: 32, borderRadius: 8,
+                      border: pageNum === page ? 'none' : `1px solid ${COLORS.border}`,
+                      background: pageNum === page ? '#2563EB' : '#fff',
+                      color: pageNum === page ? '#fff' : COLORS.slate,
+                      cursor: 'pointer', fontSize: 12, fontWeight: 600, fontFamily: FONTS.body,
+                    }}
+                  >
+                    {pageNum + 1}
+                  </button>
+                );
+              })}
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                disabled={page >= totalPages - 1}
+                style={{
+                  padding: '7px 14px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+                  background: page >= totalPages - 1 ? '#f8fafc' : '#fff',
+                  cursor: page >= totalPages - 1 ? 'not-allowed' : 'pointer',
+                  fontSize: 12, fontWeight: 600, color: page >= totalPages - 1 ? COLORS.slateLight : COLORS.slate,
+                  fontFamily: FONTS.body, opacity: page >= totalPages - 1 ? 0.5 : 1,
+                }}
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
    MAIN ADMIN SETTINGS COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 
-type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory' | 'users';
+type Tab = 'components' | 'navigation' | 'personas' | 'section-access' | 'ai-inventory' | 'users' | 'audit-log';
 
 const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'components', label: 'Components', icon: Trophy },
@@ -2777,6 +3288,7 @@ const TABS: { id: Tab; label: string; icon: IconComp }[] = [
   { id: 'section-access', label: 'Section Access', icon: Users },
   { id: 'ai-inventory', label: 'AI Inventory', icon: Cpu },
   { id: 'users', label: 'User Management', icon: KeyRound },
+  { id: 'audit-log', label: 'Audit Log', icon: FileText },
 ];
 
 interface AdminSettingsProps {
@@ -3000,6 +3512,7 @@ export default function AdminSettings({ onLogout }: AdminSettingsProps) {
         {activeTab === 'section-access' && <SectionAccessWithSubTabs />}
         {activeTab === 'ai-inventory' && <AIInventoryTab />}
         {activeTab === 'users' && <UsersTab />}
+        {activeTab === 'audit-log' && <AuditLogTab />}
       </div>
     </div>
   );

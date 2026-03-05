@@ -1,8 +1,12 @@
 import jwt from 'jsonwebtoken';
 import type { HttpRequest } from '@azure/functions';
 
+/* ═══════════════════════════════════════════════════════════════
+   AUTH — JWT token management and request authorization
+   ═══════════════════════════════════════════════════════════════ */
+
 export interface AuthUser {
-  userId: number;
+  userId: string;
   email: string;
   displayName: string;
   role: string;
@@ -11,7 +15,7 @@ export interface AuthUser {
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 
 export function signToken(user: AuthUser): string {
-  return jwt.sign(user, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign(user, JWT_SECRET, { expiresIn: '8h' });
 }
 
 export function verifyToken(token: string): AuthUser {
@@ -35,6 +39,14 @@ export function requireAuth(request: HttpRequest): AuthUser {
   const user = getUserFromRequest(request);
   if (!user) {
     throw new Error('Unauthorized');
+  }
+  return user;
+}
+
+export function requireAdmin(request: HttpRequest): AuthUser {
+  const user = requireAuth(request);
+  if (user.role !== 'admin') {
+    throw new Error('Forbidden');
   }
   return user;
 }

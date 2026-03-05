@@ -19,7 +19,7 @@ export function generateDailySchedule(): ScheduleItem[] {
     items.push({
       id: `sched-${i}`,
       time,
-      patientId: isTeamHuddle ? '' : p.patient.id,
+      memberId: isTeamHuddle ? '' : p.patient.id,
       patientName: isTeamHuddle ? 'Team' : `${p.patient.firstName} ${p.patient.lastName}`,
       taskType: isTeamHuddle ? 'Team huddle' : taskTypes[i % taskTypes.length],
       duration: isTeamHuddle ? 30 : 15 + (i % 3) * 15,
