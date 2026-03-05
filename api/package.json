@@ -4,7 +4,8 @@
   "private": true,
   "main": "dist/functions/*.js",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "test": "npm run build && node --test tests/**/*.test.js"
   },
   "dependencies": {
     "@azure/cosmos": "^4.2.0",

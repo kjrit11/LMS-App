@@ -2,6 +2,7 @@ import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } 
 import { v4 as uuidv4 } from 'uuid';
 import { getContainer, CONTAINERS } from '../lib/cosmosClient';
 import { requireAuth } from '../lib/auth';
+import { AUDIT_ACTIONS, getRequestMeta, logAuditEvent } from '../lib/auditLogger';
 
 const VALID_CONFIG_TYPES = ['navigation', 'branding', 'aiModels', 'personas', 'markets', 'sectionAccess'];
 
@@ -17,6 +18,7 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
   const url = new URL(request.url);
   const method = request.method.toUpperCase();
   const configType = url.searchParams.get('type');
+  const meta = getRequestMeta(request);
 
   try {
     // ── GET: Retrieve config ──
@@ -76,6 +78,19 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
           updatedBy: caller.email,
         };
         const { resource } = await container.item(prev.id as string, configType).replace(updated);
+        logAuditEvent({
+          performedBy: caller.email,
+          performedByName: caller.displayName,
+          role: caller.role,
+          action: configType === 'sectionAccess' ? AUDIT_ACTIONS.ADMIN_UPDATE_SECTION_ACCESS : AUDIT_ACTIONS.ADMIN_UPDATE_SETTINGS,
+          entity: CONTAINERS.APPCONFIG,
+          entityId: String(prev.id),
+          newValue: {
+            configType,
+            updatedBy: caller.email,
+          },
+          ...meta,
+        });
         return { status: 200, jsonBody: resource };
       } else {
         // Create new
@@ -88,6 +103,19 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
           createdBy: caller.email,
         };
         const { resource } = await container.items.create(doc);
+        logAuditEvent({
+          performedBy: caller.email,
+          performedByName: caller.displayName,
+          role: caller.role,
+          action: configType === 'sectionAccess' ? AUDIT_ACTIONS.ADMIN_UPDATE_SECTION_ACCESS : AUDIT_ACTIONS.ADMIN_UPDATE_SETTINGS,
+          entity: CONTAINERS.APPCONFIG,
+          entityId: String(doc.id),
+          newValue: {
+            configType,
+            createdBy: caller.email,
+          },
+          ...meta,
+        });
         return { status: 201, jsonBody: resource };
       }
     }

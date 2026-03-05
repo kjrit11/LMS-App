@@ -124,6 +124,8 @@ async function adminUsersHandler(request: HttpRequest, _context: InvocationConte
       let action: AuditAction = AUDIT_ACTIONS.USER_UPDATED;
       if (body.isActive === false && prev.isActive !== false) {
         action = AUDIT_ACTIONS.USER_DEACTIVATED;
+      } else if (body.role && body.role !== prev.role) {
+        action = AUDIT_ACTIONS.USER_ROLE_CHANGED;
       }
 
       // Handle password change

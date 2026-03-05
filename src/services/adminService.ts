@@ -18,18 +18,26 @@ export interface AuditEntry {
 
 export interface AuditLogResponse {
   total: number;
-  offset: number;
-  limit: number;
-  results: AuditEntry[];
+  page: number;
+  pageSize: number;
+  items: AuditEntry[];
+  // Backward compatibility with older API responses
+  offset?: number;
+  limit?: number;
+  results?: AuditEntry[];
 }
 
 export interface AuditFilters {
   startDate?: string;
   endDate?: string;
-  performedBy?: string;
+  user?: string;
   action?: string;
   entity?: string;
   memberId?: string;
+  page?: number;
+  pageSize?: number;
+  // Backward compatibility for existing callers
+  performedBy?: string;
   limit?: number;
   offset?: number;
 }
@@ -38,12 +46,15 @@ function buildAuditParams(filters: AuditFilters): string {
   const params = new URLSearchParams();
   if (filters.startDate) params.set('startDate', filters.startDate);
   if (filters.endDate) params.set('endDate', filters.endDate);
-  if (filters.performedBy) params.set('performedBy', filters.performedBy);
+  if (filters.user) params.set('user', filters.user);
+  else if (filters.performedBy) params.set('user', filters.performedBy);
   if (filters.action) params.set('action', filters.action);
   if (filters.entity) params.set('entity', filters.entity);
   if (filters.memberId) params.set('memberId', filters.memberId);
-  if (filters.limit) params.set('limit', String(filters.limit));
-  if (filters.offset) params.set('offset', String(filters.offset));
+  if (filters.page) params.set('page', String(filters.page));
+  if (filters.pageSize) params.set('pageSize', String(filters.pageSize));
+  else if (filters.limit) params.set('pageSize', String(filters.limit));
+  if (filters.offset && !filters.page) params.set('offset', String(filters.offset));
   const str = params.toString();
   return str ? `?${str}` : '';
 }

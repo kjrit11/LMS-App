@@ -59,7 +59,7 @@ export function requireAuth(request: HttpRequest): AuthUser {
 
 export function requireAdmin(request: HttpRequest): AuthUser {
   const user = requireAuth(request);
-  if (user.role !== 'admin') {
+  if (user.role !== 'admin' && user.role !== 'super_admin') {
     throw new Error('Forbidden');
   }
   return user;

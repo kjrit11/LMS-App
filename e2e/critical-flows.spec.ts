@@ -166,6 +166,36 @@ test.describe('CareIntelligence critical flows', () => {
     }
   });
 
+  test('Flow 4b: audit log loads and shows admin actions', async ({ page }) => {
+    const runId = Date.now();
+    const demoEmail = `audit+e2e-${runId}@careintelligence.com`;
+    const demoPassword = `AuditPass!${runId}`;
+
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+    await requireBackendSession(page);
+    await openAdminPanelFromMarket(page);
+
+    await page.getByTestId('admin-tab-users').click();
+    await page.getByTestId('add-demo-user-button').click();
+    await page.getByTestId('user-form-name-input').fill(`Audit Demo ${runId}`);
+    await page.getByTestId('user-form-email-input').fill(demoEmail);
+    await page.getByTestId('user-form-password-input').fill(demoPassword);
+    await Promise.all([
+      page.waitForResponse((resp) => resp.url().includes('/api/useradmin') && resp.request().method() === 'POST' && resp.status() < 400),
+      page.getByTestId('user-form-submit-button').click(),
+    ]);
+
+    await page.getByTestId('admin-tab-audit').click();
+    await Promise.all([
+      page.waitForResponse((resp) => resp.url().includes('/api/auditlog') && resp.request().method() === 'GET' && resp.status() < 400),
+      expect(page.getByTestId('audit-log-title')).toBeVisible(),
+    ]);
+
+    await expect(page.getByTestId('audit-log-table')).toBeVisible();
+    await expect(page.getByText('Internal server error')).toHaveCount(0);
+    await expect(page.getByText('USER_CREATED').first()).toBeVisible();
+  });
+
   test('Flow 5 (optional): non-admin nav/access enforcement baseline', async ({ page }) => {
     await login(page, credentials.demoEmail, credentials.demoPassword);
 

@@ -1,7 +1,8 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions';
 import { getContainer, CONTAINERS } from '../lib/cosmosClient';
 import { requireAdmin } from '../lib/auth';
-import { writeAuditLog, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
+import { logAuditEvent, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
+import { buildAuditWhereClause, parseAuditFilters } from '../lib/auditLogQuery';
 
 function escapeCsvField(value: unknown): string {
   const str = value == null ? '' : String(value);
@@ -12,6 +13,7 @@ function escapeCsvField(value: unknown): string {
 }
 
 async function auditlogExportHandler(request: HttpRequest, _context: InvocationContext): Promise<HttpResponseInit> {
+  const requestId = request.headers.get('x-request-id') || _context.invocationId;
   let caller;
   try {
     caller = requireAdmin(request);
@@ -24,43 +26,8 @@ async function auditlogExportHandler(request: HttpRequest, _context: InvocationC
   try {
     const container = getContainer(CONTAINERS.AUDITLOG);
     const url = new URL(request.url);
-
-    const startDate = url.searchParams.get('startDate');
-    const endDate = url.searchParams.get('endDate');
-    const performedBy = url.searchParams.get('performedBy');
-    const action = url.searchParams.get('action');
-    const entity = url.searchParams.get('entity');
-    const memberId = url.searchParams.get('memberId');
-
-    const conditions: string[] = [];
-    const parameters: { name: string; value: string }[] = [];
-
-    if (startDate) {
-      conditions.push('c.timestamp >= @startDate');
-      parameters.push({ name: '@startDate', value: startDate });
-    }
-    if (endDate) {
-      conditions.push('c.timestamp <= @endDate');
-      parameters.push({ name: '@endDate', value: endDate });
-    }
-    if (performedBy) {
-      conditions.push('c.performedBy = @performedBy');
-      parameters.push({ name: '@performedBy', value: performedBy });
-    }
-    if (action) {
-      conditions.push('c.action = @action');
-      parameters.push({ name: '@action', value: action });
-    }
-    if (entity) {
-      conditions.push('c.entity = @entity');
-      parameters.push({ name: '@entity', value: entity });
-    }
-    if (memberId) {
-      conditions.push('c.memberId = @memberId');
-      parameters.push({ name: '@memberId', value: memberId });
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const filters = parseAuditFilters(url);
+    const { whereClause, parameters } = buildAuditWhereClause(filters);
     const query = `SELECT * FROM c ${whereClause} ORDER BY c.timestamp DESC`;
 
     const { resources: results } = await container.items
@@ -85,7 +52,7 @@ async function auditlogExportHandler(request: HttpRequest, _context: InvocationC
     const csv = [headers.join(','), ...rows].join('\n');
 
     const meta = getRequestMeta(request);
-    writeAuditLog({
+    logAuditEvent({
       performedBy: caller.email,
       performedByName: caller.displayName,
       role: caller.role,
@@ -104,8 +71,14 @@ async function auditlogExportHandler(request: HttpRequest, _context: InvocationC
       body: csv,
     };
   } catch (error) {
-    _context.log('Audit export error:', error);
-    return { status: 500, jsonBody: { error: 'Internal server error' } };
+    _context.log('Audit export error', {
+      requestId,
+      route: request.url,
+      userId: caller.userId,
+      userEmail: caller.email,
+      message: (error as Error).message,
+    });
+    return { status: 500, jsonBody: { error: 'Failed to export audit log', requestId } };
   }
 }
 
@@ -113,5 +86,12 @@ app.http('auditlogExport', {
   methods: ['GET'],
   authLevel: 'anonymous',
   route: 'auditlog/export',
+  handler: auditlogExportHandler,
+});
+
+app.http('adminAuditLogsExport', {
+  methods: ['GET'],
+  authLevel: 'anonymous',
+  route: 'admin/audit-logs/export',
   handler: auditlogExportHandler,
 });

@@ -371,23 +371,25 @@ function AuditTab() {
   const [entries, setEntries] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [filters, setFilters] = useState<AuditFilters>({ limit: 50 });
+  const [filters, setFilters] = useState<AuditFilters>({ page: 1, pageSize: 50 });
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const result = await adminService.getAuditLog(filters);
-      setEntries(result.results);
+      const result = await adminService.getAuditLog({ ...filters, page });
+      const items = result.items || result.results || [];
+      setEntries(items);
       setTotal(result.total);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load audit log');
     } finally {
       setLoading(false);
     }
-  }, [filters]);
+  }, [filters, page]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -415,7 +417,7 @@ function AuditTab() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Audit Log</div>
+          <div data-testid="audit-log-title" style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Audit Log</div>
           <div style={{ fontSize: 13, color: COLORS.slateLight, marginTop: 2 }}>{total} entries total</div>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -436,32 +438,32 @@ function AuditTab() {
         <input
           type="date"
           placeholder="Start date"
-          onChange={e => setFilters(f => ({ ...f, startDate: e.target.value || undefined, offset: 0 }))}
+          onChange={e => { setPage(1); setFilters(f => ({ ...f, startDate: e.target.value || undefined })); }}
           style={filterInputStyle}
         />
         <input
           type="date"
           placeholder="End date"
-          onChange={e => setFilters(f => ({ ...f, endDate: e.target.value || undefined, offset: 0 }))}
+          onChange={e => { setPage(1); setFilters(f => ({ ...f, endDate: e.target.value || undefined })); }}
           style={filterInputStyle}
         />
         <input
           placeholder="Filter by user email..."
-          onChange={e => setFilters(f => ({ ...f, performedBy: e.target.value || undefined, offset: 0 }))}
+          onChange={e => { setPage(1); setFilters(f => ({ ...f, user: e.target.value || undefined })); }}
           style={{ ...filterInputStyle, minWidth: 200 }}
         />
         <input
           placeholder="Filter by action..."
-          onChange={e => setFilters(f => ({ ...f, action: e.target.value || undefined, offset: 0 }))}
+          onChange={e => { setPage(1); setFilters(f => ({ ...f, action: e.target.value || undefined })); }}
           style={filterInputStyle}
         />
       </div>
 
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+      <div data-testid="audit-log-table" style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-              {['Timestamp', 'User', 'Action', 'Entity', 'Member'].map(h => (
+              {['Timestamp', 'Actor', 'Action', 'Entity/Target', 'Details/Metadata'].map(h => (
                 <th key={h} style={thStyle}>{h}</th>
               ))}
             </tr>
@@ -501,9 +503,12 @@ function AuditTab() {
                   </td>
                   <td style={tdStyle}>
                     <div style={{ fontSize: 13, color: COLORS.slate }}>{entry.entity}</div>
+                    {entry.entityId && <div style={{ fontSize: 11, color: COLORS.slateLight }}>ID: {entry.entityId}</div>}
                   </td>
                   <td style={tdStyle}>
-                    <div style={{ fontSize: 13, color: COLORS.slate }}>{entry.memberName || entry.memberId || '—'}</div>
+                    <div style={{ fontSize: 12, color: COLORS.slate, maxWidth: 340, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {entry.newValue ? JSON.stringify(entry.newValue) : entry.previousValue ? JSON.stringify(entry.previousValue) : '—'}
+                    </div>
                   </td>
                 </tr>
               );
@@ -513,22 +518,22 @@ function AuditTab() {
       </div>
 
       {/* Pagination */}
-      {total > (filters.limit ?? 50) && (
+      {total > (filters.pageSize ?? 50) && (
         <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 16 }}>
           <button
-            disabled={!filters.offset}
-            onClick={() => setFilters(f => ({ ...f, offset: Math.max(0, (f.offset ?? 0) - (f.limit ?? 50)) }))}
-            style={{ ...iconBtnStyle, opacity: !filters.offset ? 0.4 : 1 }}
+            disabled={page <= 1}
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+            style={{ ...iconBtnStyle, opacity: page <= 1 ? 0.4 : 1 }}
           >
             Previous
           </button>
           <span style={{ fontSize: 13, color: COLORS.slateLight, padding: '8px 12px' }}>
-            {(filters.offset ?? 0) + 1}–{Math.min((filters.offset ?? 0) + (filters.limit ?? 50), total)} of {total}
+            {(page - 1) * (filters.pageSize ?? 50) + 1}–{Math.min(page * (filters.pageSize ?? 50), total)} of {total}
           </span>
           <button
-            disabled={(filters.offset ?? 0) + (filters.limit ?? 50) >= total}
-            onClick={() => setFilters(f => ({ ...f, offset: (f.offset ?? 0) + (f.limit ?? 50) }))}
-            style={{ ...iconBtnStyle, opacity: (filters.offset ?? 0) + (filters.limit ?? 50) >= total ? 0.4 : 1 }}
+            disabled={page * (filters.pageSize ?? 50) >= total}
+            onClick={() => setPage(p => p + 1)}
+            style={{ ...iconBtnStyle, opacity: page * (filters.pageSize ?? 50) >= total ? 0.4 : 1 }}
           >
             Next
           </button>

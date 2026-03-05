@@ -33,6 +33,7 @@ export const AUDIT_ACTIONS = {
   // User management
   USER_CREATED: 'USER_CREATED',
   USER_UPDATED: 'USER_UPDATED',
+  USER_ROLE_CHANGED: 'USER_ROLE_CHANGED',
   USER_DEACTIVATED: 'USER_DEACTIVATED',
   USER_DELETED: 'USER_DELETED',
 
@@ -75,6 +76,8 @@ export const AUDIT_ACTIONS = {
   ADMIN_VIEW_AUDIT_LOG: 'ADMIN_VIEW_AUDIT_LOG',
   ADMIN_VIEW_USERS: 'ADMIN_VIEW_USERS',
   ADMIN_EXPORT_AUDIT_LOG: 'ADMIN_EXPORT_AUDIT_LOG',
+  ADMIN_UPDATE_SECTION_ACCESS: 'ADMIN_UPDATE_SECTION_ACCESS',
+  ADMIN_UPDATE_SETTINGS: 'ADMIN_UPDATE_SETTINGS',
 } as const;
 
 export type AuditAction = typeof AUDIT_ACTIONS[keyof typeof AUDIT_ACTIONS];
@@ -95,6 +98,25 @@ interface WriteAuditParams {
   sessionId?: string | null;
 }
 
+const SENSITIVE_DETAIL_KEYS = /password|passwordhash|token|secret|ssn|dob|mrn|membername|phone|address/i;
+
+function sanitizeDetails(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sanitizeDetails);
+  if (!value || typeof value !== 'object') return value;
+
+  const src = value as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+
+  for (const [key, fieldValue] of Object.entries(src)) {
+    if (SENSITIVE_DETAIL_KEYS.test(key)) {
+      out[key] = '[redacted]';
+      continue;
+    }
+    out[key] = sanitizeDetails(fieldValue);
+  }
+  return out;
+}
+
 /**
  * Write an audit log entry. Fire-and-forget — never throws.
  * Logs errors to console only so main operations are not affected.
@@ -112,8 +134,8 @@ export async function writeAuditLog(params: WriteAuditParams): Promise<void> {
       entityId: params.entityId ?? '',
       memberId: params.memberId ?? null,
       memberName: params.memberName ?? null,
-      previousValue: params.previousValue ?? null,
-      newValue: params.newValue ?? null,
+      previousValue: (sanitizeDetails(params.previousValue ?? null) as Record<string, unknown> | null),
+      newValue: (sanitizeDetails(params.newValue ?? null) as Record<string, unknown> | null),
       ipAddress: params.ipAddress ?? null,
       userAgent: params.userAgent ?? null,
       timestamp: new Date().toISOString(),
@@ -132,3 +154,5 @@ export function getRequestMeta(request: { headers: { get(name: string): string |
     userAgent: request.headers.get('user-agent') || null,
   };
 }
+
+export const logAuditEvent = writeAuditLog;
