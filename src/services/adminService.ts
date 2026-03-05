@@ -77,6 +77,10 @@ export const adminService = {
     return api.put<UserProfile>(`/api/useradmin?id=${encodeURIComponent(id)}`, data);
   },
 
+  async updateUserPassword(id: string, password: string): Promise<UserProfile> {
+    return api.put<UserProfile>(`/api/useradmin?id=${encodeURIComponent(id)}`, { password });
+  },
+
   async deactivateUser(id: string): Promise<UserProfile> {
     return api.put<UserProfile>(`/api/useradmin?id=${encodeURIComponent(id)}`, { isActive: false });
   },

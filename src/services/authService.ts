@@ -14,6 +14,7 @@ export interface UserProfile {
   personaId: string | null;
   isActive?: boolean;
   createdAt?: string;
+  passwordStatus?: 'set' | 'not_set';
 }
 
 export interface RegisterData {

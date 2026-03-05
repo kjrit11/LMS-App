@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Shield, Users, FileText, RefreshCw, CheckCircle, XCircle, Download, Lock, Check, ChevronRight, UserPlus, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Shield, Users, FileText, RefreshCw, CheckCircle, XCircle, Download, Lock, Check, ChevronRight, UserPlus, Trash2, X, Edit, Key } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { adminService } from '@/services/adminService';
 import type { UserProfile } from '@/services/authService';
@@ -60,8 +60,24 @@ function AddUserForm({ onSuccess, onCancel, mode = 'standard' }: { onSuccess: ()
     e.preventDefault();
     setSaving(true);
     setError('');
+    
+    // Client-side email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) {
+      setError('Please enter a valid email address (e.g., user@example.com)');
+      setSaving(false);
+      return;
+    }
+
+    // Password strength validation
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      setSaving(false);
+      return;
+    }
+
     try {
-      await adminService.createUser({ email, password, displayName, role });
+      await adminService.createUser({ email: email.trim(), password, displayName, role });
       onSuccess();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to create user');
@@ -143,6 +159,277 @@ function AddUserForm({ onSuccess, onCancel, mode = 'standard' }: { onSuccess: ()
   );
 }
 
+/* ─── Edit User Modal ───────────────────────────────────────── */
+interface EditUserModalProps {
+  user: UserProfile;
+  onSuccess: () => void;
+  onCancel: () => void;
+}
+
+function EditUserModal({ user, onSuccess, onCancel }: EditUserModalProps) {
+  const [displayName, setDisplayName] = useState(user.displayName);
+  const [role, setRole] = useState(user.role);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [showPasswordFields, setShowPasswordFields] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+
+    try {
+      // Update basic info
+      const updates: Record<string, unknown> = {};
+      if (displayName !== user.displayName) updates.displayName = displayName;
+      if (role !== user.role) updates.role = role;
+
+      // Update password if provided
+      if (showPasswordFields && newPassword) {
+        if (newPassword.length < 8) {
+          setError('Password must be at least 8 characters long');
+          setSaving(false);
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          setError('Passwords do not match');
+          setSaving(false);
+          return;
+        }
+        updates.password = newPassword;
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await adminService.updateUser(user.id, updates);
+      }
+      onSuccess();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update user');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const inputStyle: React.CSSProperties = {
+    padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0',
+    fontSize: 13, fontFamily: FONTS.body, color: COLORS.navy,
+    background: '#fff', outline: 'none', width: '100%', boxSizing: 'border-box',
+  };
+
+  const passwordStatus = (user as any).passwordStatus || 'set';
+
+  return (
+    <>
+      {/* Modal Backdrop */}
+      <div 
+        onClick={onCancel}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          zIndex: 1000,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {/* Modal Content */}
+        <div 
+          onClick={(e) => e.stopPropagation()}
+          data-testid="edit-user-modal"
+          style={{
+            background: '#fff',
+            borderRadius: 12,
+            padding: '24px',
+            width: '90%',
+            maxWidth: 540,
+            maxHeight: '90vh',
+            overflow: 'auto',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+            <div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Edit User</div>
+              <div style={{ fontSize: 12, color: COLORS.slateLight, marginTop: 4 }}>{user.email}</div>
+            </div>
+            <button onClick={onCancel} style={{ background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slateLight }}>
+              <X size={20} />
+            </button>
+          </div>
+
+          {error && (
+            <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 8, padding: '10px 12px', fontSize: 13, color: '#dc2626', marginBottom: 16 }}>
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            {/* Basic Info */}
+            <div style={{ marginBottom: 20 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 6, fontFamily: FONTS.body }}>Full Name *</label>
+              <input
+                data-testid="edit-user-name-input"
+                required
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Jane Smith"
+                style={inputStyle}
+              />
+            </div>
+
+            <div style={{ marginBottom: 20 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 6, fontFamily: FONTS.body }}>Email</label>
+              <input
+                value={user.email}
+                disabled
+                style={{ ...inputStyle, background: '#f8fafc', color: '#94a3b8', cursor: 'not-allowed' }}
+              />
+              <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 4 }}>Email cannot be changed</div>
+            </div>
+
+            <div style={{ marginBottom: 20 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 6, fontFamily: FONTS.body }}>Role</label>
+              <select
+                data-testid="edit-user-role-select"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                style={{ ...inputStyle, appearance: 'none' }}
+              >
+                {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+              </select>
+            </div>
+
+            {/* Password Section */}
+            <div style={{ 
+              background: '#f8fafc', 
+              border: '1px solid #e2e8f0', 
+              borderRadius: 8, 
+              padding: 16, 
+              marginBottom: 20 
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.body }}>Password</div>
+                  <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>
+                    Status: <span style={{ fontWeight: 600, color: passwordStatus === 'set' ? '#16a34a' : '#dc2626' }}>
+                      {passwordStatus === 'set' ? 'Password Set' : 'No Password'}
+                    </span>
+                  </div>
+                </div>
+                {!showPasswordFields && (
+                  <button
+                    data-testid="change-password-button"
+                    type="button"
+                    onClick={() => setShowPasswordFields(true)}
+                    style={{
+                      padding: '6px 12px',
+                      borderRadius: 6,
+                      border: '1px solid #bfdbfe',
+                      background: '#eff6ff',
+                      color: '#2563eb',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      fontFamily: FONTS.body,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    <Key size={14} />
+                    Change Password
+                  </button>
+                )}
+              </div>
+
+              {showPasswordFields && (
+                <div style={{ marginTop: 12 }}>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4, fontFamily: FONTS.body }}>New Password *</label>
+                    <input
+                      data-testid="edit-user-new-password-input"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Min 8 characters"
+                      style={inputStyle}
+                      required={showPasswordFields}
+                    />
+                  </div>
+                  <div style={{ marginBottom: 12 }}>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 4, fontFamily: FONTS.body }}>Confirm Password *</label>
+                    <input
+                      data-testid="edit-user-confirm-password-input"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter password"
+                      style={inputStyle}
+                      required={showPasswordFields}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowPasswordFields(false);
+                      setNewPassword('');
+                      setConfirmPassword('');
+                    }}
+                    style={{
+                      padding: '4px 8px',
+                      fontSize: 11,
+                      border: 'none',
+                      background: 'transparent',
+                      color: COLORS.slate,
+                      cursor: 'pointer',
+                      textDecoration: 'underline',
+                    }}
+                  >
+                    Cancel password change
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Actions */}
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+              <button
+                data-testid="edit-user-cancel-button"
+                type="button"
+                onClick={onCancel}
+                style={{ ...iconBtnStyle, padding: '8px 16px', fontSize: 13 }}
+              >
+                Cancel
+              </button>
+              <button
+                data-testid="edit-user-submit-button"
+                type="submit"
+                disabled={saving}
+                style={{
+                  padding: '8px 20px',
+                  borderRadius: 8,
+                  border: 'none',
+                  background: saving ? '#93c5fd' : '#2563eb',
+                  color: '#fff',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: saving ? 'not-allowed' : 'pointer',
+                  fontFamily: FONTS.body,
+                }}
+              >
+                {saving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+}
+
 /* ─── Users Tab ────────────────────────────────────────────── */
 function UsersTab() {
   const { user } = useAuth();
@@ -153,6 +440,7 @@ function UsersTab() {
   const [forbidden, setForbidden] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [addFormMode, setAddFormMode] = useState<'none' | 'standard' | 'demo'>('none');
+  const [editingUser, setEditingUser] = useState<UserProfile | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -312,6 +600,28 @@ function UsersTab() {
                   <td style={tdStyle}>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button
+                        data-testid={`edit-user-${user.id}`}
+                        onClick={() => setEditingUser(user)}
+                        title="Edit user"
+                        style={{
+                          padding: '5px 12px',
+                          borderRadius: 6,
+                          border: '1px solid #bfdbfe',
+                          background: '#eff6ff',
+                          color: '#2563eb',
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          fontFamily: FONTS.body,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <Edit size={12} />
+                        Edit
+                      </button>
+                      <button
                         data-testid={`toggle-user-active-${user.id}`}
                         onClick={() => toggleActive(user)}
                         disabled={actionLoading === user.id}
@@ -351,6 +661,18 @@ function UsersTab() {
           </tbody>
         </table>
       </div>
+
+      {/* Edit User Modal */}
+      {editingUser && (
+        <EditUserModal
+          user={editingUser}
+          onSuccess={() => {
+            setEditingUser(null);
+            load();
+          }}
+          onCancel={() => setEditingUser(null)}
+        />
+      )}
     </div>
   );
 }

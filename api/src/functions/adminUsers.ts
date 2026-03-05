@@ -7,7 +7,9 @@ import { writeAuditLog, AUDIT_ACTIONS, getRequestMeta, type AuditAction } from '
 
 function stripPassword(user: Record<string, unknown>) {
   const { passwordHash: _, ...safe } = user;
-  return safe;
+  // Add password status indicator (without exposing the hash)
+  const passwordStatus = user.passwordHash ? 'set' : 'not_set';
+  return { ...safe, passwordStatus };
 }
 
 async function adminUsersHandler(request: HttpRequest, _context: InvocationContext): Promise<HttpResponseInit> {
@@ -62,6 +64,17 @@ async function adminUsersHandler(request: HttpRequest, _context: InvocationConte
       const { email, password, displayName, role, personaId } = body;
       if (!email || !password || !displayName) {
         return { status: 400, jsonBody: { error: 'email, password, and displayName are required' } };
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return { status: 400, jsonBody: { error: 'Invalid email format. Please provide a valid email address.' } };
+      }
+
+      // Validate password strength
+      if (password.length < 8) {
+        return { status: 400, jsonBody: { error: 'Password must be at least 8 characters long' } };
       }
 
       const trimmedEmail = email.toLowerCase().trim();
@@ -120,6 +133,11 @@ async function adminUsersHandler(request: HttpRequest, _context: InvocationConte
       const prev = existing[0];
       const partitionValue = prev.email as string;
 
+      // Validate email if it's being changed (should not change partition key)
+      if (body.email && body.email !== partitionValue) {
+        return { status: 400, jsonBody: { error: 'Email cannot be changed after user creation (partition key constraint)' } };
+      }
+
       // Determine audit action
       let action: AuditAction = AUDIT_ACTIONS.USER_UPDATED;
       if (body.isActive === false && prev.isActive !== false) {
@@ -130,8 +148,16 @@ async function adminUsersHandler(request: HttpRequest, _context: InvocationConte
 
       // Handle password change
       if (body.password) {
-        body.passwordHash = await bcrypt.hash(body.password as string, 10);
+        const password = body.password as string;
+        if (password.length < 8) {
+          return { status: 400, jsonBody: { error: 'Password must be at least 8 characters long' } };
+        }
+        body.passwordHash = await bcrypt.hash(password, 10);
         delete body.password;
+        // Log password change in audit
+        if (action === AUDIT_ACTIONS.USER_UPDATED) {
+          action = 'USER_PASSWORD_CHANGED' as AuditAction;
+        }
       }
 
       const updated = {

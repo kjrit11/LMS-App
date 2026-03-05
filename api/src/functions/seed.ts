@@ -10,6 +10,7 @@ const SEED_USERS = [
   { email: 'kevin.ritter@alterahealth.com', password: 'kevin1173', displayName: 'Kevin Ritter', role: 'admin' },
   { email: 'demo@careintelligence.com', password: 'CareDemo2026!', displayName: 'Sarah Chen', role: 'care_coordinator' },
   { email: 'manager@careintelligence.com', password: 'CareManager2026!', displayName: 'Marcus Johnson', role: 'manager' },
+  { email: 'julie.greer@alterahealth.com', password: 'julie998877', displayName: 'Julie Greer', role: 'demo_user' },
   { email: 'corrine.micklos@alterahealth.com', password: 'corrine112233', displayName: 'Corrine Mecklos', role: 'demo_user' },
   { email: 'laura.lee-rodgers@alterahealth.com', password: 'laura335577', displayName: 'Laura Lee Rogers', role: 'demo_user' },
   { email: 'kris.geis@alterahealth.com', password: 'kris2468', displayName: 'Kris Geis', role: 'demo_user' },
