@@ -5,6 +5,8 @@ import { DRILL_DATA } from '@/config/drillThroughData';
 import { NAV_PAGE_DATA } from '@/config/navPageData';
 import { NAV_DRILL_DATA } from '@/config/navDrillData';
 import { LOB_CONFIG, type LobId } from '@/config/navigation';
+import { MARKET_LABELS } from '@/config/markets';
+import { useAppConfig } from '@/config/AppConfigContext';
 import KpiCard from './KpiCard';
 import { ChartCard, RenderChart } from './ChartCard';
 import DataTable from './DataTable';
@@ -22,8 +24,10 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ persona, activePage, onNavigate, onSelectPatient }: DashboardProps) {
+  const { selectedMarket } = useAppConfig();
   const [drillStack, setDrillStack] = useState<DrillDetail[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const marketLabel = selectedMarket ? MARKET_LABELS[selectedMarket] : 'Platform';
 
   // Reset drill-through when persona or page changes
   useEffect(() => {
@@ -128,7 +132,7 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
               marginLeft: 4,
             }}
           >
-            Payor Segment • Last refreshed 4 min ago
+            {marketLabel} · Last refreshed 4 min ago
           </span>
         </div>
         <h1

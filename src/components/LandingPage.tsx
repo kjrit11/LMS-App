@@ -174,7 +174,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
                   width: 56,
                   height: 56,
                   borderRadius: 16,
-                  background: '#E8EAF6',
+                  background: '#EFF6FF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -350,7 +350,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
           animation: 'fadeIn 1s ease 1s both',
         }}
       >
-        CareIntelligence v3.2 • Payor Segment • Demo Environment
+        CareIntelligence v3.2 · {marketLabel || 'Platform'}
       </p>
     </div>
   );

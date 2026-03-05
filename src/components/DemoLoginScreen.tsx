@@ -78,7 +78,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(to right, #151940 0%, #1e2460 30%, #2d3090 60%, #4a3aad 100%)',
+          background: 'linear-gradient(160deg, #151744 0%, #1E293B 35%, #1E293B 65%, #1E293B 100%)',
           fontFamily: FONTS.body,
           position: 'relative',
           overflow: 'hidden',
@@ -89,7 +89,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundImage: 'radial-gradient(circle, rgba(74,58,173,0.06) 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(circle, rgba(4,92,140,0.06) 1px, transparent 1px)',
             backgroundSize: '32px 32px',
             pointerEvents: 'none',
           }}
@@ -103,7 +103,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             width: 500,
             height: 500,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(74,58,173,0.08) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(4,92,140,0.10) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -115,7 +115,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             width: 400,
             height: 400,
             borderRadius: '50%',
-            background: 'radial-gradient(circle, rgba(74,58,173,0.06) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(4,92,140,0.07) 0%, transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -373,7 +373,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
 
           {/* Footer */}
           <div style={{ marginTop: 24, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
-            &copy; 2025 CareIntelligence Platform &middot; Demo Environment
+            &copy; 2026 CareIntelligence Platform
           </div>
         </div>
 

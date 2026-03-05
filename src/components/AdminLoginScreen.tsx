@@ -584,7 +584,7 @@ export default function AdminLoginScreen({ onAdminLogin, onBack }: AdminLoginScr
                 color: '#b8c4ce',
               }}
             >
-              © 2025 CareIntelligence Platform · Admin Console
+              © 2026 CareIntelligence Platform · Admin Console
             </div>
           </div>
         </div>

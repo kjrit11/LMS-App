@@ -1680,7 +1680,7 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; label: string }>
 };
 
 const CATEGORY_COLORS: Record<AIModelCategory, { accent: string; bg: string; label: string }> = {
-  platform: { accent: '#6366f1', bg: '#eef2ff', label: 'Platform AI' },
+  platform: { accent: '#2563EB', bg: '#EFF6FF', label: 'Platform AI' },
   usecase:  { accent: '#0a8a7a', bg: '#ecfdf5', label: 'Use Case AI' },
 };
 
@@ -1755,8 +1755,8 @@ function AIInventoryTab() {
       {/* Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 12, marginBottom: 20 }}>
         {[
-          { label: 'Total Models', value: aiModels.length, color: '#6366f1' },
-          { label: 'Platform AI', value: platformModels.length, color: '#6366f1' },
+          { label: 'Total Models', value: aiModels.length, color: '#2563EB' },
+          { label: 'Platform AI', value: platformModels.length, color: '#2563EB' },
           { label: 'Use Case AI', value: usecaseModels.length, color: '#0a8a7a' },
           { label: 'Active / MVP', value: `${platformActive + usecaseActive} / ${platformMvp}`, color: '#f0a530' },
         ].map((c) => (

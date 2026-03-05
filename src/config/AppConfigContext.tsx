@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, type ReactNode, type ComponentType } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode, type ComponentType } from 'react';
 import {
   LayoutGrid,
   HeartPulse,
@@ -107,6 +107,146 @@ export const ICON_MAP: Record<string, IconComponent> = {
 export const ICON_KEYS = Object.keys(ICON_MAP);
 
 /* ═══════════════════════════════════════════════════════════════
+   REVERSE ICON MAP — component → string key for serialization
+   ═══════════════════════════════════════════════════════════════ */
+const REVERSE_ICON_MAP = new Map<IconComponent, string>();
+for (const [key, comp] of Object.entries(ICON_MAP)) {
+  REVERSE_ICON_MAP.set(comp, key);
+}
+function getIconKey(icon: IconComponent): string {
+  return REVERSE_ICON_MAP.get(icon) || 'LayoutGrid';
+}
+function resolveIcon(key: string): IconComponent {
+  return ICON_MAP[key] || LayoutGrid;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LOCALSTORAGE PERSISTENCE — keys & serialization helpers
+   ═══════════════════════════════════════════════════════════════ */
+const LS_KEY_NAV       = 'ci-nav-sections';
+const LS_KEY_QUALITY   = 'ci-quality-groups';
+const LS_KEY_PERSONAS  = 'ci-personas-by-market';
+const LS_KEY_MODELS    = 'ci-ai-models';
+const LS_KEY_MARKET    = 'ci-selected-market';
+
+/* -- Serializable shapes (icon components replaced with string keys) -- */
+interface SerializedNavSubItem {
+  id: string; label: string; iconKey: string; active?: boolean;
+}
+interface SerializedNavSection {
+  id: string; label: string; iconKey: string; subs?: SerializedNavSubItem[]; isQuality?: boolean;
+}
+interface SerializedQualityGroup {
+  id: string; label: string; iconKey: string; programs: QualityProgram[];
+}
+interface SerializedPersona {
+  id: string; title: string; name: string; description: string; iconKey: string;
+  navSections: string[]; navSubItems: string[]; qualityPrograms: string[];
+}
+
+/* -- Serialize (state → localStorage) -- */
+function serializeNavSections(sections: NavSection[]): SerializedNavSection[] {
+  return sections.map((s) => ({
+    id: s.id, label: s.label, iconKey: getIconKey(s.icon), isQuality: s.isQuality,
+    subs: s.subs?.map((sub) => ({ id: sub.id, label: sub.label, iconKey: getIconKey(sub.icon), active: sub.active })),
+  }));
+}
+function serializeQualityGroups(groups: QualityGroup[]): SerializedQualityGroup[] {
+  return groups.map((g) => ({
+    id: g.id, label: g.label, iconKey: getIconKey(g.icon),
+    programs: g.programs.map((p) => ({ ...p })),
+  }));
+}
+function serializePersonasByMarket(pbm: Record<MarketId, Persona[]>): Record<MarketId, SerializedPersona[]> {
+  const result = {} as Record<MarketId, SerializedPersona[]>;
+  for (const market of MARKET_IDS) {
+    result[market] = (pbm[market] || []).map((p) => ({
+      id: p.id, title: p.title, name: p.name, description: p.description,
+      iconKey: getIconKey(p.icon), navSections: [...p.navSections],
+      navSubItems: [...(p.navSubItems || [])], qualityPrograms: [...p.qualityPrograms],
+    }));
+  }
+  return result;
+}
+
+/* -- Deserialize (localStorage → state) -- */
+function deserializeNavSections(data: SerializedNavSection[]): NavSection[] {
+  return data.map((s) => ({
+    id: s.id, label: s.label, icon: resolveIcon(s.iconKey), isQuality: s.isQuality,
+    subs: s.subs?.map((sub) => ({ id: sub.id, label: sub.label, icon: resolveIcon(sub.iconKey), active: sub.active })),
+  }));
+}
+function deserializeQualityGroups(data: SerializedQualityGroup[]): QualityGroup[] {
+  return data.map((g) => ({
+    id: g.id, label: g.label, icon: resolveIcon(g.iconKey),
+    programs: g.programs.map((p) => ({ ...p })),
+  }));
+}
+function deserializePersonasByMarket(data: Record<MarketId, SerializedPersona[]>): Record<MarketId, Persona[]> {
+  const result = {} as Record<MarketId, Persona[]>;
+  for (const market of MARKET_IDS) {
+    result[market] = (data[market] || []).map((p) => ({
+      id: p.id, title: p.title, name: p.name, description: p.description,
+      icon: resolveIcon(p.iconKey), navSections: [...p.navSections],
+      navSubItems: [...(p.navSubItems || [])], qualityPrograms: [...p.qualityPrograms],
+    }));
+  }
+  return result;
+}
+
+/* -- Load helpers (read localStorage → fallback to defaults) -- */
+function loadNavSections(): NavSection[] {
+  try {
+    const stored = localStorage.getItem(LS_KEY_NAV);
+    if (stored) {
+      const parsed = JSON.parse(stored) as SerializedNavSection[];
+      if (Array.isArray(parsed) && parsed.length > 0) return deserializeNavSections(parsed);
+    }
+  } catch { /* ignore corrupt data */ }
+  return cloneNavSections();
+}
+function loadQualityGroups(): QualityGroup[] {
+  try {
+    const stored = localStorage.getItem(LS_KEY_QUALITY);
+    if (stored) {
+      const parsed = JSON.parse(stored) as SerializedQualityGroup[];
+      if (Array.isArray(parsed) && parsed.length > 0) return deserializeQualityGroups(parsed);
+    }
+  } catch { /* ignore corrupt data */ }
+  return cloneQualityGroups();
+}
+function loadPersonasByMarket(): Record<MarketId, Persona[]> {
+  try {
+    const stored = localStorage.getItem(LS_KEY_PERSONAS);
+    if (stored) {
+      const parsed = JSON.parse(stored) as Record<MarketId, SerializedPersona[]>;
+      if (parsed && typeof parsed === 'object') return deserializePersonasByMarket(parsed);
+    }
+  } catch { /* ignore corrupt data */ }
+  return clonePersonasByMarket();
+}
+function loadAIModels(): AIModel[] {
+  try {
+    const stored = localStorage.getItem(LS_KEY_MODELS);
+    if (stored) {
+      const parsed = JSON.parse(stored) as AIModel[];
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch { /* ignore corrupt data */ }
+  return cloneAIModels();
+}
+function loadSelectedMarket(): MarketId | null {
+  try {
+    const stored = localStorage.getItem(LS_KEY_MARKET);
+    if (stored) {
+      const parsed = JSON.parse(stored) as MarketId | null;
+      if (parsed === null || MARKET_IDS.includes(parsed)) return parsed;
+    }
+  } catch { /* ignore corrupt data */ }
+  return null;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    DEFAULT AI MODEL INVENTORY
    ═══════════════════════════════════════════════════════════════ */
 const DEFAULT_AI_MODELS: AIModel[] = [
@@ -210,6 +350,8 @@ interface AppConfigActions {
   addAIModel: (model: AIModel) => void;
   removeAIModel: (id: string) => void;
   updateAIModel: (id: string, updates: Partial<AIModel>) => void;
+  /* Persistence */
+  saveAll: () => void;
   /* Reset */
   resetToDefaults: () => void;
 }
@@ -265,14 +407,35 @@ export function useAppConfig(): AppConfigContextType {
    PROVIDER
    ═══════════════════════════════════════════════════════════════ */
 export function AppConfigProvider({ children }: { children: ReactNode }) {
-  const [navSections, setNavSections] = useState<NavSection[]>(cloneNavSections);
-  const [qualityGroups, setQualityGroups] = useState<QualityGroup[]>(cloneQualityGroups);
-  const [personasByMarket, setPersonasByMarket] = useState<Record<MarketId, Persona[]>>(clonePersonasByMarket);
-  const [selectedMarket, setSelectedMarket] = useState<MarketId | null>(null);
-  const [aiModels, setAIModels] = useState<AIModel[]>(cloneAIModels);
+  const [navSections, setNavSections] = useState<NavSection[]>(loadNavSections);
+  const [qualityGroups, setQualityGroups] = useState<QualityGroup[]>(loadQualityGroups);
+  const [personasByMarket, setPersonasByMarket] = useState<Record<MarketId, Persona[]>>(loadPersonasByMarket);
+  const [selectedMarket, setSelectedMarket] = useState<MarketId | null>(loadSelectedMarket);
+  const [aiModels, setAIModels] = useState<AIModel[]>(loadAIModels);
 
   // Derived: backward-compatible personas for the selected market
   const personas = selectedMarket ? (personasByMarket[selectedMarket] || []) : [];
+
+  /* ── Persist all config state to localStorage on every change ── */
+  useEffect(() => {
+    localStorage.setItem(LS_KEY_NAV, JSON.stringify(serializeNavSections(navSections)));
+  }, [navSections]);
+
+  useEffect(() => {
+    localStorage.setItem(LS_KEY_QUALITY, JSON.stringify(serializeQualityGroups(qualityGroups)));
+  }, [qualityGroups]);
+
+  useEffect(() => {
+    localStorage.setItem(LS_KEY_PERSONAS, JSON.stringify(serializePersonasByMarket(personasByMarket)));
+  }, [personasByMarket]);
+
+  useEffect(() => {
+    localStorage.setItem(LS_KEY_MODELS, JSON.stringify(aiModels));
+  }, [aiModels]);
+
+  useEffect(() => {
+    localStorage.setItem(LS_KEY_MARKET, JSON.stringify(selectedMarket));
+  }, [selectedMarket]);
 
   /* ── Quality Group actions ── */
   const addQualityGroup = useCallback((group: QualityGroup) => {
@@ -493,8 +656,23 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  /* ── Explicit save-all (called on logout to guarantee flush) ── */
+  const saveAll = useCallback(() => {
+    localStorage.setItem(LS_KEY_NAV, JSON.stringify(serializeNavSections(navSections)));
+    localStorage.setItem(LS_KEY_QUALITY, JSON.stringify(serializeQualityGroups(qualityGroups)));
+    localStorage.setItem(LS_KEY_PERSONAS, JSON.stringify(serializePersonasByMarket(personasByMarket)));
+    localStorage.setItem(LS_KEY_MODELS, JSON.stringify(aiModels));
+    localStorage.setItem(LS_KEY_MARKET, JSON.stringify(selectedMarket));
+  }, [navSections, qualityGroups, personasByMarket, aiModels, selectedMarket]);
+
   /* ── Reset ── */
   const resetToDefaults = useCallback(() => {
+    // Clear persisted config so defaults take effect
+    localStorage.removeItem(LS_KEY_NAV);
+    localStorage.removeItem(LS_KEY_QUALITY);
+    localStorage.removeItem(LS_KEY_PERSONAS);
+    localStorage.removeItem(LS_KEY_MODELS);
+    // Reset state to hardcoded defaults (useEffect will re-persist)
     setNavSections(cloneNavSections());
     setQualityGroups(cloneQualityGroups());
     setPersonasByMarket(clonePersonasByMarket());
@@ -534,6 +712,7 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     addAIModel,
     removeAIModel,
     updateAIModel,
+    saveAll,
     resetToDefaults,
   };
 

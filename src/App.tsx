@@ -25,7 +25,7 @@ import type { Patient } from '@/config/patientData';
 const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
 
 export default function App() {
-  const { personas, selectedMarket, setSelectedMarket } = useAppConfig();
+  const { personas, selectedMarket, setSelectedMarket, saveAll } = useAppConfig();
   const auth = useAuth();
 
   /* ── Auth state ── */
@@ -142,6 +142,9 @@ export default function App() {
     if (page === '__back__') {
       setActivePersonaId(null);
     } else if (page === '__logout__') {
+      // Flush all config to localStorage before clearing session
+      saveAll();
+      auth.saveAllUsers();
       auth.logout();
       setActivePersonaId(null);
       setActivePage('overview');
@@ -328,7 +331,7 @@ function AdminOrPersonaChoice({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(to right, #151940 0%, #1e2460 30%, #2d3090 60%, #4a3aad 100%)',
+        background: 'linear-gradient(160deg, #151744 0%, #1E293B 35%, #1E293B 65%, #1E293B 100%)',
         fontFamily: FONTS.body,
         position: 'relative',
         overflow: 'hidden',

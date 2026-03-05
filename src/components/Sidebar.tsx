@@ -144,7 +144,7 @@ function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isO
         if (!active) e.currentTarget.style.background = 'transparent';
       }}
       onFocus={(e) => {
-        e.currentTarget.style.boxShadow = `inset 0 0 0 2px #6366f1`;
+        e.currentTarget.style.boxShadow = `inset 0 0 0 2px #2563EB`;
       }}
       onBlur={(e) => {
         e.currentTarget.style.boxShadow = 'none';
@@ -302,7 +302,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
               justifyContent: 'center',
               outline: 'none',
             }}
-            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #6366f1'; }}
+            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #2563EB'; }}
             onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
           >
             <ChevronLeft style={{ width: 12, height: 12, color: NAV.chevronColor }} />
@@ -358,7 +358,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             }}
             onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#94a3b8'; }}
             onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.borderLight; }}
-            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #6366f1'; }}
+            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #2563EB'; }}
             onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
           >
             <Search style={{ width: 14, height: 14, color: '#94a3b8', flexShrink: 0 }} />
@@ -398,7 +398,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
               justifyContent: 'center',
               outline: 'none',
             }}
-            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #6366f1'; }}
+            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #2563EB'; }}
             onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
           >
             <Search style={{ width: 14, height: 14, color: '#94a3b8' }} />
@@ -514,7 +514,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
           }}
           onMouseEnter={(e) => (e.currentTarget.style.background = NAV.hoverBg)}
           onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
-          onFocus={(e) => { e.currentTarget.style.boxShadow = 'inset 0 0 0 2px #6366f1'; }}
+          onFocus={(e) => { e.currentTarget.style.boxShadow = 'inset 0 0 0 2px #2563EB'; }}
           onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
         >
           <ChevronLeft style={{ width: 14, height: 14, flexShrink: 0 }} />
@@ -542,7 +542,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
           }}
           onMouseEnter={(e) => { e.currentTarget.style.background = '#fef2f2'; e.currentTarget.style.color = '#dc2626'; }}
           onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = NAV.textMuted; }}
-          onFocus={(e) => { e.currentTarget.style.boxShadow = 'inset 0 0 0 2px #6366f1'; }}
+          onFocus={(e) => { e.currentTarget.style.boxShadow = 'inset 0 0 0 2px #2563EB'; }}
           onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
         >
           <LogOut style={{ width: 13, height: 13, flexShrink: 0 }} />

@@ -156,8 +156,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   /* ── Explicit save (for Save button visual confirmation) ── */
   const saveAllUsers = useCallback(() => {
-    saveUsers(users);
-  }, [users]);
+    // Use state updater to guarantee we always persist the latest state,
+    // avoiding stale closure issues when called immediately after add/edit/delete.
+    setUsers((current) => {
+      saveUsers(current);
+      return current;
+    });
+  }, []);
 
   const value: AuthContextType = {
     user,

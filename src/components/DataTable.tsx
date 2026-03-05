@@ -123,7 +123,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
                   style={{
                     padding: '4px 8px',
                     borderRadius: 6,
-                    border: `1px solid ${activeFilters[ci] ? '#6366f1' : COLORS.border}`,
+                    border: `1px solid ${activeFilters[ci] ? '#2563EB' : COLORS.border}`,
                     background: activeFilters[ci] ? '#eef2ff' : COLORS.white,
                     fontSize: 11,
                     fontFamily: FONTS.body,
