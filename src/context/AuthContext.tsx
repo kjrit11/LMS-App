@@ -6,8 +6,20 @@ import { getToken, clearToken } from '@/lib/api';
 /* ═══════════════════════════════════════════════════════════════
    AUTH CONTEXT — API-backed authentication
    JWT stored in sessionStorage via api.ts helpers.
-   No localStorage usage.
+   Falls back to DEMO_USERS when the API is unreachable (no backend).
    ═══════════════════════════════════════════════════════════════ */
+
+/** Hardcoded demo users — used only when the API backend is unreachable */
+const DEMO_USERS: Array<AppUser & { _pw: string }> = [
+  { id: 'demo-admin-1',   email: 'kevin.ritter@alterahealth.com', displayName: 'Kevin Ritter',    role: 'admin',            personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kevin1173' },
+  { id: 'demo-cc-1',      email: 'demo@careintelligence.com',     displayName: 'Sarah Chen',      role: 'care_coordinator', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareDemo2026!' },
+  { id: 'demo-mgr-1',     email: 'manager@careintelligence.com',  displayName: 'Marcus Johnson',  role: 'manager',          personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareManager2026!' },
+];
+
+function isNetworkError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /fetch|network|failed to fetch|err_connection|err_name_not_resolved|load failed/i.test(msg);
+}
 
 interface AuthContextType {
   user: AppUser | null;
@@ -78,6 +90,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       return { success: true };
     } catch (err) {
+      // Network error (no backend) — fall back to hardcoded demo users
+      if (isNetworkError(err)) {
+        const demo = DEMO_USERS.find(
+          u => u.email.toLowerCase() === email.toLowerCase() && u._pw === password
+        );
+        if (demo) {
+          const { _pw: _, ...appUser } = demo;
+          setUser(appUser);
+          return { success: true };
+        }
+        return { success: false, error: 'Invalid email or password.' };
+      }
       const message = err instanceof Error ? err.message : 'Login failed. Please try again.';
       return { success: false, error: message };
     }
