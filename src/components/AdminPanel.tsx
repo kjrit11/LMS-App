@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, Shield, Users, FileText, RefreshCw, CheckCircle, XCircle, Download } from 'lucide-react';
+import { ArrowLeft, Shield, Users, FileText, RefreshCw, CheckCircle, XCircle, Download, Lock, Check, ChevronRight } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { adminService } from '@/services/adminService';
 import type { UserProfile } from '@/services/authService';
 import type { AuditEntry, AuditFilters } from '@/services/adminService';
+import { useAppConfig } from '@/config/AppConfigContext';
+import { MARKET_IDS, MARKET_LABELS } from '@/config/markets';
+import type { MarketId } from '@/types';
 
 interface AdminPanelProps {
   onBack: () => void;
@@ -403,14 +406,229 @@ const filterInputStyle: React.CSSProperties = {
   color: COLORS.navy,
 };
 
+/* ─── Toggle Button ────────────────────────────────────────── */
+function ToggleBtn({ enabled, onClick, size = 28 }: { enabled: boolean; onClick: () => void; size?: number }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        width: size, height: size, borderRadius: 8,
+        border: enabled ? 'none' : `1.5px solid ${COLORS.border}`,
+        background: enabled ? '#0a8a7a' : COLORS.white,
+        color: enabled ? '#fff' : '#b8c4ce',
+        cursor: 'pointer',
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        transition: 'all 0.15s',
+      }}
+    >
+      {enabled ? <Check style={{ width: 14, height: 14 }} /> : <span style={{ width: 14, height: 14 }} />}
+    </button>
+  );
+}
+
+/* ─── Section Access Tab ───────────────────────────────────── */
+function SectionAccessTab() {
+  const {
+    navSections,
+    qualityGroups,
+    personasByMarket,
+    togglePersonaNavSection,
+    togglePersonaNavSubItem,
+    togglePersonaQualityProgram,
+  } = useAppConfig();
+
+  const [adminMarket, setAdminMarket] = useState<MarketId>('medicare');
+  const personas = personasByMarket[adminMarket] || [];
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+
+  const toggle = (id: string) =>
+    setCollapsed(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+
+  type Row =
+    | { kind: 'section'; section: typeof navSections[0] }
+    | { kind: 'sub'; parentId: string; subId: string; label: string; icon: React.ElementType }
+    | { kind: 'quality-group'; parentId: string; group: typeof qualityGroups[0] }
+    | { kind: 'quality-program'; parentId: string; groupId: string; programId: string; label: string };
+
+  const rows: Row[] = [];
+  for (const section of navSections) {
+    rows.push({ kind: 'section', section });
+    if (collapsed.has(section.id)) continue;
+    if (section.isQuality) {
+      for (const group of qualityGroups) {
+        rows.push({ kind: 'quality-group', parentId: section.id, group });
+        for (const prog of group.programs) {
+          rows.push({ kind: 'quality-program', parentId: section.id, groupId: group.id, programId: prog.id, label: prog.label });
+        }
+      }
+    } else if (section.subs && section.subs.length > 0) {
+      for (const sub of section.subs) {
+        rows.push({ kind: 'sub', parentId: section.id, subId: sub.id, label: sub.label, icon: sub.icon });
+      }
+    }
+  }
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+        <div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Section Access</div>
+          <div style={{ fontSize: 13, color: COLORS.slateLight, marginTop: 2 }}>
+            Control which nav sections each persona can access
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <label style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>Market:</label>
+          <select
+            value={adminMarket}
+            onChange={e => setAdminMarket(e.target.value as MarketId)}
+            style={{
+              padding: '7px 32px 7px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
+              fontSize: 13, fontFamily: FONTS.body, fontWeight: 500, color: COLORS.navy,
+              background: `${COLORS.white} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center`,
+              appearance: 'none', cursor: 'pointer',
+            }}
+          >
+            {MARKET_IDS.map(m => <option key={m} value={m}>{MARKET_LABELS[m]}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: 13, fontFamily: FONTS.body }}>
+          <thead>
+            <tr>
+              <th style={{ ...thStyle, position: 'sticky', left: 0, background: '#f8fafc', minWidth: 240, zIndex: 1 }}>
+                Section / Component
+              </th>
+              {personas.map(p => (
+                <th key={p.id} style={{ ...thStyle, textAlign: 'center', minWidth: 100 }}>{p.title}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, ri) => {
+              if (row.kind === 'section') {
+                const SIcon = row.section.icon;
+                const isOpen = !collapsed.has(row.section.id);
+                const hasSubs = row.section.isQuality ? qualityGroups.length > 0 : !!(row.section.subs && row.section.subs.length > 0);
+                return (
+                  <tr key={`s-${row.section.id}`} style={{ background: '#eef2f5' }}>
+                    <td
+                      onClick={() => hasSubs && toggle(row.section.id)}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 8,
+                        padding: '10px 14px', fontWeight: 700, color: COLORS.navy,
+                        fontFamily: FONTS.head, borderBottom: `1px solid ${COLORS.border}`,
+                        position: 'sticky', left: 0, background: '#eef2f5',
+                        cursor: hasSubs ? 'pointer' : 'default',
+                      }}
+                    >
+                      {hasSubs && (
+                        <ChevronRight size={14} color="#7b8fa0" style={{ transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s', flexShrink: 0 }} />
+                      )}
+                      <SIcon style={{ width: 15, height: 15, color: '#7b8fa0' }} />
+                      {row.section.label}
+                    </td>
+                    {personas.map(p => {
+                      const enabled = p.navSections.includes(row.section.id);
+                      return (
+                        <td key={p.id} style={{ textAlign: 'center', padding: '10px 12px', borderBottom: `1px solid ${COLORS.border}`, background: '#eef2f5' }}>
+                          <ToggleBtn enabled={enabled} onClick={() => togglePersonaNavSection(adminMarket, p.id, row.section.id)} />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              }
+
+              if (row.kind === 'sub') {
+                const SubIcon = row.icon;
+                return (
+                  <tr key={`sub-${row.subId}`} style={{ background: ri % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                    <td style={{
+                      display: 'flex', alignItems: 'center', gap: 8,
+                      padding: '8px 14px 8px 44px', fontWeight: 500, color: COLORS.slate,
+                      borderBottom: `1px solid #f1f5f9`, position: 'sticky', left: 0, background: 'inherit',
+                    }}>
+                      <SubIcon style={{ width: 13, height: 13, color: '#7b8fa0' }} />
+                      {row.label}
+                    </td>
+                    {personas.map(p => {
+                      const enabled = (p.navSubItems || []).includes(row.subId);
+                      return (
+                        <td key={p.id} style={{ textAlign: 'center', padding: '8px 12px', borderBottom: `1px solid #f1f5f9` }}>
+                          <ToggleBtn enabled={enabled} onClick={() => togglePersonaNavSubItem(adminMarket, p.id, row.subId)} size={24} />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              }
+
+              if (row.kind === 'quality-group') {
+                const GIcon = row.group.icon;
+                return (
+                  <tr key={`qg-${row.group.id}`}>
+                    <td colSpan={1 + personas.length} style={{
+                      padding: '8px 14px 4px 44px', fontWeight: 700, fontSize: 11,
+                      color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.5px',
+                      fontFamily: FONTS.head, borderBottom: `1px solid #f1f5f9`, background: '#eef2f5',
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <GIcon style={{ width: 12, height: 12, color: '#7b8fa0' }} />
+                        {row.group.label}
+                        <span style={{ fontSize: 10, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
+                          ({row.group.programs.length})
+                        </span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              }
+
+              if (row.kind === 'quality-program') {
+                return (
+                  <tr key={`qp-${row.programId}`} style={{ background: ri % 2 === 0 ? '#fff' : '#f8fafc' }}>
+                    <td style={{
+                      padding: '7px 14px 7px 60px', fontWeight: 500, color: COLORS.slate,
+                      borderBottom: `1px solid #f1f5f9`, position: 'sticky', left: 0, background: 'inherit', fontSize: 12,
+                    }}>
+                      {row.label}
+                    </td>
+                    {personas.map(p => {
+                      const enabled = p.qualityPrograms.includes(row.programId);
+                      return (
+                        <td key={p.id} style={{ textAlign: 'center', padding: '7px 12px', borderBottom: `1px solid #f1f5f9` }}>
+                          <ToggleBtn enabled={enabled} onClick={() => togglePersonaQualityProgram(adminMarket, p.id, row.programId)} size={24} />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              }
+              return null;
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 /* ─── Main AdminPanel ──────────────────────────────────────── */
-type Tab = 'users' | 'audit';
+type Tab = 'users' | 'audit' | 'section-access';
 
 export default function AdminPanel({ onBack }: AdminPanelProps) {
   const [activeTab, setActiveTab] = useState<Tab>('users');
 
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'users', label: 'Users', icon: <Users size={15} /> },
+    { id: 'section-access', label: 'Section Access', icon: <Lock size={15} /> },
     { id: 'audit', label: 'Audit Log', icon: <FileText size={15} /> },
   ];
 
@@ -475,7 +693,9 @@ export default function AdminPanel({ onBack }: AdminPanelProps) {
 
         {/* Content */}
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 24px' }}>
-          {activeTab === 'users' ? <UsersTab /> : <AuditTab />}
+          {activeTab === 'users' && <UsersTab />}
+          {activeTab === 'section-access' && <SectionAccessTab />}
+          {activeTab === 'audit' && <AuditTab />}
         </div>
       </div>
     </>
