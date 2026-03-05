@@ -168,6 +168,6 @@ async function adminUsersHandler(request: HttpRequest, _context: InvocationConte
 app.http('adminUsers', {
   methods: ['GET', 'POST', 'PUT'],
   authLevel: 'anonymous',
-  route: 'admin/users',
+  route: 'adminusers',
   handler: adminUsersHandler,
 });

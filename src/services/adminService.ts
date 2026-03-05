@@ -51,27 +51,27 @@ function buildAuditParams(filters: AuditFilters): string {
 export const adminService = {
   // User Management
   async listUsers(): Promise<UserProfile[]> {
-    return api.get<UserProfile[]>('/api/admin/users');
+    return api.get<UserProfile[]>('/api/adminusers');
   },
 
   async getUser(id: string): Promise<UserProfile> {
-    return api.get<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`);
+    return api.get<UserProfile>(`/api/adminusers?id=${encodeURIComponent(id)}`);
   },
 
   async createUser(data: { email: string; password: string; displayName: string; role?: string; personaId?: string }): Promise<UserProfile> {
-    return api.post<UserProfile>('/api/admin/users', data);
+    return api.post<UserProfile>('/api/adminusers', data);
   },
 
   async updateUser(id: string, data: Record<string, unknown>): Promise<UserProfile> {
-    return api.put<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`, data);
+    return api.put<UserProfile>(`/api/adminusers?id=${encodeURIComponent(id)}`, data);
   },
 
   async deactivateUser(id: string): Promise<UserProfile> {
-    return api.put<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`, { isActive: false });
+    return api.put<UserProfile>(`/api/adminusers?id=${encodeURIComponent(id)}`, { isActive: false });
   },
 
   async reactivateUser(id: string): Promise<UserProfile> {
-    return api.put<UserProfile>(`/api/admin/users?id=${encodeURIComponent(id)}`, { isActive: true });
+    return api.put<UserProfile>(`/api/adminusers?id=${encodeURIComponent(id)}`, { isActive: true });
   },
 
   // Audit Log
