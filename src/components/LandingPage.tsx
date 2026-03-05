@@ -1,4 +1,4 @@
-import { ArrowRight, Settings, ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS, MARKET_IDS } from '@/config/markets';
@@ -8,10 +8,9 @@ interface LandingPageProps {
   onSelectPersona: (personaId: string) => void;
   onBack: () => void;
   onSwitchMarket: (id: MarketId) => void;
-  onAdminLogin: () => void;
 }
 
-export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, onAdminLogin }: LandingPageProps) {
+export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket }: LandingPageProps) {
   const { personas: PERSONAS, selectedMarket } = useAppConfig();
   const marketLabel = selectedMarket ? MARKET_LABELS[selectedMarket] : '';
 
@@ -29,43 +28,6 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         position: 'relative',
       }}
     >
-      {/* ── Admin Link (top-right) ── */}
-      <button
-        onClick={onAdminLogin}
-        style={{
-          position: 'absolute',
-          top: 24,
-          right: 32,
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 6,
-          padding: '8px 16px',
-          border: '1px solid rgba(255,255,255,0.25)',
-          borderRadius: 8,
-          background: 'rgba(255,255,255,0.1)',
-          cursor: 'pointer',
-          fontSize: 13,
-          fontWeight: 600,
-          color: 'rgba(255,255,255,0.7)',
-          fontFamily: FONTS.body,
-          transition: 'all 0.2s ease',
-          zIndex: 10,
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.5)';
-          e.currentTarget.style.color = '#fff';
-          e.currentTarget.style.background = 'rgba(255,255,255,0.15)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)';
-          e.currentTarget.style.color = 'rgba(255,255,255,0.7)';
-          e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
-        }}
-      >
-        <Settings style={{ width: 14, height: 14 }} />
-        Admin
-      </button>
-
       {/* ── Title ── */}
       <div
         style={{
@@ -244,7 +206,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         })}
       </div>
 
-      {/* ── Market Switcher & Admin ── */}
+      {/* ── Market Switcher ── */}
       <div
         style={{
           marginTop: 36,
@@ -254,7 +216,6 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
           animation: 'fadeSlideUp 0.6s ease 0.8s both',
         }}
       >
-        {/* Market dropdown */}
         <div style={{ position: 'relative' }}>
           <select
             value={selectedMarket || ''}
@@ -305,39 +266,6 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
             }}
           />
         </div>
-
-        {/* Admin button */}
-        <button
-          onClick={onAdminLogin}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '9px 16px',
-            border: '1px solid rgba(255,255,255,0.2)',
-            borderRadius: 8,
-            background: 'rgba(255,255,255,0.08)',
-            cursor: 'pointer',
-            fontSize: 12,
-            fontWeight: 600,
-            color: 'rgba(255,255,255,0.5)',
-            fontFamily: FONTS.body,
-            transition: 'all 0.15s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(4,92,140,0.5)';
-            e.currentTarget.style.color = '#2563EB';
-            e.currentTarget.style.background = 'rgba(4,92,140,0.1)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
-            e.currentTarget.style.color = 'rgba(255,255,255,0.5)';
-            e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
-          }}
-        >
-          <Settings style={{ width: 12, height: 12 }} />
-          Admin
-        </button>
       </div>
 
       {/* ── Footer ── */}

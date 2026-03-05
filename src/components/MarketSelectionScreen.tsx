@@ -6,10 +6,9 @@ import type { MarketId } from '@/types';
 
 interface MarketSelectionScreenProps {
   onSelectMarket: (id: MarketId) => void;
-  onAdminLogin: () => void;
 }
 
-export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: MarketSelectionScreenProps) {
+export default function MarketSelectionScreen({ onSelectMarket }: MarketSelectionScreenProps) {
   const [selected, setSelected] = useState('');
   const [mounted, setMounted] = useState(false);
 
@@ -19,11 +18,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminLogin }: 
 
   const handleContinue = () => {
     if (!selected) return;
-    if (selected === 'admin') {
-      onAdminLogin();
-    } else {
-      onSelectMarket(selected as MarketId);
-    }
+    onSelectMarket(selected as MarketId);
   };
 
   return (

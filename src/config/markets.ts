@@ -1,7 +1,7 @@
 import type { MarketId } from '@/types';
 
 export interface MarketOption {
-  id: MarketId | 'admin';
+  id: MarketId;
   label: string;
 }
 
@@ -11,7 +11,6 @@ export const MARKET_OPTIONS: MarketOption[] = [
   { id: 'payer-all',     label: 'Payer - All' },
   { id: 'acos',          label: 'ACOs' },
   { id: 'health-system', label: 'Health System' },
-  { id: 'admin',         label: 'Admin' },
 ];
 
 export const MARKET_IDS: MarketId[] = [
