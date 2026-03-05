@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Settings } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { MARKET_OPTIONS } from '@/config/markets';
+import { useAuth } from '@/context/AuthContext';
 import type { MarketId } from '@/types';
 
 interface MarketSelectionScreenProps {
   onSelectMarket: (id: MarketId) => void;
+  onAdminPanel?: () => void;
 }
 
-export default function MarketSelectionScreen({ onSelectMarket }: MarketSelectionScreenProps) {
+export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel }: MarketSelectionScreenProps) {
+  const { user } = useAuth();
   const [selected, setSelected] = useState('');
   const [mounted, setMounted] = useState(false);
 
@@ -211,8 +214,37 @@ export default function MarketSelectionScreen({ onSelectMarket }: MarketSelectio
           Continue
         </button>
 
+        {/* Admin link — only for admin role */}
+        {user?.role === 'admin' && onAdminPanel && (
+          <div style={{ marginTop: 16, textAlign: 'center' }}>
+            <button
+              onClick={onAdminPanel}
+              style={{
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontSize: 13,
+                color: '#3b82f6',
+                fontFamily: FONTS.body,
+                fontWeight: 500,
+                padding: '6px 10px',
+                borderRadius: 6,
+                transition: 'background 0.15s',
+              }}
+              onMouseEnter={e => e.currentTarget.style.background = 'rgba(59,130,246,0.07)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+            >
+              <Settings size={14} />
+              Admin Panel
+            </button>
+          </div>
+        )}
+
         {/* Footer */}
-        <div style={{ marginTop: 28, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
+        <div style={{ marginTop: 16, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
           CareIntelligence v3.2 · Demo Environment
         </div>
       </div>

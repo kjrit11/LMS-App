@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { useAuth } from '@/context/AuthContext';
 import DemoLoginScreen from '@/components/DemoLoginScreen';
+import AdminPanel from '@/components/AdminPanel';
 import MarketSelectionScreen from '@/components/MarketSelectionScreen';
 import LandingPage from '@/components/LandingPage';
 import Sidebar from '@/components/Sidebar';
@@ -27,6 +28,7 @@ export default function App() {
   /* ── Auth state ── */
   const [isDemoAuthenticated, setIsDemoAuthenticated] = useState(false);
   const [activePersonaId, setActivePersonaId] = useState<string | null>(null);
+  const [showAdmin, setShowAdmin] = useState(false);
 
   /* ── App state ── */
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -129,6 +131,7 @@ export default function App() {
       setSelectedPatient(null);
       setSelectedMarket(null);
       setIsDemoAuthenticated(false);
+      setShowAdmin(false);
     } else if (page === '__patient_search__') {
       setShowSearchModal(true);
     } else {
@@ -143,11 +146,17 @@ export default function App() {
     return <DemoLoginScreen onAuthenticated={() => setIsDemoAuthenticated(true)} />;
   }
 
+  /* ═══ ADMIN PANEL ═══ */
+  if (showAdmin) {
+    return <AdminPanel onBack={() => setShowAdmin(false)} />;
+  }
+
   /* ═══ MARKET SELECTION ═══ */
   if (!selectedMarket) {
     return (
       <MarketSelectionScreen
         onSelectMarket={(id: MarketId) => setSelectedMarket(id)}
+        onAdminPanel={() => setShowAdmin(true)}
       />
     );
   }
