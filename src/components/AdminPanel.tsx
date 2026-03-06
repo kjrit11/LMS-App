@@ -1506,7 +1506,7 @@ function SectionAccessTab() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <GIcon style={{ width: 12, height: 12, color: '#7b8fa0' }} />
                         {row.group.label}
-                        <span style={{ fontSize: 10, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
+                        <span style={{ fontSize: 11, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
                           ({row.group.programs.length})
                         </span>
                       </div>

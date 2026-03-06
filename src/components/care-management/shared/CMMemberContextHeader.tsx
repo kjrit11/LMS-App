@@ -39,7 +39,7 @@ export default function CMMemberContextHeader({ patient, cmData, onBack }: Props
         <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
           {patient.firstName} {patient.lastName}
         </div>
-        <div style={{ fontSize: 10, color: COLORS.slateLight }}>
+        <div style={{ fontSize: 11, color: COLORS.slateLight }}>
           {patient.age}{patient.gender === 'Female' ? 'F' : 'M'} · MRN {patient.mrn} · PCP: {patient.pcp}
         </div>
       </div>
@@ -51,13 +51,13 @@ export default function CMMemberContextHeader({ patient, cmData, onBack }: Props
         {activeConds.slice(0, 3).map(c => (
           <span key={c.name} style={{
             padding: '2px 8px', borderRadius: 20, background: '#eef2f5',
-            color: COLORS.slate, fontSize: 10, fontWeight: 600, whiteSpace: 'nowrap',
+            color: COLORS.slate, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap',
           }}>
             {c.name}
           </span>
         ))}
         {activeConds.length > 3 && (
-          <span style={{ padding: '2px 6px', fontSize: 10, color: COLORS.slateLight, fontWeight: 600 }}>
+          <span style={{ padding: '2px 6px', fontSize: 11, color: COLORS.slateLight, fontWeight: 600 }}>
             +{activeConds.length - 3}
           </span>
         )}
@@ -68,19 +68,19 @@ export default function CMMemberContextHeader({ patient, cmData, onBack }: Props
         {activePlans > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <Calendar style={{ width: 11, height: 11, color: '#2563EB' }} />
-            <span style={{ fontSize: 10, fontWeight: 600, color: COLORS.slate }}>{activePlans} plan{activePlans > 1 ? 's' : ''}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.slate }}>{activePlans} plan{activePlans > 1 ? 's' : ''}</span>
           </div>
         )}
         {recentOutreach && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <Phone style={{ width: 11, height: 11, color: '#0a8a7a' }} />
-            <span style={{ fontSize: 10, fontWeight: 600, color: COLORS.slate }}>Last: {recentOutreach.date}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.slate }}>Last: {recentOutreach.date}</span>
           </div>
         )}
         {openGaps > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <AlertTriangle style={{ width: 11, height: 11, color: '#f0a530' }} />
-            <span style={{ fontSize: 10, fontWeight: 600, color: '#f0a530' }}>{openGaps} gap{openGaps > 1 ? 's' : ''}</span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: '#f0a530' }}>{openGaps} gap{openGaps > 1 ? 's' : ''}</span>
           </div>
         )}
       </div>

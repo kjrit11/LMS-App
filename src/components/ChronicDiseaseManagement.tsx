@@ -272,7 +272,7 @@ export default function ChronicDiseaseManagement({ onSelectPatient }: Props) {
               {tab.id === 'alerts' && (
                 <span style={{
                   background: COLORS.rose, color: COLORS.white,
-                  fontSize: 10, fontWeight: 700, borderRadius: 10,
+                  fontSize: 11, fontWeight: 700, borderRadius: 10,
                   padding: '1px 6px', marginLeft: 2,
                 }}>
                   {filteredAlerts.length}
@@ -449,7 +449,7 @@ function DiseaseRow({
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: disease.color, flexShrink: 0 }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{disease.name}</span>
           <span style={{
-            fontSize: 10, fontWeight: 700, color: catColor,
+            fontSize: 11, fontWeight: 700, color: catColor,
             background: catColor + '14', padding: '2px 8px', borderRadius: 4,
           }}>
             {disease.category}
@@ -569,7 +569,7 @@ function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; o
             />
           </PieChart>
         </ResponsiveContainer>
-        <div style={{ fontSize: 10, color: COLORS.slateLight, textAlign: 'center', marginTop: 2 }}>Click a segment to view patients</div>
+        <div style={{ fontSize: 11, color: COLORS.slateLight, textAlign: 'center', marginTop: 2 }}>Click a segment to view patients</div>
       </div>
 
       {/* Panel 2: 6-Month Control Rate Trend */}
@@ -625,7 +625,7 @@ function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; o
             ))}
           </tbody>
         </table>
-        <div style={{ fontSize: 10, color: COLORS.slateLight, textAlign: 'center', marginTop: 6 }}>Click a row to view patients</div>
+        <div style={{ fontSize: 11, color: COLORS.slateLight, textAlign: 'center', marginTop: 6 }}>Click a row to view patients</div>
       </div>
     </div>
   );
@@ -740,7 +740,7 @@ function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDisease
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={controlData} margin={{ left: 10 }} onClick={handleBarClick}>
               <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
-              <XAxis dataKey="name" tick={{ fontSize: 10, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
               <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} domain={[0, 100]} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
               <Legend verticalAlign="top" height={28} formatter={(v: string) => <span style={{ fontSize: 11, color: COLORS.slate }}>{v}</span>} />
@@ -763,7 +763,7 @@ function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDisease
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={pmpmData} margin={{ left: 10 }} onClick={handleBarClick}>
             <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
-            <XAxis dataKey="name" tick={{ fontSize: 10, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
             <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
             <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${v.toLocaleString()}`, 'PMPM']} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
             <Bar dataKey="pmpm" radius={[4, 4, 0, 0]} barSize={24} style={{ cursor: 'pointer' }}>
@@ -888,7 +888,7 @@ function DiseaseAlertCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy }}>{alert.title}</span>
           <span style={{
-            fontSize: 10, fontWeight: 600, color: severityColor,
+            fontSize: 11, fontWeight: 600, color: severityColor,
             background: severityColor + '14', padding: '1px 6px', borderRadius: 4,
             textTransform: 'uppercase',
           }}>
@@ -901,7 +901,7 @@ function DiseaseAlertCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           {/* Disease badge */}
           <span style={{
-            fontSize: 10, fontWeight: 700, color: catColor,
+            fontSize: 11, fontWeight: 700, color: catColor,
             background: catColor + '14', padding: '2px 8px', borderRadius: 4,
           }}>
             {alert.diseaseName}

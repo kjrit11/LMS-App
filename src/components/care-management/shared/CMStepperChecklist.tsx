@@ -80,7 +80,7 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
                 {step.completed ? (
                   <Check style={{ width: 12, height: 12, color: '#fff' }} />
                 ) : (
-                  <span style={{ fontSize: 10, fontWeight: 800, color }}>{i + 1}</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, color }}>{i + 1}</span>
                 )}
               </button>
 
@@ -95,14 +95,14 @@ export default function CMStepperChecklist({ steps, onToggle, title }: Props) {
                   {step.label}
                 </div>
                 {step.description && (
-                  <div style={{ fontSize: 10, color: COLORS.slateLight, marginTop: 2 }}>
+                  <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>
                     {step.description}
                   </div>
                 )}
                 {step.overdue && !step.completed && (
                   <span style={{
                     display: 'inline-block', marginTop: 3,
-                    fontSize: 9, fontWeight: 700, color: '#e85d4a',
+                    fontSize: 11, fontWeight: 700, color: '#e85d4a',
                     background: '#fde0dc', padding: '1px 6px', borderRadius: 10,
                   }}>
                     OVERDUE

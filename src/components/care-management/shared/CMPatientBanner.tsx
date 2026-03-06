@@ -85,7 +85,7 @@ export function CMPatientBanner({
           <span style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: FONTS.body }}>
             {d.age}y · {d.sex} · {d.language}
             {d.interpreterNeeded && (
-              <span style={{ marginLeft: 6, padding: '1px 6px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', fontSize: 10, fontWeight: 700 }}>
+              <span style={{ marginLeft: 6, padding: '1px 6px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', fontSize: 11, fontWeight: 700 }}>
                 INTERPRETER
               </span>
             )}
@@ -162,7 +162,7 @@ export function CMPatientBanner({
 function RiskPill({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div style={{ textAlign: 'center' }}>
-      <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 2 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 2 }}>
         {label}
       </div>
       <div style={{ fontSize: 15, fontWeight: 700, color, fontFamily: FONTS.head }}>

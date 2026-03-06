@@ -245,7 +245,7 @@ export default function TeamQueue({
                 <div style={{ fontWeight: 700, fontSize: 11, color: COLORS.navy, fontFamily: FONTS.head, whiteSpace: 'nowrap' }}>
                   {member.name}
                 </div>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600 }}>{member.role}</div>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600 }}>{member.role}</div>
               </div>
               {/* Capacity dot */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
@@ -253,7 +253,7 @@ export default function TeamQueue({
                   width: 7, height: 7, borderRadius: '50%',
                   background: CAPACITY_DOT[member.capacityStatus],
                 }} />
-                <span style={{ fontSize: 9, fontWeight: 700, color: CAPACITY_DOT[member.capacityStatus] }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: CAPACITY_DOT[member.capacityStatus] }}>
                   {CAPACITY_LABEL[member.capacityStatus]}
                 </span>
               </div>
@@ -268,8 +268,8 @@ export default function TeamQueue({
             {/* SLA compliance bar */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-                <span style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.3px' }}>SLA Compliance</span>
-                <span style={{ fontSize: 10, fontWeight: 800, color: slaColor(member.slaCompliance) }}>{member.slaCompliance}%</span>
+                <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.3px' }}>SLA Compliance</span>
+                <span style={{ fontSize: 11, fontWeight: 800, color: slaColor(member.slaCompliance) }}>{member.slaCompliance}%</span>
               </div>
               <div style={{ height: 5, borderRadius: 3, background: '#e2e8f0', overflow: 'hidden' }}>
                 <div style={{
@@ -300,7 +300,7 @@ function StatPill({ label, value, color }: { label: string; value: number; color
       }}>
         {value}
       </span>
-      <span style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight }}>{label}</span>
+      <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight }}>{label}</span>
     </div>
   );
 }

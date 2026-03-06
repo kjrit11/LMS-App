@@ -85,7 +85,7 @@ export default function AssessmentScoreTimeline({ responses, assessments }: Prop
         color: a.riskResult === 'HIGH' ? '#e85d4a' : a.riskResult === 'MEDIUM' ? '#f0a530' : '#0a8a7a',
         badge: a.score ? (
           <span style={{
-            padding: '2px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, fontFamily: FONTS.body,
+            padding: '2px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700, fontFamily: FONTS.body,
             background: a.riskResult === 'HIGH' ? '#fde0dc' : a.riskResult === 'MEDIUM' ? '#fdf0cc' : '#d0f0ed',
             color: a.riskResult === 'HIGH' ? '#c43a2e' : a.riskResult === 'MEDIUM' ? '#c08a20' : '#086e62',
           }}>
@@ -109,7 +109,7 @@ export default function AssessmentScoreTimeline({ responses, assessments }: Prop
       {groups.length > 0 && (
         <div style={{ marginBottom: 16 }}>
           <div style={{
-            fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase',
+            fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase',
             letterSpacing: '0.4px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5,
           }}>
             <TrendingUp style={{ width: 12, height: 12 }} /> Score Trends
@@ -129,7 +129,7 @@ export default function AssessmentScoreTimeline({ responses, assessments }: Prop
                       <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
                         {g.instrumentName}
                       </div>
-                      <div style={{ fontSize: 10, color: COLORS.slateLight, marginTop: 1 }}>
+                      <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 1 }}>
                         {g.responses.length} assessment{g.responses.length !== 1 ? 's' : ''}
                       </div>
                     </div>
@@ -145,7 +145,7 @@ export default function AssessmentScoreTimeline({ responses, assessments }: Prop
                   <div style={{
                     display: 'inline-flex', padding: '2px 10px', borderRadius: 20,
                     background: g.latestColor + '18', color: g.latestColor,
-                    fontSize: 10, fontWeight: 700, marginBottom: 8,
+                    fontSize: 11, fontWeight: 700, marginBottom: 8,
                   }}>
                     {g.latestLabel}
                   </div>
@@ -159,7 +159,7 @@ export default function AssessmentScoreTimeline({ responses, assessments }: Prop
                           <Tooltip
                             contentStyle={{
                               background: COLORS.navy, border: 'none', borderRadius: 6,
-                              padding: '4px 10px', fontSize: 10, color: COLORS.white,
+                              padding: '4px 10px', fontSize: 11, color: COLORS.white,
                               fontFamily: FONTS.body,
                             }}
                             formatter={(value: number) => [value, 'Score']}
@@ -188,7 +188,7 @@ export default function AssessmentScoreTimeline({ responses, assessments }: Prop
       {timelineEntries.length > 0 && (
         <div>
           <div style={{
-            fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase',
+            fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase',
             letterSpacing: '0.4px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5,
           }}>
             <Activity style={{ width: 12, height: 12 }} /> Assessment History

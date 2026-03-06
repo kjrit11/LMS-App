@@ -112,7 +112,7 @@ export function SectionTCCChecklist({ patient }: Props) {
                       {item}
                     </span>
                     {isCritical && !isChecked && (
-                      <span style={{ padding: '1px 6px', borderRadius: 10, fontSize: 9, fontWeight: 700, background: '#fde0dc', color: COLORS.rose, whiteSpace: 'nowrap' }}>
+                      <span style={{ padding: '1px 6px', borderRadius: 10, fontSize: 11, fontWeight: 700, background: '#fde0dc', color: COLORS.rose, whiteSpace: 'nowrap' }}>
                         REQUIRED
                       </span>
                     )}

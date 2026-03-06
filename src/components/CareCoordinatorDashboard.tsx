@@ -144,7 +144,7 @@ function FilterDropdown({ label, options, selected, onToggle, multi = true }: Dr
           <span style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 18, height: 18, borderRadius: 9, background: ACCENT, color: '#fff',
-            fontSize: 10, fontWeight: 700,
+            fontSize: 11, fontWeight: 700,
           }}>
             {selected.length}
           </span>
@@ -179,7 +179,7 @@ function FilterDropdown({ label, options, selected, onToggle, multi = true }: Dr
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   flexShrink: 0,
                 }}>
-                  {isSelected && <span style={{ color: '#fff', fontSize: 10, fontWeight: 800 }}>✓</span>}
+                  {isSelected && <span style={{ color: '#fff', fontSize: 11, fontWeight: 800 }}>✓</span>}
                 </span>
                 {opt}
               </button>
@@ -606,7 +606,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                 </div>
                 <ResponsiveContainer width="100%" height={200}>
                   <BarChart data={managerData}>
-                    <XAxis dataKey="name" tick={{ fontSize: 10, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} />
                     <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} width={40} />
                     <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: `1px solid ${COLORS.border}` }} />
                     <Bar dataKey="minutes" fill={COLORS.blue} radius={[4, 4, 0, 0]} />
@@ -676,7 +676,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                         {cond.medium > 0 && <div style={{ width: `${(cond.medium / total) * 100}%`, background: RISK_BAR_COLORS.MEDIUM }} />}
                         {cond.low > 0 && <div style={{ width: `${(cond.low / total) * 100}%`, background: RISK_BAR_COLORS.LOW }} />}
                       </div>
-                      <div style={{ display: 'flex', gap: 8, marginTop: 4, fontSize: 10, color: COLORS.slateLight }}>
+                      <div style={{ display: 'flex', gap: 8, marginTop: 4, fontSize: 11, color: COLORS.slateLight }}>
                         <span><span style={{ color: RISK_BAR_COLORS.HIGH, fontWeight: 600 }}>{cond.high}</span> H</span>
                         <span><span style={{ color: RISK_BAR_COLORS.MEDIUM, fontWeight: 600 }}>{cond.medium}</span> M</span>
                         <span><span style={{ color: RISK_BAR_COLORS.LOW, fontWeight: 600 }}>{cond.low}</span> L</span>
@@ -766,7 +766,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                     return (
                       <span key={prog} style={{
                         display: 'inline-block', padding: '1px 8px', borderRadius: 20,
-                        background: pgc.bg, fontSize: 10, fontWeight: 600, color: pgc.text,
+                        background: pgc.bg, fontSize: 11, fontWeight: 600, color: pgc.text,
                       }}>
                         {prog} ({count})
                       </span>
@@ -1302,7 +1302,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                           {pt.name}
                         </button>
                         {pt.conditions.length > 0 && (
-                          <div style={{ fontSize: 10, color: COLORS.slateLight, marginTop: 2 }}>
+                          <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>
                             {pt.conditions.slice(0, 3).join(', ')}{pt.conditions.length > 3 ? ` +${pt.conditions.length - 3}` : ''}
                           </div>
                         )}
@@ -1330,7 +1330,7 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
                                 padding: '1px 8px',
                                 borderRadius: 20,
                                 background: pgc.bg,
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: 600,
                                 color: pgc.text,
                               }}>

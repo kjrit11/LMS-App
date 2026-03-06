@@ -187,7 +187,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                     {p.lastName}, {p.firstName}
                   </span>
                   <span style={{
-                    display: 'inline-block', padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700,
+                    display: 'inline-block', padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700,
                     background: RISK_COLORS[p.riskLevel] + '18', color: RISK_COLORS[p.riskLevel],
                   }}>
                     {p.riskLevel}

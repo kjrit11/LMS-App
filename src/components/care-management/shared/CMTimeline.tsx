@@ -62,7 +62,7 @@ export default function CMTimeline({ entries, emptyMessage = 'No entries yet.' }
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                   {entry.badge}
-                  <span style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, whiteSpace: 'nowrap' }}>
                     {entry.date}
                   </span>
                 </div>

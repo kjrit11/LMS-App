@@ -67,7 +67,7 @@ export function SectionSDoH({ patient }: Props) {
               }}>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.body }}>{s.domain}</div>
-                  <div style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: 'monospace' }}>{s.zCode}</div>
+                  <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: 'monospace' }}>{s.zCode}</div>
                 </div>
                 <div style={{ fontSize: 12, color: COLORS.slate, fontFamily: FONTS.body }}>{s.question}</div>
                 <div style={{ fontSize: 12, fontWeight: 600, color: s.response === 'Yes' ? COLORS.rose : COLORS.emerald, fontFamily: FONTS.body }}>

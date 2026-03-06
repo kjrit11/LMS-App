@@ -120,7 +120,7 @@ function FilterDropdown({ label, options, selected, onToggle, color, multi = tru
               borderRadius: 10,
               background: color,
               color: '#fff',
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 700,
               padding: '0 4px',
             }}
@@ -410,7 +410,7 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
                   borderRadius: 10,
                   background: color,
                   color: '#fff',
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 700,
                   padding: '0 4px',
                 }}
@@ -818,7 +818,7 @@ export default function PatientDrillList({ filter, color, onSelectPatient, activ
               borderRadius: 6,
               border: `1px solid ${COLORS.border}`,
               background: COLORS.white,
-              fontSize: 10,
+              fontSize: 11,
               fontFamily: FONTS.body,
               fontWeight: 600,
               color: COLORS.slateLight,

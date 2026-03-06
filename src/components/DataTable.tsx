@@ -95,7 +95,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
             </span>
           )}
           {onRowClick && (
-            <span style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: FONTS.body, opacity: 0.5 }}>
+            <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, opacity: 0.5 }}>
               Click any row to drill →
             </span>
           )}
@@ -171,6 +171,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
             borderCollapse: 'collapse',
             fontFamily: FONTS.body,
             fontSize: 13,
+            fontVariantNumeric: 'tabular-nums',
           }}
         >
           <thead>
@@ -200,10 +201,15 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
                 key={originalIndex}
                 data-testid={`${rowTestIdPrefix}-${originalIndex}`}
                 onClick={onRowClick ? () => onRowClick(originalIndex) : undefined}
+                role={onRowClick ? 'button' : undefined}
+                aria-label={onRowClick ? `Open row ${originalIndex + 1}` : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter') onRowClick(originalIndex); } : undefined}
                 style={{
                   borderBottom: `1px solid ${COLORS.borderLight}`,
                   cursor: onRowClick ? 'pointer' : 'default',
                   transition: 'background 0.15s ease',
+                  minHeight: 44,
                 }}
                 onMouseEnter={(e) => {
                   if (onRowClick) e.currentTarget.style.background = '#eef2f5';

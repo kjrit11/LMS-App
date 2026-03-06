@@ -179,7 +179,7 @@ function Badge({ text, color }: { text: string; color: string }) {
 function ProgramBadge({ code }: { code: string }) {
   const colors = PROGRAM_COLORS[code] || { bg: '#eef2f5', fg: '#7b8fa0' };
   return (
-    <span style={{ padding: '2px 7px', borderRadius: 4, fontSize: 10, fontWeight: 700, background: colors.bg, color: colors.fg }}>
+    <span style={{ padding: '2px 7px', borderRadius: 4, fontSize: 11, fontWeight: 700, background: colors.bg, color: colors.fg }}>
       {code}
     </span>
   );
@@ -306,22 +306,22 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
             {/* Risk / RAF / Programs / Payer */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Risk</div>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Risk</div>
                 <Badge text={p.riskLevel} color={RISK_COLORS[p.riskLevel]} />
               </div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>RAF</div>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>RAF</div>
                 <span style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy }}>{p.raf}</span>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Programs</div>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Programs</div>
                 <div style={{ display: 'flex', gap: 3 }}>
                   {p.programs.map(pr => <ProgramBadge key={pr} code={pr} />)}
                   {p.programs.length === 0 && <span style={{ fontSize: 11, color: '#b8c4ce' }}>—</span>}
                 </div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Payer</div>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Payer</div>
                 <span style={{ fontSize: 12, fontWeight: 500, color: COLORS.navy }}>{p.payer}</span>
               </div>
             </div>
@@ -613,19 +613,19 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               {/* Summary stats */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 16 }}>
                 <div style={{ padding: 12, borderRadius: 8, background: '#eef2f5', border: `1px solid ${COLORS.borderLight}` }}>
-                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Tracked Time</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Tracked Time</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{fmtMinSec(totalMinutes)}</div>
                 </div>
                 <div style={{ padding: 12, borderRadius: 8, background: '#eef2f5', border: `1px solid ${COLORS.borderLight}` }}>
-                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Remaining to 20 min</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Remaining to 20 min</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: totalMinutes >= 20 ? CLR.normal : CLR.warning, fontFamily: FONTS.head }}>{fmtMinSec(Math.max(0, 20 - totalMinutes))}</div>
                 </div>
                 <div style={{ padding: 12, borderRadius: 8, background: '#eef2f5', border: `1px solid ${COLORS.borderLight}` }}>
-                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Status</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Status</div>
                   <Badge text={billableStatus} color={CCM_STATUS_COLORS[billableStatus]} />
                 </div>
                 <div style={{ padding: 12, borderRadius: 8, background: '#eef2f5', border: `1px solid ${COLORS.borderLight}` }}>
-                  <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Entry Count</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4 }}>Entry Count</div>
                   <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{ccmRollup?.entryCount ?? 0}</div>
                 </div>
               </div>
@@ -722,11 +722,11 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
                       <tr style={{ borderBottom: `1px solid ${COLORS.borderLight}` }}>
-                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Activity</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Modality</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Duration</th>
-                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Note</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Date</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Activity</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Modality</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Duration</th>
+                        <th style={{ padding: '6px 8px', textAlign: 'left', fontWeight: 700, color: COLORS.slateLight, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Note</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -752,7 +752,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
 
       {/* ── Right Navigation ── */}
       <aside style={{ width: 200, background: COLORS.white, borderLeft: `1px solid ${COLORS.border}`, overflowY: 'auto', flexShrink: 0, padding: '16px 0' }}>
-        <div style={{ padding: '0 14px 10px', fontSize: 10, fontWeight: 700, color: COLORS.slateLight, letterSpacing: '1px', textTransform: 'uppercase' }}>
+        <div style={{ padding: '0 14px 10px', fontSize: 11, fontWeight: 700, color: COLORS.slateLight, letterSpacing: '1px', textTransform: 'uppercase' }}>
           Navigate To
         </div>
         {NAV_SECTIONS.map(section => {
@@ -764,7 +764,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                   width: '100%', padding: '6px 14px', border: 'none', background: 'none',
-                  cursor: 'pointer', fontSize: 10, fontWeight: 700, color: COLORS.slateLight,
+                  cursor: 'pointer', fontSize: 11, fontWeight: 700, color: COLORS.slateLight,
                   letterSpacing: '0.8px', textTransform: 'uppercase', fontFamily: FONTS.body,
                   textAlign: 'left',
                 }}

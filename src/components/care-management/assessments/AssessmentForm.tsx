@@ -107,7 +107,7 @@ export default function AssessmentForm({ instrument, onComplete, onCancel }: Pro
               <div style={{ fontSize: 28, fontWeight: 800, color: currentBand.color, fontFamily: FONTS.head, lineHeight: 1 }}>
                 {totalScore}
               </div>
-              <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 3 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 3 }}>
                 / {instrument.maxScore}
               </div>
             </div>
@@ -128,7 +128,7 @@ export default function AssessmentForm({ instrument, onComplete, onCancel }: Pro
               transition: 'opacity 0.3s ease',
             }}>
               <Save style={{ width: 11, height: 11, color: COLORS.emerald }} />
-              <span style={{ fontSize: 10, fontWeight: 600, color: COLORS.emerald }}>Auto-saved</span>
+              <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.emerald }}>Auto-saved</span>
             </div>
           </div>
         </div>
@@ -136,10 +136,10 @@ export default function AssessmentForm({ instrument, onComplete, onCancel }: Pro
         {/* Progress bar */}
         <div style={{ marginTop: 12 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-            <span style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight }}>
               {answeredCount} of {visibleQuestions.length} questions answered
             </span>
-            <span style={{ fontSize: 10, fontWeight: 700, color: progressPct === 100 ? COLORS.emerald : COLORS.slate }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: progressPct === 100 ? COLORS.emerald : COLORS.slate }}>
               {progressPct}%
             </span>
           </div>
@@ -168,7 +168,7 @@ export default function AssessmentForm({ instrument, onComplete, onCancel }: Pro
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   width: 22, height: 22, borderRadius: 11, flexShrink: 0,
                   background: selected !== undefined ? COLORS.emerald + '15' : COLORS.borderLight,
-                  fontSize: 10, fontWeight: 700,
+                  fontSize: 11, fontWeight: 700,
                   color: selected !== undefined ? COLORS.emerald : COLORS.slateLight,
                 }}>
                   {idx + 1}
@@ -213,7 +213,7 @@ export default function AssessmentForm({ instrument, onComplete, onCancel }: Pro
                       {opt.label}
                     </span>
                     <span style={{
-                      fontSize: 9, fontWeight: 700, color: COLORS.slateLight,
+                      fontSize: 11, fontWeight: 700, color: COLORS.slateLight,
                       marginLeft: 2,
                     }}>
                       ({opt.value})
@@ -248,7 +248,7 @@ export default function AssessmentForm({ instrument, onComplete, onCancel }: Pro
               <div style={{ fontSize: 32, fontWeight: 800, color: currentBand.color, fontFamily: FONTS.head, lineHeight: 1 }}>
                 {totalScore}
               </div>
-              <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 3 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 3 }}>
                 / {instrument.maxScore}
               </div>
             </div>

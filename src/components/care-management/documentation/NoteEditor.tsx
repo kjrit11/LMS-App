@@ -98,7 +98,7 @@ const autoPopulateBtnStyle: React.CSSProperties = {
   border: `1px solid ${COLORS.border}`,
   background: COLORS.borderLight,
   color: COLORS.blue,
-  fontSize: 10,
+  fontSize: 11,
   fontWeight: 600,
   fontFamily: FONTS.body,
   cursor: 'pointer',

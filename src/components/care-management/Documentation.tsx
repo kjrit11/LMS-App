@@ -208,7 +208,7 @@ export default function Documentation({
               onClick={() => { setDateFrom(''); setDateTo(''); }}
               style={{
                 padding: '3px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
-                background: COLORS.white, color: COLORS.slateLight, fontSize: 10, fontWeight: 600,
+                background: COLORS.white, color: COLORS.slateLight, fontSize: 11, fontWeight: 600,
                 cursor: 'pointer', fontFamily: FONTS.body,
               }}
             >
@@ -323,7 +323,7 @@ export default function Documentation({
                       display: 'flex', alignItems: 'center', gap: 5,
                     }}>
                       <Link2 style={{ width: 10, height: 10, color: COLORS.blue }} />
-                      <span style={{ fontSize: 10, fontWeight: 600, color: COLORS.blue }}>
+                      <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.blue }}>
                         Linked to {note.linkedEntityType}
                       </span>
                     </div>
@@ -459,7 +459,7 @@ export default function Documentation({
    ═══════════════════════════════════════════════════════════════ */
 function NoteTypeBadge({ noteType, icon: Icon, color, bg }: { noteType: string; icon: typeof FileText; color: string; bg: string }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 10px', borderRadius: 20, background: bg, fontSize: 10, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 10px', borderRadius: 20, background: bg, fontSize: 11, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       <Icon style={{ width: 10, height: 10 }} />
       {noteType}
     </span>

@@ -48,7 +48,7 @@ export function SectionMemberSnapshot({ patient }: Props) {
               { label: 'CCI', value: String(r.charlson), color: r.charlson >= 4 ? COLORS.rose : COLORS.emerald },
             ].map(kpi => (
               <div key={kpi.label} style={{ textAlign: 'center', flex: 1 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{kpi.label}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{kpi.label}</div>
                 <div style={{ fontSize: 22, fontWeight: 800, color: kpi.color, fontFamily: FONTS.head }}>{kpi.value}</div>
               </div>
             ))}
@@ -80,7 +80,7 @@ export function SectionMemberSnapshot({ patient }: Props) {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 }}>
                 <span style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.body }}>{g.measure}</span>
                 <span style={{
-                  padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700,
+                  padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700,
                   background: g.daysLeft <= 0 ? '#fde0dc' : g.daysLeft <= 14 ? '#fdf0cc' : '#d0f0ed',
                   color: g.daysLeft <= 0 ? '#c43a2e' : g.daysLeft <= 14 ? '#c08a20' : '#086e62',
                 }}>
@@ -129,7 +129,7 @@ export function SectionMemberSnapshot({ patient }: Props) {
               <div key={s.domain} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 6, marginBottom: 6, borderBottom: `1px solid #eef2f5` }}>
                 <span style={{ fontSize: 12, color: COLORS.navy, fontFamily: FONTS.body }}>{s.domain}</span>
                 <span style={{
-                  padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700,
+                  padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700,
                   background: s.acuity === 'High' ? '#fde0dc' : '#fdf0cc',
                   color: s.acuity === 'High' ? '#c43a2e' : '#c08a20',
                 }}>

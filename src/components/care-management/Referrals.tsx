@@ -238,7 +238,7 @@ export default function Referrals({
                 <StatusBadge status={ref.status} />
                 <PriorityBadge priority={ref.urgency} />
                 <div style={{ flex: 1 }} />
-                <span style={{ fontSize: 10, color: COLORS.slateLight }}>ID: {ref.id}</span>
+                <span style={{ fontSize: 11, color: COLORS.slateLight }}>ID: {ref.id}</span>
               </div>
 
               {/* --- Provider row --- */}
@@ -275,7 +275,7 @@ export default function Referrals({
 
               {/* --- Status timeline --- */}
               <div style={{ padding: '8px 16px 12px', borderTop: `1px solid ${COLORS.borderLight}` }}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8 }}>
                   Status Timeline
                 </div>
                 <StatusTimeline currentStatus={ref.status} />
@@ -361,7 +361,7 @@ export default function Referrals({
                   {col.status}
                 </span>
                 <span style={{
-                  fontSize: 10, fontWeight: 700, color: col.color,
+                  fontSize: 11, fontWeight: 700, color: col.color,
                   background: col.color + '18', borderRadius: 10,
                   padding: '2px 8px', minWidth: 20, textAlign: 'center',
                 }}>
@@ -400,7 +400,7 @@ export default function Referrals({
                         }}>
                           <TypeIcon style={{ width: 10, height: 10, color: cfg.color }} />
                         </div>
-                        <span style={{ fontSize: 10, color: COLORS.slate, fontWeight: 600 }}>{ref.referralType}</span>
+                        <span style={{ fontSize: 11, color: COLORS.slate, fontWeight: 600 }}>{ref.referralType}</span>
                       </div>
 
                       {/* Urgency badge */}
@@ -422,7 +422,7 @@ export default function Referrals({
                         >
                           <ChevronLeft style={{ width: 12, height: 12, color: COLORS.slate }} />
                         </button>
-                        <span style={{ fontSize: 9, color: COLORS.slateLight, fontWeight: 600 }}>
+                        <span style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600 }}>
                           {ref.receivingProvider.length > 18 ? ref.receivingProvider.slice(0, 18) + '...' : ref.receivingProvider}
                         </span>
                         <button
@@ -517,7 +517,7 @@ export default function Referrals({
 function ProviderBox({ label, name }: { label: string; name: string }) {
   return (
     <div style={{ background: COLORS.bg, borderRadius: 6, padding: '6px 10px', minWidth: 140 }}>
-      <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 2 }}>{label}</div>
       <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy }}>{name}</div>
     </div>
   );
@@ -527,7 +527,7 @@ function DateLabel({ icon: Icon, label, date }: { icon: typeof Calendar; label: 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
       <Icon style={{ width: 10, height: 10, color: COLORS.slateLight }} />
-      <span style={{ fontSize: 10, color: COLORS.slateLight, fontWeight: 600 }}>{label}:</span>
+      <span style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600 }}>{label}:</span>
       <span style={{ fontSize: 11, fontWeight: 600, color: COLORS.navy }}>{date}</span>
     </div>
   );
@@ -554,7 +554,7 @@ function StatusTimeline({ currentStatus }: { currentStatus: CMReferral['status']
                 border: isCurrent ? `2px solid ${COLORS.emerald}` : 'none',
                 boxShadow: isCurrent ? `0 0 0 3px ${COLORS.emerald}22` : 'none',
               }} />
-              <div style={{ fontSize: 9, fontWeight: 600, color: isActive ? COLORS.navy : COLORS.slateLight, whiteSpace: 'nowrap' }}>{step}</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: isActive ? COLORS.navy : COLORS.slateLight, whiteSpace: 'nowrap' }}>{step}</div>
             </div>
             {i < STATUS_STEPS.length - 1 && (
               <div style={{ flex: 1, height: 2, background: lineColor, marginTop: -14, minWidth: 20 }} />
@@ -568,7 +568,7 @@ function StatusTimeline({ currentStatus }: { currentStatus: CMReferral['status']
             <div style={{ width: 12, height: 12, borderRadius: '50%', background: COLORS.rose, margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <XCircle style={{ width: 8, height: 8, color: COLORS.white }} />
             </div>
-            <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.rose }}>Rejected</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.rose }}>Rejected</div>
           </div>
         </div>
       )}

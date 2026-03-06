@@ -48,7 +48,7 @@ export function CMPatientList({ data, columns, kpis, onSelect }: {
               </div>
               <div>
                 <div style={{ fontSize: 18, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>{k.value}</div>
-                <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, marginTop: 2 }}>{k.label}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, marginTop: 2 }}>{k.label}</div>
               </div>
             </div>
           );
@@ -95,7 +95,7 @@ export function CMPatientList({ data, columns, kpis, onSelect }: {
                     </div>
                     <div>
                       <div style={{ fontWeight: 600, color: COLORS.navy, fontSize: 12 }}>{d.patient.firstName} {d.patient.lastName}</div>
-                      <div style={{ fontSize: 10, color: COLORS.slateLight }}>{d.patient.age}{d.patient.gender === 'Female' ? 'F' : 'M'} · MRN {d.patient.mrn}</div>
+                      <div style={{ fontSize: 11, color: COLORS.slateLight }}>{d.patient.age}{d.patient.gender === 'Female' ? 'F' : 'M'} · MRN {d.patient.mrn}</div>
                     </div>
                   </div>
                 </td>
@@ -116,7 +116,7 @@ export function CMPatientList({ data, columns, kpis, onSelect }: {
 }
 
 const thStyle: React.CSSProperties = {
-  textAlign: 'left', padding: '8px 10px', fontSize: 10, fontWeight: 700, color: '#7b8fa0',
+  textAlign: 'left', padding: '8px 10px', fontSize: 11, fontWeight: 700, color: '#7b8fa0',
   textTransform: 'uppercase', letterSpacing: '0.5px',
 };
 
@@ -134,12 +134,12 @@ export function CMPatientHeader({ patient, onBack }: { patient: Patient; onBack:
       </div>
       <div style={{ flex: 1 }}>
         <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{patient.firstName} {patient.lastName}</div>
-        <div style={{ fontSize: 10, color: COLORS.slateLight }}>{patient.age}{patient.gender === 'Female' ? 'F' : 'M'} · MRN {patient.mrn} · PCP: {patient.pcp}</div>
+        <div style={{ fontSize: 11, color: COLORS.slateLight }}>{patient.age}{patient.gender === 'Female' ? 'F' : 'M'} · MRN {patient.mrn} · PCP: {patient.pcp}</div>
       </div>
       <RiskBadge level={patient.riskLevel} />
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
         {patient.conditions.filter(c => c.status === 'Active').slice(0, 3).map(c => (
-          <span key={c.name} style={{ padding: '2px 8px', borderRadius: 20, background: '#eef2f5', color: COLORS.slate, fontSize: 10, fontWeight: 600, whiteSpace: 'nowrap' }}>{c.name}</span>
+          <span key={c.name} style={{ padding: '2px 8px', borderRadius: 20, background: '#eef2f5', color: COLORS.slate, fontSize: 11, fontWeight: 600, whiteSpace: 'nowrap' }}>{c.name}</span>
         ))}
       </div>
     </div>

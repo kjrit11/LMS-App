@@ -122,7 +122,7 @@ export default function GoalEditor({ goal, patientConditions, onSave, onCancel }
                 onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
               >
                 <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy }}>{tpl.title}</div>
-                <div style={{ fontSize: 10, color: COLORS.slateLight }}>
+                <div style={{ fontSize: 11, color: COLORS.slateLight }}>
                   {tpl.category} &middot; {tpl.defaultPriority} &middot; {tpl.targetDescription}
                 </div>
               </button>

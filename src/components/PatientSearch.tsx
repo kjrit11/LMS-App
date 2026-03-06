@@ -59,7 +59,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
   };
 
   const SortIcon = ({ field }: { field: typeof sortField }) => (
-    <span style={{ marginLeft: 4, fontSize: 10, color: sortField === field ? COLORS.slate : '#b8c4ce' }}>
+    <span style={{ marginLeft: 4, fontSize: 11, color: sortField === field ? COLORS.slate : '#b8c4ce' }}>
       {sortField === field ? (sortDir === 'asc' ? '▲' : '▼') : '⇅'}
     </span>
   );
@@ -170,12 +170,12 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
                       {p.programs.slice(0, 3).map(pr => {
                         const pc = PROGRAM_COLORS[pr] || { bg: '#eef2f5', fg: '#7b8fa0' };
                         return (
-                          <span key={pr} style={{ padding: '1px 6px', borderRadius: 4, fontSize: 10, fontWeight: 700, background: pc.bg, color: pc.fg }}>
+                          <span key={pr} style={{ padding: '1px 6px', borderRadius: 4, fontSize: 11, fontWeight: 700, background: pc.bg, color: pc.fg }}>
                             {pr}
                           </span>
                         );
                       })}
-                      {p.programs.length > 3 && <span style={{ fontSize: 10, color: COLORS.slateLight }}>+{p.programs.length - 3}</span>}
+                      {p.programs.length > 3 && <span style={{ fontSize: 11, color: COLORS.slateLight }}>+{p.programs.length - 3}</span>}
                     </div>
                   </td>
                   <td style={{ padding: '10px 12px', color: COLORS.slate, fontSize: 12 }}>{p.pcp}</td>

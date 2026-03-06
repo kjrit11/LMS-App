@@ -70,10 +70,10 @@ export function SectionCareGaps({ patient }: Props) {
               }}>
                 {gap.measure}
               </span>
-              <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: pc.bg, color: pc.text }}>
+              <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: pc.bg, color: pc.text }}>
                 {gap.program}
               </span>
-              <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: uc.bg, color: uc.text }}>
+              <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: uc.bg, color: uc.text }}>
                 {uc.label}
               </span>
             </div>
@@ -125,7 +125,7 @@ export function SectionCareGaps({ patient }: Props) {
           { label: 'Addressed Today', value: addressedCount, color: COLORS.emerald },
         ].map(kpi => (
           <div key={kpi.label} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '14px 16px', textAlign: 'center' }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>{kpi.label}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>{kpi.label}</div>
             <div style={{ fontSize: 28, fontWeight: 800, color: kpi.color, fontFamily: FONTS.head }}>{kpi.value}</div>
           </div>
         ))}

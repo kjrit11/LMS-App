@@ -236,7 +236,7 @@ export default function TransitionsOfCare({
                   <div style={{ fontSize: 28, fontWeight: 800, color: daysColor(tr.daysSinceDischarge), fontFamily: FONTS.head, lineHeight: 1 }}>
                     {tr.daysSinceDischarge}
                   </div>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 2 }}>Days Since Discharge</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 2 }}>Days Since Discharge</div>
                 </div>
               </div>
 
@@ -258,7 +258,7 @@ export default function TransitionsOfCare({
 
               {/* --- Follow-up checklist --- */}
               <div style={{ padding: '10px 16px' }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
                   <CheckCircle2 style={{ width: 11, height: 11 }} /> Follow-up Checklist ({completedItems}/{totalItems})
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -292,7 +292,7 @@ export default function TransitionsOfCare({
                         {item.item}
                       </span>
                       {item.completed && (
-                        <span style={{ fontSize: 10, color: COLORS.slateLight }}>
+                        <span style={{ fontSize: 11, color: COLORS.slateLight }}>
                           Done
                         </span>
                       )}
@@ -312,7 +312,7 @@ export default function TransitionsOfCare({
                     }} />
                   </div>
                   <span style={{
-                    fontSize: 10, fontWeight: 700, minWidth: 32, textAlign: 'right',
+                    fontSize: 11, fontWeight: 700, minWidth: 32, textAlign: 'right',
                     color: progressPct === 100 ? COLORS.emerald : progressPct >= 50 ? COLORS.blue : COLORS.amber,
                   }}>
                     {progressPct}%
@@ -452,7 +452,7 @@ export default function TransitionsOfCare({
 function DateBox({ label, date }: { label: string; date: string }) {
   return (
     <div style={{ background: COLORS.bg, borderRadius: 6, padding: '5px 10px', textAlign: 'center', minWidth: 90 }}>
-      <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.3px', marginBottom: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.3px', marginBottom: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3 }}>
         <Calendar style={{ width: 9, height: 9 }} /> {label}
       </div>
       <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy }}>{date}</div>

@@ -111,7 +111,7 @@ export function SectionContactHistory({ patient }: Props) {
           { label: 'Current Cycle', value: `${ctx.attempts}/${ctx.maxAttempts}`, color: COLORS.amber },
         ].map(kpi => (
           <div key={kpi.label} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '14px 16px', textAlign: 'center' }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>{kpi.label}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>{kpi.label}</div>
             <div style={{ fontSize: 24, fontWeight: 800, color: kpi.color, fontFamily: FONTS.head }}>{kpi.value}</div>
           </div>
         ))}

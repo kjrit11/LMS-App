@@ -325,7 +325,7 @@ export default function Assessments({
                   <ClipboardCheck style={{ width: 14, height: 14, color: COLORS.blue, flexShrink: 0 }} />
                   <div>
                     <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy }}>{inst.shortName}</div>
-                    <div style={{ fontSize: 10, color: COLORS.slateLight }}>{inst.category} &middot; {inst.questions.length} questions</div>
+                    <div style={{ fontSize: 11, color: COLORS.slateLight }}>{inst.category} &middot; {inst.questions.length} questions</div>
                   </div>
                 </button>
               ))}
@@ -356,7 +356,7 @@ export default function Assessments({
               <TypeBadge type={a.type} />
               <StatusBadge status={a.status} />
               <div style={{ flex: 1 }} />
-              <span style={{ fontSize: 10, color: COLORS.slateLight, display: 'flex', alignItems: 'center', gap: 3 }}>
+              <span style={{ fontSize: 11, color: COLORS.slateLight, display: 'flex', alignItems: 'center', gap: 3 }}>
                 <Calendar style={{ width: 10, height: 10 }} />
                 {a.status === 'Completed' ? `Completed ${a.completedDate}` : `Due ${a.dueDate}`}
               </span>
@@ -368,7 +368,7 @@ export default function Assessments({
               {a.status === 'Completed' && a.score && (
                 <div style={{ textAlign: 'center', minWidth: 80, padding: '8px 0' }}>
                   <div style={{ fontSize: 28, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>{a.score}</div>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 4 }}>Score</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', marginTop: 4 }}>Score</div>
                 </div>
               )}
 
@@ -409,7 +409,7 @@ export default function Assessments({
               if (history.length === 0) return null;
               return (
                 <div style={{ padding: '8px 16px 12px', borderTop: `1px solid ${COLORS.borderLight}` }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
                     <Activity style={{ width: 10, height: 10 }} /> History
                   </div>
                   <div style={{ display: 'flex', gap: 0, alignItems: 'flex-start' }}>
@@ -417,8 +417,8 @@ export default function Assessments({
                       <div key={h.id} style={{ display: 'flex', alignItems: 'center' }}>
                         <div style={{ textAlign: 'center' }}>
                           <div style={{ width: 8, height: 8, borderRadius: 4, background: COLORS.emerald, margin: '0 auto 4px' }} />
-                          <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.navy }}>{h.score || '--'}</div>
-                          <div style={{ fontSize: 9, color: COLORS.slateLight }}>{h.completedDate}</div>
+                          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.navy }}>{h.score || '--'}</div>
+                          <div style={{ fontSize: 11, color: COLORS.slateLight }}>{h.completedDate}</div>
                         </div>
                         {idx < history.length - 1 && (
                           <div style={{ width: 32, height: 1, background: COLORS.border, marginTop: -8, flexShrink: 0 }} />
@@ -555,7 +555,7 @@ const TYPE_COLORS: Record<string, { bg: string; color: string }> = {
 function TypeBadge({ type }: { type: string }) {
   const c = TYPE_COLORS[type] || { bg: '#eef2f5', color: '#7b8fa0' };
   return (
-    <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: c.bg, fontSize: 10, fontWeight: 700, color: c.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: c.bg, fontSize: 11, fontWeight: 700, color: c.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {type}
     </span>
   );

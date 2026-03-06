@@ -18,7 +18,7 @@ function SectionCard({ title, accent = COLORS.navy, children }: { title: string;
 function KpiCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color: string }) {
   return (
     <div style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '14px 16px', textAlign: 'center' }}>
-      <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', fontFamily: FONTS.body, marginBottom: 6 }}>{label}</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', fontFamily: FONTS.body, marginBottom: 6 }}>{label}</div>
       <div style={{ fontSize: 26, fontWeight: 700, color, fontFamily: FONTS.head }}>{value}</div>
       {sub && <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 3 }}>{sub}</div>}
     </div>
@@ -49,7 +49,7 @@ export function SectionRiskStrat({ patient }: Props) {
         <KpiCard label="LACE Score"    value={String(r.lace)}   sub={r.lace >= RISK_THRESHOLDS.LACE_HIGH ? 'High Readmit Risk' : 'Moderate'} color={laceColor} />
         <KpiCard label="Charlson CCI"  value={String(r.charlson)} sub="Comorbidity Index" color={charlsonColor} />
         <div style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '14px 16px', textAlign: 'center' }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', fontFamily: FONTS.body, marginBottom: 6 }}>Risk Tier</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', fontFamily: FONTS.body, marginBottom: 6 }}>Risk Tier</div>
           <div style={{ display: 'inline-flex', padding: '6px 16px', borderRadius: 20, background: tierCfg.bg, color: tierCfg.text, fontSize: 16, fontWeight: 700, fontFamily: FONTS.head }}>{r.tier}</div>
           <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 4 }}>{r.readmitRisk} Readmit Risk</div>
         </div>
@@ -94,8 +94,8 @@ export function SectionRiskStrat({ patient }: Props) {
                     <td style={{ padding: '8px 12px', color: COLORS.slate }}>{row.date}</td>
                     <td style={{ padding: '8px 12px' }}>
                       {atRisk
-                        ? <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.roseLight, color: COLORS.rose, fontWeight: 700, fontSize: 10 }}>AT RISK</span>
-                        : <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.emeraldLight, color: COLORS.emerald, fontWeight: 700, fontSize: 10 }}>OK</span>}
+                        ? <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.roseLight, color: COLORS.rose, fontWeight: 700, fontSize: 11 }}>AT RISK</span>
+                        : <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.emeraldLight, color: COLORS.emerald, fontWeight: 700, fontSize: 11 }}>OK</span>}
                     </td>
                   </tr>
                 );
@@ -117,7 +117,7 @@ export function SectionRiskStrat({ patient }: Props) {
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   background: active ? COLORS.primary : 'transparent',
                   border: `2px solid ${active ? COLORS.primary : COLORS.border}`,
-                  color: COLORS.white, fontSize: 10, fontWeight: 700,
+                  color: COLORS.white, fontSize: 11, fontWeight: 700,
                 }}>{active ? '✓' : ''}</span>
                 <span style={{ fontSize: 12, color: active ? COLORS.navy : COLORS.slateLight, fontFamily: FONTS.body, fontWeight: active ? 600 : 400 }}>{trigger}</span>
               </label>

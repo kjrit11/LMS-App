@@ -114,7 +114,7 @@ export function SectionSignatures({ patient, assessmentId }: Props) {
             { label: 'Risk Tier', value: patient.riskProfile.tier, mono: false },
           ].map(item => (
             <div key={item.label}>
-              <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 3 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 3 }}>
                 {item.label}
               </div>
               <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: item.mono ? 'monospace' : FONTS.body }}>
@@ -132,7 +132,7 @@ export function SectionSignatures({ patient, assessmentId }: Props) {
           <div style={{ fontSize: 12, color: COLORS.slate, fontFamily: FONTS.body, lineHeight: 1.6 }}>
             Please review and acknowledge each item below. By signing, the member (or authorized representative) confirms understanding of and consent to the care management program.
             {patient.demographics.interpreterNeeded && (
-              <span style={{ display: 'inline-block', marginLeft: 8, padding: '1px 8px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', fontSize: 10, fontWeight: 700 }}>
+              <span style={{ display: 'inline-block', marginLeft: 8, padding: '1px 8px', borderRadius: 10, background: '#EFF6FF', color: '#1D4ED8', fontSize: 11, fontWeight: 700 }}>
                 INTERPRETER REQUIRED — {patient.demographics.language}
               </span>
             )}

@@ -108,7 +108,7 @@ export function CMTopBarSectionNav({
                   justifyContent: 'center',
                   width: 20, height: 20,
                   borderRadius: 10,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 700,
                   background: isActive ? 'rgba(255,255,255,0.25)' : isDone ? COLORS.emerald : COLORS.border,
                   color: isActive ? COLORS.white : isDone ? COLORS.white : COLORS.slateLight,

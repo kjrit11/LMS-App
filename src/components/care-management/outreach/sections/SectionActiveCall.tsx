@@ -86,7 +86,7 @@ export function SectionActiveCall({ patient, callState, setCallState, callDurati
           <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', fontFamily: FONTS.body, marginBottom: 8 }}>
             {patient.demographics.phone}
             {patient.demographics.interpreterNeeded && (
-              <span style={{ marginLeft: 10, padding: '2px 8px', borderRadius: 10, background: 'rgba(255,255,255,0.2)', fontSize: 10, fontWeight: 700 }}>
+              <span style={{ marginLeft: 10, padding: '2px 8px', borderRadius: 10, background: 'rgba(255,255,255,0.2)', fontSize: 11, fontWeight: 700 }}>
                 🌐 INTERPRETER NEEDED
               </span>
             )}
@@ -222,7 +222,7 @@ export function SectionActiveCall({ patient, callState, setCallState, callDurati
                 }}
               >
                 <Icon style={{ width: 18, height: 18 }} />
-                <span style={{ fontSize: 10, fontFamily: FONTS.body }}>{label}</span>
+                <span style={{ fontSize: 11, fontFamily: FONTS.body }}>{label}</span>
               </button>
             ))}
           </div>
@@ -245,7 +245,7 @@ export function SectionActiveCall({ patient, callState, setCallState, callDurati
             background: COLORS.white, border: `1px solid ${COLORS.border}`,
             borderRadius: 10, padding: '12px 14px',
           }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>
               {item.label}
             </div>
             <div style={{
@@ -282,7 +282,7 @@ export function SectionActiveCall({ patient, callState, setCallState, callDurati
               }}
             >
               <Phone style={{ width: 13, height: 13 }} />
-              <span style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: FONTS.body }}>{ph.label}:</span>
+              <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body }}>{ph.label}:</span>
               {ph.number}
             </button>
           ))}

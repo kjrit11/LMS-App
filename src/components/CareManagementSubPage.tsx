@@ -84,7 +84,7 @@ function FilterDropdown({ label, options, selected, onToggle }: {
           <span style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             width: 18, height: 18, borderRadius: 9, background: ACCENT, color: '#fff',
-            fontSize: 10, fontWeight: 700,
+            fontSize: 11, fontWeight: 700,
           }}>{selected.length}</span>
         )}
         <ChevronDown style={{ width: 12, height: 12, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
@@ -116,7 +116,7 @@ function FilterDropdown({ label, options, selected, onToggle }: {
                   background: isSelected ? ACCENT : 'transparent',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                 }}>
-                  {isSelected && <span style={{ color: '#fff', fontSize: 10, fontWeight: 800 }}>&#10003;</span>}
+                  {isSelected && <span style={{ color: '#fff', fontSize: 11, fontWeight: 800 }}>&#10003;</span>}
                 </span>
                 {opt}
               </button>
@@ -435,7 +435,7 @@ function renderCell(
           >
             {p.firstName} {p.lastName}
           </button>
-          <div style={{ fontSize: 10, color: COLORS.slateLight, marginTop: 1 }}>
+          <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 1 }}>
             MRN: {p.mrn}
           </div>
         </div>
@@ -461,7 +461,7 @@ function renderCell(
             return (
               <span key={prog} style={{
                 display: 'inline-block', padding: '1px 8px', borderRadius: 20,
-                background: pgc.bg, fontSize: 10, fontWeight: 600, color: pgc.text,
+                background: pgc.bg, fontSize: 11, fontWeight: 600, color: pgc.text,
               }}>{prog}</span>
             );
           })}
@@ -501,7 +501,7 @@ function renderCell(
       return (
         <div>
           <div style={{ fontSize: 12, fontWeight: 500 }}>{lastEncounter.type}</div>
-          <div style={{ fontSize: 10, color: COLORS.slateLight }}>{lastEncounter.date}</div>
+          <div style={{ fontSize: 11, color: COLORS.slateLight }}>{lastEncounter.date}</div>
         </div>
       );
 

@@ -21,7 +21,7 @@ function FieldGrid({ children }: { children: React.ReactNode }) {
 function Field({ label, value, mono }: { label: string; value?: string; mono?: boolean }) {
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 3 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 3 }}>
         {label}
       </div>
       <div style={{ fontSize: 13, color: COLORS.navy, fontFamily: mono ? 'monospace' : FONTS.body, fontWeight: 500 }}>

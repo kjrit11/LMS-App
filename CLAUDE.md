@@ -147,3 +147,20 @@ To wire a new list/table to open patient drawer:
 1. Use app-level `onSelectPatient` callback (patient object).
 2. Pass callback into list component and trigger on patient row/name click.
 3. Do not force full-page transition unless the user explicitly chooses “View Full Patient Profile”.
+
+## CareIntelligence Design System
+
+This repository uses the CareIntelligence UI Design System under `/src/design-system`.
+
+Mandatory UI rules:
+
+1. All numeric values use tabular numbers (`font-variant-numeric: tabular-nums`)
+2. Minimum text size is 11px
+3. KPI cards must drill to data/cohort detail views (no dead-end KPI tiles)
+4. Tables must support row-level navigation when rows represent actionable records
+5. Semantic colors are reserved for operational/clinical status only
+6. Semantic colors are never used for chart series palettes
+7. Filter context persists across drilldowns and workspace navigation
+8. Every data component supports loading, empty, and error states
+9. Spacing must use design tokens from `/src/design-system/tokens.ts`
+10. Navigation hierarchy follows L1 → L2 → L3 → L4 (global shell → sidebar domain → workspace tabs → page content)

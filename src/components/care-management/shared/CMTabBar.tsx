@@ -41,7 +41,7 @@ export default function CMTabBar({ tabs, activeTab, onTabChange, accentColor = '
               <span style={{
                 background: active ? accentColor : COLORS.border,
                 color: active ? '#fff' : COLORS.slate,
-                borderRadius: 10, padding: '1px 6px', fontSize: 10, fontWeight: 700,
+                borderRadius: 10, padding: '1px 6px', fontSize: 11, fontWeight: 700,
               }}>
                 {t.count}
               </span>

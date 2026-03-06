@@ -42,6 +42,7 @@ export function ChartCard({
       data-testid={dataTestId}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
+      aria-label={onClick ? `View details for ${title}` : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter') onClick(); } : undefined}
       style={{
@@ -81,7 +82,7 @@ export function ChartCard({
         {onClick && (
           <span
             style={{
-              fontSize: 10,
+              fontSize: 11,
               color: COLORS.slateLight,
               fontFamily: FONTS.body,
               opacity: 0.5,
@@ -205,7 +206,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
             dataKey="metric"
             tick={{ fontSize: 11, fill: '#7b8fa0', fontFamily: FONTS.body }}
           />
-          <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 9, fill: '#7b8fa0' }} />
+          <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 11, fill: '#7b8fa0' }} />
           <Radar name="Target" dataKey="target" stroke={CHART_COLORS.target} fill={CHART_COLORS.target} fillOpacity={0.4} />
           <Radar
             name="Score"

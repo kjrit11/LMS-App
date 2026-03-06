@@ -50,7 +50,7 @@ export default function CMKanbanBoard({ columns, onMoveCard, onCardClick }: Prop
               {col.label}
             </span>
             <span style={{
-              fontSize: 10, fontWeight: 700, color: col.color,
+              fontSize: 11, fontWeight: 700, color: col.color,
               background: col.color + '20', borderRadius: 10,
               padding: '1px 6px',
             }}>
@@ -76,14 +76,14 @@ export default function CMKanbanBoard({ columns, onMoveCard, onCardClick }: Prop
                 <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy, marginBottom: 3 }}>
                   {card.title}
                 </div>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, marginBottom: 6 }}>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, marginBottom: 6 }}>
                   {card.subtitle}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', marginBottom: 6 }}>
                   {card.badges}
                 </div>
                 {card.detail && (
-                  <div style={{ fontSize: 10, color: COLORS.slate, lineHeight: 1.4 }}>
+                  <div style={{ fontSize: 11, color: COLORS.slate, lineHeight: 1.4 }}>
                     {card.detail}
                   </div>
                 )}

@@ -396,7 +396,7 @@ function CampaignCard({ campaign, onClick }: { campaign: CMCampaign; onClick?: (
           {campaign.name}
         </span>
         <span style={{
-          padding: '2px 8px', borderRadius: 12, fontSize: 10, fontWeight: 700,
+          padding: '2px 8px', borderRadius: 12, fontSize: 11, fontWeight: 700,
           background: sc + '15',
           color: sc,
         }}>
@@ -416,7 +416,7 @@ function CampaignCard({ campaign, onClick }: { campaign: CMCampaign; onClick?: (
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase' }}>{label}</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase' }}>{label}</div>
       <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.navy }}>{value}</div>
     </div>
   );
@@ -475,7 +475,7 @@ function DetailView({ detail, onBack, onLogContact }: {
           </div>
           <div>
             <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Engagement Score</div>
-            <div style={{ fontSize: 10, color: COLORS.slateLight, marginTop: 2 }}>
+            <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>
               {es.successfulContacts}/{es.totalAttempts} contacts successful
             </div>
           </div>
@@ -511,7 +511,7 @@ function DetailView({ detail, onBack, onLogContact }: {
                 transition: 'color 0.1s, border-color 0.1s',
               }}
             >
-              {ch} <span style={{ fontSize: 10, fontWeight: 600, opacity: 0.7 }}>({count})</span>
+              {ch} <span style={{ fontSize: 11, fontWeight: 600, opacity: 0.7 }}>({count})</span>
             </button>
           );
         })}
@@ -599,7 +599,7 @@ function RateStat({ label, value, color }: { label: string; value: string; color
   return (
     <div style={{ textAlign: 'center' }}>
       <div style={{ fontSize: 18, fontWeight: 800, color, fontFamily: FONTS.head, lineHeight: 1 }}>{value}</div>
-      <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, marginTop: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>{label}</div>
+      <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginTop: 3, textTransform: 'uppercase', letterSpacing: '0.3px' }}>{label}</div>
     </div>
   );
 }
@@ -608,7 +608,7 @@ function OutcomeBadge({ outcome, reached }: { outcome: string; reached: boolean 
   const bg = reached ? '#d0f0ed' : outcome.includes('Voicemail') ? '#fdf0cc' : '#eef2f5';
   const color = reached ? '#086e62' : outcome.includes('Voicemail') ? '#c08a20' : '#7b8fa0';
   return (
-    <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: bg, fontSize: 10, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: bg, fontSize: 11, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {outcome}
     </span>
   );
@@ -641,7 +641,7 @@ function ActionButton({ icon: Icon, label, color, onClick }: {
    SHARED STYLES
    ═══════════════════════════════════════════════════════════════ */
 const thStyle: React.CSSProperties = {
-  textAlign: 'left', padding: '8px 8px', fontSize: 10, fontWeight: 700,
+  textAlign: 'left', padding: '8px 8px', fontSize: 11, fontWeight: 700,
   color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.5px',
   whiteSpace: 'nowrap',
 };

@@ -12,7 +12,7 @@ import type { Persona } from '@/types';
    ═══════════════════════════════════════════════════════════════ */
 
 const NAV = {
-  width: 232,
+  width: 240,
   widthCollapsed: 56,
   rowHeight: 36,
   fontSize: 13,
@@ -221,7 +221,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       {!collapsed && (
         <div style={{ padding: '8px 12px', borderBottom: `1px solid ${COLORS.borderLight}` }}>
           {selectedMarket && (
-            <div style={{ fontSize: 10, fontWeight: 700, color: '#64748b', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 6 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 6 }}>
               {MARKET_LABELS[selectedMarket]}
             </div>
           )}
@@ -251,7 +251,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             </span>
             <span
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 color: '#cbd5e1',
                 fontFamily: FONTS.body,
                 background: '#e2e8f0',

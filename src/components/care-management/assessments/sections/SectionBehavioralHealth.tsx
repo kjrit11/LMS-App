@@ -87,8 +87,8 @@ export function SectionBehavioralHealth({ patient }: Props) {
                     <td style={{ ...TD(i), color: COLORS.slateLight }}>{row.date}</td>
                     <td style={TD(i)}>
                       {atRisk
-                        ? <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.roseLight, color: COLORS.rose, fontWeight: 700, fontSize: 10 }}>FOLLOW-UP NEEDED</span>
-                        : <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.emeraldLight, color: '#086e62', fontWeight: 700, fontSize: 10 }}>ROUTINE MONITORING</span>}
+                        ? <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.roseLight, color: COLORS.rose, fontWeight: 700, fontSize: 11 }}>FOLLOW-UP NEEDED</span>
+                        : <span style={{ padding: '2px 8px', borderRadius: 20, background: COLORS.emeraldLight, color: '#086e62', fontWeight: 700, fontSize: 11 }}>ROUTINE MONITORING</span>}
                     </td>
                   </tr>
                 );
@@ -115,7 +115,7 @@ export function SectionBehavioralHealth({ patient }: Props) {
               }}>
                 <div style={{ fontSize: 13, color: COLORS.navy, fontFamily: FONTS.body, marginBottom: 8, fontWeight: isSensitive ? 600 : 400 }}>
                   {idx + 1}. {question}
-                  {isSensitive && <span style={{ marginLeft: 8, fontSize: 10, fontWeight: 700, color: COLORS.rose, background: COLORS.roseLight, padding: '1px 6px', borderRadius: 10 }}>SENSITIVE</span>}
+                  {isSensitive && <span style={{ marginLeft: 8, fontSize: 11, fontWeight: 700, color: COLORS.rose, background: COLORS.roseLight, padding: '1px 6px', borderRadius: 10 }}>SENSITIVE</span>}
                 </div>
                 <div style={{ display: 'flex', gap: 12 }}>
                   {['Yes', 'No', 'Prefer not to answer'].map(opt => {

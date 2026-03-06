@@ -166,7 +166,7 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
           >
             {pill.label}
             <span style={{
-              padding: '1px 6px', borderRadius: 10, fontSize: 10, fontWeight: 700,
+              padding: '1px 6px', borderRadius: 10, fontSize: 11, fontWeight: 700,
               background: filterType === pill.key ? 'rgba(255,255,255,0.2)' : '#eef2f5',
               color: filterType === pill.key ? COLORS.white : COLORS.slateLight,
             }}>
@@ -235,10 +235,10 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
                     </div>
                     <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: 'monospace' }}>{patient.demographics.memberId}</div>
                   </div>
-                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: tierCfg.bg, color: tierCfg.text, whiteSpace: 'nowrap' }}>
+                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: tierCfg.bg, color: tierCfg.text, whiteSpace: 'nowrap' }}>
                     {patient.riskProfile.tier}
                   </span>
-                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: typeCfg.bg, color: typeCfg.text, whiteSpace: 'nowrap' }}>
+                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: typeCfg.bg, color: typeCfg.text, whiteSpace: 'nowrap' }}>
                     {ctx.outreachType}
                   </span>
                 </div>
@@ -265,7 +265,7 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
 
               {/* Urgency bar column */}
               <div style={{ minWidth: 120 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4, fontFamily: FONTS.body }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4, fontFamily: FONTS.body }}>
                   Urgency
                 </div>
                 <UrgencyBar score={ctx.urgencyScore} />
@@ -273,7 +273,7 @@ export function OutreachWorklist({ onSelectPatient }: OutreachWorklistProps) {
 
               {/* Due date */}
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4, fontFamily: FONTS.body }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4, fontFamily: FONTS.body }}>
                   Due
                 </div>
                 <div style={{ fontSize: 12, fontFamily: 'monospace', color: COLORS.navy, fontWeight: 600 }}>

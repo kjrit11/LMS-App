@@ -43,7 +43,7 @@ export function SectionUtilization({ patient }: Props) {
           { label: 'Total Events',        value: String(events.length), color: COLORS.primary },
         ].map(k => (
           <div key={k.label} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '14px 16px', textAlign: 'center' }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', fontFamily: FONTS.body, marginBottom: 6 }}>{k.label}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', fontFamily: FONTS.body, marginBottom: 6 }}>{k.label}</div>
             <div style={{ fontSize: 28, fontWeight: 700, color: k.color, fontFamily: FONTS.head }}>{k.value}</div>
           </div>
         ))}

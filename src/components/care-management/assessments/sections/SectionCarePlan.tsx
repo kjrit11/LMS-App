@@ -251,7 +251,7 @@ export function SectionCarePlan({ patient, memberId }: Props) {
                   <tr key={g.id}>
                     <td style={{ ...TD(i), fontWeight: 700, color: COLORS.slateLight, textAlign: 'center' }}>{g.id}</td>
                     <td style={TD(i)}>
-                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 20, background: catColor + '22', color: catColor, fontWeight: 700, fontSize: 10, whiteSpace: 'nowrap' }}>
+                      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 20, background: catColor + '22', color: catColor, fontWeight: 700, fontSize: 11, whiteSpace: 'nowrap' }}>
                         {g.category}
                       </span>
                     </td>

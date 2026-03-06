@@ -445,7 +445,7 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
                 {tab.badge !== undefined && (
                   <span style={{
                     background: COLORS.rose, color: COLORS.white,
-                    fontSize: 10, fontWeight: 700, borderRadius: 10,
+                    fontSize: 11, fontWeight: 700, borderRadius: 10,
                     padding: '1px 6px', marginLeft: 2,
                   }}>
                     {tab.badge}
@@ -661,7 +661,7 @@ function DynamicCohortRow({ cohort, delay, onClick }: { cohort: DynamicCohort; d
       <div style={{ width: 8, height: 8, borderRadius: '50%', background: cohort.color }} />
       <div>
         <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{cohort.name}</span>
-        <span style={{ fontSize: 10, color: COLORS.blue, fontWeight: 600, marginLeft: 8, background: `${COLORS.blue}12`, padding: '1px 6px', borderRadius: 4 }}>Custom</span>
+        <span style={{ fontSize: 11, color: COLORS.blue, fontWeight: 600, marginLeft: 8, background: `${COLORS.blue}12`, padding: '1px 6px', borderRadius: 4 }}>Custom</span>
         {cohort.description && <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>{cohort.description}</div>}
       </div>
       <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, textAlign: 'right' }}>{patients.length.toLocaleString()}</span>
@@ -717,7 +717,7 @@ function CohortRow({
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ width: 8, height: 8, borderRadius: '50%', background: cohort.color, flexShrink: 0 }} />
           <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>{cohort.name}</span>
-          <span style={{ fontSize: 10, fontWeight: 700, color: payerColor, background: payerColor + '14', padding: '2px 8px', borderRadius: 4 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: payerColor, background: payerColor + '14', padding: '2px 8px', borderRadius: 4 }}>
             {cohort.payer}
           </span>
         </div>
@@ -881,7 +881,7 @@ function PopulationOverviewTab({ cohorts, dynamicCohorts }: { cohorts: CohortDef
           <ResponsiveContainer width="100%" height={320}>
             <BarChart data={hedisData} margin={{ left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
-              <XAxis dataKey="name" tick={{ fontSize: 10, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
               <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} domain={[0, 100]} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
               <Legend verticalAlign="top" height={28} formatter={(v: string) => <span style={{ fontSize: 11, color: COLORS.slate }}>{v}</span>} />
@@ -897,7 +897,7 @@ function PopulationOverviewTab({ cohorts, dynamicCohorts }: { cohorts: CohortDef
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={pmpmData} margin={{ left: 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
-            <XAxis dataKey="name" tick={{ fontSize: 10, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
+            <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
             <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
             <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${v.toLocaleString()}`, 'PMPM']} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
             <Bar dataKey="pmpm" radius={[4, 4, 0, 0]} barSize={24}>
@@ -969,11 +969,11 @@ function AlertCard({ alert, config, delay }: { alert: CohortAlert; config: { lab
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
           <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy }}>{alert.title}</span>
-          <span style={{ fontSize: 10, fontWeight: 600, color: severityColor, background: severityColor + '14', padding: '1px 6px', borderRadius: 4, textTransform: 'uppercase' }}>{alert.severity}</span>
+          <span style={{ fontSize: 11, fontWeight: 600, color: severityColor, background: severityColor + '14', padding: '1px 6px', borderRadius: 4, textTransform: 'uppercase' }}>{alert.severity}</span>
         </div>
         <p style={{ fontSize: 12, color: COLORS.slate, margin: '0 0 6px', lineHeight: 1.4 }}>{alert.detail}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 10, fontWeight: 700, color: payerColor, background: payerColor + '14', padding: '2px 8px', borderRadius: 4 }}>{alert.cohortName}</span>
+          <span style={{ fontSize: 11, fontWeight: 700, color: payerColor, background: payerColor + '14', padding: '2px 8px', borderRadius: 4 }}>{alert.cohortName}</span>
           {alert.patientName && <span style={{ fontSize: 11, color: COLORS.slateLight }}>{alert.patientName} ({alert.mrn})</span>}
           <span style={{ fontSize: 11, color: COLORS.slateLight, marginLeft: 'auto' }}>{alert.timestamp}</span>
         </div>

@@ -71,7 +71,7 @@ export function SLAIndicator({ hoursRemaining, status }: { hoursRemaining: numbe
       ? `${hoursRemaining}h remaining`
       : `${Math.floor(hoursRemaining / 24)}d remaining`;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 20, background: bg, fontSize: 10, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 20, background: bg, fontSize: 11, fontWeight: 700, color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       <span style={{ width: 5, height: 5, borderRadius: '50%', background: color }} />
       {label}
     </span>
@@ -80,7 +80,7 @@ export function SLAIndicator({ hoursRemaining, status }: { hoursRemaining: numbe
 
 export function EscalationFlag() {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, background: '#fcd0cc', fontSize: 10, fontWeight: 700, color: '#991b1b', fontFamily: FONTS.body }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 8px', borderRadius: 20, background: '#fcd0cc', fontSize: 11, fontWeight: 700, color: '#991b1b', fontFamily: FONTS.body }}>
       ESCALATED
     </span>
   );
@@ -96,7 +96,7 @@ export function SourceBadge({ source }: { source: string }) {
   };
   const cfg = sourceConfig[source] || { label: source, bg: '#eef2f5', color: '#7b8fa0' };
   return (
-    <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: cfg.bg, fontSize: 10, fontWeight: 700, color: cfg.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
+    <span style={{ display: 'inline-flex', padding: '2px 8px', borderRadius: 20, background: cfg.bg, fontSize: 11, fontWeight: 700, color: cfg.color, fontFamily: FONTS.body, whiteSpace: 'nowrap' }}>
       {cfg.label}
     </span>
   );

@@ -1,54 +1,49 @@
-/* ═══════════════════════════════════════════════════════════════
-   DESIGN TOKENS — CareInMotion Clinical Blue Palette
-   ═══════════════════════════════════════════════════════════════ */
+import { DESIGN_SYSTEM, colors as dsColors, spacing as dsSpacing } from '@/design-system/tokens';
 
+/* Backward-compatible exports for existing components */
 export const COLORS = {
-  /* ── Brand & Accent ───────────────────────────────────────── */
-  navy: '#151744',          // ci-brand  — deep navy, sidebar/header bg
-  navyLight: '#1E293B',     // ci-brand-light — slightly lighter navy
-  slate: '#2c3e50',
-  slateLight: '#7b8fa0',
-  border: '#b8c4ce',
-  borderLight: '#d0d8e0',
-  bg: '#eef2f5',
-  white: '#ffffff',
+  navy: dsColors.core.primaryNavy,
+  navyLight: '#1E293B',
+  slate: dsColors.core.bodyText,
+  slateLight: dsColors.core.metadataText,
+  border: dsColors.core.border,
+  borderLight: dsColors.core.borderLight,
+  bg: dsColors.core.background,
+  white: dsColors.core.surface,
 
-  /* ── Primary accent (clinical blue) ───────────────────────── */
-  primary: '#2563EB',       // ci-accent — enterprise blue
-  primaryDark: '#1D4ED8',   // ci-accent-hover — darker blue
-  primaryLight: '#3B82F6',  // ci-accent-mid — medium blue
-  primaryLightest: '#EFF6FF', // ci-accent-soft — soft blue bg
+  primary: dsColors.core.actionBlue,
+  primaryDark: dsColors.core.actionBlueHover,
+  primaryLight: '#3B82F6',
+  primaryLightest: '#EFF6FF',
 
-  /* ── Clinical status colors — meaningful indicators only ──── */
-  blue: '#2563EB',          // ci-accent
-  blueLight: '#EFF6FF',     // ci-accent-soft
-  emerald: '#0a8a7a',
-  emeraldLight: '#d0f0ed',
-  amber: '#f0a530',
-  amberLight: '#fdf0cc',
-  rose: '#e85d4a',
-  roseLight: '#fde0dc',
-  violet: '#2563EB',        // mapped to ci-accent (no more purple)
-  violetLight: '#EFF6FF',   // mapped to ci-accent-soft
-  cyan: '#0891b2',
-  cyanLight: '#cffafe',
+  blue: dsColors.core.actionBlue,
+  blueLight: '#EFF6FF',
+  emerald: dsColors.semantic.success,
+  emeraldLight: dsColors.semanticSurface.successSurface,
+  amber: dsColors.semantic.warning,
+  amberLight: dsColors.semanticSurface.warningSurface,
+  rose: dsColors.semantic.critical,
+  roseLight: dsColors.semanticSurface.criticalSurface,
+  violet: dsColors.core.actionBlue,
+  violetLight: '#EFF6FF',
+  cyan: dsColors.semantic.info,
+  cyanLight: dsColors.semanticSurface.infoSurface,
 } as const;
 
-/* Chart-specific palette for consistent data visualization */
 export const CHART_COLORS = {
-  chart1: '#151744',  // ci-brand — primary series, "best" status
-  chart2: '#2563EB',  // ci-accent — second series, strong accent
-  chart3: '#3B82F6',  // ci-chart-1 — third series
-  chart4: '#60A5FA',  // ci-chart-2 — fourth series
-  chart5: '#DBEAFE',  // ci-chart-5 — fifth series, lightest blue
-  chart6: '#7b8fa0',  // Slate — sixth series, muted differentiation
-  muted:  '#7b8fa0',  // Slate — "other", "unknown", "not started"
-  target: '#b8c4ce',  // Light gray — targets, baselines
+  chart1: dsColors.chart.chart1,
+  chart2: dsColors.chart.chart2,
+  chart3: dsColors.chart.chart3,
+  chart4: dsColors.chart.chart4,
+  chart5: dsColors.chart.chart5,
+  chart6: dsColors.chart.chart6,
+  muted: dsColors.chart.muted,
+  target: dsColors.chart.target,
 } as const;
 
 export const FONTS = {
-  head: "'Inter', system-ui, sans-serif",
-  body: "'Inter', system-ui, sans-serif",
+  head: "'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  body: "'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
 } as const;
 
 export type PersonaThemeMap = Record<string, {
@@ -59,52 +54,53 @@ export type PersonaThemeMap = Record<string, {
 
 export const PERSONA_THEMES: PersonaThemeMap = {
   'quality-director': {
-    accent: '#2563EB',
-    accentLight: '#EFF6FF',
+    accent: COLORS.primary,
+    accentLight: COLORS.primaryLightest,
     gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'risk-director': {
-    accent: '#2563EB',
-    accentLight: '#EFF6FF',
+    accent: COLORS.primary,
+    accentLight: COLORS.primaryLightest,
     gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
-  'executive': {
-    accent: '#2563EB',
-    accentLight: '#EFF6FF',
+  executive: {
+    accent: COLORS.primary,
+    accentLight: COLORS.primaryLightest,
     gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
-  'cfo': {
-    accent: '#2563EB',
-    accentLight: '#EFF6FF',
+  cfo: {
+    accent: COLORS.primary,
+    accentLight: COLORS.primaryLightest,
     gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'analytics-director': {
-    accent: '#2563EB',
-    accentLight: '#EFF6FF',
+    accent: COLORS.primary,
+    accentLight: COLORS.primaryLightest,
     gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
   'care-coordinator': {
-    accent: '#2563EB',
-    accentLight: '#EFF6FF',
+    accent: COLORS.primary,
+    accentLight: COLORS.primaryLightest,
     gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
   },
 };
 
 export const DEFAULT_PERSONA_THEME = {
-  accent: '#2563EB',
-  accentLight: '#EFF6FF',
+  accent: COLORS.primary,
+  accentLight: COLORS.primaryLightest,
   gradient: 'linear-gradient(135deg, #151744 0%, #2563EB 100%)',
 };
 
-/* 8px spacing grid */
 export const SPACING = {
-  xs: 2,
-  sm: 4,
-  md: 8,
-  lg: 12,
-  xl: 16,
-  '2xl': 24,
-  '3xl': 32,
-  '4xl': 40,
+  xs: dsSpacing.space1,
+  sm: dsSpacing.space2,
+  md: dsSpacing.space3,
+  lg: dsSpacing.space4,
+  xl: dsSpacing.space5,
+  '2xl': dsSpacing.space8,
+  '3xl': dsSpacing.space10,
+  '4xl': dsSpacing.space12,
   '5xl': 48,
 } as const;
+
+export { DESIGN_SYSTEM };

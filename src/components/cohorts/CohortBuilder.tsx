@@ -251,7 +251,7 @@ export default function CohortBuilder({ onSave, onSelectPatient }: CohortBuilder
               textAlign: 'center',
             }}>
               <div style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{kpi.value}</div>
-              <div style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2 }}>{kpi.label}</div>
+              <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2 }}>{kpi.label}</div>
             </div>
           ))}
         </div>
@@ -265,8 +265,8 @@ export default function CohortBuilder({ onSave, onSelectPatient }: CohortBuilder
             <ResponsiveContainer width="100%" height={120}>
               <BarChart data={riskChartData} layout="vertical" margin={{ left: 0, right: 10, top: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={COLORS.border} horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 10, fill: COLORS.slateLight }} />
-                <YAxis type="category" dataKey="level" tick={{ fontSize: 10, fill: COLORS.slate }} width={55} />
+                <XAxis type="number" tick={{ fontSize: 11, fill: COLORS.slateLight }} />
+                <YAxis type="category" dataKey="level" tick={{ fontSize: 11, fill: COLORS.slate }} width={55} />
                 <Tooltip contentStyle={{ fontSize: 11, fontFamily: FONTS.body }} />
                 <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={18}>
                   {riskChartData.map((d, i) => (
@@ -291,7 +291,7 @@ export default function CohortBuilder({ onSave, onSelectPatient }: CohortBuilder
           <div style={{
             display: 'grid', gridTemplateColumns: '1fr 50px 70px 65px 90px',
             padding: '6px 14px', borderBottom: `1px solid ${COLORS.border}`, background: '#FAFBFC',
-            fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase',
+            fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase',
           }}>
             <span>Name</span><span>Age</span><span>Risk</span><span>RAF</span><span>Payer</span>
           </div>
@@ -319,12 +319,12 @@ export default function CohortBuilder({ onSave, onSelectPatient }: CohortBuilder
                 <span style={{ fontWeight: 600, color: COLORS.navy }}>{p.firstName} {p.lastName}</span>
                 <span>{p.age}</span>
                 <span style={{
-                  display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 9, fontWeight: 700,
+                  display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 11, fontWeight: 700,
                   background: p.riskLevel === 'HIGH' ? `${COLORS.rose}15` : p.riskLevel === 'MEDIUM' ? `${COLORS.amber}15` : `${COLORS.emerald}15`,
                   color: p.riskLevel === 'HIGH' ? COLORS.rose : p.riskLevel === 'MEDIUM' ? COLORS.amber : COLORS.emerald,
                 }}>{p.riskLevel}</span>
                 <span>{p.raf.toFixed(2)}</span>
-                <span style={{ fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.payer}</span>
+                <span style={{ fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.payer}</span>
               </div>
             ))}
           </div>

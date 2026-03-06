@@ -24,6 +24,7 @@ export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix,
       data-testid={dataTestId}
       onClick={onClick}
       role={onClick ? 'button' : undefined}
+      aria-label={onClick ? `View details for ${label}` : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? (e) => { if (e.key === 'Enter') onClick(); } : undefined}
       style={{
@@ -69,12 +70,14 @@ export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix,
             {label}
           </p>
           <p
+            className="ci-metric-value"
             style={{
               fontSize: 32,
               fontWeight: 700,
               color: COLORS.navy,
               fontFamily: FONTS.head,
               lineHeight: 1,
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
             {value}
@@ -118,14 +121,14 @@ export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix,
       {/* Click hint */}
       {onClick && (
         <div
-          style={{
-            position: 'absolute',
-            bottom: 8,
-            right: 12,
-            fontSize: 10,
-            color: COLORS.slateLight,
-            fontFamily: FONTS.body,
-            opacity: 0.5,
+            style={{
+              position: 'absolute',
+              bottom: 8,
+              right: 12,
+              fontSize: 11,
+              color: COLORS.slateLight,
+              fontFamily: FONTS.body,
+              opacity: 0.5,
           }}
         >
           Click to drill →

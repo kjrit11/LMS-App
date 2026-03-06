@@ -8,6 +8,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import CMToastContainer from '@/components/care-management/shared/CMToast';
 import App from './App';
 import './styles/index.css';
+import './design-system/styles/index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

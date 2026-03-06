@@ -111,7 +111,7 @@ export function SectionActionsReferrals({ patient }: Props) {
           { label: 'Completed', value: completedCount, color: COLORS.emerald },
         ].map(kpi => (
           <div key={kpi.label} style={{ background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '14px 16px', textAlign: 'center' }}>
-            <div style={{ fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>{kpi.label}</div>
+            <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>{kpi.label}</div>
             <div style={{ fontSize: 28, fontWeight: 800, color: kpi.color, fontFamily: FONTS.head }}>{kpi.value}</div>
           </div>
         ))}
@@ -148,8 +148,8 @@ export function SectionActionsReferrals({ patient }: Props) {
                   </span>
                 </div>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: tc.bg, color: tc.text }}>{tc.label}</span>
-                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 10, fontWeight: 700, background: pc.bg, color: pc.text }}>{action.priority}</span>
+                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: tc.bg, color: tc.text }}>{tc.label}</span>
+                  <span style={{ padding: '1px 8px', borderRadius: 20, fontSize: 11, fontWeight: 700, background: pc.bg, color: pc.text }}>{action.priority}</span>
                   <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body }}>
                     {action.responsible} · Due: <span style={{ fontFamily: 'monospace' }}>{action.dueDate}</span>
                   </span>

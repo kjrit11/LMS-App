@@ -20,6 +20,7 @@ import PatientCommandDrawer from '@/components/PatientCommandDrawer';
 import UtilityHeader from '@/components/UtilityHeader';
 import CCMFloatingTimer from '@/components/ccm/CCMFloatingTimer';
 import CCMStopModal from '@/components/ccm/CCMStopModal';
+import GlobalFilterBar, { type GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
 import type { MarketId } from '@/types';
 import type { Patient } from '@/config/patientData';
 import type { Persona } from '@/types';
@@ -38,6 +39,7 @@ const CM_PAGES = new Set([
   'cm-documentation',
   'cm-ccm-billing',
 ]);
+const FILTER_STORAGE_KEY = 'ci.globalFilters.v1';
 
 type WorkspaceDomain = 'care-management' | 'population-health' | 'risk' | 'quality' | null;
 
@@ -245,6 +247,11 @@ export default function App() {
   const [drawerPatient, setDrawerPatient] = useState<Patient | null>(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedLob, setSelectedLob] = useState<LobId>('commercial');
+  const [globalFilters, setGlobalFilters] = useState<GlobalFilterState>({
+    dateRange: 'current-quarter',
+    lob: 'all',
+    riskTier: 'all',
+  });
 
   // Derive full persona object from context
   const activePersona = activePersonaId ? personas.find((p) => p.id === activePersonaId) ?? null : null;
@@ -272,6 +279,27 @@ export default function App() {
       setSelectedLob(matchedLob.id);
     }
   }, [activePage, selectedLob]);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(FILTER_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Partial<GlobalFilterState>;
+      if (!parsed || typeof parsed !== 'object') return;
+      setGlobalFilters((prev) => ({
+        ...prev,
+        dateRange: parsed.dateRange || prev.dateRange,
+        lob: parsed.lob || prev.lob,
+        riskTier: parsed.riskTier || prev.riskTier,
+      }));
+    } catch {
+      // Ignore invalid persisted filter state.
+    }
+  }, []);
+
+  useEffect(() => {
+    window.sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(globalFilters));
+  }, [globalFilters]);
 
   useEffect(() => {
     if (!activePage.startsWith('lob-')) return;
@@ -471,6 +499,17 @@ export default function App() {
       setActivePage(getFirstAllowedPage(navSections, qualityGroups, activePersona, selectedMarket));
     }
   }, [activePersona, activePage, allowedPages, navSections, qualityGroups, selectedMarket]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setShowSearchModal(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   /* ═══ LOGIN GATE ═══ */
   if (!isDemoAuthenticated) {
@@ -678,6 +717,13 @@ export default function App() {
               tabs={workspaceNav.tabs}
               activePage={activePage}
               onNavigate={handleNavigate}
+            />
+          )}
+          {!selectedPatient && (
+            <GlobalFilterBar
+              filters={globalFilters}
+              lobOptions={LOB_CONFIG.map((lob) => ({ id: lob.id, label: lob.label }))}
+              onChange={setGlobalFilters}
             />
           )}
           <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>

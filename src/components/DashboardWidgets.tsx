@@ -50,11 +50,11 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6 }}>
-              <span style={{ fontSize: 10, color: '#7b8fa0', fontFamily: FONTS.body }}>
+              <span style={{ fontSize: 11, color: '#7b8fa0', fontFamily: FONTS.body }}>
                 {pct.toFixed(0)}% complete
               </span>
               {isComplete && (
-                <span style={{ fontSize: 10, color: COLORS.emerald, fontWeight: 600, fontFamily: FONTS.body }}>
+                <span style={{ fontSize: 11, color: COLORS.emerald, fontWeight: 600, fontFamily: FONTS.body }}>
                   Target met
                 </span>
               )}
@@ -233,7 +233,7 @@ export function DonutRow({ donuts, delay, onDonutClick, testIdPrefix = 'dashboar
               {donut.title}
             </h3>
             {clickable && (
-              <span style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: FONTS.body, opacity: 0.5 }}>
+              <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, opacity: 0.5 }}>
                 Click to drill →
               </span>
             )}
@@ -270,7 +270,7 @@ export function DonutRow({ donuts, delay, onDonutClick, testIdPrefix = 'dashboar
                 <div style={{ fontSize: 22, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>
                   {donut.centerValue}
                 </div>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2 }}>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2 }}>
                   {donut.centerLabel}
                 </div>
               </div>

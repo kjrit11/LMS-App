@@ -87,7 +87,7 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
             ].map(k => (
               <div key={k.label} style={{ padding: '14px 16px', borderRadius: 12, background: COLORS.white, border: `1px solid ${COLORS.border}`, textAlign: 'center' }}>
                 <div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{k.value}</div>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2, textTransform: 'uppercase' }}>{k.label}</div>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2, textTransform: 'uppercase' }}>{k.label}</div>
               </div>
             ))}
           </div>
@@ -107,7 +107,7 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
               </ResponsiveContainer>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
                 {cohort.riskDistribution.map(s => (
-                  <span key={s.level} style={{ fontSize: 10, color: COLORS.slate, fontFamily: FONTS.body, display: 'flex', alignItems: 'center', gap: 3 }}>
+                  <span key={s.level} style={{ fontSize: 11, color: COLORS.slate, fontFamily: FONTS.body, display: 'flex', alignItems: 'center', gap: 3 }}>
                     <span style={{ width: 8, height: 8, borderRadius: 2, background: s.color, display: 'inline-block' }} /> {s.level}: {s.count}
                   </span>
                 ))}
@@ -120,8 +120,8 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
               <ResponsiveContainer width="100%" height={160}>
                 <LineChart data={cohort.trendData} margin={{ left: -10, right: 10, top: 5, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={COLORS.border} />
-                  <XAxis dataKey="month" tick={{ fontSize: 9, fill: COLORS.slateLight }} />
-                  <YAxis tick={{ fontSize: 9, fill: COLORS.slateLight }} />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: COLORS.slateLight }} />
+                  <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} />
                   <Tooltip contentStyle={{ fontSize: 11, fontFamily: FONTS.body }} />
                   <Line type="monotone" dataKey="members" stroke={accentColor} strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
@@ -135,7 +135,7 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
                 <div key={g.measure} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', borderBottom: `1px solid ${COLORS.border}` }}>
                   <span style={{ fontSize: 11, color: COLORS.slate, fontFamily: FONTS.body }}>{g.measure}</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 10, color: COLORS.slateLight }}>{g.openCount} open</span>
+                    <span style={{ fontSize: 11, color: COLORS.slateLight }}>{g.openCount} open</span>
                     <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.navy }}>{g.rate}%</span>
                   </div>
                 </div>
@@ -158,7 +158,7 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
             ].map(k => (
               <div key={k.label} style={{ padding: '14px 16px', borderRadius: 12, background: COLORS.white, border: `1px solid ${COLORS.border}`, textAlign: 'center' }}>
                 <div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{k.value}</div>
-                <div style={{ fontSize: 10, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2, textTransform: 'uppercase' }}>{k.label}</div>
+                <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2, textTransform: 'uppercase' }}>{k.label}</div>
               </div>
             ))}
           </div>
@@ -171,8 +171,8 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
               <ResponsiveContainer width="100%" height={160}>
                 <BarChart data={ageHistogram} margin={{ left: -10, right: 10, top: 5, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={COLORS.border} />
-                  <XAxis dataKey="range" tick={{ fontSize: 9, fill: COLORS.slateLight }} />
-                  <YAxis tick={{ fontSize: 9, fill: COLORS.slateLight }} />
+                  <XAxis dataKey="range" tick={{ fontSize: 11, fill: COLORS.slateLight }} />
+                  <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} />
                   <Tooltip contentStyle={{ fontSize: 11, fontFamily: FONTS.body }} />
                   <Bar dataKey="count" fill={accentColor} radius={[4, 4, 0, 0]} barSize={28} />
                 </BarChart>
@@ -185,8 +185,8 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
               <ResponsiveContainer width="100%" height={160}>
                 <BarChart data={topConditions} layout="vertical" margin={{ left: 0, right: 10, top: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={COLORS.border} horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 9, fill: COLORS.slateLight }} />
-                  <YAxis type="category" dataKey="name" tick={{ fontSize: 8, fill: COLORS.slate }} width={110} />
+                  <XAxis type="number" tick={{ fontSize: 11, fill: COLORS.slateLight }} />
+                  <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: COLORS.slate }} width={110} />
                   <Tooltip contentStyle={{ fontSize: 11, fontFamily: FONTS.body }} />
                   <Bar dataKey="count" fill={accentColor} radius={[0, 4, 4, 0]} barSize={14} />
                 </BarChart>
@@ -206,7 +206,7 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
             <div style={{
               display: 'grid', gridTemplateColumns: '1fr 50px 70px 65px 1fr 90px',
               padding: '6px 14px', borderBottom: `1px solid ${COLORS.border}`, background: '#FAFBFC',
-              fontSize: 10, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase',
+              fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase',
             }}>
               <span>Name</span><span>Age</span><span>Risk</span><span>RAF</span><span>Conditions</span><span>Payer</span>
             </div>
@@ -227,15 +227,15 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
                   <span style={{ fontWeight: 600, color: COLORS.navy }}>{p.firstName} {p.lastName}</span>
                   <span>{p.age}</span>
                   <span style={{
-                    display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 9, fontWeight: 700,
+                    display: 'inline-block', padding: '1px 6px', borderRadius: 4, fontSize: 11, fontWeight: 700,
                     background: p.riskLevel === 'HIGH' ? `${COLORS.rose}15` : p.riskLevel === 'MEDIUM' ? `${COLORS.amber}15` : `${COLORS.emerald}15`,
                     color: p.riskLevel === 'HIGH' ? COLORS.rose : p.riskLevel === 'MEDIUM' ? COLORS.amber : COLORS.emerald,
                   }}>{p.riskLevel}</span>
                   <span>{p.raf.toFixed(2)}</span>
-                  <span style={{ fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {p.conditions.filter(c => c.status === 'Active').slice(0, 3).map(c => c.name).join(', ')}
                   </span>
-                  <span style={{ fontSize: 10, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.payer}</span>
+                  <span style={{ fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.payer}</span>
                 </div>
               ))}
             </div>

@@ -209,15 +209,15 @@ export default function CCMBilling({ onSelectPatient }: Props) {
               onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
             >
               <div style={{ fontSize: 16, fontWeight: 800, color: cpt.color, fontFamily: FONTS.head }}>{cpt.code}</div>
-              <div style={{ fontSize: 10, color: COLORS.slateLight, marginBottom: 8, lineHeight: 1.3 }}>{cpt.description}</div>
+              <div style={{ fontSize: 11, color: COLORS.slateLight, marginBottom: 8, lineHeight: 1.3 }}>{cpt.description}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <div>
                   <div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>{elig.eligible}</div>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase' }}>Eligible</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase' }}>Eligible</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.emerald, fontFamily: FONTS.head }}>${elig.projectedRevenue.toLocaleString()}</div>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase' }}>Projected</div>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase' }}>Projected</div>
                 </div>
               </div>
             </div>
@@ -235,12 +235,12 @@ export default function CCMBilling({ onSelectPatient }: Props) {
       }}>
         <DollarSign style={{ width: 20, height: 20, color: '#0a8a7a' }} />
         <div>
-          <div style={{ fontSize: 10, fontWeight: 700, color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Projected Monthly Revenue</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Total Projected Monthly Revenue</div>
           <div style={{ fontSize: 24, fontWeight: 800, color: '#0a8a7a', fontFamily: FONTS.head }}>${totalProjectedRevenue.toLocaleString()}</div>
         </div>
         <div style={{ flex: 1 }} />
         <div style={{ textAlign: 'right' }}>
-          <div style={{ fontSize: 10, color: '#7b8fa0' }}>@ ${CPT_CODES[0].reimbursementRate}/member (99490)</div>
+          <div style={{ fontSize: 11, color: '#7b8fa0' }}>@ ${CPT_CODES[0].reimbursementRate}/member (99490)</div>
           <div style={{ fontSize: 11, fontWeight: 600, color: '#e2e8f0' }}>Feb 2026 billing period</div>
         </div>
       </div>
@@ -398,7 +398,7 @@ export default function CCMBilling({ onSelectPatient }: Props) {
                     <td style={{ padding: '7px 8px' }}>
                       <span style={{
                         display: 'inline-block', padding: '2px 8px', borderRadius: 10,
-                        fontSize: 10, fontWeight: 700,
+                        fontSize: 11, fontWeight: 700,
                         background: statusStyle.bg, color: statusStyle.text,
                       }}>
                         {row.billableStatus}
@@ -472,7 +472,7 @@ export default function CCMBilling({ onSelectPatient }: Props) {
                                   </span>
                                   <span style={{
                                     padding: '1px 6px', borderRadius: 4, background: '#EFF6FF',
-                                    color: '#151744', fontSize: 10, fontWeight: 600,
+                                    color: '#151744', fontSize: 11, fontWeight: 600,
                                   }}>{entry.activityType}</span>
                                   <span style={{ color: COLORS.slateLight, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                     {entry.note}
@@ -552,7 +552,7 @@ function KpiChip({
         <div style={{ fontSize: 18, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>
           {isDecimal ? value.toFixed(1) : value}
         </div>
-        <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, marginTop: 1 }}>{label}</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, marginTop: 1 }}>{label}</div>
       </div>
     </button>
   );
@@ -571,7 +571,7 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir | null }) {
    SHARED STYLES
    ═══════════════════════════════════════════════════════════════ */
 const thStyle: React.CSSProperties = {
-  textAlign: 'left', padding: '8px 8px', fontSize: 10, fontWeight: 700,
+  textAlign: 'left', padding: '8px 8px', fontSize: 11, fontWeight: 700,
   color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.5px',
   whiteSpace: 'nowrap',
 };

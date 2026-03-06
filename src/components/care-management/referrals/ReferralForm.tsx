@@ -148,7 +148,7 @@ export default function ReferralForm({ onSave, onClose }: Props) {
             background: '#e6f5f3', border: '1px solid #a3e8e0',
           }}>
             <div style={{
-              fontSize: 10, fontWeight: 700, color: '#166534',
+              fontSize: 11, fontWeight: 700, color: '#166534',
               textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 6,
             }}>
               Referral Preview

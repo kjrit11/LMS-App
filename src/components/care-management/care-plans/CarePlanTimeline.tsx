@@ -45,7 +45,7 @@ export default function CarePlanTimeline({ versions }: CarePlanTimelineProps) {
           display: 'inline-flex', alignItems: 'center', gap: 4,
           padding: '2px 8px', borderRadius: 20,
           background: cfg.bg, color: cfg.color,
-          fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap',
+          fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap',
         }}>
           {v.changeType}
         </span>
