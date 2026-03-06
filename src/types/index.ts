@@ -56,10 +56,14 @@ export interface NavSubItem {
 
 export interface NavSection {
   id: string;
+  sectionKey?: string;
+  displayName?: string;
   label: string;
   icon: ComponentType<{ style?: React.CSSProperties; className?: string }>;
   subs?: NavSubItem[];
   isQuality?: boolean;
+  navOrder?: number;
+  marketVisibility?: MarketId[];
 }
 
 export interface QualityProgram {

@@ -195,8 +195,8 @@ export default function App() {
   const activePersona = activePersonaId ? personas.find((p) => p.id === activePersonaId) ?? null : null;
   const allowedPages = useMemo(() => {
     if (!activePersona) return new Set<string>(['overview']);
-    return new Set(getAllowedPagesFromAccess(navSections, qualityGroups, activePersona));
-  }, [activePersona, navSections, qualityGroups]);
+    return new Set(getAllowedPagesFromAccess(navSections, qualityGroups, activePersona, selectedMarket));
+  }, [activePersona, navSections, qualityGroups, selectedMarket]);
 
   const qualityProgramIds = useMemo(() => activePersona?.qualityPrograms || [], [activePersona?.qualityPrograms]);
   const qualityProgramSet = useMemo(() => new Set(qualityProgramIds), [qualityProgramIds]);
@@ -339,7 +339,7 @@ export default function App() {
       setActivePage('overview');
       return;
     }
-    setActivePage(getFirstAllowedPage(navSections, qualityGroups, persona));
+    setActivePage(getFirstAllowedPage(navSections, qualityGroups, persona, selectedMarket));
     setDrawerPatient(null);
   };
 
@@ -353,7 +353,7 @@ export default function App() {
       setShowSearchModal(true);
     } else {
       if (activePersona && !allowedPages.has(page)) {
-        setActivePage(getFirstAllowedPage(navSections, qualityGroups, activePersona));
+        setActivePage(getFirstAllowedPage(navSections, qualityGroups, activePersona, selectedMarket));
         setShowPatientSearch(false);
         setSelectedPatient(null);
         return;
@@ -369,9 +369,9 @@ export default function App() {
     if (!activePersona) return;
     if (activePage === 'overview') return;
     if (!allowedPages.has(activePage)) {
-      setActivePage(getFirstAllowedPage(navSections, qualityGroups, activePersona));
+      setActivePage(getFirstAllowedPage(navSections, qualityGroups, activePersona, selectedMarket));
     }
-  }, [activePersona, activePage, allowedPages, navSections, qualityGroups]);
+  }, [activePersona, activePage, allowedPages, navSections, qualityGroups, selectedMarket]);
 
   /* ═══ LOGIN GATE ═══ */
   if (!isDemoAuthenticated) {

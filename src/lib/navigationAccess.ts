@@ -1,4 +1,4 @@
-import type { NavSection, Persona, QualityGroup } from '@/types';
+import type { MarketId, NavSection, Persona, QualityGroup } from '@/types';
 import { LOB_CONFIG } from '@/config/navigation';
 
 export interface BuiltNavSection {
@@ -10,13 +10,18 @@ export interface BuiltNavSection {
 export function buildNavFromAccess(
   navSections: NavSection[],
   qualityGroups: QualityGroup[],
-  persona: Persona
+  persona: Persona,
+  marketId?: MarketId | null,
 ): BuiltNavSection[] {
   const allowedSectionIds = new Set(persona.navSections);
   const allowedSubIds = new Set(persona.navSubItems || []);
   const allowedProgramIds = new Set(persona.qualityPrograms || []);
 
   return navSections
+    .filter((section) => {
+      if (!marketId || !section.marketVisibility || section.marketVisibility.length === 0) return true;
+      return section.marketVisibility.includes(marketId);
+    })
     .filter((section) => allowedSectionIds.has(section.id))
     .map((section) => {
       const allowedSubs = (section.subs || []).filter(
@@ -44,9 +49,10 @@ export function buildNavFromAccess(
 export function getAllowedPagesFromAccess(
   navSections: NavSection[],
   qualityGroups: QualityGroup[],
-  persona: Persona
+  persona: Persona,
+  marketId?: MarketId | null,
 ): string[] {
-  const built = buildNavFromAccess(navSections, qualityGroups, persona);
+  const built = buildNavFromAccess(navSections, qualityGroups, persona, marketId);
   const pages = new Set<string>(['overview']);
   const allowedProgramIds = new Set(persona.qualityPrograms || []);
 
@@ -70,9 +76,10 @@ export function getAllowedPagesFromAccess(
 export function getFirstAllowedPage(
   navSections: NavSection[],
   qualityGroups: QualityGroup[],
-  persona: Persona
+  persona: Persona,
+  marketId?: MarketId | null,
 ): string {
-  const built = buildNavFromAccess(navSections, qualityGroups, persona);
+  const built = buildNavFromAccess(navSections, qualityGroups, persona, marketId);
 
   if (built.length === 0) return 'overview';
 

@@ -1510,6 +1510,118 @@ const aiEndpoints: DashboardData = {
   },
 };
 
+const costUtilization: DashboardData = {
+  greeting: 'Cost & Utilization',
+  subtitle: 'Total cost of care, avoidable utilization, and PMPM trend for attributed ACO populations',
+  kpis: [
+    { label: 'Total Cost PMPM', value: '$624', prev: '$642', icon: DollarSign, trend: 'down', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'ED Visits / 1K', value: '212', prev: '228', icon: Activity, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Admissions / 1K', value: '84', prev: '89', icon: Building2, trend: 'down', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'Readmission Rate', value: '11.2', prev: '12.6', icon: AlertTriangle, trend: 'down', suffix: '%', color: CHART_COLORS.chart5 },
+  ],
+  charts: [
+    { title: 'PMPM Trend by Service Category', type: 'line', data: M12.map((m, i) => ({ month: m, Medical: 498 - i * 1.4, Pharmacy: 122 + i * 0.5, Total: 620 - i * 1.1 })), lines: [{ key: 'Medical', color: CHART_COLORS.chart2 }, { key: 'Pharmacy', color: CHART_COLORS.chart4 }, { key: 'Total', color: CHART_COLORS.chart1 }] },
+    { title: 'Utilization Rate Trend per 1K', type: 'bar', data: M12.map((m, i) => ({ month: m, ED: 238 - i * 2, Admit: 95 - i * 1.0, Readmit: 14 - i * 0.25 })), bars: [{ key: 'ED', color: CHART_COLORS.chart4, name: 'ED' }, { key: 'Admit', color: CHART_COLORS.chart2, name: 'Admit' }] },
+  ],
+  table: { title: 'Cost & Utilization Segment Detail', headers: ['Segment', 'Members', 'PMPM', 'ED/1K', 'Admit/1K', 'Status'], rows: [
+    ['High-Risk Multi-Chronic', '18,400', '$1,242', '412', '168', 'at-risk'],
+    ['Rising Risk Chronic', '42,100', '$714', '236', '96', 'monitoring'],
+    ['Post-Acute Transition', '6,840', '$1,018', '302', '134', 'improving'],
+    ['Preventive Focus', '38,700', '$402', '118', '42', 'on-track'],
+  ] },
+};
+
+const providerPerformanceAco: DashboardData = {
+  greeting: 'Provider Performance',
+  subtitle: 'Quality, efficiency, leakage, and referral performance across ACO aligned providers',
+  kpis: [
+    { label: 'Top Quartile Providers', value: '64', prev: '58', icon: UserCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Referral Leakage', value: '13.8', prev: '15.4', icon: GitMerge, trend: 'down', suffix: '%', color: CHART_COLORS.chart4 },
+    { label: 'Cost-Quality Balance', value: '87', prev: '83', icon: Scale, trend: 'up', suffix: '/100', color: CHART_COLORS.chart2 },
+    { label: 'Provider Quality Avg', value: '4.1', prev: '3.9', icon: Trophy, trend: 'up', suffix: '/5', color: CHART_COLORS.chart3 },
+  ],
+  charts: [
+    { title: 'Provider Quality Ranking', type: 'bar', data: [{ provider: 'Northside Primary', score: 4.6 }, { provider: 'Lakeshore Medical', score: 4.4 }, { provider: 'Riverbend Family', score: 4.2 }, { provider: 'Summit Internal', score: 4.1 }, { provider: 'Westgate Clinic', score: 3.8 }], bars: [{ key: 'score', color: CHART_COLORS.chart1, name: 'Quality Score' }] },
+    { title: 'Referral Leakage by Specialty', type: 'bar', data: [{ specialty: 'Cardiology', leakage: 11.2 }, { specialty: 'Endocrinology', leakage: 15.6 }, { specialty: 'Behavioral', leakage: 18.1 }, { specialty: 'Ortho', leakage: 12.9 }], bars: [{ key: 'leakage', color: CHART_COLORS.chart5, name: 'Leakage %' }] },
+  ],
+  table: { title: 'Provider Performance Detail', headers: ['Provider', 'Attributed Lives', 'Quality', 'PMPM', 'Leakage', 'Status'], rows: [
+    ['Northside Primary', '6,240', '4.6', '$482', '9.2%', 'exceeding'],
+    ['Lakeshore Medical', '5,940', '4.4', '$496', '10.8%', 'exceeding'],
+    ['Riverbend Family', '5,220', '4.2', '$518', '12.4%', 'on-track'],
+    ['Summit Internal', '4,880', '4.1', '$526', '13.9%', 'on-track'],
+    ['Westgate Clinic', '4,310', '3.8', '$552', '16.2%', 'at-risk'],
+  ] },
+};
+
+const attribution: DashboardData = {
+  greeting: 'Attribution',
+  subtitle: 'Attribution panel stability, alignment quality, and out-of-network drift for ACO lives',
+  kpis: [
+    { label: 'Attributed Lives', value: '128.4K', prev: '125.1K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Prospective Alignment', value: '91.6', prev: '90.2', icon: Target, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Attribution Churn', value: '4.8', prev: '5.5', icon: TrendingDown, trend: 'down', suffix: '%', color: CHART_COLORS.chart4 },
+    { label: 'Out-of-Network Drift', value: '7.2', prev: '8.3', icon: ArrowDownRight, trend: 'down', suffix: '%', color: CHART_COLORS.chart5 },
+  ],
+  charts: [
+    { title: 'Attribution Growth Trend', type: 'line', data: M12.map((m, i) => ({ month: m, Attributed: 121200 + i * 620 })), lines: [{ key: 'Attributed', color: CHART_COLORS.chart1 }] },
+    { title: 'Attribution by Provider Segment', type: 'bar', data: [{ segment: 'Primary Care', lives: 74200 }, { segment: 'Specialist-Led', lives: 21400 }, { segment: 'Dual Eligible', lives: 13200 }, { segment: 'Post-Acute', lives: 9600 }], bars: [{ key: 'lives', color: CHART_COLORS.chart2, name: 'Lives' }] },
+  ],
+  table: { title: 'Attribution Integrity Detail', headers: ['Cohort', 'Lives', 'Stability', 'Leakage', 'PCP Match', 'Status'], rows: [
+    ['Medicare ACO', '62,400', '94.1%', '6.2%', '92.8%', 'strong'],
+    ['Medicaid Shared Savings', '22,800', '88.7%', '9.4%', '89.1%', 'monitoring'],
+    ['Commercial ACO', '31,100', '90.4%', '7.5%', '91.3%', 'on-track'],
+    ['Dual Eligible', '12,100', '86.9%', '10.8%', '87.6%', 'at-risk'],
+  ] },
+};
+
+const patientEngagement: DashboardData = {
+  greeting: 'Patient Engagement',
+  subtitle: 'Outreach execution, response performance, and channel effectiveness for attributed populations',
+  kpis: [
+    { label: 'Patients Needing Outreach', value: '6,482', prev: '7,204', icon: Phone, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Outreach Success Rate', value: '42.8', prev: '39.2', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Engaged in 30 Days', value: '74.6', prev: '70.9', icon: Users, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'No-Contact Risk', value: '9.1', prev: '10.6', icon: AlertTriangle, trend: 'down', suffix: '%', color: CHART_COLORS.chart5 },
+  ],
+  charts: [
+    { title: 'Outreach Attempt Outcomes', type: 'bar', data: [{ outcome: 'Reached', count: 4210 }, { outcome: 'Voicemail', count: 2880 }, { outcome: 'No Answer', count: 1894 }, { outcome: 'Declined', count: 462 }], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Attempts' }] },
+    { title: 'Preferred Channel Performance', type: 'line', data: M12.map((m, i) => ({ month: m, Phone: 36 + i * 0.5, SMS: 28 + i * 0.7, Portal: 18 + i * 0.4 })), lines: [{ key: 'Phone', color: CHART_COLORS.chart1 }, { key: 'SMS', color: CHART_COLORS.chart2 }, { key: 'Portal', color: CHART_COLORS.chart4 }] },
+  ],
+  table: { title: 'Engagement Worklist Segments', headers: ['Segment', 'Members', 'Open Outreach', 'Engagement Rate', 'Preferred Channel', 'Status'], rows: [
+    ['High Risk Chronic', '12,420', '2,180', '38.4%', 'Phone', 'at-risk'],
+    ['Behavioral Health Follow-up', '4,280', '1,040', '44.1%', 'SMS', 'monitoring'],
+    ['Transition of Care', '2,860', '620', '61.5%', 'Phone', 'on-track'],
+    ['Preventive Outreach', '18,340', '2,642', '49.6%', 'Portal', 'improving'],
+  ] },
+};
+
+const acoCommandCenter: DashboardData = {
+  greeting: 'ACO Command Center',
+  subtitle: 'Real-time value-based care performance across quality, risk, cost, attribution, and care operations',
+  kpis: [
+    { label: 'Attributed Lives', value: '128,420', prev: '125,100', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Shared Savings Forecast', value: '$12.4M', prev: '$9.8M', icon: DollarSign, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Quality Score', value: '4.3', prev: '4.0', icon: Trophy, trend: 'up', suffix: '/5', color: CHART_COLORS.chart3 },
+    { label: 'Average RAF Score', value: '1.52', prev: '1.47', icon: Shield, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Total Cost PMPM', value: '$624', prev: '$642', icon: BarChart3, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Gap Closure Rate', value: '36.8', prev: '31.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+  ],
+  charts: [
+    { title: 'Quality Performance & Gap Closure Progress', type: 'line', data: M12.map((m, i) => ({ month: m, QualityScore: +(3.9 + i * 0.03).toFixed(2), GapClosure: +(28 + i * 0.8).toFixed(1) })), lines: [{ key: 'QualityScore', color: CHART_COLORS.chart1 }, { key: 'GapClosure', color: CHART_COLORS.chart2 }] },
+    { title: 'Risk Adjustment RAF Trend & Suspected Conditions', type: 'bar', data: M12.map((m, i) => ({ month: m, RAF: +(1.42 + i * 0.01).toFixed(2), Suspected: 8420 - i * 180 })), bars: [{ key: 'Suspected', color: CHART_COLORS.chart4, name: 'Suspected Conditions' }] },
+    { title: 'Cost & Utilization (ED/Admit/Readmit)', type: 'line', data: M12.map((m, i) => ({ month: m, EDPer1K: 236 - i * 2, AdmitPer1K: 91 - i, ReadmitRate: +(13.8 - i * 0.2).toFixed(1), PMPM: 648 - i * 2 })), lines: [{ key: 'EDPer1K', color: CHART_COLORS.chart5 }, { key: 'AdmitPer1K', color: CHART_COLORS.chart2 }, { key: 'ReadmitRate', color: CHART_COLORS.chart3 }] },
+    { title: 'Population Insights (High Risk, Chronic, Preventive, SDOH)', type: 'bar', data: [{ metric: 'High Risk Population', value: 18240 }, { metric: 'Chronic Disease Mix', value: 73410 }, { metric: 'Preventive Compliance', value: 78 }, { metric: 'SDOH Risk Distribution', value: 31 }], bars: [{ key: 'value', color: CHART_COLORS.chart1, name: 'Value' }] },
+    { title: 'Provider Performance (Quality, Cost-Quality, Leakage)', type: 'bar', data: [{ provider: 'Northside Primary', quality: 4.6, leakage: 9.2 }, { provider: 'Lakeshore Medical', quality: 4.4, leakage: 10.8 }, { provider: 'Summit Internal', quality: 4.1, leakage: 13.9 }, { provider: 'Westgate Clinic', quality: 3.8, leakage: 16.2 }], bars: [{ key: 'quality', color: CHART_COLORS.chart2, name: 'Quality' }] },
+    { title: 'Care Management Ops (Programs, Outreach, TOC, Workload)', type: 'bar', data: [{ op: 'Active Care Programs', value: 148 }, { op: 'Need Outreach', value: 6482 }, { op: 'Transitions of Care', value: 944 }, { op: 'Care Team Workload', value: 82 }], bars: [{ key: 'value', color: CHART_COLORS.chart3, name: 'Volume' }] },
+  ],
+  table: { title: 'AI Insights Worklist', headers: ['Insight', 'Members', 'Priority', 'Owner', 'Action', 'Status'], rows: [
+    ['Predicted high-cost patients', '1,284', 'High', 'Risk Ops', 'Open patient cohort', 'active'],
+    ['Quality measures at risk', '2,106', 'High', 'Quality Team', 'Open quality gap list', 'active'],
+    ['Coding opportunity alerts', '834', 'Medium', 'Coding Team', 'Open RAF recapture list', 'active'],
+    ['Patients needing outreach', '6,482', 'High', 'Care Management', 'Open outreach worklist', 'active'],
+  ] },
+};
+
 /* ═══════════════════════════════════════════════════════════════════
    MASTER EXPORT
    ═══════════════════════════════════════════════════════════════════ */
@@ -1540,6 +1652,12 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   'care-gaps': careGaps,
   'care-gaps-measures': careGapsMeasures,
   'care-gaps-outreach': careGapsOutreach,
+  // ACO modules
+  'cost-utilization': costUtilization,
+  'provider-performance': providerPerformanceAco,
+  'attribution': attribution,
+  'patient-engagement': patientEngagement,
+  'aco-command-center': acoCommandCenter,
   // Care Management
   'cm-timeline': cmTimeline,
   'cm-care-plans': cmCarePlans,

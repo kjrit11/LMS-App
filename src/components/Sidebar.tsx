@@ -2,6 +2,7 @@ import { useState, useEffect, type ComponentType } from 'react';
 import { ChevronRight, ChevronLeft, ChevronDown, Search, LogOut } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
+import { MARKET_LABELS } from '@/config/markets';
 import { LOB_CONFIG } from '@/config/navigation';
 import { buildNavFromAccess } from '@/lib/navigationAccess';
 import type { Persona } from '@/types';
@@ -42,7 +43,7 @@ const NAV = {
 } as const;
 
 /** Maps nav section IDs to their visual group header */
-const SECTION_GROUPS: Record<string, string> = {
+const DEFAULT_SECTION_GROUPS: Record<string, string> = {
   'overview': '',
   'population-health': 'POPULATION HEALTH',
   'quality-programs': 'POPULATION HEALTH',
@@ -59,12 +60,42 @@ const SECTION_GROUPS: Record<string, string> = {
  * Preferred rendering order — ensures items within the same group
  * are contiguous so section headers appear correctly.
  */
-const SECTION_RENDER_ORDER: string[] = [
+const DEFAULT_SECTION_RENDER_ORDER: string[] = [
   'overview',
   'population-health', 'quality-programs', 'risk', 'sdoh',
   'care-management',
   'contract-management', 'operations',
   'data-quality', 'ai-insights',
+];
+
+const ACO_SECTION_GROUPS: Record<string, string> = {
+  'overview': '',
+  'population-health': 'POPULATION HEALTH',
+  'risk': 'POPULATION HEALTH',
+  'sdoh': 'POPULATION HEALTH',
+  'quality-programs': 'VALUE BASED PERFORMANCE',
+  'cost-utilization': 'VALUE BASED PERFORMANCE',
+  'care-management': 'CARE DELIVERY',
+  'patient-engagement': 'CARE DELIVERY',
+  'provider-performance': 'PROVIDER PERFORMANCE',
+  'contract-management': 'PROGRAM MANAGEMENT',
+  'attribution': 'PROGRAM MANAGEMENT',
+  'aco-command-center': 'INSIGHTS',
+  'operations': 'OPERATIONS',
+  'data-quality': 'OPERATIONS',
+  'ai-insights': 'AI',
+};
+
+const ACO_SECTION_RENDER_ORDER: string[] = [
+  'overview',
+  'population-health', 'risk', 'sdoh',
+  'quality-programs', 'cost-utilization',
+  'care-management', 'patient-engagement',
+  'provider-performance',
+  'contract-management', 'attribution',
+  'aco-command-center',
+  'operations', 'data-quality',
+  'ai-insights',
 ];
 
 /* ═══════════════════════════════════════════════════════════════
@@ -200,12 +231,16 @@ interface SidebarProps {
 export default function Sidebar({ persona, collapsed, onToggle, activePage, onNavigate }: SidebarProps) {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
 
-  const { navSections: allNavSections, qualityGroups } = useAppConfig();
+  const { navSections: allNavSections, qualityGroups, selectedMarket } = useAppConfig();
   const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
-  const filteredSections = buildNavFromAccess(allNavSections, qualityGroups, persona)
+  const isAcoMarket = selectedMarket === 'acos';
+  const sectionGroups = isAcoMarket ? ACO_SECTION_GROUPS : DEFAULT_SECTION_GROUPS;
+  const renderOrder = isAcoMarket ? ACO_SECTION_RENDER_ORDER : DEFAULT_SECTION_RENDER_ORDER;
+
+  const filteredSections = buildNavFromAccess(allNavSections, qualityGroups, persona, selectedMarket)
     .sort((a, b) => {
-      const ai = SECTION_RENDER_ORDER.indexOf(a.section.id);
-      const bi = SECTION_RENDER_ORDER.indexOf(b.section.id);
+      const ai = renderOrder.indexOf(a.section.id);
+      const bi = renderOrder.indexOf(b.section.id);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
 
@@ -313,6 +348,11 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       {/* ── Persona badge with dropdown affordance ── */}
       {!collapsed && (
         <div style={{ padding: '8px 12px', borderBottom: `1px solid ${COLORS.borderLight}` }}>
+          {selectedMarket && (
+            <div style={{ fontSize: 10, fontWeight: 700, color: '#64748b', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: 6 }}>
+              {MARKET_LABELS[selectedMarket]}
+            </div>
+          )}
           <div
             style={{
               display: 'flex',
@@ -415,7 +455,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
           const isActive = activePage === section.id;
 
           // Determine if we need a group header before this item
-          const groupLabel = SECTION_GROUPS[section.id] ?? '';
+          const groupLabel = sectionGroups[section.id] ?? '';
           let showGroupHeader = false;
           if (groupLabel && !renderedGroups.has(groupLabel) && !collapsed) {
             renderedGroups.add(groupLabel);

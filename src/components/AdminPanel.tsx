@@ -1024,6 +1024,10 @@ function SectionAccessTab() {
   };
 
   const allQualityProgramIds = qualityGroups.flatMap((g) => g.programs.map((p) => p.id));
+  const sectionsForMarket = (market: MarketId) =>
+    navSections.filter((section) => !section.marketVisibility || section.marketVisibility.length === 0 || section.marketVisibility.includes(market));
+  const sectionsForAdminMarket = sectionsForMarket(adminMarket);
+  const sectionsForEditorMarket = sectionsForMarket(editorMarket);
   const sectionById = new Map(navSections.map((s) => [s.id, s]));
   const sectionParentBySubId = new Map<string, string>();
   for (const section of navSections) {
@@ -1123,7 +1127,7 @@ function SectionAccessTab() {
     if (!personaTitle.trim() || !editorMarket) return;
 
     const sectionIds = Array.from(new Set(personaSections));
-    const subIds = navSections
+    const subIds = sectionsForEditorMarket
       .filter((section) => sectionIds.includes(section.id))
       .flatMap((section) => (section.subs || []).filter((sub) => sub.active !== false).map((sub) => sub.id));
     const programIds = sectionIds.includes('quality-programs') ? allQualityProgramIds : [];
@@ -1155,7 +1159,7 @@ function SectionAccessTab() {
       title: personaTitle.trim(),
       name: personaName.trim() || personaTitle.trim(),
       description: personaDescription.trim() || 'Custom persona',
-      icon: existing?.icon || marketList[0]?.icon || navSections[0].icon,
+      icon: existing?.icon || marketList[0]?.icon || sectionsForEditorMarket[0]?.icon || navSections[0].icon,
       navSections: sectionIds,
       navSubItems: Array.from(new Set(subIds)),
       qualityPrograms: Array.from(new Set(programIds)),
@@ -1221,7 +1225,7 @@ function SectionAccessTab() {
     | { kind: 'quality-program'; parentId: string; groupId: string; programId: string; label: string };
 
   const rows: Row[] = [];
-  for (const section of navSections) {
+  for (const section of sectionsForAdminMarket) {
     rows.push({ kind: 'section', section });
     if (collapsed.has(section.id)) continue;
     if (section.isQuality) {
@@ -1287,7 +1291,7 @@ function SectionAccessTab() {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginBottom: 12 }}>
-          {navSections.map((section) => {
+          {sectionsForEditorMarket.map((section) => {
             const enabled = personaSections.includes(section.id);
             return (
               <label key={section.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid #e2e8f0', borderRadius: 8, cursor: 'pointer', background: enabled ? '#eff6ff' : '#fff' }}>

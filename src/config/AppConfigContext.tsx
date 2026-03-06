@@ -135,7 +135,15 @@ interface SerializedNavSubItem {
   id: string; label: string; iconKey: string; active?: boolean;
 }
 interface SerializedNavSection {
-  id: string; label: string; iconKey: string; subs?: SerializedNavSubItem[]; isQuality?: boolean;
+  id: string;
+  sectionKey?: string;
+  displayName?: string;
+  label: string;
+  iconKey: string;
+  subs?: SerializedNavSubItem[];
+  isQuality?: boolean;
+  navOrder?: number;
+  marketVisibility?: MarketId[];
 }
 interface SerializedQualityGroup {
   id: string; label: string; iconKey: string; programs: QualityProgram[];
@@ -148,7 +156,14 @@ interface SerializedPersona {
 /* -- Serialize (state → API) -- */
 function serializeNavSections(sections: NavSection[]): SerializedNavSection[] {
   return sections.map((s) => ({
-    id: s.id, label: s.label, iconKey: getIconKey(s.icon), isQuality: s.isQuality,
+    id: s.id,
+    sectionKey: s.sectionKey,
+    displayName: s.displayName,
+    label: s.label,
+    iconKey: getIconKey(s.icon),
+    isQuality: s.isQuality,
+    navOrder: s.navOrder,
+    marketVisibility: s.marketVisibility ? [...s.marketVisibility] : undefined,
     subs: s.subs?.map((sub) => ({ id: sub.id, label: sub.label, iconKey: getIconKey(sub.icon), active: sub.active })),
   }));
 }
@@ -173,7 +188,14 @@ function serializePersonasByMarket(pbm: Record<MarketId, Persona[]>): Record<Mar
 /* -- Deserialize (API → state) -- */
 function deserializeNavSections(data: SerializedNavSection[]): NavSection[] {
   return data.map((s) => ({
-    id: s.id, label: s.label, icon: resolveIcon(s.iconKey), isQuality: s.isQuality,
+    id: s.id,
+    sectionKey: s.sectionKey,
+    displayName: s.displayName,
+    label: s.label,
+    icon: resolveIcon(s.iconKey),
+    isQuality: s.isQuality,
+    navOrder: s.navOrder,
+    marketVisibility: s.marketVisibility ? [...s.marketVisibility] : undefined,
     subs: s.subs?.map((sub) => ({ id: sub.id, label: sub.label, icon: resolveIcon(sub.iconKey), active: sub.active })),
   }));
 }
@@ -337,8 +359,15 @@ function clonePersonas(): Persona[] {
 
 function clonePersonasByMarket(): Record<MarketId, Persona[]> {
   const result = {} as Record<MarketId, Persona[]>;
+  const acoSections = ['cost-utilization', 'provider-performance', 'attribution', 'patient-engagement', 'aco-command-center'];
   for (const market of MARKET_IDS) {
-    result[market] = clonePersonas();
+    const base = clonePersonas();
+    result[market] = market === 'acos'
+      ? base.map((persona) => ({
+          ...persona,
+          navSections: Array.from(new Set([...persona.navSections, ...acoSections])),
+        }))
+      : base;
   }
   return result;
 }
