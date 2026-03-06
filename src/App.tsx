@@ -658,8 +658,8 @@ export default function App() {
           {showCompactPageHeader && (
             <div
               style={{
-                padding: '16px 24px',
-                marginBottom: 16,
+                padding: '10px 16px',
+                marginBottom: 8,
                 borderBottom: '1px solid #e2e8f0',
                 background: '#fff',
                 display: 'flex',
@@ -670,10 +670,10 @@ export default function App() {
               }}
             >
               <div>
-                <h1 style={{ margin: 0, fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: '#151744' }}>
+                <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.15, fontWeight: 800, color: '#151744' }}>
                   {workspaceMeta.title}
                 </h1>
-                <div style={{ marginTop: 4, fontSize: 13, color: '#64748b', fontWeight: 600 }}>
+                <div style={{ marginTop: 2, fontSize: 11, color: '#64748b', fontWeight: 600 }}>
                   LIVE • Last refreshed 4 min ago
                 </div>
               </div>
