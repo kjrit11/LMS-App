@@ -48,6 +48,7 @@ export function getAllowedPagesFromAccess(
 ): string[] {
   const built = buildNavFromAccess(navSections, qualityGroups, persona);
   const pages = new Set<string>(['overview']);
+  const allowedProgramIds = new Set(persona.qualityPrograms || []);
 
   for (const item of built) {
     const { section, allowedSubs, allowedLobPages } = item;
@@ -57,6 +58,11 @@ export function getAllowedPagesFromAccess(
     for (const sub of allowedSubs) pages.add(sub.id);
     for (const lobPage of allowedLobPages) pages.add(lobPage);
   }
+
+  // Keep quality workspace tab routing permission-aware by allowing explicitly
+  // permitted quality program pages to be navigated directly.
+  for (const programId of allowedProgramIds) pages.add(programId);
+  if (allowedProgramIds.size > 0) pages.add('all-programs');
 
   return [...pages];
 }

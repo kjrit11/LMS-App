@@ -84,30 +84,30 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
           position: 'relative',
           zIndex: 1,
           width: '100%',
-          maxWidth: 420,
+          maxWidth: 408,
           margin: '0 24px',
           background: '#fff',
-          borderRadius: 20,
-          padding: '44px 40px 36px',
-          boxShadow: '0 24px 64px rgba(0,0,0,0.35)',
+          borderRadius: 22,
+          padding: '30px 32px 22px',
+          boxShadow: '0 22px 56px rgba(0,0,0,0.3)',
           opacity: mounted ? 1 : 0,
           transform: mounted ? 'translateY(0)' : 'translateY(20px)',
           transition: 'all 0.7s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <img
             src="/careinmotion-logo.svg"
             alt="CareInMotion"
-            style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0 }}
+            style={{ width: 40, height: 40, borderRadius: 10, flexShrink: 0 }}
           />
           <div>
-            <div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, letterSpacing: '-0.5px' }}>
+            <div style={{ fontSize: 21, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, letterSpacing: '-0.3px', lineHeight: 1.15 }}>
               CareIntelligence
             </div>
-            <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, letterSpacing: '0.3px' }}>
+            <div style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: FONTS.body, lineHeight: 1.3, marginTop: 2 }}>
               Healthcare Organization Intelligence Platform
             </div>
           </div>
@@ -122,11 +122,11 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
               display: 'inline-flex',
               alignItems: 'center',
               gap: 6,
-              fontSize: 12,
+              fontSize: 13,
               color: COLORS.slateLight,
               fontFamily: FONTS.body,
               fontWeight: 600,
-              padding: '6px 8px',
+              padding: '5px 8px',
               borderRadius: 6,
               transition: 'background 0.15s, color 0.15s',
             }}
@@ -148,13 +148,13 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
         <h1
           data-testid="welcome-message"
           style={{
-            fontSize: 22,
+            fontSize: 17,
             fontWeight: 600,
             color: COLORS.navy,
             fontFamily: FONTS.head,
-            lineHeight: 1.25,
-            marginBottom: 10,
-            letterSpacing: '-0.2px',
+            lineHeight: 1.2,
+            marginBottom: 6,
+            letterSpacing: '-0.1px',
           }}
         >
           {welcomeMessage}
@@ -163,31 +163,31 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
         {/* Title */}
         <h2
           style={{
-            fontSize: 26,
-            fontWeight: 800,
+            fontSize: 19,
+            fontWeight: 700,
             color: COLORS.navy,
             fontFamily: FONTS.head,
-            lineHeight: 1.3,
-            marginBottom: 8,
-            letterSpacing: '-0.3px',
+            lineHeight: 1.25,
+            marginBottom: 6,
+            letterSpacing: '-0.2px',
           }}
         >
           Select Your <span style={{ color: '#2563EB' }}>Market</span>
         </h2>
 
-        <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 28, lineHeight: 1.5 }}>
-          Choose a market segment to explore tailored dashboards and analytics
+        <p style={{ fontSize: 13, color: COLORS.slateLight, marginBottom: 16, lineHeight: 1.4 }}>
+          Choose a market segment to explore dashboards and analytics
         </p>
 
         {/* Dropdown */}
-        <div style={{ marginBottom: 24 }}>
+        <div style={{ marginBottom: 12 }}>
           <label
             style={{
               display: 'block',
               fontSize: 13,
               fontWeight: 600,
               color: COLORS.slate,
-              marginBottom: 6,
+              marginBottom: 5,
             }}
           >
             Market Segment
@@ -199,16 +199,17 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
               onChange={(e) => setSelected(e.target.value)}
               style={{
                 width: '100%',
-                padding: '13px 44px 13px 16px',
-                borderRadius: 10,
+                padding: '10px 40px 10px 14px',
+                borderRadius: 12,
                 border: `1.5px solid ${COLORS.border}`,
                 fontSize: 14,
                 fontFamily: FONTS.body,
                 fontWeight: 500,
                 color: selected ? COLORS.navy : '#7b8fa0',
+                lineHeight: 1.4,
                 outline: 'none',
                 transition: 'border-color 0.2s',
-                background: '#eef2f5',
+                background: '#f8fafc',
                 boxSizing: 'border-box',
                 appearance: 'none',
                 cursor: 'pointer',
@@ -247,17 +248,18 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
           disabled={!selected}
           style={{
             width: '100%',
-            padding: '13px 0',
-            borderRadius: 10,
+            padding: '10px 0',
+            minHeight: 42,
+            borderRadius: 12,
             border: 'none',
             background: !selected ? '#7b8fa0' : '#1E293B',
             color: '#fff',
             fontSize: 15,
-            fontWeight: 700,
+            fontWeight: 600,
             fontFamily: FONTS.head,
             cursor: !selected ? 'not-allowed' : 'pointer',
             transition: 'all 0.2s',
-            letterSpacing: '0.3px',
+            letterSpacing: '0.2px',
           }}
           onMouseEnter={(e) => {
             if (selected) e.currentTarget.style.background = '#1E293B';
@@ -271,7 +273,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
 
         {/* Admin link — only for admin role */}
         {canOpenAdminPanel && onAdminPanel && (
-          <div style={{ marginTop: 16, textAlign: 'center' }}>
+          <div style={{ marginTop: 10, textAlign: 'center' }}>
             <button
               data-testid="admin-panel-button"
               onClick={onAdminPanel}
@@ -285,8 +287,8 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
                 fontSize: 13,
                 color: '#3b82f6',
                 fontFamily: FONTS.body,
-                fontWeight: 500,
-                padding: '6px 10px',
+                fontWeight: 600,
+                padding: '5px 8px',
                 borderRadius: 6,
                 transition: 'background 0.15s',
               }}
@@ -300,7 +302,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
         )}
 
         {/* Footer */}
-        <div style={{ marginTop: 16, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
+        <div style={{ marginTop: 12, textAlign: 'center', fontSize: 10.5, color: '#b8c4ce' }}>
           CareIntelligence v3.2 · Demo Environment
         </div>
       </div>

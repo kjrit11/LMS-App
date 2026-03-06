@@ -88,3 +88,62 @@ src/
 - Config files prefixed with `_` (e.g., `_medicare_drill.ts`) are LOB-specific data modules.
 - No test framework is set up.
 - No linter/formatter configured beyond TypeScript strict mode.
+
+## Navigation Standards
+
+- **Primary nav:** Left sidebar remains the primary domain selector (Overview, Population Health, Care Management, Risk, etc.).
+- **Secondary nav:** Use a top workspace navigation row for intra-domain tools/pages when a domain has multiple workspaces.
+- **Header hierarchy:** Page header/title stays with the page content; workspace nav sits directly above page content and below the shell chrome.
+- **Single source of truth:** Top workspace tabs must resolve to existing `activePage` route IDs and use the same `onNavigate` flow as sidebar navigation.
+
+### Top Workspace Nav Rules
+
+- Render top workspace nav only when a domain has more than one visible/allowed tab.
+- Drive tabs from shared config/metadata and access rules, not per-page hardcoding.
+- Tabs must respect persona/market permissions (`getAllowedPagesFromAccess`) and hide disallowed pages.
+- Do not introduce parallel routing systems; all tab clicks must call the same app-level navigation handler.
+
+## Patient Interaction Standards
+
+- Use **PatientCommandDrawer** as first-level patient interaction from list/workqueue/table contexts.
+- Clicking a patient in population, care management, risk, or drill-through lists should open the drawer instead of forcing full-page navigation.
+- Drawer is the default quick-action context; full patient profile is a secondary action.
+
+### PatientCommandDrawer Rules
+
+- Reuse `src/components/PatientCommandDrawer.tsx` for right-side patient detail/actions.
+- Required interaction behavior:
+  - opens from right side
+  - closes via X, outside click, and Escape key
+  - supports loading, empty, and error-safe states
+- Standard tabs/patterns:
+  - `Summary`, `Care`, `Risk`, `Outreach`, `Timeline`
+- Persistent quick actions:
+  - Start Outreach
+  - Create Care Plan
+  - Assign Task
+  - View Full Patient Profile
+
+## Design Consistency Rules
+
+- Reuse shared shell components before creating one-off nav/drawer variants.
+- Keep active states subtle and enterprise-style (no oversized, high-saturation tab styles).
+- Keep spacing/typography consistent with existing CareIntelligence tokens and Patient 360 patterns.
+- Avoid page-specific navigation behavior that deviates from sidebar + workspace nav + drawer pattern.
+
+## Developer Implementation Guide
+
+- **Top nav component:** `src/components/TopWorkspaceNav.tsx`
+- **Top nav orchestration:** `src/App.tsx` (domain detection, tab mapping, permission filtering)
+- **Permission source:** `src/lib/navigationAccess.ts` (`getAllowedPagesFromAccess`)
+- **Patient drawer component:** `src/components/PatientCommandDrawer.tsx`
+
+To add a new workspace tab:
+1. Add/adjust tab metadata in `src/App.tsx` workspace tab config.
+2. Ensure the target page ID exists and is included in access rules.
+3. Confirm the page renders through existing `activePage` routing.
+
+To wire a new list/table to open patient drawer:
+1. Use app-level `onSelectPatient` callback (patient object).
+2. Pass callback into list component and trigger on patient row/name click.
+3. Do not force full-page transition unless the user explicitly chooses “View Full Patient Profile”.

@@ -36,30 +36,39 @@ export default function CareManagementDashboard({ activePage, activePersona, onS
     if (match) onSelectPatient(match.patient);
   };
 
+  const drawerSelect = (
+    activePage === 'cm-work-queue' ||
+    activePage === 'cm-team-queue' ||
+    activePage === 'cm-assessments' ||
+    activePage === 'cm-outreach' ||
+    activePage === 'cm-referrals' ||
+    activePage === 'cm-transitions'
+  ) ? handleSelectPatient : undefined;
+
   const renderSection = () => {
     switch (activePage as CMSection) {
       case 'cm-work-queue':
-        return <MyWorkQueue onSelectPatient={handleSelectPatient} />;
+        return <MyWorkQueue onSelectPatient={drawerSelect} />;
       case 'cm-team-queue':
-        return <TeamQueue onSelectPatient={handleSelectPatient} />;
+        return <TeamQueue onSelectPatient={drawerSelect} />;
       case 'cm-care-plans':
-        return <CarePlans onSelectPatient={handleSelectPatient} activePersona={activePersona} />;
+        return <CarePlans onSelectPatient={drawerSelect} activePersona={activePersona} />;
       case 'cm-assessments':
-        return <Assessments onSelectPatient={handleSelectPatient} />;
+        return <Assessments onSelectPatient={drawerSelect} />;
       case 'cm-assessment-plans':
         return <AssessmentPlans activePersona={activePersona} />;
       case 'cm-outreach':
-        return <OutreachEngagement onSelectPatient={handleSelectPatient} />;
+        return <OutreachEngagement onSelectPatient={drawerSelect} />;
       case 'cm-referrals':
-        return <Referrals onSelectPatient={handleSelectPatient} />;
+        return <Referrals onSelectPatient={drawerSelect} />;
       case 'cm-transitions':
-        return <TransitionsOfCare onSelectPatient={handleSelectPatient} />;
+        return <TransitionsOfCare onSelectPatient={drawerSelect} />;
       case 'cm-documentation':
-        return <Documentation onSelectPatient={handleSelectPatient} />;
+        return <Documentation onSelectPatient={drawerSelect} />;
       case 'cm-ccm-billing':
-        return <CCMBilling onSelectPatient={handleSelectPatient} />;
+        return <CCMBilling onSelectPatient={drawerSelect || handleSelectPatient} />;
       default:
-        return <MyWorkQueue onSelectPatient={handleSelectPatient} />;
+        return <MyWorkQueue onSelectPatient={drawerSelect || handleSelectPatient} />;
     }
   };
 
