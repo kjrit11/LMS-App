@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, type CSSProperties } from 'react';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { useAuth } from '@/context/AuthContext';
 import { getAllowedPagesFromAccess, getFirstAllowedPage } from '@/lib/navigationAccess';
@@ -17,11 +17,14 @@ import PatientCohorts from '@/components/PatientCohorts';
 import ChronicDiseaseManagement from '@/components/ChronicDiseaseManagement';
 import TopWorkspaceNav, { type WorkspaceTab } from '@/components/TopWorkspaceNav';
 import PatientCommandDrawer from '@/components/PatientCommandDrawer';
+import UtilityHeader from '@/components/UtilityHeader';
+import WorkspaceHeader from '@/components/WorkspaceHeader';
 import CCMFloatingTimer from '@/components/ccm/CCMFloatingTimer';
 import CCMStopModal from '@/components/ccm/CCMStopModal';
 import type { MarketId } from '@/types';
 import type { Patient } from '@/config/patientData';
 import type { Persona } from '@/types';
+import { MARKET_LABELS } from '@/config/markets';
 
 const CM_PAGES = new Set([
   'cm-work-queue',
@@ -172,6 +175,43 @@ function buildWorkspaceNav(
 
   const deduped = tabs.filter((tab, idx) => tabs.findIndex((other) => other.page === tab.page) === idx);
   return deduped.length > 1 ? { domainLabel: 'Quality Programs Workspace', tabs: deduped } : null;
+}
+
+function titleCase(input: string): string {
+  return input
+    .replace(/[-_]/g, ' ')
+    .replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+function getWorkspaceMeta(activePage: string, persona: Persona): { title: string; description: string } {
+  const explicit: Record<string, { title: string; description: string }> = {
+    overview: { title: persona.title, description: 'Performance snapshot across quality, risk, operations, and care management workflows.' },
+    'cm-work-queue': { title: 'Care Management Overview', description: 'Prioritized work queue and action-oriented tasks for active members.' },
+    'cm-team-queue': { title: 'Care Management Team Queue', description: 'Shared team view of workload, SLAs, and care coordination priorities.' },
+    'cm-care-plans': { title: 'Care Plans', description: 'Template-driven care plans with owner accountability and progress tracking.' },
+    'cm-assessments': { title: 'Assessments', description: 'Member assessments, risk findings, and follow-up workflow execution.' },
+    'cm-assessment-plans': { title: 'Assessment Plans', description: 'Scheduled assessment workflows, cadence, and due-date management.' },
+    'cm-outreach': { title: 'Outreach & Engagement', description: 'Multi-channel outreach operations and closed-loop engagement performance.' },
+    'cm-referrals': { title: 'Referrals', description: 'Referral lifecycle management, routing, and status progression.' },
+    'cm-transitions': { title: 'Transitions of Care', description: 'Post-discharge and transition workflows to reduce avoidable utilization.' },
+    'cm-documentation': { title: 'Documentation', description: 'Care management notes, auditability, and operational documentation workflows.' },
+    'cm-ccm-billing': { title: 'CCM Billing', description: 'Time capture, billing readiness, and compliance for chronic care management.' },
+    cohorts: { title: 'Patient Cohorts', description: 'Segmented cohort analytics and patient-level drill-downs.' },
+    'chronic-disease': { title: 'Chronic Disease Management', description: 'Condition-focused population analytics and intervention targeting.' },
+    stratification: { title: 'High-Risk Patients', description: 'Risk-segmented member populations with operational worklists.' },
+    adjustment: { title: 'Risk Adjustment', description: 'RAF optimization, recapture opportunities, and coding accuracy trends.' },
+    'care-gaps': { title: 'Care Gaps', description: 'Gap closure progress, measure-level performance, and actionable cohorts.' },
+    'care-gaps-measures': { title: 'Measure Performance', description: 'Measure-level quality performance and closure opportunity tracking.' },
+    'care-gaps-outreach': { title: 'Gap Closure Outreach', description: 'Targeted outreach operations for members with open quality gaps.' },
+    'aco-command-center': { title: 'ACO Command Center', description: 'Real-time value-based performance across quality, risk, cost, and operations.' },
+  };
+
+  const match = explicit[activePage];
+  if (match) return match;
+  return {
+    title: titleCase(activePage),
+    description: 'Workspace context, performance indicators, and actionable operational insights.',
+  };
 }
 
 export default function App() {
@@ -446,95 +486,102 @@ export default function App() {
     />
   );
 
-  /* ═══ PATIENT RECORD ═══ */
-  if (selectedPatient) {
-    return (
-      <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
-        <Sidebar
-          persona={activePersona}
-          collapsed={sidebarCollapsed}
-          onToggle={() => setSidebarCollapsed(c => !c)}
-          activePage={activePage}
-          onNavigate={handleNavigate}
-        />
-        <PatientRecord
-          patient={selectedPatient}
-          onBack={() => setSelectedPatient(null)}
-        />
-        {searchModal}
-        {patientDrawer}
-        <CCMFloatingTimer />
-        <CCMStopModal />
-      </div>
-    );
-  }
-
-  /* ═══ PATIENT SEARCH ═══ */
-  if (showPatientSearch) {
-    return (
-      <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
-        <Sidebar
-          persona={activePersona}
-          collapsed={sidebarCollapsed}
-          onToggle={() => setSidebarCollapsed(c => !c)}
-          activePage={activePage}
-          onNavigate={handleNavigate}
-        />
-        <PatientSearch
-          onBack={() => setShowPatientSearch(false)}
-          onSelectPatient={openPatientDrawer}
-        />
-        {searchModal}
-        {patientDrawer}
-        <CCMFloatingTimer />
-        <CCMStopModal />
-      </div>
-    );
-  }
-
-  /* ═══ DASHBOARD ═══ */
   const isCareCoordinator = activePersona.id === 'care-coordinator' && activePage === 'overview';
   const isCMPage = CM_PAGES.has(activePage);
   const isCohortsPage = activePage === 'cohorts';
   const isChronicDiseasePage = activePage === 'chronic-disease';
+  const workspaceMeta = selectedPatient
+    ? {
+        title: `${selectedPatient.firstName} ${selectedPatient.lastName}`,
+        description: 'Patient profile and longitudinal history across care, risk, and outreach workflows.',
+      }
+    : getWorkspaceMeta(activePage, activePersona);
+
+  const shellButtonStyle: CSSProperties = {
+    borderRadius: 8,
+    border: `1px solid #cbd5e1`,
+    background: '#fff',
+    color: '#334155',
+    fontSize: 12.5,
+    fontWeight: 600,
+    padding: '7px 10px',
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+  };
+
+  const mainContent = selectedPatient ? (
+    <PatientRecord
+      patient={selectedPatient}
+      onBack={() => setSelectedPatient(null)}
+    />
+  ) : showPatientSearch ? (
+    <PatientSearch
+      onBack={() => setShowPatientSearch(false)}
+      onSelectPatient={openPatientDrawer}
+    />
+  ) : isCareCoordinator ? (
+    <CareCoordinatorDashboard onSelectPatient={openPatientDrawer} />
+  ) : isCMPage ? (
+    <CareManagementDashboard
+      activePage={activePage}
+      activePersona={activePersona as Persona}
+      onSelectPatient={openPatientDrawer}
+      onNavigate={handleNavigate}
+    />
+  ) : isChronicDiseasePage ? (
+    <ChronicDiseaseManagement onSelectPatient={openPatientDrawer} />
+  ) : isCohortsPage ? (
+    <PatientCohorts onSelectPatient={openPatientDrawer} />
+  ) : (
+    <Dashboard persona={activePersona} activePage={activePage} onNavigate={handleNavigate} onSelectPatient={openPatientDrawer} />
+  );
 
   return (
-    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
-      <Sidebar
-        persona={activePersona}
-        collapsed={sidebarCollapsed}
-        onToggle={() => setSidebarCollapsed(c => !c)}
-        activePage={activePage}
-        onNavigate={handleNavigate}
-      />
-
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {workspaceNav && (
-          <TopWorkspaceNav
-            domainLabel={workspaceNav.domainLabel}
-            tabs={workspaceNav.tabs}
-            activePage={activePage}
-            onNavigate={handleNavigate}
-          />
+    <div style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <UtilityHeader
+        environmentLabel={selectedMarket ? `${MARKET_LABELS[selectedMarket]} · Demo` : 'Demo Environment'}
+        onSignOut={() => { void handleSignOut(); }}
+        rightContent={(
+          <span style={{ fontSize: 11, color: '#64748b', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+            {activePersona.title}
+          </span>
         )}
+      />
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
+        <Sidebar
+          persona={activePersona}
+          collapsed={sidebarCollapsed}
+          onToggle={() => setSidebarCollapsed(c => !c)}
+          activePage={activePage}
+          onNavigate={handleNavigate}
+        />
 
-        <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
-          {isCareCoordinator ? (
-            <CareCoordinatorDashboard onSelectPatient={openPatientDrawer} />
-          ) : isCMPage ? (
-            <CareManagementDashboard
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          <WorkspaceHeader
+            title={workspaceMeta.title}
+            description={workspaceMeta.description}
+            primaryAction={(
+              <button style={shellButtonStyle} onClick={() => setShowSearchModal(true)}>
+                Patient Search
+              </button>
+            )}
+            secondaryAction={selectedPatient ? (
+              <button style={shellButtonStyle} onClick={() => setSelectedPatient(null)}>
+                Back to Workspace
+              </button>
+            ) : undefined}
+          />
+          {!selectedPatient && workspaceNav && (
+            <TopWorkspaceNav
+              domainLabel={workspaceNav.domainLabel}
+              tabs={workspaceNav.tabs}
               activePage={activePage}
-              activePersona={activePersona as Persona}
-              onSelectPatient={openPatientDrawer}
               onNavigate={handleNavigate}
             />
-          ) : isChronicDiseasePage ? (
-            <ChronicDiseaseManagement onSelectPatient={openPatientDrawer} />
-          ) : isCohortsPage ? (
-            <PatientCohorts onSelectPatient={openPatientDrawer} />
-          ) : (
-            <Dashboard persona={activePersona} activePage={activePage} onNavigate={handleNavigate} onSelectPatient={openPatientDrawer} />
           )}
+          <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
+            {mainContent}
+          </div>
         </div>
       </div>
 

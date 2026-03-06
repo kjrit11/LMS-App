@@ -266,7 +266,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
     <aside
       style={{
         width: collapsed ? NAV.widthCollapsed : NAV.width,
-        height: '100vh',
+        height: '100%',
         background: COLORS.white,
         borderRight: `1px solid ${COLORS.border}`,
         display: 'flex',
