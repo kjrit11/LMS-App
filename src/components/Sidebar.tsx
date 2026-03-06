@@ -42,18 +42,6 @@ const NAV = {
   sectionPaddingBottom: 6,
 } as const;
 
-const CANONICAL_PRIMARY_NAV_IDS = new Set([
-  'overview',
-  'population-health',
-  'risk',
-  'sdoh',
-  'quality-programs',
-  'care-management',
-  'operations',
-  'data-quality',
-  'ai-insights',
-]);
-
 /* ═══════════════════════════════════════════════════════════════
    SECTION HEADER
    ═══════════════════════════════════════════════════════════════ */
@@ -191,7 +179,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
   const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
 
   const filteredSections = buildNavFromAccess(allNavSections, qualityGroups, persona, selectedMarket)
-    .filter((entry) => CANONICAL_PRIMARY_NAV_IDS.has(entry.section.id))
+    .filter((entry) => NAV_SECTION_ORDER.includes(entry.section.id))
     .sort((a, b) => {
       const ai = NAV_SECTION_ORDER.indexOf(a.section.id);
       const bi = NAV_SECTION_ORDER.indexOf(b.section.id);

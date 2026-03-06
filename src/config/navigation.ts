@@ -441,6 +441,15 @@ export const QUALITY_GROUPS: QualityGroup[] = [
 /* ═══════════════════════════════════════════════════════════════
    MAIN NAV SECTIONS
    ═══════════════════════════════════════════════════════════════ */
+const ALL_PERSONA_IDS = [
+  'quality-director',
+  'risk-director',
+  'executive',
+  'cfo',
+  'analytics-director',
+  'care-coordinator',
+];
+
 export const NAV_SECTIONS: NavSection[] = [
   {
     id: 'overview',
@@ -448,8 +457,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Overview',
     label: 'Overview',
     icon: LayoutGrid,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 10,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
   },
   {
     id: 'population-health',
@@ -457,8 +467,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Population Health',
     label: 'Population Health',
     icon: HeartPulse,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 20,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'cohorts', label: 'Patient Cohorts', icon: UsersRound },
       { id: 'chronic-disease', label: 'Chronic Disease Mgmt', icon: Activity },
@@ -472,8 +483,9 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Quality Programs',
     icon: Trophy,
     isQuality: true,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 30,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
   },
   {
     id: 'cost-utilization',
@@ -481,8 +493,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Cost & Utilization',
     label: 'Cost & Utilization',
     icon: DollarSign,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 32,
-    marketVisibility: ['acos'],
+    allowedMarkets: ['acos'],
   },
   {
     id: 'care-management',
@@ -490,8 +503,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Care Management',
     label: 'Care Management',
     icon: Stethoscope,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 40,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'cm-work-queue', label: 'My Work Queue', icon: Inbox },
       { id: 'cm-team-queue', label: 'Team Queue', icon: Users },
@@ -516,8 +530,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Patient Engagement',
     label: 'Patient Engagement',
     icon: MessageCircle,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 42,
-    marketVisibility: ['acos'],
+    allowedMarkets: ['acos'],
   },
   {
     id: 'provider-performance',
@@ -525,8 +540,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Provider Performance',
     label: 'Provider Performance',
     icon: BarChart3,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 44,
-    marketVisibility: ['acos'],
+    allowedMarkets: ['acos'],
   },
   {
     id: 'risk',
@@ -534,8 +550,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Risk',
     label: 'Risk',
     icon: ShieldAlert,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 50,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'adjustment', label: 'Risk Adjustment', icon: SlidersHorizontal },
       { id: 'care-gaps', label: 'Care Gaps', icon: CircleDot },
@@ -547,8 +564,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Contract Management',
     label: 'Contract Management',
     icon: ScrollText,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 60,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'physician-performance', label: 'Physician Performance', icon: Stethoscope },
       { id: 'practice-scorecard', label: 'Practice Scorecard', icon: Building2 },
@@ -562,8 +580,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Attribution',
     label: 'Attribution',
     icon: UsersRound,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 62,
-    marketVisibility: ['acos'],
+    allowedMarkets: ['acos'],
   },
   {
     id: 'data-quality',
@@ -571,8 +590,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Data Quality',
     label: 'Data Quality',
     icon: ScanLine,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 70,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'completeness', label: 'Data Completeness', icon: PieChart },
       { id: 'conformance', label: 'Conformance', icon: Ruler },
@@ -587,8 +607,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'CareIntelligence AI Foundry',
     label: 'CareIntelligence AI Foundry',
     icon: Sparkles,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 90,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'ai-core', label: 'Core Infrastructure', icon: Cpu },
       { id: 'ai-ingestion', label: 'Ingestion & Ingress', icon: Cable },
@@ -603,8 +624,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'SDOH',
     label: 'SDOH',
     icon: MapPin,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 80,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'coverage', label: 'SDOH Data Coverage', icon: Eye },
       { id: 'hotspots', label: 'Hotspot Density', icon: Flame },
@@ -618,8 +640,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'Operations',
     label: 'Operations',
     icon: Wrench,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 85,
-    marketVisibility: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
     subs: [
       { id: 'data-feeds', label: 'Data Feeds', icon: Cable },
       { id: 'audit', label: 'Audit', icon: FileSearch },
@@ -631,8 +654,9 @@ export const NAV_SECTIONS: NavSection[] = [
     displayName: 'ACO Command Center',
     label: 'ACO Command Center',
     icon: Activity,
+    allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 84,
-    marketVisibility: ['acos'],
+    allowedMarkets: ['acos'],
   },
 ];
 
@@ -647,10 +671,13 @@ export interface NavGroupDefinition {
 
 export const NAV_GROUPS: NavGroupDefinition[] = [
   { id: 'overview', label: '', sectionIds: ['overview'] },
-  { id: 'population-health', label: 'POPULATION HEALTH', sectionIds: ['population-health', 'risk', 'sdoh', 'quality-programs'] },
-  { id: 'care-management', label: 'CARE MANAGEMENT', sectionIds: ['care-management'] },
-  { id: 'administration', label: 'ADMINISTRATION', sectionIds: ['operations'] },
-  { id: 'analytics-data', label: 'ANALYTICS & DATA', sectionIds: ['data-quality', 'ai-insights'] },
+  { id: 'population-health', label: 'POPULATION HEALTH', sectionIds: ['population-health', 'risk', 'sdoh'] },
+  { id: 'value-based-performance', label: 'VALUE BASED PERFORMANCE', sectionIds: ['quality-programs', 'cost-utilization'] },
+  { id: 'care-delivery', label: 'CARE DELIVERY', sectionIds: ['care-management', 'patient-engagement'] },
+  { id: 'provider-performance', label: 'PROVIDER PERFORMANCE', sectionIds: ['provider-performance'] },
+  { id: 'program-management', label: 'PROGRAM MANAGEMENT', sectionIds: ['contract-management', 'attribution'] },
+  { id: 'operations', label: 'OPERATIONS', sectionIds: ['operations', 'data-quality'] },
+  { id: 'analytics-ai', label: 'ANALYTICS & AI', sectionIds: ['ai-insights', 'aco-command-center'] },
 ];
 
 export const NAV_SECTION_ORDER: string[] = NAV_GROUPS.flatMap((group) => group.sectionIds);

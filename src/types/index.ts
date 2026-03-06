@@ -63,6 +63,11 @@ export interface NavSection {
   subs?: NavSubItem[];
   isQuality?: boolean;
   navOrder?: number;
+  /** Canonical market visibility metadata for global nav filtering */
+  allowedMarkets?: MarketId[];
+  /** Optional section-level persona guard (in addition to persona.navSections) */
+  allowedPersonas?: string[];
+  /** Legacy alias, kept for backward compatibility */
   marketVisibility?: MarketId[];
 }
 

@@ -17,10 +17,16 @@ export function buildNavFromAccess(
 
   return navSections
     .filter((section) => {
-      if (!marketId || !section.marketVisibility || section.marketVisibility.length === 0) return true;
-      return section.marketVisibility.includes(marketId);
+      const allowedMarkets = section.allowedMarkets || section.marketVisibility;
+      if (!marketId || !allowedMarkets || allowedMarkets.length === 0) return true;
+      return allowedMarkets.includes(marketId);
     })
-    .filter((section) => allowedSectionIds.has(section.id))
+    .filter((section) => {
+      const personaAllowed = !section.allowedPersonas || section.allowedPersonas.length === 0
+        ? true
+        : section.allowedPersonas.includes(persona.id);
+      return personaAllowed && allowedSectionIds.has(section.id);
+    })
     .map((section) => {
       const allowedSubs = (section.subs || []).filter(
         (sub) => sub.active !== false && allowedSubIds.has(sub.id)

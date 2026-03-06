@@ -143,6 +143,8 @@ interface SerializedNavSection {
   subs?: SerializedNavSubItem[];
   isQuality?: boolean;
   navOrder?: number;
+  allowedMarkets?: MarketId[];
+  allowedPersonas?: string[];
   marketVisibility?: MarketId[];
 }
 interface SerializedQualityGroup {
@@ -163,6 +165,8 @@ function serializeNavSections(sections: NavSection[]): SerializedNavSection[] {
     iconKey: getIconKey(s.icon),
     isQuality: s.isQuality,
     navOrder: s.navOrder,
+    allowedMarkets: s.allowedMarkets ? [...s.allowedMarkets] : undefined,
+    allowedPersonas: s.allowedPersonas ? [...s.allowedPersonas] : undefined,
     marketVisibility: s.marketVisibility ? [...s.marketVisibility] : undefined,
     subs: s.subs?.map((sub) => ({ id: sub.id, label: sub.label, iconKey: getIconKey(sub.icon), active: sub.active })),
   }));
@@ -195,6 +199,8 @@ function deserializeNavSections(data: SerializedNavSection[]): NavSection[] {
     icon: resolveIcon(s.iconKey),
     isQuality: s.isQuality,
     navOrder: s.navOrder,
+    allowedMarkets: s.allowedMarkets ? [...s.allowedMarkets] : undefined,
+    allowedPersonas: s.allowedPersonas ? [...s.allowedPersonas] : undefined,
     marketVisibility: s.marketVisibility ? [...s.marketVisibility] : undefined,
     subs: s.subs?.map((sub) => ({ id: sub.id, label: sub.label, icon: resolveIcon(sub.iconKey), active: sub.active })),
   }));
