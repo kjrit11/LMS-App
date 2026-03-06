@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { useAuth } from '@/context/AuthContext';
 import { getAllowedPagesFromAccess, getFirstAllowedPage } from '@/lib/navigationAccess';
@@ -553,18 +553,6 @@ export default function App() {
   const workspaceMeta = getWorkspaceMeta(activePage, activePersona, selectedLobLabel, qualityProgramSet);
   const showCompactPageHeader = activePage === 'overview' && !selectedPatient;
   const showLobSelector = !selectedPatient && detectWorkspaceDomain(activePage, qualityProgramSet) === 'quality';
-  const shellButtonStyle: CSSProperties = {
-    borderRadius: 8,
-    border: `1px solid #cbd5e1`,
-    background: '#fff',
-    color: '#334155',
-    fontSize: 12.5,
-    fontWeight: 600,
-    padding: '7px 10px',
-    cursor: 'pointer',
-    fontFamily: 'inherit',
-  };
-
   const lobSelector = showLobSelector ? (
     <label
       style={{
@@ -670,9 +658,6 @@ export default function App() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0 }}>
-                <button style={shellButtonStyle} onClick={() => setShowSearchModal(true)}>
-                  Patient Search
-                </button>
                 <div>
                   <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.15, fontWeight: 800, color: '#151744' }}>
                     {workspaceMeta.title}

@@ -1,6 +1,6 @@
 import { useState, useEffect, type ComponentType } from 'react';
-import { ChevronRight, ChevronLeft, ChevronDown, LogOut } from 'lucide-react';
-import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
+import { ChevronRight, ChevronLeft, Search, LogOut } from 'lucide-react';
+import { COLORS, FONTS } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS } from '@/config/markets';
 import { NAV_SECTION_GROUP_LABELS, NAV_SECTION_ORDER } from '@/config/navigation';
@@ -176,7 +176,6 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
 
   const { navSections: allNavSections, qualityGroups, selectedMarket } = useAppConfig();
-  const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
 
   const filteredSections = buildNavFromAccess(allNavSections, qualityGroups, persona, selectedMarket)
     .filter((entry) => NAV_SECTION_ORDER.includes(entry.section.id))
@@ -218,7 +217,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
         overflow: 'hidden',
       }}
     >
-      {/* ── Persona badge with dropdown affordance ── */}
+      {/* ── Market context + canonical patient search ── */}
       {!collapsed && (
         <div style={{ padding: '8px 12px', borderBottom: `1px solid ${COLORS.borderLight}` }}>
           {selectedMarket && (
@@ -227,24 +226,67 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             </div>
           )}
           <div
+            role="button"
+            tabIndex={0}
+            onClick={() => onNavigate('__patient_search__')}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('__patient_search__'); } }}
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 6,
-              padding: '5px 8px',
+              gap: 8,
+              height: 36,
+              padding: '0 10px',
               borderRadius: 6,
-              background: theme.accent + '0a',
+              background: '#f1f5f9',
+              border: `1px solid ${COLORS.borderLight}`,
               cursor: 'pointer',
+              transition: 'border-color 0.12s, background 0.12s',
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = theme.accent + '14'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = theme.accent + '0a'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#94a3b8'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.borderLight; }}
           >
-            <persona.icon style={{ width: 14, height: 14, color: theme.accent, flexShrink: 0 }} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: theme.accent, fontFamily: FONTS.body, flex: 1 }}>
-              {persona.title}
+            <Search style={{ width: 14, height: 14, color: '#94a3b8', flexShrink: 0 }} />
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#64748b', fontFamily: FONTS.body, flex: 1 }}>
+              Patient Search
             </span>
-            <ChevronDown style={{ width: 12, height: 12, color: theme.accent, opacity: 0.6, flexShrink: 0 }} />
+            <span
+              style={{
+                fontSize: 10,
+                color: '#cbd5e1',
+                fontFamily: FONTS.body,
+                background: '#e2e8f0',
+                padding: '1px 5px',
+                borderRadius: 3,
+                lineHeight: '16px',
+              }}
+            >
+              ⌘K
+            </span>
           </div>
+        </div>
+      )}
+      {collapsed && (
+        <div style={{ padding: '8px 0', display: 'flex', justifyContent: 'center', borderBottom: `1px solid ${COLORS.borderLight}` }}>
+          <button
+            onClick={() => onNavigate('__patient_search__')}
+            aria-label="Patient search"
+            style={{
+              width: 34,
+              height: 34,
+              borderRadius: 6,
+              border: `1px solid ${COLORS.borderLight}`,
+              background: '#f1f5f9',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              outline: 'none',
+            }}
+            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #2563EB'; }}
+            onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
+          >
+            <Search style={{ width: 14, height: 14, color: '#94a3b8' }} />
+          </button>
         </div>
       )}
 
