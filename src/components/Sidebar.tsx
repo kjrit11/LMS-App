@@ -3,7 +3,7 @@ import { ChevronRight, ChevronLeft, ChevronDown, Search, LogOut } from 'lucide-r
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS } from '@/config/markets';
-import { LOB_CONFIG } from '@/config/navigation';
+import { LOB_CONFIG, NAV_SECTION_GROUP_LABELS, NAV_SECTION_ORDER } from '@/config/navigation';
 import { buildNavFromAccess } from '@/lib/navigationAccess';
 import type { Persona } from '@/types';
 
@@ -41,62 +41,6 @@ const NAV = {
   sectionPaddingTop: 14,
   sectionPaddingBottom: 6,
 } as const;
-
-/** Maps nav section IDs to their visual group header */
-const DEFAULT_SECTION_GROUPS: Record<string, string> = {
-  'overview': '',
-  'population-health': 'POPULATION HEALTH',
-  'quality-programs': 'POPULATION HEALTH',
-  'risk': 'POPULATION HEALTH',
-  'sdoh': 'POPULATION HEALTH',
-  'care-management': 'CARE MANAGEMENT',
-  'data-quality': 'ANALYTICS & DATA',
-  'ai-insights': 'ANALYTICS & DATA',
-  'contract-management': 'ADMINISTRATION',
-  'operations': 'ADMINISTRATION',
-};
-
-/**
- * Preferred rendering order — ensures items within the same group
- * are contiguous so section headers appear correctly.
- */
-const DEFAULT_SECTION_RENDER_ORDER: string[] = [
-  'overview',
-  'population-health', 'quality-programs', 'risk', 'sdoh',
-  'care-management',
-  'contract-management', 'operations',
-  'data-quality', 'ai-insights',
-];
-
-const ACO_SECTION_GROUPS: Record<string, string> = {
-  'overview': '',
-  'population-health': 'POPULATION HEALTH',
-  'risk': 'POPULATION HEALTH',
-  'sdoh': 'POPULATION HEALTH',
-  'quality-programs': 'VALUE BASED PERFORMANCE',
-  'cost-utilization': 'VALUE BASED PERFORMANCE',
-  'care-management': 'CARE DELIVERY',
-  'patient-engagement': 'CARE DELIVERY',
-  'provider-performance': 'PROVIDER PERFORMANCE',
-  'contract-management': 'PROGRAM MANAGEMENT',
-  'attribution': 'PROGRAM MANAGEMENT',
-  'aco-command-center': 'INSIGHTS',
-  'operations': 'OPERATIONS',
-  'data-quality': 'OPERATIONS',
-  'ai-insights': 'AI',
-};
-
-const ACO_SECTION_RENDER_ORDER: string[] = [
-  'overview',
-  'population-health', 'risk', 'sdoh',
-  'quality-programs', 'cost-utilization',
-  'care-management', 'patient-engagement',
-  'provider-performance',
-  'contract-management', 'attribution',
-  'aco-command-center',
-  'operations', 'data-quality',
-  'ai-insights',
-];
 
 /* ═══════════════════════════════════════════════════════════════
    SECTION HEADER
@@ -233,14 +177,11 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
 
   const { navSections: allNavSections, qualityGroups, selectedMarket } = useAppConfig();
   const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
-  const isAcoMarket = selectedMarket === 'acos';
-  const sectionGroups = isAcoMarket ? ACO_SECTION_GROUPS : DEFAULT_SECTION_GROUPS;
-  const renderOrder = isAcoMarket ? ACO_SECTION_RENDER_ORDER : DEFAULT_SECTION_RENDER_ORDER;
 
   const filteredSections = buildNavFromAccess(allNavSections, qualityGroups, persona, selectedMarket)
     .sort((a, b) => {
-      const ai = renderOrder.indexOf(a.section.id);
-      const bi = renderOrder.indexOf(b.section.id);
+      const ai = NAV_SECTION_ORDER.indexOf(a.section.id);
+      const bi = NAV_SECTION_ORDER.indexOf(b.section.id);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
 
@@ -455,7 +396,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
           const isActive = activePage === section.id;
 
           // Determine if we need a group header before this item
-          const groupLabel = sectionGroups[section.id] ?? '';
+          const groupLabel = NAV_SECTION_GROUP_LABELS[section.id] ?? '';
           let showGroupHeader = false;
           if (groupLabel && !renderedGroups.has(groupLabel) && !collapsed) {
             renderedGroups.add(groupLabel);

@@ -635,3 +635,26 @@ export const NAV_SECTIONS: NavSection[] = [
     marketVisibility: ['acos'],
   },
 ];
+
+/* ═══════════════════════════════════════════════════════════════
+   CANONICAL NAV HIERARCHY (PLATFORM-DEFINED)
+   ═══════════════════════════════════════════════════════════════ */
+export interface NavGroupDefinition {
+  id: string;
+  label: string;
+  sectionIds: string[];
+}
+
+export const NAV_GROUPS: NavGroupDefinition[] = [
+  { id: 'overview', label: '', sectionIds: ['overview'] },
+  { id: 'population-health', label: 'POPULATION HEALTH', sectionIds: ['population-health', 'risk', 'sdoh', 'quality-programs', 'cost-utilization', 'provider-performance', 'aco-command-center'] },
+  { id: 'care-management', label: 'CARE MANAGEMENT', sectionIds: ['care-management', 'patient-engagement'] },
+  { id: 'administration', label: 'ADMINISTRATION', sectionIds: ['contract-management', 'attribution', 'operations'] },
+  { id: 'analytics-data', label: 'ANALYTICS & DATA', sectionIds: ['data-quality', 'ai-insights'] },
+];
+
+export const NAV_SECTION_ORDER: string[] = NAV_GROUPS.flatMap((group) => group.sectionIds);
+
+export const NAV_SECTION_GROUP_LABELS: Record<string, string> = Object.fromEntries(
+  NAV_GROUPS.flatMap((group) => group.sectionIds.map((sectionId) => [sectionId, group.label])),
+);
