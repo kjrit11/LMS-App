@@ -464,6 +464,8 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: 'cm-care-plans', label: 'Care Plans', icon: ClipboardList },
       { id: 'cm-assessments', label: 'Assessments', icon: FileText },
       { id: 'cm-assessment-plans', label: 'Assessment Plans', icon: ClipboardCheck },
+      { id: 'cm-care-plan-dynamic-workflows', label: 'Care Plan Dynamic Workflows', icon: ClipboardList, active: false },
+      { id: 'cm-assessment-plan-dynamic-workflows', label: 'Assessment Plan Dynamic Workflows', icon: ClipboardCheck, active: false },
       { id: 'cm-outreach', label: 'Outreach & Engagement', icon: Megaphone },
       { id: 'cm-referrals', label: 'Referrals', icon: ArrowRightLeft },
       { id: 'cm-transitions', label: 'Transitions of Care', icon: Building2 },

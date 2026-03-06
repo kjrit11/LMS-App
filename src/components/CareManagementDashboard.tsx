@@ -3,6 +3,7 @@ import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
 import type { Patient } from '@/config/patientData';
 import type { CMSection } from '@/types';
+import type { Persona } from '@/types';
 import MyWorkQueue from './care-management/MyWorkQueue';
 import TeamQueue from './care-management/TeamQueue';
 import CarePlans from './care-management/CarePlans';
@@ -16,11 +17,12 @@ import CCMBilling from './care-management/CCMBilling';
 
 interface Props {
   activePage: string;
+  activePersona: Persona;
   onSelectPatient: (p: Patient) => void;
   onNavigate: (page: string) => void;
 }
 
-export default function CareManagementDashboard({ activePage, onSelectPatient }: Props) {
+export default function CareManagementDashboard({ activePage, activePersona, onSelectPatient }: Props) {
   const { state } = useCMData();
   const mainRef = useRef<HTMLElement>(null);
 
@@ -41,11 +43,11 @@ export default function CareManagementDashboard({ activePage, onSelectPatient }:
       case 'cm-team-queue':
         return <TeamQueue onSelectPatient={handleSelectPatient} />;
       case 'cm-care-plans':
-        return <CarePlans onSelectPatient={handleSelectPatient} />;
+        return <CarePlans onSelectPatient={handleSelectPatient} activePersona={activePersona} />;
       case 'cm-assessments':
         return <Assessments onSelectPatient={handleSelectPatient} />;
       case 'cm-assessment-plans':
-        return <AssessmentPlans />;
+        return <AssessmentPlans activePersona={activePersona} />;
       case 'cm-outreach':
         return <OutreachEngagement onSelectPatient={handleSelectPatient} />;
       case 'cm-referrals':

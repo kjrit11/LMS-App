@@ -19,6 +19,7 @@ import CCMFloatingTimer from '@/components/ccm/CCMFloatingTimer';
 import CCMStopModal from '@/components/ccm/CCMStopModal';
 import type { MarketId } from '@/types';
 import type { Patient } from '@/config/patientData';
+import type { Persona } from '@/types';
 
 const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
 
@@ -304,7 +305,12 @@ export default function App() {
       {isCareCoordinator ? (
         <CareCoordinatorDashboard onSelectPatient={(p) => setSelectedPatient(p)} />
       ) : isCMPage ? (
-        <CareManagementDashboard activePage={activePage} onSelectPatient={(p) => setSelectedPatient(p)} onNavigate={handleNavigate} />
+        <CareManagementDashboard
+          activePage={activePage}
+          activePersona={activePersona as Persona}
+          onSelectPatient={(p) => setSelectedPatient(p)}
+          onNavigate={handleNavigate}
+        />
       ) : isChronicDiseasePage ? (
         <ChronicDiseaseManagement onSelectPatient={(p) => setSelectedPatient(p)} />
       ) : isCohortsPage ? (

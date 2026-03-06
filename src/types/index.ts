@@ -288,6 +288,8 @@ export interface CMCarePlan {
   tasks: CMTask[];
   aiInterventions: AIIntervention[];
   relatedAssessmentId?: string;
+  relatedOutreachId?: string;
+  programFocusArea?: string;
   carePlanTitle?: string;
   carePlanType?: string;
   priorityLevel?: 'Critical' | 'High' | 'Medium' | 'Low';
@@ -365,6 +367,8 @@ export interface CMAssessmentPlan {
   notes: string;
   completionDate?: string;
   followUpRequired: boolean;
+  followUpOwner?: string;
+  followUpInstructions?: string;
   relatedAssessmentId?: string;
   createdBy: string;
   createdDate: string;

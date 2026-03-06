@@ -9,6 +9,11 @@ import { useCMData } from '@/context/CareManagementDataContext';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
 import { STAFF } from '@/config/careManagementData';
+import {
+  getCarePlanTemplate,
+  getSuggestedNextReviewDate,
+  mapWorkflowStatusToCardStatus,
+} from '@/config/careManagementWorkflowTemplates';
 import { StatusBadge, PriorityBadge } from './shared/CMStatusBadge';
 import { CMPatientList, CMPatientHeader } from './shared/CMPatientList';
 import type { PatientRow, PatientListColumn } from './shared/CMPatientList';
@@ -18,15 +23,17 @@ import { getCarePlansCharts } from '@/config/cmChartData';
 import GoalEditor from './care-plans/GoalEditor';
 import TaskEditor from './care-plans/TaskEditor';
 import CarePlanTimeline from './care-plans/CarePlanTimeline';
-import type { CMGoal, CMTask, CMCarePlan } from '@/types';
+import type { CMGoal, CMTask, CMCarePlan, Persona } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
    CARE PLANS — dashboard / drill / detail
    ═══════════════════════════════════════════════════════════════ */
 export default function CarePlans({
   onSelectPatient,
+  activePersona,
 }: {
   onSelectPatient?: (memberId: string) => void;
+  activePersona: Persona;
 }) {
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
@@ -43,6 +50,7 @@ export default function CarePlans({
   const [reviewedPlanId, setReviewedPlanId] = useState<string | null>(null);
   const [dismissedAI, setDismissedAI] = useState<Set<string>>(() => new Set());
   const [editingCarePlan, setEditingCarePlan] = useState<{ memberId: string; plan?: CMCarePlan } | null>(null);
+  const dynamicWorkflowEnabled = (activePersona.navSubItems || []).includes('cm-care-plan-dynamic-workflows');
 
   /* ---------- KPI counts ---------- */
   const kpiCounts = useMemo(() => {
@@ -127,11 +135,16 @@ export default function CarePlans({
     state.patients.map((p) => ({ id: p.patient.id, name: `${p.patient.firstName} ${p.patient.lastName}` })),
   [state.patients]);
 
-  const assessmentOptions = useMemo(() => {
-    if (!editingCarePlan?.memberId) return [];
-    const patient = state.patients.find((p) => p.patient.id === editingCarePlan.memberId);
-    return (patient?.assessments || []).map((a) => ({ id: a.id, label: a.name }));
-  }, [editingCarePlan, state.patients]);
+  const memberContexts = useMemo(() =>
+    Object.fromEntries(state.patients.map((p) => ([
+      p.patient.id,
+      {
+        assessments: (p.assessments || []).map((a) => ({ id: a.id, label: a.name })),
+        outreach: (p.outreach || []).slice(0, 12).map((o) => ({ id: o.id, label: `${o.date} · ${o.channel} · ${o.outcome}` })),
+        programs: p.patient.programs || [],
+      },
+    ]))),
+  [state.patients]);
 
   const handleSelect = (id: string) => {
     setSelectedPatientId(id);
@@ -242,8 +255,10 @@ export default function CarePlans({
   const handleSaveCarePlan = (input: {
     memberId: string;
     relatedAssessmentId: string;
+    relatedOutreachId: string;
     carePlanTitle: string;
     carePlanType: string;
+    programFocusArea: string;
     priorityLevel: 'Critical' | 'High' | 'Medium' | 'Low';
     workflowStatus: 'draft' | 'active' | 'on hold' | 'completed' | 'closed';
     effectiveDate: string;
@@ -261,6 +276,7 @@ export default function CarePlans({
     const nowIso = new Date().toISOString();
     const nowDisplay = formatDate(new Date());
     const actor = user?.displayName || user?.email || 'System';
+    const cardStatus = mapWorkflowStatusToCardStatus(input.workflowStatus);
 
     if (editingCarePlan?.plan) {
       dispatch({
@@ -271,6 +287,7 @@ export default function CarePlans({
           relatedAssessmentId: input.relatedAssessmentId || undefined,
           carePlanTitle: input.carePlanTitle,
           carePlanType: input.carePlanType,
+          programFocusArea: input.programFocusArea,
           priorityLevel: input.priorityLevel,
           workflowStatus: input.workflowStatus,
           effectiveDate: input.effectiveDate,
@@ -283,9 +300,10 @@ export default function CarePlans({
           memberPreferences: input.memberPreferences,
           nextReviewDate: input.nextReviewDate,
           outcomeProgressNotes: input.outcomeProgressNotes,
+          relatedOutreachId: input.relatedOutreachId || undefined,
           templateName: input.carePlanTitle,
           condition: input.carePlanType,
-          status: input.workflowStatus === 'draft' ? 'Draft' : input.workflowStatus === 'completed' || input.workflowStatus === 'closed' ? 'Completed' : 'Active',
+          status: cardStatus,
           lastUpdated: nowDisplay,
           lastUpdatedBy: actor,
         },
@@ -309,6 +327,7 @@ export default function CarePlans({
       relatedAssessmentId: input.relatedAssessmentId || undefined,
       carePlanTitle: input.carePlanTitle,
       carePlanType: input.carePlanType,
+      programFocusArea: input.programFocusArea,
       priorityLevel: input.priorityLevel,
       workflowStatus: input.workflowStatus,
       effectiveDate: input.effectiveDate,
@@ -321,6 +340,7 @@ export default function CarePlans({
       memberPreferences: input.memberPreferences,
       nextReviewDate: input.nextReviewDate,
       outcomeProgressNotes: input.outcomeProgressNotes,
+      relatedOutreachId: input.relatedOutreachId || undefined,
       createdBy: actor,
       lastUpdatedBy: actor,
     };
@@ -343,7 +363,8 @@ export default function CarePlans({
           <div style={{ marginBottom: 14 }}>
             <CarePlanEditor
               members={memberOptions}
-              assessmentOptions={assessmentOptions}
+              memberContexts={memberContexts}
+              dynamicWorkflowEnabled={dynamicWorkflowEnabled}
               initialMemberId={editingCarePlan.memberId}
               plan={editingCarePlan.plan || null}
               onCancel={() => setEditingCarePlan(null)}
@@ -691,7 +712,8 @@ export default function CarePlans({
         <div style={{ marginBottom: 14 }}>
           <CarePlanEditor
             members={memberOptions}
-            assessmentOptions={assessmentOptions}
+            memberContexts={memberContexts}
+            dynamicWorkflowEnabled={dynamicWorkflowEnabled}
             initialMemberId={editingCarePlan.memberId}
             plan={editingCarePlan.plan || null}
             onCancel={() => setEditingCarePlan(null)}
@@ -776,22 +798,26 @@ export default function CarePlans({
    ═══════════════════════════════════════════════════════════════ */
 function CarePlanEditor({
   members,
-  assessmentOptions,
+  memberContexts,
+  dynamicWorkflowEnabled,
   initialMemberId,
   plan,
   onCancel,
   onSave,
 }: {
   members: Array<{ id: string; name: string }>;
-  assessmentOptions: Array<{ id: string; label: string }>;
+  memberContexts: Record<string, { assessments: Array<{ id: string; label: string }>; outreach: Array<{ id: string; label: string }>; programs: string[] }>;
+  dynamicWorkflowEnabled: boolean;
   initialMemberId: string;
   plan: CMCarePlan | null;
   onCancel: () => void;
   onSave: (input: {
     memberId: string;
     relatedAssessmentId: string;
+    relatedOutreachId: string;
     carePlanTitle: string;
     carePlanType: string;
+    programFocusArea: string;
     priorityLevel: 'Critical' | 'High' | 'Medium' | 'Low';
     workflowStatus: 'draft' | 'active' | 'on hold' | 'completed' | 'closed';
     effectiveDate: string;
@@ -809,8 +835,10 @@ function CarePlanEditor({
   const [draft, setDraft] = useState({
     memberId: plan?.memberId || initialMemberId || members[0]?.id || '',
     relatedAssessmentId: plan?.relatedAssessmentId || '',
+    relatedOutreachId: plan?.relatedOutreachId || '',
     carePlanTitle: plan?.carePlanTitle || plan?.templateName || '',
     carePlanType: plan?.carePlanType || plan?.condition || '',
+    programFocusArea: plan?.programFocusArea || '',
     priorityLevel: plan?.priorityLevel || 'Medium',
     workflowStatus: plan?.workflowStatus || (plan?.status === 'Draft' ? 'draft' : plan?.status === 'Completed' ? 'completed' : 'active'),
     effectiveDate: plan?.effectiveDate || '',
@@ -825,13 +853,68 @@ function CarePlanEditor({
     outcomeProgressNotes: plan?.outcomeProgressNotes || '',
   });
 
-  const requiredMissing = !draft.memberId || !draft.carePlanTitle || !draft.carePlanType || !draft.responsibleOwner || !draft.problemNeed || !draft.goalStatement;
+  const memberContext = memberContexts[draft.memberId] || { assessments: [], outreach: [], programs: [] };
+  const template = dynamicWorkflowEnabled
+    ? getCarePlanTemplate({
+      carePlanType: draft.carePlanType,
+      priorityLevel: draft.priorityLevel,
+      programFocusArea: draft.programFocusArea,
+      hasRelatedAssessment: Boolean(draft.relatedAssessmentId),
+      hasRelatedOutreach: Boolean(draft.relatedOutreachId),
+    })
+    : {
+      defaultGoalStatement: '',
+      defaultInterventionsSummary: '',
+      defaultBarriersPrompt: '',
+      defaultPreferencesPrompt: '',
+      defaultOwner: '',
+      defaultReviewCadenceDays: 30,
+      visibleSections: ['member-context', 'problem-need', 'goals', 'interventions', 'barriers', 'preferences', 'review', 'progress', 'outreach-linkage'] as Array<'member-context' | 'problem-need' | 'goals' | 'interventions' | 'barriers' | 'preferences' | 'review' | 'progress' | 'outreach-linkage'>,
+      requiredFields: ['responsibleOwner'] as Array<'responsibleOwner' | 'nextReviewDate' | 'barriers' | 'memberPreferences'>,
+    };
+
+  const applyTemplate = () => {
+    const suggestedDate = getSuggestedNextReviewDate(draft.effectiveDate, template.defaultReviewCadenceDays);
+    setDraft((prev) => ({
+      ...prev,
+      goalStatement: prev.goalStatement || template.defaultGoalStatement,
+      interventionsSummary: prev.interventionsSummary || template.defaultInterventionsSummary,
+      barriers: prev.barriers || template.defaultBarriersPrompt,
+      memberPreferences: prev.memberPreferences || template.defaultPreferencesPrompt,
+      responsibleOwner: prev.responsibleOwner || template.defaultOwner,
+      nextReviewDate: prev.nextReviewDate || suggestedDate,
+      programFocusArea: prev.programFocusArea || memberContext.programs[0] || '',
+    }));
+  };
+
+  const showBarriers = template.visibleSections.includes('barriers');
+  const showPreferences = template.visibleSections.includes('preferences');
+  const showOutreachLinkage = template.visibleSections.includes('outreach-linkage');
+  const requiredMissing = !draft.memberId
+    || !draft.carePlanTitle
+    || !draft.carePlanType
+    || !draft.problemNeed
+    || !draft.goalStatement
+    || (template.requiredFields.includes('responsibleOwner') && !draft.responsibleOwner)
+    || (template.requiredFields.includes('nextReviewDate') && !draft.nextReviewDate)
+    || (template.requiredFields.includes('barriers') && !draft.barriers)
+    || (template.requiredFields.includes('memberPreferences') && !draft.memberPreferences);
 
   return (
     <div style={{ background: '#fff', borderRadius: 12, border: `1px solid ${COLORS.border}`, padding: 14 }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 10 }}>
         {plan ? 'Edit Care Plan' : 'Create Care Plan'}
       </div>
+      {dynamicWorkflowEnabled && (
+        <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '8px 10px' }}>
+          <div style={{ fontSize: 11, color: '#1e40af', fontWeight: 600 }}>
+            Dynamic workflow enabled: template-driven defaults and risk-based section requirements.
+          </div>
+          <button data-testid="care-plan-apply-template-button" onClick={applyTemplate} style={{ ...addBtnStyle, borderColor: '#93c5fd', color: '#1d4ed8' }}>
+            Apply Template Defaults
+          </button>
+        </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         <Field label="Member">
@@ -842,9 +925,23 @@ function CarePlanEditor({
         <Field label="Related Assessment">
           <select data-testid="care-plan-related-assessment-select" value={draft.relatedAssessmentId} onChange={(e) => setDraft((p) => ({ ...p, relatedAssessmentId: e.target.value }))} style={editorInputStyle}>
             <option value="">Not linked</option>
-            {assessmentOptions.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+            {memberContext.assessments.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
           </select>
         </Field>
+        <Field label="Program / Focus Area">
+          <select data-testid="care-plan-program-select" value={draft.programFocusArea} onChange={(e) => setDraft((p) => ({ ...p, programFocusArea: e.target.value }))} style={editorInputStyle}>
+            <option value="">Not linked</option>
+            {memberContext.programs.map((program) => <option key={program} value={program}>{program}</option>)}
+          </select>
+        </Field>
+        {showOutreachLinkage && (
+          <Field label="Related Outreach">
+            <select data-testid="care-plan-related-outreach-select" value={draft.relatedOutreachId} onChange={(e) => setDraft((p) => ({ ...p, relatedOutreachId: e.target.value }))} style={editorInputStyle}>
+              <option value="">Not linked</option>
+              {memberContext.outreach.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+          </Field>
+        )}
         <Field label="Care Plan Title">
           <input data-testid="care-plan-title-input" value={draft.carePlanTitle} onChange={(e) => setDraft((p) => ({ ...p, carePlanTitle: e.target.value }))} style={editorInputStyle} />
         </Field>
@@ -877,8 +974,8 @@ function CarePlanEditor({
       <div style={{ marginTop: 10 }}><Field label="Problem / Need"><textarea data-testid="care-plan-problem-textarea" value={draft.problemNeed} onChange={(e) => setDraft((p) => ({ ...p, problemNeed: e.target.value }))} style={{ ...editorInputStyle, minHeight: 58, resize: 'vertical' }} /></Field></div>
       <div style={{ marginTop: 10 }}><Field label="Goal"><textarea data-testid="care-plan-goal-textarea" value={draft.goalStatement} onChange={(e) => setDraft((p) => ({ ...p, goalStatement: e.target.value }))} style={{ ...editorInputStyle, minHeight: 58, resize: 'vertical' }} /></Field></div>
       <div style={{ marginTop: 10 }}><Field label="Interventions / Actions"><textarea data-testid="care-plan-interventions-textarea" value={draft.interventionsSummary} onChange={(e) => setDraft((p) => ({ ...p, interventionsSummary: e.target.value }))} style={{ ...editorInputStyle, minHeight: 58, resize: 'vertical' }} /></Field></div>
-      <div style={{ marginTop: 10 }}><Field label="Barriers"><textarea data-testid="care-plan-barriers-textarea" value={draft.barriers} onChange={(e) => setDraft((p) => ({ ...p, barriers: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
-      <div style={{ marginTop: 10 }}><Field label="Member Preferences"><textarea data-testid="care-plan-preferences-textarea" value={draft.memberPreferences} onChange={(e) => setDraft((p) => ({ ...p, memberPreferences: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
+      {showBarriers && <div style={{ marginTop: 10 }}><Field label="Barriers"><textarea data-testid="care-plan-barriers-textarea" value={draft.barriers} onChange={(e) => setDraft((p) => ({ ...p, barriers: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>}
+      {showPreferences && <div style={{ marginTop: 10 }}><Field label="Member Preferences"><textarea data-testid="care-plan-preferences-textarea" value={draft.memberPreferences} onChange={(e) => setDraft((p) => ({ ...p, memberPreferences: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>}
       <div style={{ marginTop: 10 }}><Field label="Outcome / Progress Notes"><textarea data-testid="care-plan-outcome-textarea" value={draft.outcomeProgressNotes} onChange={(e) => setDraft((p) => ({ ...p, outcomeProgressNotes: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
 
       <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

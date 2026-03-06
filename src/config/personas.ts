@@ -57,7 +57,7 @@ export const PERSONAS: Persona[] = [
       'adjustment', 'stratification', 'care-gaps',
       'chronic-disease', 'cohorts',
       'coverage', 'hotspots', 'risk-concentration', 'disparity',
-      'cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing',
+      'cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-care-plan-dynamic-workflows', 'cm-assessment-plan-dynamic-workflows', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing',
     ],
     qualityPrograms: [
       // Medicare Risk
@@ -91,7 +91,7 @@ export const PERSONAS: Persona[] = [
     navSubItems: [
       'chronic-disease', 'cohorts', 'stratification',
       'adjustment', 'care-gaps',
-      'cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing',
+      'cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-care-plan-dynamic-workflows', 'cm-assessment-plan-dynamic-workflows', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing',
       'physician-performance', 'practice-scorecard',
       'data-feeds', 'audit',
     ],
@@ -200,7 +200,7 @@ export const PERSONAS: Persona[] = [
     icon: ClipboardCheck,
     navSections: ['overview', 'care-management', 'population-health'],
     navSubItems: [
-      'cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing',
+      'cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-care-plan-dynamic-workflows', 'cm-assessment-plan-dynamic-workflows', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing',
       'chronic-disease', 'cohorts',
     ],
     qualityPrograms: [
