@@ -647,9 +647,9 @@ export interface NavGroupDefinition {
 
 export const NAV_GROUPS: NavGroupDefinition[] = [
   { id: 'overview', label: '', sectionIds: ['overview'] },
-  { id: 'population-health', label: 'POPULATION HEALTH', sectionIds: ['population-health', 'risk', 'sdoh', 'quality-programs', 'cost-utilization', 'provider-performance', 'aco-command-center'] },
-  { id: 'care-management', label: 'CARE MANAGEMENT', sectionIds: ['care-management', 'patient-engagement'] },
-  { id: 'administration', label: 'ADMINISTRATION', sectionIds: ['contract-management', 'attribution', 'operations'] },
+  { id: 'population-health', label: 'POPULATION HEALTH', sectionIds: ['population-health', 'risk', 'sdoh', 'quality-programs'] },
+  { id: 'care-management', label: 'CARE MANAGEMENT', sectionIds: ['care-management'] },
+  { id: 'administration', label: 'ADMINISTRATION', sectionIds: ['operations'] },
   { id: 'analytics-data', label: 'ANALYTICS & DATA', sectionIds: ['data-quality', 'ai-insights'] },
 ];
 

@@ -3,7 +3,7 @@ import { ChevronRight, ChevronLeft, ChevronDown, Search, LogOut } from 'lucide-r
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS } from '@/config/markets';
-import { LOB_CONFIG, NAV_SECTION_GROUP_LABELS, NAV_SECTION_ORDER } from '@/config/navigation';
+import { NAV_SECTION_GROUP_LABELS, NAV_SECTION_ORDER } from '@/config/navigation';
 import { buildNavFromAccess } from '@/lib/navigationAccess';
 import type { Persona } from '@/types';
 
@@ -41,6 +41,18 @@ const NAV = {
   sectionPaddingTop: 14,
   sectionPaddingBottom: 6,
 } as const;
+
+const CANONICAL_PRIMARY_NAV_IDS = new Set([
+  'overview',
+  'population-health',
+  'risk',
+  'sdoh',
+  'quality-programs',
+  'care-management',
+  'operations',
+  'data-quality',
+  'ai-insights',
+]);
 
 /* ═══════════════════════════════════════════════════════════════
    SECTION HEADER
@@ -179,15 +191,16 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
   const theme = PERSONA_THEMES[persona.id] || DEFAULT_PERSONA_THEME;
 
   const filteredSections = buildNavFromAccess(allNavSections, qualityGroups, persona, selectedMarket)
+    .filter((entry) => CANONICAL_PRIMARY_NAV_IDS.has(entry.section.id))
     .sort((a, b) => {
       const ai = NAV_SECTION_ORDER.indexOf(a.section.id);
       const bi = NAV_SECTION_ORDER.indexOf(b.section.id);
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
 
-  // Auto-expand quality-programs section when navigating to a LOB or quality page
+  // Auto-expand quality-programs section when navigating to the section entry.
   useEffect(() => {
-    if (activePage && (activePage.startsWith('lob-') || activePage === 'quality-programs')) {
+    if (activePage === 'quality-programs') {
       setExpandedSections((prev) => new Set([...prev, 'quality-programs']));
     }
   }, [activePage]);
@@ -391,7 +404,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       <nav style={{ flex: 1, overflowY: 'auto', paddingTop: 2, paddingBottom: 4 }}>
         {filteredSections.map((entry) => {
           const section = entry.section;
-          const hasSubs = section.isQuality ? entry.allowedLobPages.length > 0 : entry.allowedSubs.length > 0;
+          const hasSubs = entry.allowedSubs.length > 0;
           const isOpen = expandedSections.has(section.id);
           const isActive = activePage === section.id;
 
@@ -410,14 +423,12 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
               <NavBtn
                 icon={section.icon}
                 label={section.label}
-                active={isActive || (!!section.isQuality && activePage.startsWith('lob-'))}
+                active={isActive}
                 hasChevron={hasSubs}
                 isOpen={isOpen}
                 collapsed={collapsed}
                 onClick={() => {
-                  if (section.isQuality) {
-                    toggleSection(section.id);
-                  } else if (hasSubs) {
+                  if (hasSubs) {
                     toggleSection(section.id);
                   } else {
                     onNavigate(section.id);
@@ -444,21 +455,6 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                       onClick={() => onNavigate(sub.id)}
                     />
                   ))}
-
-                  {/* Quality Programs — flat LOB sub-items */}
-                  {section.isQuality && (() => {
-                    const visibleLobs = LOB_CONFIG.filter((lob) => entry.allowedLobPages.includes(`lob-${lob.id}`));
-                    return visibleLobs.map((lob) => (
-                      <NavBtn
-                        key={lob.id}
-                        icon={lob.icon}
-                        label={lob.label}
-                        depth={1}
-                        active={activePage === `lob-${lob.id}`}
-                        onClick={() => onNavigate(`lob-${lob.id}`)}
-                      />
-                    ));
-                  })()}
                 </div>
               )}
             </div>

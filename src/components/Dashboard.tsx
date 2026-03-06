@@ -4,7 +4,7 @@ import { PERSONA_DASHBOARDS } from '@/config/dashboardData';
 import { DRILL_DATA } from '@/config/drillThroughData';
 import { NAV_PAGE_DATA } from '@/config/navPageData';
 import { NAV_DRILL_DATA } from '@/config/navDrillData';
-import { LOB_CONFIG } from '@/config/navigation';
+import { LOB_CONFIG, type LobId } from '@/config/navigation';
 import { MARKET_LABELS } from '@/config/markets';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { buildDashboardRoute, buildDetailRoute, defaultQueryContext, parseDetailRoute, slugifyMetricId, writeUrl } from '@/lib/drilldown';
@@ -21,6 +21,7 @@ import type { Persona, DrillDetail, DashboardData, DrillQueryContext } from '@/t
 interface DashboardProps {
   persona: Persona;
   activePage: string;
+  selectedLob?: LobId;
   onNavigate?: (page: string) => void;
   onSelectPatient?: (p: Patient) => void;
 }
@@ -138,7 +139,7 @@ function buildFallbackDetail(binding: DrillBinding, data: DashboardData): DrillD
   };
 }
 
-export default function Dashboard({ persona, activePage, onNavigate, onSelectPatient }: DashboardProps) {
+export default function Dashboard({ persona, activePage, selectedLob = 'commercial', onNavigate, onSelectPatient }: DashboardProps) {
   const { selectedMarket } = useAppConfig();
   const [drillStack, setDrillStack] = useState<DrillDetail[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -310,9 +311,11 @@ export default function Dashboard({ persona, activePage, onNavigate, onSelectPat
     setDrillStack([detail]);
   }, [data, drillBindings.byMetricId, drillStack.length, persona.id, resolveDrillDetail]);
 
-  const lobMatch = activePage.startsWith('lob-')
-    ? LOB_CONFIG.find((l) => `lob-${l.id}` === activePage)
-    : null;
+  const lobMatch = activePage === 'quality-programs'
+    ? LOB_CONFIG.find((lob) => lob.id === selectedLob)
+    : activePage.startsWith('lob-')
+      ? LOB_CONFIG.find((l) => `lob-${l.id}` === activePage)
+      : null;
 
   if (lobMatch && onNavigate) {
     return <LobQualityPage lobId={lobMatch.id} persona={persona} onNavigate={onNavigate} onSelectPatient={onSelectPatient} />;

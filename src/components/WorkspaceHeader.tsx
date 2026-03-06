@@ -4,11 +4,12 @@ import type { ReactNode } from 'react';
 interface WorkspaceHeaderProps {
   title: string;
   description?: string;
+  contextControl?: ReactNode;
   primaryAction?: ReactNode;
   secondaryAction?: ReactNode;
 }
 
-export default function WorkspaceHeader({ title, description, primaryAction, secondaryAction }: WorkspaceHeaderProps) {
+export default function WorkspaceHeader({ title, description, contextControl, primaryAction, secondaryAction }: WorkspaceHeaderProps) {
   return (
     <section
       style={{
@@ -47,6 +48,11 @@ export default function WorkspaceHeader({ title, description, primaryAction, sec
           >
             {description}
           </p>
+        )}
+        {contextControl && (
+          <div style={{ marginTop: 8 }}>
+            {contextControl}
+          </div>
         )}
       </div>
       {(primaryAction || secondaryAction) && (

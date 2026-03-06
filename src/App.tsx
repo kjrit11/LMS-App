@@ -25,6 +25,7 @@ import type { MarketId } from '@/types';
 import type { Patient } from '@/config/patientData';
 import type { Persona } from '@/types';
 import { MARKET_LABELS } from '@/config/markets';
+import { LOB_CONFIG, type LobId } from '@/config/navigation';
 
 const CM_PAGES = new Set([
   'cm-work-queue',
@@ -40,6 +41,13 @@ const CM_PAGES = new Set([
 ]);
 
 type WorkspaceDomain = 'care-management' | 'population-health' | 'risk' | 'quality' | null;
+
+const QUALITY_LOB_PREFIX: Record<LobId, string> = {
+  medicare: 'ma-',
+  medicaid: 'mcaid-',
+  'ca-medical': 'ca-',
+  commercial: 'comm-',
+};
 
 interface WorkspaceConfigTab {
   id: string;
@@ -91,7 +99,7 @@ function detectWorkspaceDomain(activePage: string, qualityProgramIds: Set<string
   if (activePage.startsWith('cm-')) return 'care-management';
   if (activePage === 'cohorts' || activePage === 'chronic-disease' || activePage === 'stratification') return 'population-health';
   if (activePage === 'adjustment' || activePage === 'care-gaps' || activePage === 'care-gaps-measures' || activePage === 'care-gaps-outreach') return 'risk';
-  if (activePage.startsWith('lob-') || activePage === 'all-programs' || qualityProgramIds.has(activePage)) return 'quality';
+  if (activePage === 'quality-programs' || qualityProgramIds.has(activePage)) return 'quality';
   return null;
 }
 
@@ -105,6 +113,7 @@ function buildWorkspaceNav(
   activePage: string,
   allowedPages: Set<string>,
   qualityProgramIds: string[],
+  selectedLob: LobId,
 ): { domainLabel: string; tabs: WorkspaceTab[] } | null {
   const dedupeByPage = (tabs: WorkspaceTab[]) =>
     tabs.filter((tab, idx) => tabs.findIndex((other) => other.page === tab.page) === idx);
@@ -119,7 +128,7 @@ function buildWorkspaceNav(
       })
       .filter((tab): tab is WorkspaceTab => tab !== null));
 
-    return tabs.length > 1 ? { domainLabel: 'Care Management Workspace', tabs } : null;
+    return tabs.length > 1 ? { domainLabel: 'Care Management', tabs } : null;
   }
 
   if (domain === 'population-health') {
@@ -130,7 +139,7 @@ function buildWorkspaceNav(
       })
       .filter((tab): tab is WorkspaceTab => tab !== null));
 
-    return tabs.length > 1 ? { domainLabel: 'Population Health Workspace', tabs } : null;
+    return tabs.length > 1 ? { domainLabel: 'Population Health', tabs } : null;
   }
 
   if (domain === 'risk') {
@@ -141,40 +150,38 @@ function buildWorkspaceNav(
       })
       .filter((tab): tab is WorkspaceTab => tab !== null));
 
-    return tabs.length > 1 ? { domainLabel: 'Risk Workspace', tabs } : null;
+    return tabs.length > 1 ? { domainLabel: 'Risk Adjustment', tabs } : null;
   }
 
-  const qualityOverviewPage = firstAllowed(
-    ['all-programs', 'lob-medicare', 'lob-medicaid', 'lob-ca-medical', 'lob-commercial'],
-    allowedPages,
-    activePage,
-  );
+  const lobPrefix = QUALITY_LOB_PREFIX[selectedLob];
+  const lobProgramPages = qualityProgramIds.filter((id) => id.startsWith(lobPrefix) && allowedPages.has(id));
+  const qualityOverviewPage = allowedPages.has('quality-programs') ? 'quality-programs' : null;
 
   const tabs: WorkspaceTab[] = [];
   if (qualityOverviewPage) tabs.push({ id: 'overview', label: 'Overview', page: qualityOverviewPage });
 
   const measurePage =
-    findQualityProgramByPattern(qualityProgramIds, allowedPages, /(measure|hedis|quality|performance)/i) ||
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(measure|hedis|quality|performance)/i) ||
     firstAllowed(['care-gaps-measures'], allowedPages);
   if (measurePage) tabs.push({ id: 'measure-performance', label: 'Measure Performance', page: measurePage });
 
   const gapPage =
-    findQualityProgramByPattern(qualityProgramIds, allowedPages, /(gap|gaps)/i) ||
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(gap|gaps)/i) ||
     firstAllowed(['care-gaps', 'care-gaps-outreach'], allowedPages);
   if (gapPage) tabs.push({ id: 'gap-closure', label: 'Gap Closure', page: gapPage });
 
   const providerPage =
-    findQualityProgramByPattern(qualityProgramIds, allowedPages, /(provider|network|practice)/i) ||
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(provider|network|practice)/i) ||
     firstAllowed(['physician-performance', 'practice-scorecard'], allowedPages);
   if (providerPage) tabs.push({ id: 'provider-performance', label: 'Provider Performance', page: providerPage });
 
   const benchmarkPage =
-    findQualityProgramByPattern(qualityProgramIds, allowedPages, /(benchmark|star|trending|cut-point|comparison)/i) ||
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(benchmark|star|trending|cut-point|comparison)/i) ||
     firstAllowed(['ma-overall-star', 'ma-hedis-trending'], allowedPages);
   if (benchmarkPage) tabs.push({ id: 'benchmarks', label: 'Benchmarks', page: benchmarkPage });
 
   const deduped = tabs.filter((tab, idx) => tabs.findIndex((other) => other.page === tab.page) === idx);
-  return deduped.length > 1 ? { domainLabel: 'Quality Programs Workspace', tabs: deduped } : null;
+  return deduped.length > 1 ? { domainLabel: 'Quality Programs', tabs: deduped } : null;
 }
 
 function titleCase(input: string): string {
@@ -183,7 +190,19 @@ function titleCase(input: string): string {
     .replace(/\b\w/g, (m) => m.toUpperCase());
 }
 
-function getWorkspaceMeta(activePage: string, persona: Persona): { title: string; description: string } {
+function getWorkspaceMeta(
+  activePage: string,
+  persona: Persona,
+  selectedLobLabel: string,
+  qualityProgramSet: Set<string>,
+): { title: string; description: string } {
+  if (activePage === 'quality-programs' || qualityProgramSet.has(activePage)) {
+    return {
+      title: 'Quality Programs',
+      description: selectedLobLabel,
+    };
+  }
+
   const explicit: Record<string, { title: string; description: string }> = {
     overview: { title: persona.title, description: 'Performance snapshot across quality, risk, operations, and care management workflows.' },
     'cm-work-queue': { title: 'Care Management Overview', description: 'Prioritized work queue and action-oriented tasks for active members.' },
@@ -230,6 +249,7 @@ export default function App() {
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [drawerPatient, setDrawerPatient] = useState<Patient | null>(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [selectedLob, setSelectedLob] = useState<LobId>('commercial');
 
   // Derive full persona object from context
   const activePersona = activePersonaId ? personas.find((p) => p.id === activePersonaId) ?? null : null;
@@ -247,8 +267,25 @@ export default function App() {
       activePage,
       allowedPages,
       qualityProgramIds,
+      selectedLob,
     );
-  }, [activePage, allowedPages, qualityProgramIds, qualityProgramSet]);
+  }, [activePage, allowedPages, qualityProgramIds, qualityProgramSet, selectedLob]);
+
+  useEffect(() => {
+    const matchedLob = LOB_CONFIG.find((lob) => activePage.startsWith(QUALITY_LOB_PREFIX[lob.id]));
+    if (matchedLob && selectedLob !== matchedLob.id) {
+      setSelectedLob(matchedLob.id);
+    }
+  }, [activePage, selectedLob]);
+
+  useEffect(() => {
+    if (!activePage.startsWith('lob-')) return;
+    const legacyLob = LOB_CONFIG.find((lob) => `lob-${lob.id}` === activePage);
+    if (legacyLob && selectedLob !== legacyLob.id) {
+      setSelectedLob(legacyLob.id);
+    }
+    setActivePage('quality-programs');
+  }, [activePage, selectedLob]);
 
   /* ── Browser history — enables browser back/forward buttons ── */
   const skipNextPush = useRef(false);
@@ -405,6 +442,33 @@ export default function App() {
     }
   };
 
+  const handleLobChange = (lob: LobId) => {
+    setSelectedLob(lob);
+    if (!activePersona) return;
+    const domain = detectWorkspaceDomain(activePage, qualityProgramSet);
+    if (domain !== 'quality') return;
+
+    const nextWorkspaceNav = buildWorkspaceNav(
+      'quality',
+      activePage,
+      allowedPages,
+      qualityProgramIds,
+      lob,
+    );
+
+    if (!nextWorkspaceNav || nextWorkspaceNav.tabs.length === 0) {
+      if (allowedPages.has('quality-programs')) setActivePage('quality-programs');
+      return;
+    }
+
+    const currentTabId = workspaceNav?.tabs.find((tab) => tab.page === activePage)?.id;
+    const nextPage = (currentTabId
+      ? nextWorkspaceNav.tabs.find((tab) => tab.id === currentTabId)?.page
+      : undefined) || nextWorkspaceNav.tabs[0].page;
+
+    if (nextPage !== activePage) setActivePage(nextPage);
+  };
+
   useEffect(() => {
     if (!activePersona) return;
     if (activePage === 'overview') return;
@@ -490,12 +554,14 @@ export default function App() {
   const isCMPage = CM_PAGES.has(activePage);
   const isCohortsPage = activePage === 'cohorts';
   const isChronicDiseasePage = activePage === 'chronic-disease';
+  const selectedLobLabel = LOB_CONFIG.find((lob) => lob.id === selectedLob)?.label ?? 'Commercial';
+  const showLobSelector = !selectedPatient && detectWorkspaceDomain(activePage, qualityProgramSet) === 'quality';
   const workspaceMeta = selectedPatient
     ? {
         title: `${selectedPatient.firstName} ${selectedPatient.lastName}`,
         description: 'Patient profile and longitudinal history across care, risk, and outreach workflows.',
       }
-    : getWorkspaceMeta(activePage, activePersona);
+    : getWorkspaceMeta(activePage, activePersona, selectedLobLabel, qualityProgramSet);
 
   const shellButtonStyle: CSSProperties = {
     borderRadius: 8,
@@ -508,6 +574,47 @@ export default function App() {
     cursor: 'pointer',
     fontFamily: 'inherit',
   };
+
+  const lobSelector = showLobSelector ? (
+    <label
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        color: '#64748b',
+        textTransform: 'uppercase',
+        letterSpacing: '0.04em',
+      }}
+    >
+      Line of Business
+      <select
+        value={selectedLob}
+        onChange={(event) => handleLobChange(event.target.value as LobId)}
+        style={{
+          borderRadius: 8,
+          border: '1px solid #cbd5e1',
+          background: '#fff',
+          color: '#0f172a',
+          fontSize: 13,
+          fontWeight: 600,
+          padding: '6px 10px',
+          minWidth: 170,
+          textTransform: 'none',
+          letterSpacing: 'normal',
+          fontFamily: 'inherit',
+          cursor: 'pointer',
+        }}
+      >
+        {LOB_CONFIG.map((lob) => (
+          <option key={lob.id} value={lob.id}>
+            {lob.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  ) : undefined;
 
   const mainContent = selectedPatient ? (
     <PatientRecord
@@ -533,7 +640,13 @@ export default function App() {
   ) : isCohortsPage ? (
     <PatientCohorts onSelectPatient={openPatientDrawer} />
   ) : (
-    <Dashboard persona={activePersona} activePage={activePage} onNavigate={handleNavigate} onSelectPatient={openPatientDrawer} />
+    <Dashboard
+      persona={activePersona}
+      activePage={activePage}
+      selectedLob={selectedLob}
+      onNavigate={handleNavigate}
+      onSelectPatient={openPatientDrawer}
+    />
   );
 
   return (
@@ -560,6 +673,7 @@ export default function App() {
           <WorkspaceHeader
             title={workspaceMeta.title}
             description={workspaceMeta.description}
+            contextControl={lobSelector}
             primaryAction={(
               <button style={shellButtonStyle} onClick={() => setShowSearchModal(true)}>
                 Patient Search
