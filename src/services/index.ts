@@ -2,6 +2,7 @@ export { authService } from './authService';
 export type { LoginResponse, UserProfile, RegisterData } from './authService';
 export { patientService } from './patientService';
 export { assessmentService } from './assessmentService';
+export { assessmentPlanService } from './assessmentPlanService';
 export { carePlanService } from './carePlanService';
 export { careGapService } from './careGapService';
 export { notesService } from './notesService';

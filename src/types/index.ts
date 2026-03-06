@@ -251,7 +251,7 @@ export interface DrillQueryContext {
 /* ═══════════════════════════════════════════════════════════════
    CARE MANAGEMENT TYPES
    ═══════════════════════════════════════════════════════════════ */
-export type CMSection = 'cm-work-queue' | 'cm-team-queue' | 'cm-care-plans' | 'cm-assessments' | 'cm-outreach' | 'cm-referrals' | 'cm-transitions' | 'cm-documentation' | 'cm-ccm-billing';
+export type CMSection = 'cm-work-queue' | 'cm-team-queue' | 'cm-care-plans' | 'cm-assessments' | 'cm-assessment-plans' | 'cm-outreach' | 'cm-referrals' | 'cm-transitions' | 'cm-documentation' | 'cm-ccm-billing';
 
 export type WorkQueueItemSource = 'assessment' | 'outreach' | 'care-plan' | 'referral' | 'transition';
 export type SLAStatus = 'on-track' | 'at-risk' | 'breached';
@@ -287,6 +287,23 @@ export interface CMCarePlan {
   goals: CMGoal[];
   tasks: CMTask[];
   aiInterventions: AIIntervention[];
+  relatedAssessmentId?: string;
+  carePlanTitle?: string;
+  carePlanType?: string;
+  priorityLevel?: 'Critical' | 'High' | 'Medium' | 'Low';
+  workflowStatus?: 'draft' | 'active' | 'on hold' | 'completed' | 'closed';
+  effectiveDate?: string;
+  targetCompletionDate?: string;
+  responsibleOwner?: string;
+  problemNeed?: string;
+  goalStatement?: string;
+  interventionsSummary?: string;
+  barriers?: string;
+  memberPreferences?: string;
+  nextReviewDate?: string;
+  outcomeProgressNotes?: string;
+  createdBy?: string;
+  lastUpdatedBy?: string;
 }
 
 export interface CMGoal {
@@ -332,6 +349,27 @@ export interface CMAssessment {
   riskResult: string;
   administeredBy: string;
   workflowTrigger: string;
+}
+
+export interface CMAssessmentPlan {
+  id: string;
+  memberId: string;
+  assessmentType: string;
+  relatedCampaignId?: string;
+  relatedOutreachId?: string;
+  dueDate: string;
+  assignedUser: string;
+  status: 'Pending' | 'In Progress' | 'Completed' | 'Overdue' | 'Cancelled';
+  frequency: string;
+  triggerReason: string;
+  notes: string;
+  completionDate?: string;
+  followUpRequired: boolean;
+  relatedAssessmentId?: string;
+  createdBy: string;
+  createdDate: string;
+  updatedBy: string;
+  updatedDate: string;
 }
 
 export interface CMOutreachRecord {

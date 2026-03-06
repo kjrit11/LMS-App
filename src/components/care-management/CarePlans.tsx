@@ -7,6 +7,7 @@ import {
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
 import { useToast } from '@/context/ToastContext';
+import { useAuth } from '@/context/AuthContext';
 import { STAFF } from '@/config/careManagementData';
 import { StatusBadge, PriorityBadge } from './shared/CMStatusBadge';
 import { CMPatientList, CMPatientHeader } from './shared/CMPatientList';
@@ -29,6 +30,7 @@ export default function CarePlans({
 }) {
   const { state, dispatch } = useCMData();
   const { addToast } = useToast();
+  const { user } = useAuth();
 
   const [viewMode, setViewMode] = useState<'dashboard' | 'drill' | 'detail'>('dashboard');
   const [drillFilter, setDrillFilter] = useState<string | null>(null);
@@ -40,6 +42,7 @@ export default function CarePlans({
   const [detailTab, setDetailTab] = useState<'plans' | 'history'>('plans');
   const [reviewedPlanId, setReviewedPlanId] = useState<string | null>(null);
   const [dismissedAI, setDismissedAI] = useState<Set<string>>(() => new Set());
+  const [editingCarePlan, setEditingCarePlan] = useState<{ memberId: string; plan?: CMCarePlan } | null>(null);
 
   /* ---------- KPI counts ---------- */
   const kpiCounts = useMemo(() => {
@@ -119,6 +122,16 @@ export default function CarePlans({
     if (!selectedPatientId) return null;
     return state.patients.find(d => d.patient.id === selectedPatientId) ?? null;
   }, [selectedPatientId, state.patients]);
+
+  const memberOptions = useMemo(() =>
+    state.patients.map((p) => ({ id: p.patient.id, name: `${p.patient.firstName} ${p.patient.lastName}` })),
+  [state.patients]);
+
+  const assessmentOptions = useMemo(() => {
+    if (!editingCarePlan?.memberId) return [];
+    const patient = state.patients.find((p) => p.patient.id === editingCarePlan.memberId);
+    return (patient?.assessments || []).map((a) => ({ id: a.id, label: a.name }));
+  }, [editingCarePlan, state.patients]);
 
   const handleSelect = (id: string) => {
     setSelectedPatientId(id);
@@ -226,6 +239,98 @@ export default function CarePlans({
     setReviewedPlanId(planId);
   };
 
+  const handleSaveCarePlan = (input: {
+    memberId: string;
+    relatedAssessmentId: string;
+    carePlanTitle: string;
+    carePlanType: string;
+    priorityLevel: 'Critical' | 'High' | 'Medium' | 'Low';
+    workflowStatus: 'draft' | 'active' | 'on hold' | 'completed' | 'closed';
+    effectiveDate: string;
+    targetCompletionDate: string;
+    responsibleOwner: string;
+    problemNeed: string;
+    goalStatement: string;
+    interventionsSummary: string;
+    barriers: string;
+    memberPreferences: string;
+    nextReviewDate: string;
+    outcomeProgressNotes: string;
+  }) => {
+    const memberId = input.memberId;
+    const nowIso = new Date().toISOString();
+    const nowDisplay = formatDate(new Date());
+    const actor = user?.displayName || user?.email || 'System';
+
+    if (editingCarePlan?.plan) {
+      dispatch({
+        type: 'UPDATE_CARE_PLAN',
+        memberId,
+        planId: editingCarePlan.plan.id,
+        updates: {
+          relatedAssessmentId: input.relatedAssessmentId || undefined,
+          carePlanTitle: input.carePlanTitle,
+          carePlanType: input.carePlanType,
+          priorityLevel: input.priorityLevel,
+          workflowStatus: input.workflowStatus,
+          effectiveDate: input.effectiveDate,
+          targetCompletionDate: input.targetCompletionDate,
+          responsibleOwner: input.responsibleOwner,
+          problemNeed: input.problemNeed,
+          goalStatement: input.goalStatement,
+          interventionsSummary: input.interventionsSummary,
+          barriers: input.barriers,
+          memberPreferences: input.memberPreferences,
+          nextReviewDate: input.nextReviewDate,
+          outcomeProgressNotes: input.outcomeProgressNotes,
+          templateName: input.carePlanTitle,
+          condition: input.carePlanType,
+          status: input.workflowStatus === 'draft' ? 'Draft' : input.workflowStatus === 'completed' || input.workflowStatus === 'closed' ? 'Completed' : 'Active',
+          lastUpdated: nowDisplay,
+          lastUpdatedBy: actor,
+        },
+      });
+      addToast('Care plan updated');
+      setEditingCarePlan(null);
+      return;
+    }
+
+    const newPlan: CMCarePlan = {
+      id: `cp-new-${Date.now()}`,
+      memberId,
+      templateName: input.carePlanTitle,
+      condition: input.carePlanType,
+      status: input.workflowStatus === 'draft' ? 'Draft' : input.workflowStatus === 'completed' || input.workflowStatus === 'closed' ? 'Completed' : 'Active',
+      createdDate: nowDisplay,
+      lastUpdated: nowDisplay,
+      goals: [],
+      tasks: [],
+      aiInterventions: [],
+      relatedAssessmentId: input.relatedAssessmentId || undefined,
+      carePlanTitle: input.carePlanTitle,
+      carePlanType: input.carePlanType,
+      priorityLevel: input.priorityLevel,
+      workflowStatus: input.workflowStatus,
+      effectiveDate: input.effectiveDate,
+      targetCompletionDate: input.targetCompletionDate,
+      responsibleOwner: input.responsibleOwner,
+      problemNeed: input.problemNeed,
+      goalStatement: input.goalStatement,
+      interventionsSummary: input.interventionsSummary,
+      barriers: input.barriers,
+      memberPreferences: input.memberPreferences,
+      nextReviewDate: input.nextReviewDate,
+      outcomeProgressNotes: input.outcomeProgressNotes,
+      createdBy: actor,
+      lastUpdatedBy: actor,
+    };
+    dispatch({ type: 'CREATE_CARE_PLAN', memberId, plan: newPlan });
+    addToast('Care plan created');
+    setEditingCarePlan(null);
+    setSelectedPatientId(memberId);
+    setViewMode('detail');
+  };
+
   /* ═══════════════════════════════════════════════════════════════
      DETAIL VIEW
      ═══════════════════════════════════════════════════════════════ */
@@ -233,6 +338,31 @@ export default function CarePlans({
     return (
       <div style={{ fontFamily: FONTS.body }}>
         <CMPatientHeader patient={detail.patient} onBack={() => { setSelectedPatientId(null); setViewMode('drill'); setEditingGoal(null); setEditingTask(null); }} />
+
+        {editingCarePlan && (
+          <div style={{ marginBottom: 14 }}>
+            <CarePlanEditor
+              members={memberOptions}
+              assessmentOptions={assessmentOptions}
+              initialMemberId={editingCarePlan.memberId}
+              plan={editingCarePlan.plan || null}
+              onCancel={() => setEditingCarePlan(null)}
+              onSave={handleSaveCarePlan}
+            />
+          </div>
+        )}
+
+        {!editingCarePlan && (
+          <div style={{ marginBottom: 14 }}>
+            <button
+              data-testid="care-plan-create-button"
+              onClick={() => setEditingCarePlan({ memberId: detail.patient.id })}
+              style={{ ...addBtnStyle, fontSize: 12, padding: '6px 12px' }}
+            >
+              <Plus style={{ width: 12, height: 12 }} /> New Care Plan
+            </button>
+          </div>
+        )}
 
         {/* Tabs: Plans / History */}
         <div style={{ display: 'flex', gap: 0, marginBottom: 16, borderBottom: `2px solid ${COLORS.border}` }}>
@@ -294,6 +424,13 @@ export default function CarePlans({
                   <span style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 500 }}>{cp.condition}</span>
                   <StatusBadge status={cp.status} />
                   <div style={{ flex: 1 }} />
+                  <button
+                    data-testid={`care-plan-edit-button-${cp.id}`}
+                    onClick={() => setEditingCarePlan({ memberId: detail.patient.id, plan: cp })}
+                    style={{ ...addBtnStyle, fontSize: 11, padding: '4px 10px' }}
+                  >
+                    <Pencil style={{ width: 11, height: 11 }} /> Edit Plan
+                  </button>
                   <span style={{ fontSize: 10, color: COLORS.slateLight }}>Updated {cp.lastUpdated}</span>
                 </div>
 
@@ -550,6 +687,29 @@ export default function CarePlans({
      ═══════════════════════════════════════════════════════════════ */
   return (
     <div style={{ fontFamily: FONTS.body }}>
+      {editingCarePlan && (
+        <div style={{ marginBottom: 14 }}>
+          <CarePlanEditor
+            members={memberOptions}
+            assessmentOptions={assessmentOptions}
+            initialMemberId={editingCarePlan.memberId}
+            plan={editingCarePlan.plan || null}
+            onCancel={() => setEditingCarePlan(null)}
+            onSave={handleSaveCarePlan}
+          />
+        </div>
+      )}
+      {!editingCarePlan && (
+        <div style={{ marginBottom: 14 }}>
+          <button
+            data-testid="care-plan-create-button"
+            onClick={() => setEditingCarePlan({ memberId: memberOptions[0]?.id || '' })}
+            style={{ ...addBtnStyle, fontSize: 12, padding: '6px 12px' }}
+          >
+            <Plus style={{ width: 12, height: 12 }} /> New Care Plan
+          </button>
+        </div>
+      )}
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
         <KpiCard
@@ -614,6 +774,137 @@ export default function CarePlans({
 /* ═══════════════════════════════════════════════════════════════
    SUB-COMPONENTS & STYLES
    ═══════════════════════════════════════════════════════════════ */
+function CarePlanEditor({
+  members,
+  assessmentOptions,
+  initialMemberId,
+  plan,
+  onCancel,
+  onSave,
+}: {
+  members: Array<{ id: string; name: string }>;
+  assessmentOptions: Array<{ id: string; label: string }>;
+  initialMemberId: string;
+  plan: CMCarePlan | null;
+  onCancel: () => void;
+  onSave: (input: {
+    memberId: string;
+    relatedAssessmentId: string;
+    carePlanTitle: string;
+    carePlanType: string;
+    priorityLevel: 'Critical' | 'High' | 'Medium' | 'Low';
+    workflowStatus: 'draft' | 'active' | 'on hold' | 'completed' | 'closed';
+    effectiveDate: string;
+    targetCompletionDate: string;
+    responsibleOwner: string;
+    problemNeed: string;
+    goalStatement: string;
+    interventionsSummary: string;
+    barriers: string;
+    memberPreferences: string;
+    nextReviewDate: string;
+    outcomeProgressNotes: string;
+  }) => void;
+}) {
+  const [draft, setDraft] = useState({
+    memberId: plan?.memberId || initialMemberId || members[0]?.id || '',
+    relatedAssessmentId: plan?.relatedAssessmentId || '',
+    carePlanTitle: plan?.carePlanTitle || plan?.templateName || '',
+    carePlanType: plan?.carePlanType || plan?.condition || '',
+    priorityLevel: plan?.priorityLevel || 'Medium',
+    workflowStatus: plan?.workflowStatus || (plan?.status === 'Draft' ? 'draft' : plan?.status === 'Completed' ? 'completed' : 'active'),
+    effectiveDate: plan?.effectiveDate || '',
+    targetCompletionDate: plan?.targetCompletionDate || '',
+    responsibleOwner: plan?.responsibleOwner || '',
+    problemNeed: plan?.problemNeed || '',
+    goalStatement: plan?.goalStatement || '',
+    interventionsSummary: plan?.interventionsSummary || '',
+    barriers: plan?.barriers || '',
+    memberPreferences: plan?.memberPreferences || '',
+    nextReviewDate: plan?.nextReviewDate || '',
+    outcomeProgressNotes: plan?.outcomeProgressNotes || '',
+  });
+
+  const requiredMissing = !draft.memberId || !draft.carePlanTitle || !draft.carePlanType || !draft.responsibleOwner || !draft.problemNeed || !draft.goalStatement;
+
+  return (
+    <div style={{ background: '#fff', borderRadius: 12, border: `1px solid ${COLORS.border}`, padding: 14 }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 10 }}>
+        {plan ? 'Edit Care Plan' : 'Create Care Plan'}
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+        <Field label="Member">
+          <select data-testid="care-plan-member-select" value={draft.memberId} onChange={(e) => setDraft((p) => ({ ...p, memberId: e.target.value }))} style={editorInputStyle}>
+            {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Related Assessment">
+          <select data-testid="care-plan-related-assessment-select" value={draft.relatedAssessmentId} onChange={(e) => setDraft((p) => ({ ...p, relatedAssessmentId: e.target.value }))} style={editorInputStyle}>
+            <option value="">Not linked</option>
+            {assessmentOptions.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+          </select>
+        </Field>
+        <Field label="Care Plan Title">
+          <input data-testid="care-plan-title-input" value={draft.carePlanTitle} onChange={(e) => setDraft((p) => ({ ...p, carePlanTitle: e.target.value }))} style={editorInputStyle} />
+        </Field>
+        <Field label="Care Plan Type">
+          <input data-testid="care-plan-type-input" value={draft.carePlanType} onChange={(e) => setDraft((p) => ({ ...p, carePlanType: e.target.value }))} style={editorInputStyle} />
+        </Field>
+        <Field label="Priority / Risk Level">
+          <select data-testid="care-plan-priority-select" value={draft.priorityLevel} onChange={(e) => setDraft((p) => ({ ...p, priorityLevel: e.target.value as 'Critical' | 'High' | 'Medium' | 'Low' }))} style={editorInputStyle}>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </Field>
+        <Field label="Status">
+          <select data-testid="care-plan-status-select" value={draft.workflowStatus} onChange={(e) => setDraft((p) => ({ ...p, workflowStatus: e.target.value as 'draft' | 'active' | 'on hold' | 'completed' | 'closed' }))} style={editorInputStyle}>
+            <option value="draft">Draft</option>
+            <option value="active">Active</option>
+            <option value="on hold">On Hold</option>
+            <option value="completed">Completed</option>
+            <option value="closed">Closed</option>
+          </select>
+        </Field>
+        <Field label="Effective Date"><input data-testid="care-plan-effective-date-input" type="date" value={draft.effectiveDate} onChange={(e) => setDraft((p) => ({ ...p, effectiveDate: e.target.value }))} style={editorInputStyle} /></Field>
+        <Field label="Target Completion Date"><input data-testid="care-plan-target-date-input" type="date" value={draft.targetCompletionDate} onChange={(e) => setDraft((p) => ({ ...p, targetCompletionDate: e.target.value }))} style={editorInputStyle} /></Field>
+        <Field label="Responsible Owner"><input data-testid="care-plan-owner-input" value={draft.responsibleOwner} onChange={(e) => setDraft((p) => ({ ...p, responsibleOwner: e.target.value }))} style={editorInputStyle} /></Field>
+        <Field label="Next Review Date"><input data-testid="care-plan-next-review-input" type="date" value={draft.nextReviewDate} onChange={(e) => setDraft((p) => ({ ...p, nextReviewDate: e.target.value }))} style={editorInputStyle} /></Field>
+      </div>
+
+      <div style={{ marginTop: 10 }}><Field label="Problem / Need"><textarea data-testid="care-plan-problem-textarea" value={draft.problemNeed} onChange={(e) => setDraft((p) => ({ ...p, problemNeed: e.target.value }))} style={{ ...editorInputStyle, minHeight: 58, resize: 'vertical' }} /></Field></div>
+      <div style={{ marginTop: 10 }}><Field label="Goal"><textarea data-testid="care-plan-goal-textarea" value={draft.goalStatement} onChange={(e) => setDraft((p) => ({ ...p, goalStatement: e.target.value }))} style={{ ...editorInputStyle, minHeight: 58, resize: 'vertical' }} /></Field></div>
+      <div style={{ marginTop: 10 }}><Field label="Interventions / Actions"><textarea data-testid="care-plan-interventions-textarea" value={draft.interventionsSummary} onChange={(e) => setDraft((p) => ({ ...p, interventionsSummary: e.target.value }))} style={{ ...editorInputStyle, minHeight: 58, resize: 'vertical' }} /></Field></div>
+      <div style={{ marginTop: 10 }}><Field label="Barriers"><textarea data-testid="care-plan-barriers-textarea" value={draft.barriers} onChange={(e) => setDraft((p) => ({ ...p, barriers: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
+      <div style={{ marginTop: 10 }}><Field label="Member Preferences"><textarea data-testid="care-plan-preferences-textarea" value={draft.memberPreferences} onChange={(e) => setDraft((p) => ({ ...p, memberPreferences: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
+      <div style={{ marginTop: 10 }}><Field label="Outcome / Progress Notes"><textarea data-testid="care-plan-outcome-textarea" value={draft.outcomeProgressNotes} onChange={(e) => setDraft((p) => ({ ...p, outcomeProgressNotes: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
+
+      <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <button data-testid="care-plan-cancel-button" onClick={onCancel} style={{ padding: '8px 14px', borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#fff', color: COLORS.slate, cursor: 'pointer', fontWeight: 600 }}>Cancel</button>
+        <button
+          data-testid="care-plan-save-button"
+          onClick={() => onSave(draft)}
+          disabled={requiredMissing}
+          style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: requiredMissing ? '#94a3b8' : '#2563eb', color: '#fff', cursor: requiredMissing ? 'not-allowed' : 'pointer', fontWeight: 700 }}
+        >
+          Save Care Plan
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 700, marginBottom: 4 }}>{label}</div>
+      {children}
+    </div>
+  );
+}
+
 function ProgressBar({ pct, status }: { pct: number; status: string }) {
   const barColor = status === 'Met' ? '#0a8a7a' : status === 'At Risk' ? '#e85d4a' : status === 'Not Started' ? '#7b8fa0' : '#2563EB';
   return (
@@ -636,6 +927,19 @@ function formatDate(d: Date): string {
 const goalThStyle: React.CSSProperties = {
   textAlign: 'left', padding: '5px 6px', fontSize: 9, fontWeight: 700,
   color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.4px',
+};
+
+const editorInputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '8px 10px',
+  borderRadius: 8,
+  border: `1px solid ${COLORS.border}`,
+  fontSize: 13,
+  fontFamily: FONTS.body,
+  color: COLORS.navy,
+  outline: 'none',
+  boxSizing: 'border-box',
+  background: '#fff',
 };
 
 const addBtnStyle: React.CSSProperties = {

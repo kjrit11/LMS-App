@@ -7,6 +7,7 @@ import MyWorkQueue from './care-management/MyWorkQueue';
 import TeamQueue from './care-management/TeamQueue';
 import CarePlans from './care-management/CarePlans';
 import Assessments from './care-management/Assessments';
+import AssessmentPlans from './care-management/AssessmentPlans';
 import OutreachEngagement from './care-management/OutreachEngagement';
 import Referrals from './care-management/Referrals';
 import TransitionsOfCare from './care-management/TransitionsOfCare';
@@ -43,6 +44,8 @@ export default function CareManagementDashboard({ activePage, onSelectPatient }:
         return <CarePlans onSelectPatient={handleSelectPatient} />;
       case 'cm-assessments':
         return <Assessments onSelectPatient={handleSelectPatient} />;
+      case 'cm-assessment-plans':
+        return <AssessmentPlans />;
       case 'cm-outreach':
         return <OutreachEngagement onSelectPatient={handleSelectPatient} />;
       case 'cm-referrals':

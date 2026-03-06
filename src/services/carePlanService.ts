@@ -24,8 +24,9 @@ export const carePlanService = {
   },
 
   // Goals
-  async listGoals(carePlanId: string) {
-    return api.get<Record<string, unknown>[]>(`/api/care-plan-goals?carePlanId=${encodeURIComponent(carePlanId)}`);
+  async listGoals(carePlanId?: string) {
+    const params = carePlanId ? `?carePlanId=${encodeURIComponent(carePlanId)}` : '';
+    return api.get<Record<string, unknown>[]>(`/api/care-plan-goals${params}`);
   },
 
   async createGoal(data: Record<string, unknown>) {
@@ -37,8 +38,9 @@ export const carePlanService = {
   },
 
   // Tasks
-  async listTasks(carePlanId: string) {
-    return api.get<Record<string, unknown>[]>(`/api/care-plan-tasks?carePlanId=${encodeURIComponent(carePlanId)}`);
+  async listTasks(carePlanId?: string) {
+    const params = carePlanId ? `?carePlanId=${encodeURIComponent(carePlanId)}` : '';
+    return api.get<Record<string, unknown>[]>(`/api/care-plan-tasks${params}`);
   },
 
   async createTask(data: Record<string, unknown>) {
@@ -50,8 +52,9 @@ export const carePlanService = {
   },
 
   // Versions
-  async listVersions(planId: string) {
-    return api.get<Record<string, unknown>[]>(`/api/versions?planId=${encodeURIComponent(planId)}`);
+  async listVersions(planId?: string) {
+    const params = planId ? `?planId=${encodeURIComponent(planId)}` : '';
+    return api.get<Record<string, unknown>[]>(`/api/versions${params}`);
   },
 
   async createVersion(data: Record<string, unknown>) {

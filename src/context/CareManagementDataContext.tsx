@@ -7,12 +7,13 @@ import {
 import type {
   CMCarePlan, CMGoal, CMTask, CMAssessment, CMOutreachRecord,
   CMReferral, CMTransition, CMDocumentationNote, WorkQueueItem,
-  CMAlert, CMCampaign, AssessmentResponse, CarePlanVersion,
+  CMAlert, CMCampaign, AssessmentResponse, CarePlanVersion, CMAssessmentPlan,
 } from '@/types';
 import { useAuth } from '@/context/AuthContext';
 import { getToken } from '@/lib/api';
 import { carePlanService } from '@/services/carePlanService';
 import { assessmentService } from '@/services/assessmentService';
+import { assessmentPlanService } from '@/services/assessmentPlanService';
 import { notesService } from '@/services/notesService';
 import { outreachService } from '@/services/outreachService';
 import { referralService } from '@/services/referralService';
@@ -32,6 +33,7 @@ export interface CMState {
    ACTIONS
    ═══════════════════════════════════════════════════════════════ */
 type CMAction =
+  | { type: 'CREATE_CARE_PLAN'; memberId: string; plan: CMCarePlan }
   | { type: 'UPDATE_CARE_PLAN'; memberId: string; planId: string; updates: Partial<CMCarePlan> }
   | { type: 'ADD_GOAL'; memberId: string; planId: string; goal: CMGoal }
   | { type: 'UPDATE_GOAL'; memberId: string; planId: string; goalId: string; updates: Partial<CMGoal> }
@@ -39,6 +41,8 @@ type CMAction =
   | { type: 'UPDATE_TASK'; memberId: string; planId: string; taskId: string; updates: Partial<CMTask> }
   | { type: 'ADD_ASSESSMENT'; memberId: string; assessment: CMAssessment }
   | { type: 'UPDATE_ASSESSMENT'; memberId: string; assessmentId: string; updates: Partial<CMAssessment> }
+  | { type: 'ADD_ASSESSMENT_PLAN'; memberId: string; plan: CMAssessmentPlan }
+  | { type: 'UPDATE_ASSESSMENT_PLAN'; memberId: string; planId: string; updates: Partial<CMAssessmentPlan> }
   | { type: 'ADD_ASSESSMENT_RESPONSE'; memberId: string; response: AssessmentResponse }
   | { type: 'ADD_OUTREACH_RECORD'; memberId: string; record: CMOutreachRecord }
   | { type: 'ADD_REFERRAL'; memberId: string; referral: CMReferral }
@@ -54,8 +58,10 @@ type CMAction =
 
 /** Data shape returned from the API on load */
 interface UserPersistedData {
+  carePlans: Array<{ memberId: string; data: CMCarePlan }>;
   goals: Array<{ carePlanId: string; memberId: string; data: CMGoal }>;
   tasks: Array<{ carePlanId: string; memberId: string; data: CMTask }>;
+  assessmentPlans: Array<{ memberId: string; data: CMAssessmentPlan }>;
   assessmentResponses: Array<{ memberId: string; data: AssessmentResponse }>;
   carePlanVersions: Array<{ carePlanId: string; data: CarePlanVersion }>;
   outreach: Array<{ memberId: string; data: CMOutreachRecord }>;
@@ -76,6 +82,15 @@ function updatePatient(patients: PatientCMData[], memberId: string, updater: (p:
    ═══════════════════════════════════════════════════════════════ */
 function cmReducer(state: CMState, action: CMAction): CMState {
   switch (action.type) {
+    case 'CREATE_CARE_PLAN':
+      return {
+        ...state,
+        patients: updatePatient(state.patients, action.memberId, p => ({
+          ...p,
+          carePlans: [action.plan, ...p.carePlans],
+        })),
+      };
+
     case 'UPDATE_CARE_PLAN':
       return {
         ...state,
@@ -140,6 +155,24 @@ function cmReducer(state: CMState, action: CMAction): CMState {
         patients: updatePatient(state.patients, action.memberId, p => ({
           ...p,
           assessments: p.assessments.map(a => a.id === action.assessmentId ? { ...a, ...action.updates } : a),
+        })),
+      };
+
+    case 'ADD_ASSESSMENT_PLAN':
+      return {
+        ...state,
+        patients: updatePatient(state.patients, action.memberId, p => ({
+          ...p,
+          assessmentPlans: [action.plan, ...(p.assessmentPlans || [])],
+        })),
+      };
+
+    case 'UPDATE_ASSESSMENT_PLAN':
+      return {
+        ...state,
+        patients: updatePatient(state.patients, action.memberId, p => ({
+          ...p,
+          assessmentPlans: (p.assessmentPlans || []).map(ap => ap.id === action.planId ? { ...ap, ...action.updates } : ap),
         })),
       };
 
@@ -232,11 +265,25 @@ function cmReducer(state: CMState, action: CMAction): CMState {
 
     case 'LOAD_USER_DATA': {
       const {
-        goals, tasks, assessmentResponses: apiResponses, carePlanVersions: apiVersions,
-        outreach: apiOutreach, referrals: apiReferrals, notes: apiNotes, assessments: apiAssessments,
+        carePlans: apiCarePlans, goals, tasks, assessmentPlans: apiAssessmentPlans,
+        assessmentResponses: apiResponses, carePlanVersions: apiVersions, outreach: apiOutreach,
+        referrals: apiReferrals, notes: apiNotes, assessments: apiAssessments,
       } = action.payload;
 
       let mergedPatients = state.patients;
+
+      // Add/update persisted care plans
+      for (const cp of apiCarePlans) {
+        mergedPatients = updatePatient(mergedPatients, cp.memberId, p => {
+          const existingIdx = p.carePlans.findIndex(existing => existing.id === cp.data.id);
+          if (existingIdx === -1) {
+            return { ...p, carePlans: [cp.data, ...p.carePlans] };
+          }
+          const updatedPlans = [...p.carePlans];
+          updatedPlans[existingIdx] = { ...updatedPlans[existingIdx], ...cp.data };
+          return { ...p, carePlans: updatedPlans };
+        });
+      }
 
       // Add persisted goals to their care plans
       for (const g of goals) {
@@ -291,6 +338,19 @@ function cmReducer(state: CMState, action: CMAction): CMState {
         mergedPatients = updatePatient(mergedPatients, a.memberId, p => {
           if (p.assessments.some(existing => existing.id === a.data.id)) return p;
           return { ...p, assessments: [...p.assessments, a.data] };
+        });
+      }
+
+      // Add/update persisted assessment plans
+      for (const ap of apiAssessmentPlans) {
+        mergedPatients = updatePatient(mergedPatients, ap.memberId, p => {
+          const existingIdx = (p.assessmentPlans || []).findIndex(existing => existing.id === ap.data.id);
+          if (existingIdx === -1) {
+            return { ...p, assessmentPlans: [ap.data, ...(p.assessmentPlans || [])] };
+          }
+          const updated = [...(p.assessmentPlans || [])];
+          updated[existingIdx] = { ...updated[existingIdx], ...ap.data };
+          return { ...p, assessmentPlans: updated };
         });
       }
 
@@ -418,6 +478,9 @@ function syncToApi(action: CMAction): void {
   try {
     switch (action.type) {
       // Care Plan updates
+      case 'CREATE_CARE_PLAN':
+        carePlanService.create({ ...action.plan }).catch(console.error);
+        break;
       case 'UPDATE_CARE_PLAN':
         carePlanService.update(action.planId, { memberId: action.memberId, ...action.updates }).catch(console.error);
         break;
@@ -455,6 +518,19 @@ function syncToApi(action: CMAction): void {
       case 'UPDATE_ASSESSMENT':
         assessmentService.update(action.assessmentId, {
           memberId: action.memberId, data: action.updates,
+        }).catch(console.error);
+        break;
+      case 'ADD_ASSESSMENT_PLAN':
+        assessmentPlanService.create({
+          id: action.plan.id,
+          memberId: action.memberId,
+          data: action.plan,
+        }).catch(console.error);
+        break;
+      case 'UPDATE_ASSESSMENT_PLAN':
+        assessmentPlanService.update(action.planId, {
+          memberId: action.memberId,
+          data: action.updates,
         }).catch(console.error);
         break;
       case 'ADD_ASSESSMENT_RESPONSE':
@@ -533,14 +609,16 @@ export function CareManagementDataProvider({ children }: { children: ReactNode }
 
     async function loadUserData() {
       try {
-        const [goalsRes, tasksRes, versionsRes, outreachRes, referralsRes, notesRes, assessmentsRes] = await Promise.all([
-          carePlanService.listGoals('*').catch(() => [] as ApiDoc[]),
-          carePlanService.listTasks('*').catch(() => [] as ApiDoc[]),
-          carePlanService.listVersions('*').catch(() => [] as ApiDoc[]),
+        const [carePlansRes, goalsRes, tasksRes, versionsRes, outreachRes, referralsRes, notesRes, assessmentsRes, assessmentPlansRes] = await Promise.all([
+          carePlanService.list().catch(() => [] as ApiDoc[]),
+          carePlanService.listGoals().catch(() => [] as ApiDoc[]),
+          carePlanService.listTasks().catch(() => [] as ApiDoc[]),
+          carePlanService.listVersions().catch(() => [] as ApiDoc[]),
           outreachService.list().catch(() => [] as ApiDoc[]),
           referralService.list().catch(() => [] as ApiDoc[]),
           notesService.list().catch(() => [] as ApiDoc[]),
           assessmentService.list().catch(() => [] as ApiDoc[]),
+          assessmentPlanService.list().catch(() => [] as ApiDoc[]),
         ]);
 
         // Build carePlanId -> memberId lookup from mock data
@@ -550,6 +628,11 @@ export function CareManagementDataProvider({ children }: { children: ReactNode }
             planToPatient[cp.id] = p.patient.id;
           }
         }
+
+        const carePlans = (carePlansRes as ApiDoc[]).map(cp => ({
+          memberId: (cp.memberId as string) || '',
+          data: (cp as unknown as CMCarePlan),
+        }));
 
         const goals = (goalsRes as ApiDoc[]).map(g => ({
           carePlanId: (g.carePlanId as string) || '',
@@ -588,6 +671,11 @@ export function CareManagementDataProvider({ children }: { children: ReactNode }
           data: (a.data as CMAssessment) || a,
         }));
 
+        const assessmentPlans = (assessmentPlansRes as ApiDoc[]).map(ap => ({
+          memberId: (ap.memberId as string) || '',
+          data: (ap.data as CMAssessmentPlan) || ap,
+        }));
+
         const assessmentResponses = (assessmentsRes as ApiDoc[]).filter(a => (a.docType as string) === 'response').map(r => ({
           memberId: (r.memberId as string) || '',
           data: (r.data as AssessmentResponse) || r,
@@ -595,7 +683,7 @@ export function CareManagementDataProvider({ children }: { children: ReactNode }
 
         rawDispatch({
           type: 'LOAD_USER_DATA',
-          payload: { goals, tasks, assessmentResponses, carePlanVersions, outreach, referrals, notes, assessments },
+          payload: { carePlans, goals, tasks, assessmentPlans, assessmentResponses, carePlanVersions, outreach, referrals, notes, assessments },
         });
       } catch (err) {
         // If API is unavailable (e.g. local dev without backend), silently continue

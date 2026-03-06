@@ -20,7 +20,7 @@ import CCMStopModal from '@/components/ccm/CCMStopModal';
 import type { MarketId } from '@/types';
 import type { Patient } from '@/config/patientData';
 
-const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
+const CM_PAGES = new Set(['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing']);
 
 export default function App() {
   const { personas, selectedMarket, setSelectedMarket, navSections, qualityGroups } = useAppConfig();
@@ -318,4 +318,3 @@ export default function App() {
     </div>
   );
 }
-

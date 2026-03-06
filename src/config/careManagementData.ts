@@ -4,6 +4,7 @@ import type {
   CMCarePlan, CMGoal, CMTask, AIIntervention,
   CMAssessment, CMOutreachRecord, CMEngagementScore,
   CMReferral, CMTransition, CMDocumentationNote,
+  CMAssessmentPlan,
 } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -172,6 +173,73 @@ function generateAssessments(p: Patient, idx: number): CMAssessment[] {
       workflowTrigger: a.trigger,
     };
   });
+}
+
+function generateAssessmentPlans(
+  p: Patient,
+  assessments: CMAssessment[],
+  outreach: CMOutreachRecord[],
+  idx: number,
+): CMAssessmentPlan[] {
+  const r = seededRandom(idx * 9973 + 83);
+  const base: CMAssessmentPlan[] = assessments.slice(0, Math.min(2, assessments.length)).map((assessment, i) => {
+    const created = new Date(2026, 1, 10 - i * 4);
+    const due = new Date(created.getTime() + (14 + Math.floor(r() * 28)) * 86400000);
+    const statusRoll = r();
+    const status: CMAssessmentPlan['status'] =
+      statusRoll < 0.15 ? 'Completed'
+      : statusRoll < 0.55 ? 'Pending'
+      : statusRoll < 0.82 ? 'In Progress'
+      : 'Overdue';
+    const completed = status === 'Completed' ? dateStr(new Date(due.getTime() - 2 * 86400000)) : '';
+    const assigned = pick(STAFF, r);
+
+    return {
+      id: `ap-${p.id}-${i}`,
+      memberId: p.id,
+      assessmentType: assessment.name,
+      relatedCampaignId: '',
+      relatedOutreachId: outreach[0]?.id || '',
+      dueDate: dateStr(due),
+      assignedUser: assigned.name,
+      status,
+      frequency: i === 0 ? 'Quarterly' : 'Monthly',
+      triggerReason: assessment.workflowTrigger || 'Risk stratification follow-up',
+      notes: 'Schedule member touchpoint and complete structured assessment before due date.',
+      completionDate: completed || undefined,
+      followUpRequired: status !== 'Completed',
+      relatedAssessmentId: assessment.id,
+      createdBy: 'D. Reyes',
+      createdDate: dateStr(created),
+      updatedBy: assigned.name,
+      updatedDate: dateStr(new Date(2026, 1, 20 - i)),
+    };
+  });
+
+  if (base.length === 0) {
+    const created = new Date(2026, 1, 8);
+    const due = new Date(2026, 2, 5);
+    base.push({
+      id: `ap-${p.id}-0`,
+      memberId: p.id,
+      assessmentType: 'Comprehensive CM Assessment',
+      relatedCampaignId: '',
+      relatedOutreachId: outreach[0]?.id || '',
+      dueDate: dateStr(due),
+      assignedUser: pick(STAFF, r).name,
+      status: 'Pending',
+      frequency: 'Quarterly',
+      triggerReason: 'Initial care management enrollment',
+      notes: 'Perform baseline assessment and determine reassessment cadence.',
+      followUpRequired: true,
+      createdBy: 'D. Reyes',
+      createdDate: dateStr(created),
+      updatedBy: 'D. Reyes',
+      updatedDate: dateStr(created),
+    });
+  }
+
+  return base;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -459,6 +527,7 @@ export interface PatientCMData {
   patient: Patient;
   carePlans: CMCarePlan[];
   assessments: CMAssessment[];
+  assessmentPlans: CMAssessmentPlan[];
   outreach: CMOutreachRecord[];
   engagementScore: CMEngagementScore;
   referrals: CMReferral[];
@@ -471,12 +540,13 @@ export const ALL_CM_DATA: PatientCMData[] = ASSIGNED_PATIENTS.map((p, i) => {
   const carePlans = generateCarePlans(p, i);
   const assessments = generateAssessments(p, i);
   const outreach = generateOutreach(p, i);
+  const assessmentPlans = generateAssessmentPlans(p, assessments, outreach, i);
   const engagementScore = generateEngagementScore(p, outreach);
   const referrals = generateReferrals(p, i);
   const transitions = generateTransitions(p, i);
   const documentation = generateDocumentation(p, i);
   const workQueueItems = generateWorkQueue(p, carePlans, assessments, outreach, referrals, transitions, i);
-  return { patient: p, carePlans, assessments, outreach, engagementScore, referrals, transitions, documentation, workQueueItems };
+  return { patient: p, carePlans, assessments, assessmentPlans, outreach, engagementScore, referrals, transitions, documentation, workQueueItems };
 });
 
 /* Aggregated work queue across all patients, sorted by priority */
