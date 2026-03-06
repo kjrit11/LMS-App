@@ -13,6 +13,7 @@ import {
   defaultAssessmentPlanWorkflowPayload,
   getAssessmentPlanTemplate,
   getSuggestedDueDate,
+  recommendAssessmentPlanTemplates,
   type AssessmentPlanTemplateResult,
 } from '@/config/careManagementWorkflowTemplates';
 import { workflowEntityService } from '@/services/workflowEntityService';
@@ -49,6 +50,7 @@ function AssessmentPlanEditor({
   members,
   campaigns,
   memberOutreachById,
+  memberInsights,
   dynamicWorkflowEnabled,
   templateLibraryEnabled,
   templateSectionsEnabled,
@@ -59,6 +61,13 @@ function AssessmentPlanEditor({
   members: Array<{ id: string; name: string }>;
   campaigns: Array<{ id: string; name: string }>;
   memberOutreachById: Record<string, Array<{ id: string; label: string }>>;
+  memberInsights: Record<string, {
+    conditions: string[];
+    riskLevel: string;
+    recentlyDischarged: boolean;
+    overdueHra: boolean;
+    positiveBhScreening: boolean;
+  }>;
   dynamicWorkflowEnabled: boolean;
   templateLibraryEnabled: boolean;
   templateSectionsEnabled: boolean;
@@ -88,6 +97,22 @@ function AssessmentPlanEditor({
   });
 
   const outreachOptions = memberOutreachById[draft.memberId] || [];
+  const insight = memberInsights[draft.memberId] || {
+    conditions: [],
+    riskLevel: 'MEDIUM',
+    recentlyDischarged: false,
+    overdueHra: false,
+    positiveBhScreening: false,
+  };
+  const recommendedTemplates = dynamicWorkflowEnabled
+    ? recommendAssessmentPlanTemplates({
+      conditions: insight.conditions,
+      riskLevel: insight.riskLevel,
+      recentlyDischarged: insight.recentlyDischarged,
+      overdueHra: insight.overdueHra,
+      positiveBhScreening: insight.positiveBhScreening,
+    })
+    : [];
   const template: AssessmentPlanTemplateResult = dynamicWorkflowEnabled
     ? getAssessmentPlanTemplate({
       assessmentType: draft.assessmentType,
@@ -150,6 +175,35 @@ function AssessmentPlanEditor({
       {dynamicWorkflowEnabled && template.suggestedAction && (
         <div style={{ marginBottom: 12, background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', borderRadius: 8, padding: '8px 10px', fontSize: 11, fontWeight: 600 }}>
           {template.suggestedAction}
+        </div>
+      )}
+      {dynamicWorkflowEnabled && recommendedTemplates.length > 0 && (
+        <div style={{ marginBottom: 12, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '8px 10px' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 6 }}>Recommended Templates</div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {recommendedTemplates.map((candidate) => {
+              const selected = draft.assessmentType === candidate.name;
+              return (
+                <button
+                  key={candidate.id}
+                  type="button"
+                  onClick={() => setDraft((prev) => ({ ...prev, assessmentType: candidate.name }))}
+                  style={{
+                    borderRadius: 999,
+                    border: `1px solid ${selected ? '#2563eb' : COLORS.border}`,
+                    background: selected ? '#dbeafe' : '#fff',
+                    color: selected ? '#1d4ed8' : COLORS.slate,
+                    padding: '3px 10px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {candidate.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -346,6 +400,18 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
       (p.outreach || []).slice(0, 12).map((o) => ({ id: o.id, label: `${o.date} · ${o.channel} · ${o.outcome}` })),
     ])),
   [state.patients]);
+  const memberInsights = useMemo(() =>
+    Object.fromEntries(state.patients.map((p) => ([
+      p.patient.id,
+      {
+        conditions: (p.patient.conditions || []).map((condition) => condition.name),
+        riskLevel: p.patient.riskLevel,
+        recentlyDischarged: (p.patient.edIpVisits || []).some((visit) => visit.type === 'Inpatient'),
+        overdueHra: (p.assessments || []).some((a) => /hra|health risk/i.test(a.name) && (a.status === 'Due' || a.status === 'Overdue')),
+        positiveBhScreening: (p.assessments || []).some((a) => /phq|gad|behavior|substance/i.test(a.name) && (a.riskResult === 'HIGH' || a.status === 'Overdue')),
+      },
+    ]))),
+  [state.patients]);
   const campaignOptions = useMemo(() => state.campaigns.map((c) => ({ id: c.id, name: c.name })), [state.campaigns]);
 
   const plans = useMemo(() =>
@@ -455,6 +521,7 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
             members={members}
             campaigns={campaignOptions}
             memberOutreachById={memberOutreachById}
+            memberInsights={memberInsights}
             dynamicWorkflowEnabled={dynamicWorkflowEnabled}
             templateLibraryEnabled={templateLibraryEnabled}
             templateSectionsEnabled={templateSectionsEnabled}
@@ -528,6 +595,7 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
           members={members}
           campaigns={campaignOptions}
           memberOutreachById={memberOutreachById}
+          memberInsights={memberInsights}
           dynamicWorkflowEnabled={dynamicWorkflowEnabled}
           templateLibraryEnabled={templateLibraryEnabled}
           templateSectionsEnabled={templateSectionsEnabled}

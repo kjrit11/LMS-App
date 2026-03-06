@@ -184,6 +184,7 @@ export default function Assessments({
     return (
       <AssessmentDetail
         patient={selectedCMPatient}
+        memberId={selectedPatientId || undefined}
         assessmentType="Comprehensive CM Assessment"
         onBack={() => {
           setViewMode('detail');

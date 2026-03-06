@@ -23,6 +23,7 @@ import { SectionSignatures }       from './sections/SectionSignatures';
 
 interface AssessmentDetailProps {
   patient: CMDemoPatient;
+  memberId?: string;
   assessmentType?: string;
   assessmentId?: string;
   onBack: () => void;
@@ -30,6 +31,7 @@ interface AssessmentDetailProps {
 
 export function AssessmentDetail({
   patient,
+  memberId,
   assessmentType = 'Comprehensive CM Assessment',
   assessmentId,
   onBack,
@@ -86,7 +88,7 @@ export function AssessmentDetail({
       case 6:  return <SectionSDoH patient={patient} />;
       case 7:  return <SectionFunctional patient={patient} />;
       case 8:  return <SectionBehavioralHealth patient={patient} />;
-      case 9:  return <SectionCarePlan patient={patient} />;
+      case 9:  return <SectionCarePlan patient={patient} memberId={memberId} />;
       case 10: return <SectionCareTeam patient={patient} />;
       case 11: return <SectionSignatures patient={patient} assessmentId={genId} />;
       default: return null;

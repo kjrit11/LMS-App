@@ -16,6 +16,7 @@ import {
   buildStatusHistory,
   defaultCarePlanWorkflowPayload,
   getCarePlanTemplate,
+  recommendCarePlanTemplates,
   getSuggestedNextReviewDate,
   mapWorkflowStatusToCardStatus,
   type CarePlanTemplateResult,
@@ -156,6 +157,13 @@ export default function CarePlans({
         assessments: (p.assessments || []).map((a) => ({ id: a.id, label: a.name })),
         outreach: (p.outreach || []).slice(0, 12).map((o) => ({ id: o.id, label: `${o.date} · ${o.channel} · ${o.outcome}` })),
         programs: p.patient.programs || [],
+        conditions: (p.patient.conditions || []).map((condition) => condition.name),
+        riskLevel: p.patient.riskLevel,
+        recentlyDischarged: (p.patient.edIpVisits || []).some((visit) => visit.type === 'Inpatient'),
+        overdueHra: (p.assessments || []).some((a) => /hra|health risk/i.test(a.name) && (a.status === 'Due' || a.status === 'Overdue')),
+        medicationAdherenceConcern: (p.patient.careGaps || []).some((gap) =>
+          /medication|adherence|mad-/i.test(gap.measure) && gap.status !== 'Closed'),
+        positiveBhScreening: (p.assessments || []).some((a) => /phq|gad|behavior|substance/i.test(a.name) && (a.riskResult === 'HIGH' || a.status === 'Overdue')),
       },
     ]))),
   [state.patients]);
@@ -863,7 +871,17 @@ function CarePlanEditor({
   onSave,
 }: {
   members: Array<{ id: string; name: string }>;
-  memberContexts: Record<string, { assessments: Array<{ id: string; label: string }>; outreach: Array<{ id: string; label: string }>; programs: string[] }>;
+  memberContexts: Record<string, {
+    assessments: Array<{ id: string; label: string }>;
+    outreach: Array<{ id: string; label: string }>;
+    programs: string[];
+    conditions: string[];
+    riskLevel: string;
+    recentlyDischarged: boolean;
+    overdueHra: boolean;
+    medicationAdherenceConcern: boolean;
+    positiveBhScreening: boolean;
+  }>;
   dynamicWorkflowEnabled: boolean;
   templateLibraryEnabled: boolean;
   templateSectionsEnabled: boolean;
@@ -912,7 +930,27 @@ function CarePlanEditor({
     outcomeProgressNotes: plan?.outcomeProgressNotes || '',
   });
 
-  const memberContext = memberContexts[draft.memberId] || { assessments: [], outreach: [], programs: [] };
+  const memberContext = memberContexts[draft.memberId] || {
+    assessments: [],
+    outreach: [],
+    programs: [],
+    conditions: [],
+    riskLevel: 'MEDIUM',
+    recentlyDischarged: false,
+    overdueHra: false,
+    medicationAdherenceConcern: false,
+    positiveBhScreening: false,
+  };
+  const recommendedTemplates = dynamicWorkflowEnabled
+    ? recommendCarePlanTemplates({
+      conditions: memberContext.conditions,
+      riskLevel: memberContext.riskLevel,
+      recentlyDischarged: memberContext.recentlyDischarged,
+      overdueHra: memberContext.overdueHra,
+      positiveBhScreening: memberContext.positiveBhScreening,
+      medicationAdherenceConcern: memberContext.medicationAdherenceConcern,
+    })
+    : [];
   const template: CarePlanTemplateResult = dynamicWorkflowEnabled
     ? getCarePlanTemplate({
       carePlanType: draft.carePlanType,
@@ -986,6 +1024,35 @@ function CarePlanEditor({
       {dynamicWorkflowEnabled && template.suggestedEscalation && (
         <div style={{ marginBottom: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: 8, padding: '8px 10px', fontSize: 11, fontWeight: 600 }}>
           {template.suggestedEscalation}
+        </div>
+      )}
+      {dynamicWorkflowEnabled && recommendedTemplates.length > 0 && (
+        <div style={{ marginBottom: 10, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '8px 10px' }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 6 }}>Recommended Templates</div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {recommendedTemplates.map((candidate) => {
+              const selected = draft.carePlanType === candidate.name;
+              return (
+                <button
+                  key={candidate.id}
+                  type="button"
+                  onClick={() => setDraft((prev) => ({ ...prev, carePlanType: candidate.name, carePlanTitle: prev.carePlanTitle || candidate.name }))}
+                  style={{
+                    borderRadius: 999,
+                    border: `1px solid ${selected ? '#2563eb' : COLORS.border}`,
+                    background: selected ? '#dbeafe' : '#fff',
+                    color: selected ? '#1d4ed8' : COLORS.slate,
+                    padding: '3px 10px',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {candidate.name}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 

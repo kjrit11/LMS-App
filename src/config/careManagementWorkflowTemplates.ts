@@ -186,6 +186,23 @@ export interface AssessmentPlanTemplateContext {
   positiveScreening?: boolean;
 }
 
+export interface CareTemplateRecommendationContext {
+  conditions: string[];
+  riskLevel?: string;
+  recentlyDischarged?: boolean;
+  overdueHra?: boolean;
+  positiveBhScreening?: boolean;
+  medicationAdherenceConcern?: boolean;
+}
+
+export interface AssessmentTemplateRecommendationContext {
+  conditions: string[];
+  riskLevel?: string;
+  recentlyDischarged?: boolean;
+  overdueHra?: boolean;
+  positiveBhScreening?: boolean;
+}
+
 export interface AssessmentPlanTemplateDefinition {
   id: string;
   name: string;
@@ -291,6 +308,55 @@ function findAssessmentPlanTemplate(assessmentType: string): AssessmentPlanTempl
   if (normalized.includes('behavioral') || normalized.includes('depression') || normalized.includes('anxiety') || normalized.includes('substance')) return ASSESSMENT_PLAN_TEMPLATES[3];
   if (normalized.includes('transition') || normalized.includes('post') || normalized.includes('discharge')) return ASSESSMENT_PLAN_TEMPLATES[4];
   return ASSESSMENT_PLAN_TEMPLATES[0];
+}
+
+export function recommendCarePlanTemplates(ctx: CareTemplateRecommendationContext): CarePlanTemplateDefinition[] {
+  const rec = new Set<CarePlanTemplateDefinition>();
+  const normalized = ctx.conditions.map((c) => c.toLowerCase());
+
+  if (normalized.some((c) => c.includes('diabetes') || c.includes('e11'))) {
+    rec.add(CARE_PLAN_TEMPLATES[0]);
+  }
+  if (ctx.recentlyDischarged) {
+    rec.add(CARE_PLAN_TEMPLATES[1]);
+  }
+  if (ctx.positiveBhScreening || normalized.some((c) => c.includes('depress') || c.includes('anxiety') || c.includes('behavior'))) {
+    rec.add(CARE_PLAN_TEMPLATES[2]);
+  }
+  if (normalized.some((c) => c.includes('housing') || c.includes('transport') || c.includes('food') || c.includes('sdoh'))) {
+    rec.add(CARE_PLAN_TEMPLATES[3]);
+  }
+  if (ctx.medicationAdherenceConcern) {
+    rec.add(CARE_PLAN_TEMPLATES[4]);
+  }
+  if ((ctx.riskLevel || '').toLowerCase() === 'high' && rec.size === 0) {
+    rec.add(CARE_PLAN_TEMPLATES[0]);
+    rec.add(CARE_PLAN_TEMPLATES[4]);
+  }
+  return rec.size > 0 ? [...rec] : [CARE_PLAN_TEMPLATES[0]];
+}
+
+export function recommendAssessmentPlanTemplates(ctx: AssessmentTemplateRecommendationContext): AssessmentPlanTemplateDefinition[] {
+  const rec = new Set<AssessmentPlanTemplateDefinition>();
+  const normalized = ctx.conditions.map((c) => c.toLowerCase());
+
+  if (ctx.overdueHra) {
+    rec.add(ASSESSMENT_PLAN_TEMPLATES[0]);
+  }
+  if ((ctx.riskLevel || '').toLowerCase() === 'high') {
+    rec.add(ASSESSMENT_PLAN_TEMPLATES[1]);
+  }
+  if (normalized.some((c) => c.includes('diabetes') || c.includes('chf') || c.includes('copd') || c.includes('ckd'))) {
+    rec.add(ASSESSMENT_PLAN_TEMPLATES[2]);
+  }
+  if (ctx.positiveBhScreening || normalized.some((c) => c.includes('depress') || c.includes('anxiety') || c.includes('behavior'))) {
+    rec.add(ASSESSMENT_PLAN_TEMPLATES[3]);
+  }
+  if (ctx.recentlyDischarged) {
+    rec.add(ASSESSMENT_PLAN_TEMPLATES[4]);
+  }
+
+  return rec.size > 0 ? [...rec] : [ASSESSMENT_PLAN_TEMPLATES[0]];
 }
 
 export function getCarePlanTemplate(ctx: CarePlanTemplateContext): CarePlanTemplateResult {

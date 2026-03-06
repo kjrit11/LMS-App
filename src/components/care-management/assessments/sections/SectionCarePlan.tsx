@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { COLORS, FONTS } from '@/config/tokens';
 import type { CMDemoPatient } from '@/config/cmPatients';
+import { useCMData } from '@/context/CareManagementDataContext';
 
-interface Props { patient: CMDemoPatient; }
+interface Props { patient: CMDemoPatient; memberId?: string; }
 
 function SectionCard({ title, accent = COLORS.navy, children }: { title: string; accent?: string; children: React.ReactNode }) {
   return (
@@ -137,11 +138,17 @@ function buildGoals(patient: CMDemoPatient): CarePlanGoal[] {
 const TH: React.CSSProperties = { padding: '8px 12px', textAlign: 'left', color: COLORS.white, fontSize: 11, fontWeight: 700 };
 const TD = (i: number): React.CSSProperties => ({ padding: '8px 12px', fontSize: 12, fontFamily: FONTS.body, background: i % 2 === 0 ? COLORS.white : '#F8F9FC', verticalAlign: 'top' });
 
-export function SectionCarePlan({ patient }: Props) {
+export function SectionCarePlan({ patient, memberId }: Props) {
+  const { state } = useCMData();
   const goals = buildGoals(patient);
   const [memberGoals, setMemberGoals] = useState(patient.memberStatedGoals);
   const [barriers, setBarriers] = useState<string[]>(patient.barriersSelected);
   const [carePlanSaved, setCarePlanSaved] = useState(false);
+  const persistedMember = memberId ? state.patients.find((entry) => entry.patient.id === memberId) : undefined;
+  const persistedCarePlans = persistedMember?.carePlans || [];
+  const persistedAssessmentPlans = persistedMember?.assessmentPlans || [];
+  const activeCarePlans = persistedCarePlans.filter((plan) => plan.status === 'Active' || plan.workflowStatus === 'active');
+  const pendingAssessmentPlans = persistedAssessmentPlans.filter((plan) => plan.status === 'Pending' || plan.status === 'In Progress' || plan.status === 'Overdue');
 
   const toggleBarrier = (b: string) => {
     setBarriers(prev => prev.includes(b) ? prev.filter(x => x !== b) : [...prev, b]);
@@ -153,6 +160,64 @@ export function SectionCarePlan({ patient }: Props) {
 
   return (
     <div>
+      {persistedMember && (
+        <SectionCard title="Operational Workflow Records (Persisted)" accent={COLORS.primary}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginBottom: 12 }}>
+            <div style={{ background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '12px 14px' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>Active Care Plans</div>
+              <div style={{ fontSize: 24, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{activeCarePlans.length}</div>
+            </div>
+            <div style={{ background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: '12px 14px' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>Pending Assessment Plans</div>
+              <div style={{ fontSize: 24, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head }}>{pendingAssessmentPlans.length}</div>
+            </div>
+          </div>
+          <div style={{ overflowX: 'auto', marginBottom: 10 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ background: COLORS.navy }}>
+                  {['Record Type', 'Name', 'Owner', 'Status', 'Review / Due', 'Linked Context', 'Recent History'].map((header) => (
+                    <th key={header} style={TH}>{header}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ...persistedCarePlans.map((plan) => ({
+                    kind: 'Care Plan',
+                    name: plan.carePlanTitle || plan.templateName,
+                    owner: plan.responsibleOwner || 'Unassigned',
+                    status: plan.workflowStatus || plan.status,
+                    due: plan.nextReviewDate || plan.targetCompletionDate || 'Not set',
+                    linked: [plan.relatedAssessmentId, plan.relatedOutreachId].filter(Boolean).join(' · ') || 'None',
+                    history: plan.statusHistory?.slice(-1)[0]?.status || 'No recent updates',
+                  })),
+                  ...persistedAssessmentPlans.map((plan) => ({
+                    kind: 'Assessment Plan',
+                    name: plan.assessmentType,
+                    owner: plan.assignedUser || 'Unassigned',
+                    status: plan.status,
+                    due: plan.dueDate || 'Not set',
+                    linked: [plan.relatedCampaignId, plan.relatedOutreachId].filter(Boolean).join(' · ') || 'None',
+                    history: plan.statusHistory?.slice(-1)[0]?.status || 'No recent updates',
+                  })),
+                ].slice(0, 12).map((item, index) => (
+                  <tr key={`${item.kind}-${item.name}-${index}`}>
+                    <td style={TD(index)}>{item.kind}</td>
+                    <td style={{ ...TD(index), fontWeight: 700, color: COLORS.navy }}>{item.name}</td>
+                    <td style={TD(index)}>{item.owner}</td>
+                    <td style={TD(index)}>{item.status}</td>
+                    <td style={{ ...TD(index), whiteSpace: 'nowrap' }}>{item.due}</td>
+                    <td style={TD(index)}>{item.linked}</td>
+                    <td style={TD(index)}>{item.history}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </SectionCard>
+      )}
+
       {/* KPI row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 16 }}>
         {[
