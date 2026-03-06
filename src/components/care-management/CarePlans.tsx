@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   ClipboardList, FileText, Sparkles, AlertTriangle, Target,
   ChevronDown, Plus, Calendar, CheckCircle2, ArrowLeft, Pencil,
@@ -10,10 +10,17 @@ import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
 import { STAFF } from '@/config/careManagementData';
 import {
+  ALL_CARE_PLAN_TEMPLATES,
+  buildCarePlanInstanceEntityDocs,
+  buildCareTemplateEntityDocs,
+  buildStatusHistory,
+  defaultCarePlanWorkflowPayload,
   getCarePlanTemplate,
   getSuggestedNextReviewDate,
   mapWorkflowStatusToCardStatus,
+  type CarePlanTemplateResult,
 } from '@/config/careManagementWorkflowTemplates';
+import { workflowEntityService } from '@/services/workflowEntityService';
 import { StatusBadge, PriorityBadge } from './shared/CMStatusBadge';
 import { CMPatientList, CMPatientHeader } from './shared/CMPatientList';
 import type { PatientRow, PatientListColumn } from './shared/CMPatientList';
@@ -51,6 +58,13 @@ export default function CarePlans({
   const [dismissedAI, setDismissedAI] = useState<Set<string>>(() => new Set());
   const [editingCarePlan, setEditingCarePlan] = useState<{ memberId: string; plan?: CMCarePlan } | null>(null);
   const dynamicWorkflowEnabled = (activePersona.navSubItems || []).includes('cm-care-plan-dynamic-workflows');
+  const templateLibraryEnabled = dynamicWorkflowEnabled || (activePersona.navSubItems || []).includes('cm-care-plan-templates');
+  const templateSectionsEnabled = dynamicWorkflowEnabled || (activePersona.navSubItems || []).includes('cm-template-sections');
+
+  useEffect(() => {
+    if (!templateLibraryEnabled) return;
+    workflowEntityService.upsertMany(buildCareTemplateEntityDocs()).catch(() => undefined);
+  }, [templateLibraryEnabled]);
 
   /* ---------- KPI counts ---------- */
   const kpiCounts = useMemo(() => {
@@ -277,37 +291,67 @@ export default function CarePlans({
     const nowDisplay = formatDate(new Date());
     const actor = user?.displayName || user?.email || 'System';
     const cardStatus = mapWorkflowStatusToCardStatus(input.workflowStatus);
+    const templateResult = getCarePlanTemplate({
+      carePlanType: input.carePlanType,
+      priorityLevel: input.priorityLevel,
+      programFocusArea: input.programFocusArea,
+      hasRelatedAssessment: Boolean(input.relatedAssessmentId),
+      hasRelatedOutreach: Boolean(input.relatedOutreachId),
+    });
+    const statusHistory = buildStatusHistory(
+      editingCarePlan?.plan?.statusHistory,
+      input.workflowStatus,
+      actor,
+      nowIso,
+    );
+    const workflowFieldValues = {
+      ...defaultCarePlanWorkflowPayload(templateResult.template),
+      ...(editingCarePlan?.plan?.workflowFieldValues || {}),
+      programFocusArea: input.programFocusArea || '',
+      priorityLevel: input.priorityLevel,
+      workflowStatus: input.workflowStatus,
+    };
 
     if (editingCarePlan?.plan) {
+      const updatedPlan: CMCarePlan = {
+        ...editingCarePlan.plan,
+        memberId,
+        relatedAssessmentId: input.relatedAssessmentId || undefined,
+        carePlanTitle: input.carePlanTitle,
+        carePlanType: input.carePlanType,
+        programFocusArea: input.programFocusArea,
+        priorityLevel: input.priorityLevel,
+        workflowStatus: input.workflowStatus,
+        effectiveDate: input.effectiveDate,
+        targetCompletionDate: input.targetCompletionDate,
+        responsibleOwner: input.responsibleOwner,
+        problemNeed: input.problemNeed,
+        goalStatement: input.goalStatement,
+        interventionsSummary: input.interventionsSummary,
+        barriers: input.barriers,
+        memberPreferences: input.memberPreferences,
+        nextReviewDate: input.nextReviewDate,
+        outcomeProgressNotes: input.outcomeProgressNotes,
+        relatedOutreachId: input.relatedOutreachId || undefined,
+        templateName: input.carePlanTitle,
+        condition: input.carePlanType,
+        templateId: templateResult.template.id,
+        templateSections: templateSectionsEnabled ? [...templateResult.visibleSections] : undefined,
+        recommendedGoals: templateLibraryEnabled ? [...templateResult.template.goalLibrary] : undefined,
+        recommendedInterventions: templateLibraryEnabled ? [...templateResult.template.interventionLibrary] : undefined,
+        workflowFieldValues,
+        statusHistory,
+        status: cardStatus,
+        lastUpdated: nowDisplay,
+        lastUpdatedBy: actor,
+      };
       dispatch({
         type: 'UPDATE_CARE_PLAN',
         memberId,
         planId: editingCarePlan.plan.id,
-        updates: {
-          relatedAssessmentId: input.relatedAssessmentId || undefined,
-          carePlanTitle: input.carePlanTitle,
-          carePlanType: input.carePlanType,
-          programFocusArea: input.programFocusArea,
-          priorityLevel: input.priorityLevel,
-          workflowStatus: input.workflowStatus,
-          effectiveDate: input.effectiveDate,
-          targetCompletionDate: input.targetCompletionDate,
-          responsibleOwner: input.responsibleOwner,
-          problemNeed: input.problemNeed,
-          goalStatement: input.goalStatement,
-          interventionsSummary: input.interventionsSummary,
-          barriers: input.barriers,
-          memberPreferences: input.memberPreferences,
-          nextReviewDate: input.nextReviewDate,
-          outcomeProgressNotes: input.outcomeProgressNotes,
-          relatedOutreachId: input.relatedOutreachId || undefined,
-          templateName: input.carePlanTitle,
-          condition: input.carePlanType,
-          status: cardStatus,
-          lastUpdated: nowDisplay,
-          lastUpdatedBy: actor,
-        },
+        updates: updatedPlan,
       });
+      workflowEntityService.upsertMany(buildCarePlanInstanceEntityDocs(updatedPlan)).catch(() => undefined);
       addToast('Care plan updated');
       setEditingCarePlan(null);
       return;
@@ -341,10 +385,17 @@ export default function CarePlans({
       nextReviewDate: input.nextReviewDate,
       outcomeProgressNotes: input.outcomeProgressNotes,
       relatedOutreachId: input.relatedOutreachId || undefined,
+      templateId: templateResult.template.id,
+      templateSections: templateSectionsEnabled ? [...templateResult.visibleSections] : undefined,
+      recommendedGoals: templateLibraryEnabled ? [...templateResult.template.goalLibrary] : undefined,
+      recommendedInterventions: templateLibraryEnabled ? [...templateResult.template.interventionLibrary] : undefined,
+      workflowFieldValues,
+      statusHistory,
       createdBy: actor,
       lastUpdatedBy: actor,
     };
     dispatch({ type: 'CREATE_CARE_PLAN', memberId, plan: newPlan });
+    workflowEntityService.upsertMany(buildCarePlanInstanceEntityDocs(newPlan)).catch(() => undefined);
     addToast('Care plan created');
     setEditingCarePlan(null);
     setSelectedPatientId(memberId);
@@ -365,6 +416,8 @@ export default function CarePlans({
               members={memberOptions}
               memberContexts={memberContexts}
               dynamicWorkflowEnabled={dynamicWorkflowEnabled}
+              templateLibraryEnabled={templateLibraryEnabled}
+              templateSectionsEnabled={templateSectionsEnabled}
               initialMemberId={editingCarePlan.memberId}
               plan={editingCarePlan.plan || null}
               onCancel={() => setEditingCarePlan(null)}
@@ -714,6 +767,8 @@ export default function CarePlans({
             members={memberOptions}
             memberContexts={memberContexts}
             dynamicWorkflowEnabled={dynamicWorkflowEnabled}
+            templateLibraryEnabled={templateLibraryEnabled}
+            templateSectionsEnabled={templateSectionsEnabled}
             initialMemberId={editingCarePlan.memberId}
             plan={editingCarePlan.plan || null}
             onCancel={() => setEditingCarePlan(null)}
@@ -800,6 +855,8 @@ function CarePlanEditor({
   members,
   memberContexts,
   dynamicWorkflowEnabled,
+  templateLibraryEnabled,
+  templateSectionsEnabled,
   initialMemberId,
   plan,
   onCancel,
@@ -808,6 +865,8 @@ function CarePlanEditor({
   members: Array<{ id: string; name: string }>;
   memberContexts: Record<string, { assessments: Array<{ id: string; label: string }>; outreach: Array<{ id: string; label: string }>; programs: string[] }>;
   dynamicWorkflowEnabled: boolean;
+  templateLibraryEnabled: boolean;
+  templateSectionsEnabled: boolean;
   initialMemberId: string;
   plan: CMCarePlan | null;
   onCancel: () => void;
@@ -836,8 +895,8 @@ function CarePlanEditor({
     memberId: plan?.memberId || initialMemberId || members[0]?.id || '',
     relatedAssessmentId: plan?.relatedAssessmentId || '',
     relatedOutreachId: plan?.relatedOutreachId || '',
-    carePlanTitle: plan?.carePlanTitle || plan?.templateName || '',
-    carePlanType: plan?.carePlanType || plan?.condition || '',
+    carePlanTitle: plan?.carePlanTitle || plan?.templateName || (dynamicWorkflowEnabled ? ALL_CARE_PLAN_TEMPLATES[0].name : ''),
+    carePlanType: plan?.carePlanType || plan?.condition || (dynamicWorkflowEnabled ? ALL_CARE_PLAN_TEMPLATES[0].name : ''),
     programFocusArea: plan?.programFocusArea || '',
     priorityLevel: plan?.priorityLevel || 'Medium',
     workflowStatus: plan?.workflowStatus || (plan?.status === 'Draft' ? 'draft' : plan?.status === 'Completed' ? 'completed' : 'active'),
@@ -854,7 +913,7 @@ function CarePlanEditor({
   });
 
   const memberContext = memberContexts[draft.memberId] || { assessments: [], outreach: [], programs: [] };
-  const template = dynamicWorkflowEnabled
+  const template: CarePlanTemplateResult = dynamicWorkflowEnabled
     ? getCarePlanTemplate({
       carePlanType: draft.carePlanType,
       priorityLevel: draft.priorityLevel,
@@ -863,25 +922,34 @@ function CarePlanEditor({
       hasRelatedOutreach: Boolean(draft.relatedOutreachId),
     })
     : {
-      defaultGoalStatement: '',
-      defaultInterventionsSummary: '',
-      defaultBarriersPrompt: '',
-      defaultPreferencesPrompt: '',
-      defaultOwner: '',
-      defaultReviewCadenceDays: 30,
+      template: {
+        id: 'care-generic',
+        name: 'Care Plan',
+        description: 'Generic care plan template when dynamic workflows are disabled.',
+        sections: ['member-context', 'problem-need', 'goals', 'interventions', 'barriers', 'preferences', 'review', 'progress', 'outreach-linkage'],
+        defaultGoalStatement: '',
+        defaultInterventionsSummary: '',
+        defaultBarriersPrompt: '',
+        defaultPreferencesPrompt: '',
+        defaultOwner: '',
+        defaultReviewCadenceDays: 30,
+        goalLibrary: [],
+        interventionLibrary: [],
+        requires: ['responsibleOwner'],
+      },
       visibleSections: ['member-context', 'problem-need', 'goals', 'interventions', 'barriers', 'preferences', 'review', 'progress', 'outreach-linkage'] as Array<'member-context' | 'problem-need' | 'goals' | 'interventions' | 'barriers' | 'preferences' | 'review' | 'progress' | 'outreach-linkage'>,
       requiredFields: ['responsibleOwner'] as Array<'responsibleOwner' | 'nextReviewDate' | 'barriers' | 'memberPreferences'>,
     };
 
   const applyTemplate = () => {
-    const suggestedDate = getSuggestedNextReviewDate(draft.effectiveDate, template.defaultReviewCadenceDays);
+    const suggestedDate = getSuggestedNextReviewDate(draft.effectiveDate, template.template.defaultReviewCadenceDays);
     setDraft((prev) => ({
       ...prev,
-      goalStatement: prev.goalStatement || template.defaultGoalStatement,
-      interventionsSummary: prev.interventionsSummary || template.defaultInterventionsSummary,
-      barriers: prev.barriers || template.defaultBarriersPrompt,
-      memberPreferences: prev.memberPreferences || template.defaultPreferencesPrompt,
-      responsibleOwner: prev.responsibleOwner || template.defaultOwner,
+      goalStatement: prev.goalStatement || template.template.defaultGoalStatement,
+      interventionsSummary: prev.interventionsSummary || template.template.defaultInterventionsSummary,
+      barriers: prev.barriers || template.template.defaultBarriersPrompt,
+      memberPreferences: prev.memberPreferences || template.template.defaultPreferencesPrompt,
+      responsibleOwner: prev.responsibleOwner || template.template.defaultOwner,
       nextReviewDate: prev.nextReviewDate || suggestedDate,
       programFocusArea: prev.programFocusArea || memberContext.programs[0] || '',
     }));
@@ -915,6 +983,11 @@ function CarePlanEditor({
           </button>
         </div>
       )}
+      {dynamicWorkflowEnabled && template.suggestedEscalation && (
+        <div style={{ marginBottom: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: 8, padding: '8px 10px', fontSize: 11, fontWeight: 600 }}>
+          {template.suggestedEscalation}
+        </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         <Field label="Member">
@@ -946,7 +1019,18 @@ function CarePlanEditor({
           <input data-testid="care-plan-title-input" value={draft.carePlanTitle} onChange={(e) => setDraft((p) => ({ ...p, carePlanTitle: e.target.value }))} style={editorInputStyle} />
         </Field>
         <Field label="Care Plan Type">
-          <input data-testid="care-plan-type-input" value={draft.carePlanType} onChange={(e) => setDraft((p) => ({ ...p, carePlanType: e.target.value }))} style={editorInputStyle} />
+          {dynamicWorkflowEnabled && templateLibraryEnabled ? (
+            <select
+              data-testid="care-plan-type-input"
+              value={draft.carePlanType}
+              onChange={(e) => setDraft((p) => ({ ...p, carePlanType: e.target.value, carePlanTitle: p.carePlanTitle || e.target.value }))}
+              style={editorInputStyle}
+            >
+              {ALL_CARE_PLAN_TEMPLATES.map((tpl) => <option key={tpl.id} value={tpl.name}>{tpl.name}</option>)}
+            </select>
+          ) : (
+            <input data-testid="care-plan-type-input" value={draft.carePlanType} onChange={(e) => setDraft((p) => ({ ...p, carePlanType: e.target.value }))} style={editorInputStyle} />
+          )}
         </Field>
         <Field label="Priority / Risk Level">
           <select data-testid="care-plan-priority-select" value={draft.priorityLevel} onChange={(e) => setDraft((p) => ({ ...p, priorityLevel: e.target.value as 'Critical' | 'High' | 'Medium' | 'Low' }))} style={editorInputStyle}>
@@ -976,6 +1060,18 @@ function CarePlanEditor({
       <div style={{ marginTop: 10 }}><Field label="Interventions / Actions"><textarea data-testid="care-plan-interventions-textarea" value={draft.interventionsSummary} onChange={(e) => setDraft((p) => ({ ...p, interventionsSummary: e.target.value }))} style={{ ...editorInputStyle, minHeight: 58, resize: 'vertical' }} /></Field></div>
       {showBarriers && <div style={{ marginTop: 10 }}><Field label="Barriers"><textarea data-testid="care-plan-barriers-textarea" value={draft.barriers} onChange={(e) => setDraft((p) => ({ ...p, barriers: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>}
       {showPreferences && <div style={{ marginTop: 10 }}><Field label="Member Preferences"><textarea data-testid="care-plan-preferences-textarea" value={draft.memberPreferences} onChange={(e) => setDraft((p) => ({ ...p, memberPreferences: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>}
+      {dynamicWorkflowEnabled && templateLibraryEnabled && (
+        <div style={{ marginTop: 10, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: 10 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 6 }}>Template Recommendations</div>
+          <div style={{ fontSize: 12, color: COLORS.slate }}><strong>Goals:</strong> {template.template.goalLibrary.join(', ')}</div>
+          <div style={{ fontSize: 12, color: COLORS.slate, marginTop: 4 }}><strong>Interventions:</strong> {template.template.interventionLibrary.join(', ')}</div>
+        </div>
+      )}
+      {dynamicWorkflowEnabled && templateSectionsEnabled && (
+        <div style={{ marginTop: 10, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: 10, fontSize: 12, color: COLORS.slate }}>
+          <strong>Enabled Workflow Sections:</strong> {template.visibleSections.join(' · ')}
+        </div>
+      )}
       <div style={{ marginTop: 10 }}><Field label="Outcome / Progress Notes"><textarea data-testid="care-plan-outcome-textarea" value={draft.outcomeProgressNotes} onChange={(e) => setDraft((p) => ({ ...p, outcomeProgressNotes: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
 
       <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>

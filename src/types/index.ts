@@ -306,6 +306,12 @@ export interface CMCarePlan {
   outcomeProgressNotes?: string;
   createdBy?: string;
   lastUpdatedBy?: string;
+  templateId?: string;
+  templateSections?: string[];
+  recommendedGoals?: string[];
+  recommendedInterventions?: string[];
+  workflowFieldValues?: Record<string, string | boolean | number>;
+  statusHistory?: Array<{ status: string; changedAt: string; changedBy: string }>;
 }
 
 export interface CMGoal {
@@ -374,6 +380,11 @@ export interface CMAssessmentPlan {
   createdDate: string;
   updatedBy: string;
   updatedDate: string;
+  templateId?: string;
+  templateName?: string;
+  templateSections?: string[];
+  workflowFieldValues?: Record<string, string | boolean | number>;
+  statusHistory?: Array<{ status: string; changedAt: string; changedBy: string }>;
 }
 
 export interface CMOutreachRecord {

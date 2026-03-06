@@ -17,6 +17,7 @@ import { assessmentPlanService } from '@/services/assessmentPlanService';
 import { notesService } from '@/services/notesService';
 import { outreachService } from '@/services/outreachService';
 import { referralService } from '@/services/referralService';
+import { mergeAssessmentPlanFromApi } from '@/config/careManagementWorkflowTemplates';
 
 /* ═══════════════════════════════════════════════════════════════
    STATE SHAPE
@@ -671,10 +672,13 @@ export function CareManagementDataProvider({ children }: { children: ReactNode }
           data: (a.data as CMAssessment) || a,
         }));
 
-        const assessmentPlans = (assessmentPlansRes as ApiDoc[]).map(ap => ({
-          memberId: (ap.memberId as string) || '',
-          data: (ap.data as CMAssessmentPlan) || ap,
-        }));
+        const assessmentPlans = (assessmentPlansRes as ApiDoc[]).map(ap => {
+          const merged = mergeAssessmentPlanFromApi(ap);
+          return {
+            memberId: merged.memberId || (ap.memberId as string) || '',
+            data: merged,
+          };
+        });
 
         const assessmentResponses = (assessmentsRes as ApiDoc[]).filter(a => (a.docType as string) === 'response').map(r => ({
           memberId: (r.memberId as string) || '',

@@ -1,11 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, ClipboardList, Plus, Search } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
 import type { CMAssessmentPlan, Persona } from '@/types';
-import { getAssessmentPlanTemplate, getSuggestedDueDate } from '@/config/careManagementWorkflowTemplates';
+import {
+  ALL_ASSESSMENT_PLAN_TEMPLATES,
+  buildAssessmentPlanInstanceEntityDocs,
+  buildAssessmentTemplateEntityDocs,
+  buildStatusHistory,
+  defaultAssessmentPlanWorkflowPayload,
+  getAssessmentPlanTemplate,
+  getSuggestedDueDate,
+  type AssessmentPlanTemplateResult,
+} from '@/config/careManagementWorkflowTemplates';
+import { workflowEntityService } from '@/services/workflowEntityService';
 
 function statusColor(status: CMAssessmentPlan['status']): { bg: string; text: string } {
   if (status === 'Completed') return { bg: '#d1fae5', text: '#047857' };
@@ -40,6 +50,8 @@ function AssessmentPlanEditor({
   campaigns,
   memberOutreachById,
   dynamicWorkflowEnabled,
+  templateLibraryEnabled,
+  templateSectionsEnabled,
   initial,
   onCancel,
   onSave,
@@ -48,13 +60,15 @@ function AssessmentPlanEditor({
   campaigns: Array<{ id: string; name: string }>;
   memberOutreachById: Record<string, Array<{ id: string; label: string }>>;
   dynamicWorkflowEnabled: boolean;
+  templateLibraryEnabled: boolean;
+  templateSectionsEnabled: boolean;
   initial: CMAssessmentPlan | null;
   onCancel: () => void;
   onSave: (draft: Omit<CMAssessmentPlan, 'id' | 'createdBy' | 'createdDate' | 'updatedBy' | 'updatedDate'>) => void;
 }) {
   const [draft, setDraft] = useState({
     memberId: initial?.memberId || members[0]?.id || '',
-    assessmentType: initial?.assessmentType || '',
+    assessmentType: initial?.assessmentType || (dynamicWorkflowEnabled ? ALL_ASSESSMENT_PLAN_TEMPLATES[0].name : ''),
     relatedCampaignId: initial?.relatedCampaignId || '',
     relatedOutreachId: initial?.relatedOutreachId || '',
     dueDate: fmtIsoDate(initial?.dueDate) || '',
@@ -68,35 +82,48 @@ function AssessmentPlanEditor({
     relatedAssessmentId: initial?.relatedAssessmentId || '',
     followUpOwner: initial?.followUpOwner || '',
     followUpInstructions: initial?.followUpInstructions || '',
+    selectedCondition: typeof initial?.workflowFieldValues?.selectedCondition === 'string' ? initial.workflowFieldValues.selectedCondition : '',
+    positiveScreening: initial?.workflowFieldValues?.positiveScreening === true,
+    isPostHospitalization: initial?.workflowFieldValues?.isPostHospitalization === true,
   });
 
   const outreachOptions = memberOutreachById[draft.memberId] || [];
-  const template = dynamicWorkflowEnabled
+  const template: AssessmentPlanTemplateResult = dynamicWorkflowEnabled
     ? getAssessmentPlanTemplate({
       assessmentType: draft.assessmentType,
       frequency: draft.frequency,
       followUpRequired: draft.followUpRequired,
       hasRelatedOutreach: Boolean(draft.relatedOutreachId),
       hasRelatedCampaign: Boolean(draft.relatedCampaignId),
+      selectedCondition: draft.selectedCondition || undefined,
+      isPostHospitalization: draft.isPostHospitalization,
+      positiveScreening: draft.positiveScreening,
     })
     : {
-      defaultTriggerReason: '',
-      defaultNotes: '',
-      suggestedDueInDays: 21,
-      suggestedFrequency: 'Monthly',
+      template: {
+        id: 'assessment-generic',
+        name: 'Assessment Plan',
+        description: 'Generic assessment template when dynamic workflows are disabled.',
+        sections: ['assessment-details', 'timing', 'ownership', 'outreach-linkage', 'follow-up', 'notes'],
+        defaultTriggerReason: '',
+        defaultNotes: '',
+        suggestedDueInDays: 21,
+        suggestedFrequency: 'Monthly',
+        requireFollowUpFields: false,
+        followUpPattern: 'Document follow-up outcomes.',
+      },
       visibleSections: ['assessment-details', 'timing', 'ownership', 'outreach-linkage', 'follow-up', 'notes'],
-      requireFollowUpFields: false,
     };
 
   const applyTemplate = () => {
-    const suggestedDueDate = getSuggestedDueDate(template.suggestedDueInDays);
+    const suggestedDueDate = getSuggestedDueDate(template.template.suggestedDueInDays);
     setDraft((prev) => ({
       ...prev,
-      frequency: prev.frequency || template.suggestedFrequency,
+      frequency: prev.frequency || template.template.suggestedFrequency,
       dueDate: prev.dueDate || suggestedDueDate,
-      triggerReason: prev.triggerReason || template.defaultTriggerReason,
-      notes: prev.notes || template.defaultNotes,
-      followUpRequired: prev.followUpRequired || template.requireFollowUpFields,
+      triggerReason: prev.triggerReason || template.template.defaultTriggerReason,
+      notes: prev.notes || template.template.defaultNotes,
+      followUpRequired: prev.followUpRequired || template.template.requireFollowUpFields,
       followUpOwner: prev.followUpOwner || prev.assignedUser,
       followUpInstructions: prev.followUpInstructions || 'Complete follow-up workflow and document outcomes.',
     }));
@@ -120,6 +147,11 @@ function AssessmentPlanEditor({
           </button>
         </div>
       )}
+      {dynamicWorkflowEnabled && template.suggestedAction && (
+        <div style={{ marginBottom: 12, background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', borderRadius: 8, padding: '8px 10px', fontSize: 11, fontWeight: 600 }}>
+          {template.suggestedAction}
+        </div>
+      )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
         <div>
@@ -130,7 +162,13 @@ function AssessmentPlanEditor({
         </div>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Assessment Type</div>
-          <input data-testid="assessment-plan-type-input" value={draft.assessmentType} onChange={(e) => setDraft((p) => ({ ...p, assessmentType: e.target.value }))} style={baseInputStyle} />
+          {dynamicWorkflowEnabled && templateLibraryEnabled ? (
+            <select data-testid="assessment-plan-type-input" value={draft.assessmentType} onChange={(e) => setDraft((p) => ({ ...p, assessmentType: e.target.value }))} style={baseInputStyle}>
+              {ALL_ASSESSMENT_PLAN_TEMPLATES.map((tpl) => <option key={tpl.id} value={tpl.name}>{tpl.name}</option>)}
+            </select>
+          ) : (
+            <input data-testid="assessment-plan-type-input" value={draft.assessmentType} onChange={(e) => setDraft((p) => ({ ...p, assessmentType: e.target.value }))} style={baseInputStyle} />
+          )}
         </div>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Due Date</div>
@@ -177,6 +215,27 @@ function AssessmentPlanEditor({
           )}
         </div>
       </div>
+      {dynamicWorkflowEnabled && template.template.id === 'assessment-chronic-condition' && (
+        <div style={{ marginTop: 12 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Condition Focus</div>
+          <select data-testid="assessment-plan-condition-input" value={draft.selectedCondition} onChange={(e) => setDraft((p) => ({ ...p, selectedCondition: e.target.value }))} style={baseInputStyle}>
+            <option value="">Select condition</option>
+            {(template.template.supportsConditions || []).map((condition) => <option key={condition} value={condition}>{condition.toUpperCase()}</option>)}
+          </select>
+        </div>
+      )}
+      {dynamicWorkflowEnabled && template.template.id === 'assessment-bh-screening' && (
+        <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <input id="bh-positive-screening" type="checkbox" checked={draft.positiveScreening} onChange={(e) => setDraft((p) => ({ ...p, positiveScreening: e.target.checked }))} />
+          <label htmlFor="bh-positive-screening" style={{ fontSize: 13, color: COLORS.slate }}>Positive screening identified</label>
+        </div>
+      )}
+      {dynamicWorkflowEnabled && template.template.id === 'assessment-transitional-care' && (
+        <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <input id="post-hospitalization" type="checkbox" checked={draft.isPostHospitalization} onChange={(e) => setDraft((p) => ({ ...p, isPostHospitalization: e.target.checked }))} />
+          <label htmlFor="post-hospitalization" style={{ fontSize: 13, color: COLORS.slate }}>Confirmed post-hospitalization workflow</label>
+        </div>
+      )}
 
       <div style={{ marginTop: 12 }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Trigger Reason</div>
@@ -210,12 +269,47 @@ function AssessmentPlanEditor({
           </div>
         </div>
       )}
+      {dynamicWorkflowEnabled && templateLibraryEnabled && (
+        <div style={{ marginTop: 12, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: 10, fontSize: 12, color: COLORS.slate }}>
+          <strong>Template Cadence:</strong> {template.template.suggestedFrequency} · <strong>Follow-up Pattern:</strong> {template.template.followUpPattern}
+        </div>
+      )}
+      {dynamicWorkflowEnabled && templateSectionsEnabled && (
+        <div style={{ marginTop: 10, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: 10, fontSize: 12, color: COLORS.slate }}>
+          <strong>Enabled Workflow Sections:</strong> {template.visibleSections.join(' · ')}
+        </div>
+      )}
 
       <div style={{ marginTop: 14, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
         <button onClick={onCancel} style={{ padding: '8px 14px', borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#fff', color: COLORS.slate, fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
         <button
           data-testid="assessment-plan-save-button"
-          onClick={() => onSave({ ...draft })}
+          onClick={() => onSave({
+            memberId: draft.memberId,
+            assessmentType: draft.assessmentType,
+            relatedCampaignId: draft.relatedCampaignId || undefined,
+            relatedOutreachId: draft.relatedOutreachId || undefined,
+            dueDate: draft.dueDate,
+            assignedUser: draft.assignedUser,
+            status: draft.status,
+            frequency: draft.frequency,
+            triggerReason: draft.triggerReason,
+            notes: draft.notes,
+            completionDate: draft.completionDate || undefined,
+            followUpRequired: draft.followUpRequired,
+            relatedAssessmentId: draft.relatedAssessmentId || undefined,
+            followUpOwner: draft.followUpOwner || undefined,
+            followUpInstructions: draft.followUpInstructions || undefined,
+            templateId: template.template.id,
+            templateName: template.template.name,
+            templateSections: [...template.visibleSections],
+            workflowFieldValues: {
+              ...defaultAssessmentPlanWorkflowPayload(template.template),
+              selectedCondition: draft.selectedCondition || '',
+              positiveScreening: draft.positiveScreening,
+              isPostHospitalization: draft.isPostHospitalization,
+            },
+          })}
           disabled={!draft.memberId || !draft.assessmentType || !draft.dueDate || !draft.assignedUser || !draft.triggerReason || (showFollowUp && draft.followUpRequired && !draft.followUpOwner)}
           style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: !draft.memberId || !draft.assessmentType || !draft.dueDate || !draft.assignedUser || !draft.triggerReason || (showFollowUp && draft.followUpRequired && !draft.followUpOwner) ? '#94a3b8' : '#2563eb', color: '#fff', fontWeight: 700, cursor: !draft.memberId || !draft.assessmentType || !draft.dueDate || !draft.assignedUser || !draft.triggerReason || (showFollowUp && draft.followUpRequired && !draft.followUpOwner) ? 'not-allowed' : 'pointer' }}
         >
@@ -236,6 +330,13 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
   const [editingPlan, setEditingPlan] = useState<CMAssessmentPlan | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const dynamicWorkflowEnabled = (activePersona.navSubItems || []).includes('cm-assessment-plan-dynamic-workflows');
+  const templateLibraryEnabled = dynamicWorkflowEnabled || (activePersona.navSubItems || []).includes('cm-assessment-plan-templates');
+  const templateSectionsEnabled = dynamicWorkflowEnabled || (activePersona.navSubItems || []).includes('cm-template-sections');
+
+  useEffect(() => {
+    if (!templateLibraryEnabled) return;
+    workflowEntityService.upsertMany(buildAssessmentTemplateEntityDocs()).catch(() => undefined);
+  }, [templateLibraryEnabled]);
 
   const members = useMemo(() => state.patients.map((p) => ({ id: p.patient.id, name: `${p.patient.firstName} ${p.patient.lastName}` })), [state.patients]);
   const memberNameById = useMemo(() => Object.fromEntries(members.map((m) => [m.id, m.name])), [members]);
@@ -269,21 +370,45 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
 
   const savePlan = (draft: Omit<CMAssessmentPlan, 'id' | 'createdBy' | 'createdDate' | 'updatedBy' | 'updatedDate'>, existing?: CMAssessmentPlan) => {
     const now = new Date().toISOString();
+    const actor = user?.displayName || user?.email || 'System';
+    const templateResult = getAssessmentPlanTemplate({
+      assessmentType: draft.assessmentType,
+      frequency: draft.frequency,
+      followUpRequired: draft.followUpRequired,
+      hasRelatedOutreach: Boolean(draft.relatedOutreachId),
+      hasRelatedCampaign: Boolean(draft.relatedCampaignId),
+      selectedCondition: typeof draft.workflowFieldValues?.selectedCondition === 'string' ? draft.workflowFieldValues.selectedCondition : undefined,
+      positiveScreening: draft.workflowFieldValues?.positiveScreening === true,
+      isPostHospitalization: draft.workflowFieldValues?.isPostHospitalization === true,
+    });
+    const statusHistory = buildStatusHistory(existing?.statusHistory, draft.status, actor, now);
+    const workflowFieldValues = {
+      ...defaultAssessmentPlanWorkflowPayload(templateResult.template),
+      ...(draft.workflowFieldValues || {}),
+    };
     if (existing) {
+      const updatedPlan: CMAssessmentPlan = {
+        ...existing,
+        ...draft,
+        dueDate: draft.dueDate,
+        completionDate: draft.completionDate || undefined,
+        followUpOwner: draft.followUpOwner || undefined,
+        followUpInstructions: draft.followUpInstructions || undefined,
+        templateId: templateLibraryEnabled ? templateResult.template.id : draft.templateId,
+        templateName: templateLibraryEnabled ? templateResult.template.name : draft.templateName,
+        templateSections: templateSectionsEnabled ? [...templateResult.visibleSections] : draft.templateSections,
+        workflowFieldValues,
+        statusHistory,
+        updatedBy: actor,
+        updatedDate: now,
+      };
       dispatch({
         type: 'UPDATE_ASSESSMENT_PLAN',
         memberId: existing.memberId,
         planId: existing.id,
-        updates: {
-          ...draft,
-          dueDate: draft.dueDate,
-          completionDate: draft.completionDate || undefined,
-          followUpOwner: draft.followUpOwner || undefined,
-          followUpInstructions: draft.followUpInstructions || undefined,
-          updatedBy: user?.displayName || user?.email || 'System',
-          updatedDate: now,
-        },
+        updates: updatedPlan,
       });
+      workflowEntityService.upsertMany(buildAssessmentPlanInstanceEntityDocs(updatedPlan)).catch(() => undefined);
       addToast('Assessment plan updated');
       setEditingPlan(null);
       return;
@@ -296,12 +421,18 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
       completionDate: draft.completionDate || undefined,
       followUpOwner: draft.followUpOwner || undefined,
       followUpInstructions: draft.followUpInstructions || undefined,
-      createdBy: user?.displayName || user?.email || 'System',
+      templateId: templateLibraryEnabled ? templateResult.template.id : draft.templateId,
+      templateName: templateLibraryEnabled ? templateResult.template.name : draft.templateName,
+      templateSections: templateSectionsEnabled ? [...templateResult.visibleSections] : draft.templateSections,
+      workflowFieldValues,
+      statusHistory,
+      createdBy: actor,
       createdDate: now,
-      updatedBy: user?.displayName || user?.email || 'System',
+      updatedBy: actor,
       updatedDate: now,
     };
     dispatch({ type: 'ADD_ASSESSMENT_PLAN', memberId: created.memberId, plan: created });
+    workflowEntityService.upsertMany(buildAssessmentPlanInstanceEntityDocs(created)).catch(() => undefined);
     addToast('Assessment plan created');
     setShowCreate(false);
     setSelectedId(created.id);
@@ -325,6 +456,8 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
             campaigns={campaignOptions}
             memberOutreachById={memberOutreachById}
             dynamicWorkflowEnabled={dynamicWorkflowEnabled}
+            templateLibraryEnabled={templateLibraryEnabled}
+            templateSectionsEnabled={templateSectionsEnabled}
             initial={editingPlan}
             onCancel={() => setEditingPlan(null)}
             onSave={(draft) => savePlan(draft, editingPlan)}
@@ -396,6 +529,8 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
           campaigns={campaignOptions}
           memberOutreachById={memberOutreachById}
           dynamicWorkflowEnabled={dynamicWorkflowEnabled}
+          templateLibraryEnabled={templateLibraryEnabled}
+          templateSectionsEnabled={templateSectionsEnabled}
           initial={null}
           onCancel={() => setShowCreate(false)}
           onSave={(draft) => savePlan(draft)}
