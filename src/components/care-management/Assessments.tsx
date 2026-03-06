@@ -522,10 +522,18 @@ export default function Assessments({
 
       {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-        <ChartCard title={chart1.title} delay={300}>
+        <ChartCard
+          title={chart1.title}
+          delay={300}
+          onClick={() => { setDrillFilter('due'); setViewMode('drill'); }}
+        >
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard title={chart2.title} delay={400}>
+        <ChartCard
+          title={chart2.title}
+          delay={400}
+          onClick={() => { setDrillFilter('triggers'); setViewMode('drill'); }}
+        >
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>

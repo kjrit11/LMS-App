@@ -158,6 +158,20 @@ export default function MyWorkQueue({
     'escalated': 'Patients with Escalated Items',
   };
 
+  const alertDrillFilter = (alertType: CMAlert['type']): string => {
+    switch (alertType) {
+      case 'risk-change':
+        return 'escalated';
+      case 'adt':
+        return 'overdue';
+      case 'care-gap':
+        return 'due-today';
+      case 'documentation-due':
+      default:
+        return 'due-today';
+    }
+  };
+
   /* ═══════════════════════════════════════════════════════════════
      DRILL VIEW
      ═══════════════════════════════════════════════════════════════ */
@@ -356,6 +370,7 @@ export default function MyWorkQueue({
               return (
                 <div
                   key={alert.id}
+                  onClick={() => { setDrillFilter(alertDrillFilter(alert.type)); setViewMode('drill'); }}
                   style={{
                     display: 'flex',
                     alignItems: 'flex-start',
@@ -365,6 +380,16 @@ export default function MyWorkQueue({
                     background: COLORS.white,
                     border: `1px solid ${COLORS.border}`,
                     borderLeft: `4px solid ${config.color}`,
+                    cursor: 'pointer',
+                    transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = '#7b8fa0';
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = COLORS.border;
+                    e.currentTarget.style.boxShadow = 'none';
                   }}
                 >
                   <div style={{
@@ -394,7 +419,10 @@ export default function MyWorkQueue({
                     </p>
                   </div>
                   <button
-                    onClick={() => dispatch({ type: 'DISMISS_ALERT', alertId: alert.id })}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      dispatch({ type: 'DISMISS_ALERT', alertId: alert.id });
+                    }}
                     title="Dismiss alert"
                     style={{
                       background: 'none', border: 'none', cursor: 'pointer', padding: 4,

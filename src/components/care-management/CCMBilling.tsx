@@ -247,10 +247,18 @@ export default function CCMBilling({ onSelectPatient }: Props) {
 
       {/* ─── Revenue Charts ─── */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 16 }}>
-        <ChartCard title={billingCharts.chart1.title} delay={0}>
+        <ChartCard
+          title={billingCharts.chart1.title}
+          delay={0}
+          onClick={() => { drillToCohort('eligible'); setSortCol('totalMinutes'); setSortDir('desc'); }}
+        >
           <RenderChart chart={billingCharts.chart1} />
         </ChartCard>
-        <ChartCard title={billingCharts.chart2.title} delay={100}>
+        <ChartCard
+          title={billingCharts.chart2.title}
+          delay={100}
+          onClick={() => { drillToCohort('at-risk'); setSortCol('totalMinutes'); setSortDir('desc'); }}
+        >
           <RenderChart chart={billingCharts.chart2} />
         </ChartCard>
       </div>

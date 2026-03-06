@@ -329,17 +329,17 @@ export default function OutreachEngagement({
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
           {state.campaigns.map(camp => (
-            <CampaignCard key={camp.id} campaign={camp} />
+            <CampaignCard key={camp.id} campaign={camp} onClick={() => setViewMode('outreach-worklist')} />
           ))}
         </div>
       </div>
 
       {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-        <ChartCard title={chart1.title} delay={300}>
+        <ChartCard title={chart1.title} delay={300} onClick={() => { setDrillFilter('unreached'); setViewMode('drill'); }}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard title={chart2.title} delay={400}>
+        <ChartCard title={chart2.title} delay={400} onClick={() => { setDrillFilter('pending-followup'); setViewMode('drill'); }}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>
@@ -362,7 +362,7 @@ export default function OutreachEngagement({
 /* ═══════════════════════════════════════════════════════════════
    CAMPAIGN CARD
    ═══════════════════════════════════════════════════════════════ */
-function CampaignCard({ campaign }: { campaign: CMCampaign }) {
+function CampaignCard({ campaign, onClick }: { campaign: CMCampaign; onClick?: () => void }) {
   const statusColors: Record<string, string> = {
     Active: COLORS.emerald,
     Paused: COLORS.amber,
@@ -371,10 +371,25 @@ function CampaignCard({ campaign }: { campaign: CMCampaign }) {
   };
   const sc = statusColors[campaign.status] || COLORS.slate;
   return (
-    <div style={{
+    <div
+      onClick={onClick}
+      style={{
       background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`,
       padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8,
-    }}>
+      cursor: onClick ? 'pointer' : 'default',
+      transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+    }}
+      onMouseEnter={(e) => {
+        if (!onClick) return;
+        e.currentTarget.style.borderColor = '#7b8fa0';
+        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)';
+      }}
+      onMouseLeave={(e) => {
+        if (!onClick) return;
+        e.currentTarget.style.borderColor = COLORS.border;
+        e.currentTarget.style.boxShadow = 'none';
+      }}
+    >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Megaphone style={{ width: 14, height: 14, color: COLORS.blue }} />
         <span style={{ fontWeight: 700, fontSize: 13, color: COLORS.navy, fontFamily: FONTS.head, flex: 1 }}>

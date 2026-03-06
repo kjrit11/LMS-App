@@ -207,10 +207,10 @@ export default function TeamQueue({
 
       {/* Charts — stacked vertically for better label readability with 8 members */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
-        <ChartCard title={chart1.title} delay={300}>
+        <ChartCard title={chart1.title} delay={300} onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard title={chart2.title} delay={400}>
+        <ChartCard title={chart2.title} delay={400} onClick={() => { setDrillFilter('overdue'); setViewMode('drill'); }}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>
