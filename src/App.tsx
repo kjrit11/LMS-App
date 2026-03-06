@@ -18,7 +18,6 @@ import ChronicDiseaseManagement from '@/components/ChronicDiseaseManagement';
 import TopWorkspaceNav, { type WorkspaceTab } from '@/components/TopWorkspaceNav';
 import PatientCommandDrawer from '@/components/PatientCommandDrawer';
 import UtilityHeader from '@/components/UtilityHeader';
-import WorkspaceHeader from '@/components/WorkspaceHeader';
 import CCMFloatingTimer from '@/components/ccm/CCMFloatingTimer';
 import CCMStopModal from '@/components/ccm/CCMStopModal';
 import type { MarketId } from '@/types';
@@ -552,13 +551,6 @@ export default function App() {
   const isChronicDiseasePage = activePage === 'chronic-disease';
   const selectedLobLabel = LOB_CONFIG.find((lob) => lob.id === selectedLob)?.label ?? 'Commercial';
   const showLobSelector = !selectedPatient && detectWorkspaceDomain(activePage, qualityProgramSet) === 'quality';
-  const workspaceMeta = selectedPatient
-    ? {
-        title: `${selectedPatient.firstName} ${selectedPatient.lastName}`,
-        description: 'Patient profile and longitudinal history across care, risk, and outreach workflows.',
-      }
-    : getWorkspaceMeta(activePage, activePersona, selectedLobLabel, qualityProgramSet);
-
   const shellButtonStyle: CSSProperties = {
     borderRadius: 8,
     border: `1px solid #cbd5e1`,
@@ -665,23 +657,7 @@ export default function App() {
           onNavigate={handleNavigate}
         />
 
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <WorkspaceHeader
-            title={workspaceMeta.title}
-            description={workspaceMeta.description}
-            contextControl={lobSelector}
-            primaryAction={(
-              <button style={shellButtonStyle} onClick={() => setShowSearchModal(true)}>
-                Patient Search
-              </button>
-            )}
-            secondaryAction={selectedPatient ? (
-              <button style={shellButtonStyle} onClick={() => setSelectedPatient(null)}>
-                Back to Workspace
-              </button>
-            ) : undefined}
-          />
-          {!selectedPatient && workspaceNav && (
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>          {!selectedPatient && workspaceNav && (
             <TopWorkspaceNav
               domainLabel={workspaceNav.domainLabel}
               tabs={workspaceNav.tabs}

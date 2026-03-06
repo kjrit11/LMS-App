@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Users, CheckCircle2, AlertTriangle, Clock, BarChart3,
   Filter, ChevronRight, ChevronUp, ChevronDown, Search,
@@ -69,6 +69,7 @@ interface Props {
 
 export default function CCMBilling({ onSelectPatient }: Props) {
   const { rollups } = useCCMTimer();
+  const tableRef = useRef<HTMLDivElement>(null);
 
   /* --- filter state ------------------------------------------------- */
   const [statusFilter, setStatusFilter] = useState<StatusFilterValue>('all');
@@ -159,6 +160,14 @@ export default function CCMBilling({ onSelectPatient }: Props) {
     }
   };
 
+  const drillToCohort = (nextStatus: StatusFilterValue) => {
+    setStatusFilter(nextStatus);
+    setCareManagerFilter('all');
+    setSearchTerm('');
+    setExpandedRow(null);
+    tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   /* --- styles ------------------------------------------------------- */
   const selectStyle: React.CSSProperties = {
     padding: '4px 8px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
@@ -176,11 +185,11 @@ export default function CCMBilling({ onSelectPatient }: Props) {
     <div style={{ fontFamily: FONTS.body }}>
       {/* ─── KPI chips ─── */}
       <div style={{ display: 'flex', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
-        <KpiChip icon={Users} label="Total Members" value={totalMembers} color={COLORS.blue} />
-        <KpiChip icon={CheckCircle2} label="Eligible" value={eligibleCount} color={COLORS.emerald} />
-        <KpiChip icon={AlertTriangle} label="At Risk 10-19m" value={atRiskCount} color={COLORS.amber} />
-        <KpiChip icon={Clock} label="Not Started" value={notStartedCount} color={COLORS.slateLight} />
-        <KpiChip icon={BarChart3} label="Avg Minutes" value={avgMinutes} color={COLORS.violet} isDecimal />
+        <KpiChip icon={Users} label="Total Members" value={totalMembers} color={COLORS.blue} onClick={() => drillToCohort('all')} />
+        <KpiChip icon={CheckCircle2} label="Eligible" value={eligibleCount} color={COLORS.emerald} onClick={() => drillToCohort('eligible')} />
+        <KpiChip icon={AlertTriangle} label="At Risk 10-19m" value={atRiskCount} color={COLORS.amber} onClick={() => drillToCohort('at-risk')} />
+        <KpiChip icon={Clock} label="Not Started" value={notStartedCount} color={COLORS.slateLight} onClick={() => drillToCohort('not-started')} />
+        <KpiChip icon={BarChart3} label="Avg Minutes" value={avgMinutes} color={COLORS.violet} isDecimal onClick={() => { drillToCohort('all'); setSortCol('totalMinutes'); setSortDir('desc'); }} />
       </div>
 
       {/* ─── CPT Code Summary ─── */}
@@ -188,10 +197,17 @@ export default function CCMBilling({ onSelectPatient }: Props) {
         {CPT_CODES.map((cpt, i) => {
           const elig = cptEligibility[i];
           return (
-            <div key={cpt.code} style={{
-              background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`,
-              padding: '12px 14px', borderTop: `3px solid ${cpt.color}`,
-            }}>
+            <div
+              key={cpt.code}
+              onClick={() => { drillToCohort('eligible'); setSortCol('totalMinutes'); setSortDir('desc'); }}
+              style={{
+                background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`,
+                padding: '12px 14px', borderTop: `3px solid ${cpt.color}`,
+                cursor: 'pointer', transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#7b8fa0'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
+            >
               <div style={{ fontSize: 16, fontWeight: 800, color: cpt.color, fontFamily: FONTS.head }}>{cpt.code}</div>
               <div style={{ fontSize: 10, color: COLORS.slateLight, marginBottom: 8, lineHeight: 1.3 }}>{cpt.description}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -210,9 +226,12 @@ export default function CCMBilling({ onSelectPatient }: Props) {
       </div>
 
       {/* ─── Total Projected Revenue Banner ─── */}
-      <div style={{
+      <div
+        onClick={() => { drillToCohort('eligible'); setSortCol('totalMinutes'); setSortDir('desc'); }}
+        style={{
         background: 'linear-gradient(135deg, #1E293B, #1e3a5f)', borderRadius: 10,
         padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12,
+        cursor: 'pointer',
       }}>
         <DollarSign style={{ width: 20, height: 20, color: '#0a8a7a' }} />
         <div>
@@ -282,7 +301,7 @@ export default function CCMBilling({ onSelectPatient }: Props) {
       </div>
 
       {/* ─── Table ─── */}
-      <div style={{ background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
+      <div ref={tableRef} style={{ background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: FONTS.body, fontSize: 12 }}>
           <thead>
             <tr style={{ borderBottom: `2px solid ${COLORS.border}` }}>
@@ -485,20 +504,36 @@ export default function CCMBilling({ onSelectPatient }: Props) {
    SUB-COMPONENTS
    ═══════════════════════════════════════════════════════════════ */
 function KpiChip({
-  icon: Icon, label, value, color, isDecimal,
+  icon: Icon, label, value, color, isDecimal, onClick,
 }: {
   icon: React.ComponentType<{ style?: React.CSSProperties }>;
   label: string;
   value: number;
   color: string;
   isDecimal?: boolean;
+  onClick?: () => void;
 }) {
   return (
-    <div style={{
+    <button
+      onClick={onClick}
+      style={{
       display: 'inline-flex', alignItems: 'center', gap: 8,
       padding: '8px 14px', borderRadius: 8,
       background: COLORS.white, border: `1px solid ${COLORS.border}`,
-    }}>
+      cursor: onClick ? 'pointer' : 'default',
+      transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+    }}
+      onMouseEnter={(e) => {
+        if (!onClick) return;
+        e.currentTarget.style.borderColor = '#7b8fa0';
+        e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)';
+      }}
+      onMouseLeave={(e) => {
+        if (!onClick) return;
+        e.currentTarget.style.borderColor = COLORS.border;
+        e.currentTarget.style.boxShadow = 'none';
+      }}
+    >
       <div style={{
         width: 28, height: 28, borderRadius: 6,
         background: color + '14', display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -511,7 +546,7 @@ function KpiChip({
         </div>
         <div style={{ fontSize: 10, fontWeight: 600, color: COLORS.slateLight, marginTop: 1 }}>{label}</div>
       </div>
-    </div>
+    </button>
   );
 }
 

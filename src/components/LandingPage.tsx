@@ -84,7 +84,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
             }}
           />
           <span style={{ fontSize: 24, fontWeight: 800, color: '#fff', fontFamily: FONTS.head }}>
-            CareIntelligence
+            CareInMotion
           </span>
         </div>
         <h1
@@ -315,7 +315,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
           animation: 'fadeIn 1s ease 1s both',
         }}
       >
-        CareIntelligence v3.2 · {marketLabel || 'Platform'}
+        CareInMotion v3.2 · {marketLabel || 'Platform'}
       </p>
     </div>
   );

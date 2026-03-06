@@ -568,11 +568,17 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
     <div style={{ fontFamily: FONTS.body }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12, marginBottom: 16 }}>
         {[
-          { label: 'Pending / In Progress', value: pendingCount, icon: CalendarClock, color: '#2563eb' },
-          { label: 'Completed', value: completedCount, icon: CheckCircle2, color: '#047857' },
-          { label: 'Overdue', value: overdueCount, icon: ClipboardList, color: '#b91c1c' },
+          { label: 'Pending / In Progress', value: pendingCount, icon: CalendarClock, color: '#2563eb', statusFilter: 'Pending' as const },
+          { label: 'Completed', value: completedCount, icon: CheckCircle2, color: '#047857', statusFilter: 'Completed' as const },
+          { label: 'Overdue', value: overdueCount, icon: ClipboardList, color: '#b91c1c', statusFilter: 'Overdue' as const },
         ].map((kpi) => (
-          <div key={kpi.label} style={{ background: '#fff', border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: 14 }}>
+          <div
+            key={kpi.label}
+            onClick={() => setStatusFilter(kpi.statusFilter)}
+            style={{ background: '#fff', border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: 14, cursor: 'pointer', transition: 'border-color 0.15s ease, box-shadow 0.15s ease' }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#7b8fa0'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
+          >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 700 }}>{kpi.label}</div>

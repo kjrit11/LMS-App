@@ -114,7 +114,7 @@ function generateCarePlans(p: Patient, idx: number): CMCarePlan[] {
 
       const aiInterventions: AIIntervention[] = tpl.interventions.map((s, si) => ({
         id: `ai-${planId}-${si}`, suggestion: s, rationale: `Based on patient clinical profile and evidence-based guidelines`,
-        confidence: 70 + Math.floor(r() * 25), source: 'CareIntelligence AI',
+        confidence: 70 + Math.floor(r() * 25), source: 'CareInMotion AI',
       }));
 
       const dOff = Math.floor(r() * 90);

@@ -604,8 +604,8 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     id: 'ai-insights',
     sectionKey: 'careIntelligenceAIFoundry',
-    displayName: 'CareIntelligence AI Foundry',
-    label: 'CareIntelligence AI Foundry',
+    displayName: 'CareInMotion AI Foundry',
+    label: 'CareInMotion AI Foundry',
     icon: Sparkles,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 90,

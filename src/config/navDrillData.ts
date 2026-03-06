@@ -80,7 +80,7 @@ const os: Record<string, DrillDetail> = {
   'chart-0': d('Star Rating 5-Year Analysis', 'Detailed trajectory analysis with drivers', CHART_COLORS.chart1,
     [{label:'5yr Gain',value:'+0.75★'},{label:'Avg Annual',value:'+0.15★'},{label:'Acceleration',value:'Yes'},{label:'Projected 2026',value:'4.25★'}],
     ['Year','Rating','Change','Primary Driver','Secondary Driver','Investment'],
-    [{Year:'2021',Rating:'3.25',Change:'—','Primary Driver':'Baseline','Secondary Driver':'—',Investment:'$1.2M'},{Year:'2022',Rating:'3.50',Change:'+0.25','Primary Driver':'Part D MTM','Secondary Driver':'Drug Safety',Investment:'$1.8M'},{Year:'2023',Rating:'3.50',Change:'0.0','Primary Driver':'—','Secondary Driver':'Cut-point shift',Investment:'$2.4M'},{Year:'2024',Rating:'3.75',Change:'+0.25','Primary Driver':'HEDIS gains','Secondary Driver':'Analytics platform',Investment:'$3.2M'},{Year:'2025',Rating:'4.00',Change:'+0.25','Primary Driver':'Cross-domain','Secondary Driver':'CareIntelligence',Investment:'$4.2M'}],
+    [{Year:'2021',Rating:'3.25',Change:'—','Primary Driver':'Baseline','Secondary Driver':'—',Investment:'$1.2M'},{Year:'2022',Rating:'3.50',Change:'+0.25','Primary Driver':'Part D MTM','Secondary Driver':'Drug Safety',Investment:'$1.8M'},{Year:'2023',Rating:'3.50',Change:'0.0','Primary Driver':'—','Secondary Driver':'Cut-point shift',Investment:'$2.4M'},{Year:'2024',Rating:'3.75',Change:'+0.25','Primary Driver':'HEDIS gains','Secondary Driver':'Analytics platform',Investment:'$3.2M'},{Year:'2025',Rating:'4.00',Change:'+0.25','Primary Driver':'Cross-domain','Secondary Driver':'CareInMotion',Investment:'$4.2M'}],
     [{type:'positive',text:'Investment in quality infrastructure showing compounding returns.'},{type:'neutral',text:'2023 flat year due to CMS cut-point methodology change, not performance regression.'}]),
   'chart-1': d('Category Scores vs Cut-Points', 'Current year category performance detail', CHART_COLORS.chart1,
     [{label:'Categories',value:'6'},{label:'Above Cut',value:'4'},{label:'Near Cut',value:'2'},{label:'Below Cut',value:'0'}],
@@ -2582,7 +2582,7 @@ const aiIng: Record<string, DrillDetail> = {
    AI FOUNDRY — SEMANTIC OS (QUALITY & TRANSFORMATION)
    ═══════════════════════════════════════════════════════════════ */
 const aiQual: Record<string, DrillDetail> = {
-  'kpi-0': d('Semantic OS — Full Model Inventory', 'All 24 AI models and agents in the CareIntelligence Semantic OS quality and transformation layer', CHART_COLORS.chart6,
+  'kpi-0': d('Semantic OS — Full Model Inventory', 'All 24 AI models and agents in the CareInMotion Semantic OS quality and transformation layer', CHART_COLORS.chart6,
     [{label:'Models',value:'24'},{label:'Active',value:'20'},{label:'MVP',value:'2'},{label:'In Dev',value:'2'}],
     ['Model','Type','Accuracy','Records/Day','Drift','Version','Status'],
     [{Model:'Data Quality Monitoring',Type:'Agent Coordinator',Accuracy:'98.2%','Records/Day':'1.8M',Drift:'Stable',Version:'v1.6',Status:'active'},{Model:'Schema Inference Engine',Type:'ML',Accuracy:'96.3%','Records/Day':'1.6M',Drift:'Stable',Version:'v1.2',Status:'active'},{Model:'Conformance Checker',Type:'Rules Engine',Accuracy:'98.6%','Records/Day':'1.4M',Drift:'Stable',Version:'v1.9',Status:'active'},{Model:'Record Linkage & Deduplication',Type:'ML',Accuracy:'93.9%','Records/Day':'1.2M',Drift:'Stable',Version:'v2.0',Status:'active'},{Model:'FHIR Format Standardizer',Type:'Agent Coding',Accuracy:'96.8%','Records/Day':'860K',Drift:'Stable',Version:'v2.0',Status:'active'},{Model:'Measure Denom / Numer Engine',Type:'Rules Engine',Accuracy:'97.4%','Records/Day':'740K',Drift:'Stable',Version:'v2.2',Status:'active'},{Model:'Clinical Knowledge Graph Builder',Type:'Graph Neural Net',Accuracy:'88.4%','Records/Day':'—',Drift:'Stable',Version:'v0.6',Status:'development'}],
@@ -4038,7 +4038,7 @@ export const NAV_DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
   // Operations
   'data-feeds': feedOps,
   'audit': auditOps,
-  // CareIntelligence AI Foundry
+  // CareInMotion AI Foundry
   'ai-insights': ai,
   'ai-core': aiCore,
   'ai-ingestion': aiIng,

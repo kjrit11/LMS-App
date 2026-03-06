@@ -256,7 +256,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
             )}
 
             <div style={{ textAlign: 'center', fontSize: 10.5, color: '#b8c4ce' }}>
-              CareIntelligence v3.2 · Demo Environment
+              CareInMotion v3.2 · Demo Environment
             </div>
           </footer>
         </div>

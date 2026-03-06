@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   DESIGN TOKENS — CareIntelligence Clinical Blue Palette
+   DESIGN TOKENS — CareInMotion Clinical Blue Palette
    ═══════════════════════════════════════════════════════════════ */
 
 export const COLORS = {

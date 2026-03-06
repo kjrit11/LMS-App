@@ -1212,7 +1212,7 @@ const audit: DashboardData = {
    ═══════════════════════════════════════════════════════════════════ */
 
 const aiInsights: DashboardData = {
-  greeting: 'CareIntelligence AI Foundry',
+  greeting: 'CareInMotion AI Foundry',
   subtitle: 'Platform infrastructure AI, Semantic OS, serving endpoints, prediction pipelines, RAG agents, drift monitoring, and governance',
   kpis: [
     { label: 'Total AI Models', value: '50', prev: '33', icon: Cpu, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
@@ -1372,7 +1372,7 @@ const aiIngestion: DashboardData = {
 /* ── AI Foundry: Tier 2 — Quality & Transformation (Semantic OS) ── */
 const aiQuality: DashboardData = {
   greeting: 'Quality & Transformation',
-  subtitle: 'CareIntelligence data quality and Semantic OS — 24 AI models and agents spanning data quality, semantic mapping, schema discovery, normalization, enrichment, measures, and governance',
+  subtitle: 'CareInMotion data quality and Semantic OS — 24 AI models and agents spanning data quality, semantic mapping, schema discovery, normalization, enrichment, measures, and governance',
   kpis: [
     { label: 'Total Models', value: '24', prev: '7', icon: Cpu, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
     { label: 'Records Processed/Day', value: '18.6M', prev: '4.2M', icon: Zap, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
@@ -1685,7 +1685,7 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   // Operations
   'data-feeds': dataFeeds,
   'audit': audit,
-  // CareIntelligence AI Foundry
+  // CareInMotion AI Foundry
   'ai-insights': aiInsights,
   'ai-core': aiCore,
   'ai-ingestion': aiIngestion,

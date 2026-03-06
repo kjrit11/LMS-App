@@ -29,12 +29,12 @@ export default function UtilityHeader({ environmentLabel, onSignOut, rightConten
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <img
           src="/careinmotion-logo.svg"
-          alt="CareIntelligence"
+          alt="CareInMotion"
           style={{ width: 28, height: 28, borderRadius: 7, flexShrink: 0 }}
         />
         <div>
           <div style={{ fontFamily: FONTS.head, fontWeight: 800, color: COLORS.navy, fontSize: 16, lineHeight: 1.15 }}>
-            CareIntelligence
+            CareInMotion
           </div>
           {environmentLabel && (
             <div style={{ fontFamily: FONTS.body, fontSize: 11, color: COLORS.slateLight, marginTop: 1 }}>

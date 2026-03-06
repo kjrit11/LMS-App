@@ -12,8 +12,8 @@ import { getToken, clearToken } from '@/lib/api';
 /** Hardcoded demo users — used only when the API backend is unreachable */
 const DEMO_USERS: Array<AppUser & { _pw: string }> = [
       { id: 'demo-admin-1',   email: 'kevin.ritter@alterahealth.com', displayName: 'Kevin Ritter',    role: 'admin',            personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kevin1173' },
-  { id: 'demo-cc-1',      email: 'demo@careintelligence.com',     displayName: 'Sarah Chen',      role: 'care_coordinator', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareDemo2026!' },
-  { id: 'demo-mgr-1',     email: 'manager@careintelligence.com',  displayName: 'Marcus Johnson',  role: 'manager',          personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareManager2026!' },
+  { id: 'demo-cc-1',      email: 'demo@careinmotion.com',     displayName: 'Sarah Chen',      role: 'care_coordinator', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareDemo2026!' },
+  { id: 'demo-mgr-1',     email: 'manager@careinmotion.com',  displayName: 'Marcus Johnson',  role: 'manager',          personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'CareManager2026!' },
   { id: 'demo-user-1',    email: 'corrine.micklos@alterahealth.com', displayName: 'Corrine Mecklos', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'corrine112233' },
   { id: 'demo-user-2',    email: 'laura.lee-rodgers@alterahealth.com', displayName: 'Laura Lee Rogers', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'laura335577' },
   { id: 'demo-user-3',    email: 'kris.geis@alterahealth.com', displayName: 'Kris Geis', role: 'demo_user', personaId: null, isActive: true, createdAt: '2026-01-01T00:00:00Z', _pw: 'kris2468' },

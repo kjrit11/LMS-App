@@ -255,10 +255,10 @@ const mariaTorres: CMDemoPatient = {
   careTeam: [
     { role: 'PCP',                name: 'Dr. James Okafor, MD',    organization: 'Boston Community HC',   phone: '(617) 555-0200', lastContact: '10/22/2025' },
     { role: 'Cardiologist',       name: 'Dr. Soo-Jin Park, MD',    organization: 'BMC Cardiology',        phone: '(617) 555-0312', specialty: 'Heart Failure', lastContact: '11/10/2025' },
-    { role: 'Care Coordinator',   name: 'J. Rivera, RN',           organization: 'CareIntelligence CM',   phone: '(617) 555-0400', lastContact: '02/22/2026' },
+    { role: 'Care Coordinator',   name: 'J. Rivera, RN',           organization: 'CareInMotion CM',   phone: '(617) 555-0400', lastContact: '02/22/2026' },
     { role: 'Psychiatrist',       name: 'Dr. Ana Molina, MD',      organization: 'BMC Behavioral Health', phone: '(617) 555-0511', specialty: 'Geriatric Psychiatry', lastContact: '09/15/2025' },
     { role: 'Nephrologist',       name: 'Dr. Kevin Chang, MD',     organization: 'BMC Nephrology',        phone: '(617) 555-0622', specialty: 'CKD', lastContact: '06/01/2025' },
-    { role: 'Pharmacist',         name: 'S. Williams, PharmD',     organization: 'CareIntelligence CM',   phone: '(617) 555-0400', lastContact: '01/20/2026' },
+    { role: 'Pharmacist',         name: 'S. Williams, PharmD',     organization: 'CareInMotion CM',   phone: '(617) 555-0400', lastContact: '01/20/2026' },
   ],
   outreachContext: {
     outreachType: 'Post-Discharge TCC',
@@ -366,7 +366,7 @@ const robertWashington: CMDemoPatient = {
     { role: 'PCP',              name: 'Dr. Patricia Lewis, MD',  organization: 'Southside Family Medicine',   phone: '(312) 555-0190', lastContact: '02/18/2026' },
     { role: 'Pulmonologist',    name: 'Dr. Marcus Reid, MD',     organization: 'Rush Pulmonary',              phone: '(312) 555-0301', lastContact: '11/01/2025' },
     { role: 'Cardiologist',     name: 'Dr. Ellen Carter, MD',    organization: 'Rush Cardiology',             phone: '(312) 555-0402', lastContact: '02/18/2026' },
-    { role: 'Care Coordinator', name: 'D. Reyes, RN',           organization: 'CareIntelligence CM',         phone: '(312) 555-0500', lastContact: '02/20/2026' },
+    { role: 'Care Coordinator', name: 'D. Reyes, RN',           organization: 'CareInMotion CM',         phone: '(312) 555-0500', lastContact: '02/20/2026' },
   ],
   outreachContext: {
     outreachType: 'Post-Discharge TCC',
@@ -461,7 +461,7 @@ const priyaPatel: CMDemoPatient = {
     { role: 'PCP',              name: 'Dr. Nalini Shah, MD',   organization: 'Newton-Wellesley MG',   phone: '(781) 555-0250', lastContact: '01/10/2026' },
     { role: 'Cardiologist',     name: 'Dr. Arun Mehta, MD',   organization: 'NWH Cardiology',        phone: '(781) 555-0380', lastContact: '07/12/2025' },
     { role: 'Psychiatrist',     name: 'Dr. Ramesh Kumar, MD', organization: 'Mass General Psychiatry',phone: '(617) 555-0490', lastContact: '10/01/2025' },
-    { role: 'Care Coordinator', name: 'L. Patel, RN',         organization: 'CareIntelligence CM',   phone: '(781) 555-0500', lastContact: '01/15/2026' },
+    { role: 'Care Coordinator', name: 'L. Patel, RN',         organization: 'CareInMotion CM',   phone: '(781) 555-0500', lastContact: '01/15/2026' },
   ],
   outreachContext: {
     outreachType: 'Care Gap Closure',
@@ -559,7 +559,7 @@ const jamesCooper: CMDemoPatient = {
     { role: 'PCP',              name: 'Dr. Marcus Johnson, MD', organization: 'Summit Ridge Health',     phone: '(404) 555-0290', lastContact: '02/15/2026' },
     { role: 'Nephrologist',     name: 'Dr. Arjun Singh, MD',   organization: 'Emory Nephrology/Dialysis',phone: '(404) 555-0360', lastContact: '02/10/2026' },
     { role: 'Psychiatrist',     name: 'Dr. Tonya Barnes, MD',  organization: 'Grady Behavioral Health',  phone: '(404) 555-0472', lastContact: '01/20/2026' },
-    { role: 'Care Coordinator', name: 'K. Johnson, LCSW',      organization: 'CareIntelligence CM',      phone: '(404) 555-0500', lastContact: '02/16/2026' },
+    { role: 'Care Coordinator', name: 'K. Johnson, LCSW',      organization: 'CareInMotion CM',      phone: '(404) 555-0500', lastContact: '02/16/2026' },
   ],
   outreachContext: {
     outreachType: 'Post-Discharge TCC',
@@ -650,7 +650,7 @@ const lindaChambers: CMDemoPatient = {
   careTeam: [
     { role: 'PCP',              name: 'Dr. Cynthia Hughes, MD',  organization: 'Houston Methodist Primary Care',   phone: '(713) 555-0440', lastContact: '10/01/2025' },
     { role: 'Oncologist',       name: 'Dr. Linh Pham, MD',       organization: 'Houston Methodist Cancer Center',  phone: '(713) 555-0551', lastContact: '12/15/2025' },
-    { role: 'Care Coordinator', name: 'M. Santos, CHW',           organization: 'CareIntelligence CM',              phone: '(713) 555-0600', lastContact: '01/10/2026' },
+    { role: 'Care Coordinator', name: 'M. Santos, CHW',           organization: 'CareInMotion CM',              phone: '(713) 555-0600', lastContact: '01/10/2026' },
   ],
   outreachContext: {
     outreachType: 'Care Gap Closure',
@@ -746,7 +746,7 @@ const marcusWilliams: CMDemoPatient = {
   careTeam: [
     { role: 'PCP',              name: 'Dr. Angela Davis, MD',    organization: 'MLK Community HC',        phone: '(213) 555-0520', lastContact: '01/22/2026' },
     { role: 'Hematologist',     name: 'Dr. Jerome Thompson, MD', organization: 'USC Sickle Cell Program', phone: '(213) 555-0634', lastContact: '10/15/2025' },
-    { role: 'Care Coordinator', name: 'A. Garcia, CHW',          organization: 'CareIntelligence CM',     phone: '(213) 555-0700', lastContact: '01/25/2026' },
+    { role: 'Care Coordinator', name: 'A. Garcia, CHW',          organization: 'CareInMotion CM',     phone: '(213) 555-0700', lastContact: '01/25/2026' },
   ],
   outreachContext: {
     outreachType: 'Rising Risk',
@@ -845,7 +845,7 @@ const dorothyHenderson: CMDemoPatient = {
   careTeam: [
     { role: 'PCP',              name: 'Dr. Sandra Brooks, MD', organization: 'Regional One Health',       phone: '(901) 555-0350', lastContact: '11/20/2025' },
     { role: 'Neurologist',      name: 'Dr. William Grant, MD', organization: 'UT Health Memphis Neuro',   phone: '(901) 555-0466', lastContact: '09/10/2025' },
-    { role: 'Care Coordinator', name: 'T. Nguyen, RN',         organization: 'CareIntelligence CM',       phone: '(901) 555-0550', lastContact: '01/30/2026' },
+    { role: 'Care Coordinator', name: 'T. Nguyen, RN',         organization: 'CareInMotion CM',       phone: '(901) 555-0550', lastContact: '01/30/2026' },
     { role: 'Family Caregiver', name: 'Thomas Henderson Jr.', organization: 'Family',                     phone: '(901) 555-0284', lastContact: '02/01/2026' },
   ],
   outreachContext: {

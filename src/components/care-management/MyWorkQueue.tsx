@@ -36,10 +36,10 @@ const ALERT_TYPE_CONFIG: Record<string, { icon: typeof Activity; color: string }
 
 /* Performance snapshot data */
 const PERFORMANCE_KPIS = [
-  { icon: CheckCircle2, value: '7', label: 'Tasks Completed Today', color: COLORS.emerald },
-  { icon: Zap, value: '4.2h', label: 'Avg Response Time', color: COLORS.amber },
-  { icon: SmilePlus, value: '4.6/5', label: 'Member Satisfaction', color: COLORS.blue },
-  { icon: Target, value: '12', label: 'Care Gaps Closed (Week)', color: COLORS.violet },
+  { icon: CheckCircle2, value: '7', label: 'Tasks Completed Today', color: COLORS.emerald, drillFilter: 'all' },
+  { icon: Zap, value: '4.2h', label: 'Avg Response Time', color: COLORS.amber, drillFilter: 'due-today' },
+  { icon: SmilePlus, value: '4.6/5', label: 'Member Satisfaction', color: COLORS.blue, drillFilter: 'all' },
+  { icon: Target, value: '12', label: 'Care Gaps Closed (Week)', color: COLORS.violet, drillFilter: 'all' },
 ];
 
 /* ═══════════════════════════════════════════════════════════════
@@ -424,6 +424,7 @@ export default function MyWorkQueue({
             return (
               <div
                 key={kpi.label}
+                onClick={() => { setDrillFilter(kpi.drillFilter); setViewMode('drill'); }}
                 style={{
                   background: COLORS.white,
                   borderRadius: 10,
@@ -432,7 +433,11 @@ export default function MyWorkQueue({
                   textAlign: 'center',
                   position: 'relative',
                   overflow: 'hidden',
+                  cursor: 'pointer',
+                  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
                 }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#7b8fa0'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
               >
                 <div style={{
                   position: 'absolute', top: 0, left: 0, right: 0, height: 3,

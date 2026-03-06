@@ -147,7 +147,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
             />
             <div>
               <div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, letterSpacing: '-0.5px' }}>
-                CareIntelligence
+                CareInMotion
               </div>
               <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, letterSpacing: '0.3px' }}>
                 Healthcare Organization Intelligence Platform
@@ -209,7 +209,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
-                  placeholder="name@careintelligence.com"
+                  placeholder="name@careinmotion.com"
                   autoComplete="email"
                   style={{
                     width: '100%',
@@ -378,7 +378,7 @@ export default function DemoLoginScreen({ onAuthenticated }: DemoLoginScreenProp
 
           {/* Footer */}
           <div style={{ marginTop: 24, textAlign: 'center', fontSize: 11, color: '#b8c4ce' }}>
-            &copy; 2026 CareIntelligence Platform
+            &copy; 2026 CareInMotion Platform
           </div>
         </div>
 
