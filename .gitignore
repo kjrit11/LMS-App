@@ -11,3 +11,7 @@ dist/
 # Azure Functions API
 api/node_modules
 api/local.settings.json
+
+# Playwright artifacts
+playwright-report/
+test-results/
