@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Users, ClipboardList, AlertTriangle, Phone, Clock,
   CheckCircle2, AlarmClock, ChevronDown, ArrowUpDown,
-  Bell, Calendar, Search, Filter, X, HeartPulse, Activity,
+  Calendar, Search, Filter, X, HeartPulse, Activity,
   RotateCcw,
 } from 'lucide-react';
 import {
@@ -421,9 +421,6 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
 
   const findPatient = (memberId: string) => PATIENTS.find(p => p.id === memberId);
 
-  const today = 'February 8, 2026';
-  const alertCount = overdue + activeTasks.filter(t => t.priority === 'Today' && t.taskType === 'Outreach').length;
-
   /* ── Cohort summary stats ── */
   const cohortSummary = useMemo(() => {
     if (selectedCohorts.size === 0) return null;
@@ -463,92 +460,8 @@ export default function CareCoordinatorDashboard({ onSelectPatient }: Props) {
 
   return (
     <div style={{ flex: 1, overflowY: 'auto', minHeight: 0, background: COLORS.bg, fontFamily: FONTS.body }}>
-      {/* ═══ HEADER ═══ */}
-      <div
-        style={{
-          padding: '24px 40px 20px',
-          background: COLORS.white,
-          borderBottom: `1px solid ${COLORS.border}`,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-              <div style={{ width: 6, height: 6, borderRadius: 3, background: ACCENT }} />
-              <span style={{ fontSize: 11, fontWeight: 600, color: ACCENT, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Care Coordinator
-              </span>
-              <span style={{ fontSize: 11, color: COLORS.slateLight, marginLeft: 4 }}>
-                {today}
-              </span>
-            </div>
-            <h1 style={{ fontSize: 26, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 2 }}>
-              Good morning, Diana
-            </h1>
-            <p style={{ fontSize: 14, color: COLORS.slateLight }}>
-              Your daily command center — {assignedPatients.length} patients, {activeTasks.length} active tasks
-            </p>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div
-              style={{
-                position: 'relative',
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                background: alertCount > 0 ? '#fde0dc' : COLORS.bg,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                border: `1px solid ${alertCount > 0 ? '#fcd0cc' : COLORS.border}`,
-              }}
-            >
-              <Bell style={{ width: 18, height: 18, color: alertCount > 0 ? '#e85d4a' : COLORS.slateLight }} />
-              {alertCount > 0 && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: -4,
-                    right: -4,
-                    width: 18,
-                    height: 18,
-                    borderRadius: 9,
-                    background: '#e85d4a',
-                    color: '#fff',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {alertCount}
-                </span>
-              )}
-            </div>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 10,
-                background: `linear-gradient(135deg, #151744 0%, #2c3e50 100%)`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#fff',
-                fontSize: 14,
-                fontWeight: 700,
-                fontFamily: FONTS.head,
-              }}
-            >
-              DR
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* ═══ CONTENT ═══ */}
-      <div style={{ padding: '24px 40px 60px', maxWidth: 1400 }}>
+      <div style={{ padding: '16px 24px 60px', maxWidth: 1400 }}>
 
         {/* ── Metric Cards Row ── */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 16, marginBottom: 28, animation: 'fadeSlideUp 0.5s ease both' }}>

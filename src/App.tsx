@@ -550,6 +550,8 @@ export default function App() {
   const isCohortsPage = activePage === 'cohorts';
   const isChronicDiseasePage = activePage === 'chronic-disease';
   const selectedLobLabel = LOB_CONFIG.find((lob) => lob.id === selectedLob)?.label ?? 'Commercial';
+  const workspaceMeta = getWorkspaceMeta(activePage, activePersona, selectedLobLabel, qualityProgramSet);
+  const showCompactPageHeader = activePage === 'overview' && !selectedPatient;
   const showLobSelector = !selectedPatient && detectWorkspaceDomain(activePage, qualityProgramSet) === 'quality';
   const shellButtonStyle: CSSProperties = {
     borderRadius: 8,
@@ -642,11 +644,6 @@ export default function App() {
       <UtilityHeader
         environmentLabel={selectedMarket ? `${MARKET_LABELS[selectedMarket]} · Demo` : 'Demo Environment'}
         onSignOut={() => { void handleSignOut(); }}
-        rightContent={(
-          <span style={{ fontSize: 11, color: '#64748b', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-            {activePersona.title}
-          </span>
-        )}
       />
       <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
         <Sidebar
@@ -657,7 +654,38 @@ export default function App() {
           onNavigate={handleNavigate}
         />
 
-        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>          {!selectedPatient && workspaceNav && (
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+          {showCompactPageHeader && (
+            <div
+              style={{
+                padding: '16px 24px',
+                marginBottom: 16,
+                borderBottom: '1px solid #e2e8f0',
+                background: '#fff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+              }}
+            >
+              <div>
+                <h1 style={{ margin: 0, fontSize: 34, lineHeight: 1.1, fontWeight: 800, color: '#151744' }}>
+                  {workspaceMeta.title}
+                </h1>
+                <div style={{ marginTop: 4, fontSize: 13, color: '#64748b', fontWeight: 600 }}>
+                  LIVE • Last refreshed 4 min ago
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                {lobSelector}
+                <button style={shellButtonStyle} onClick={() => setShowSearchModal(true)}>
+                  Patient Search
+                </button>
+              </div>
+            </div>
+          )}
+          {!selectedPatient && workspaceNav && (
             <TopWorkspaceNav
               domainLabel={workspaceNav.domainLabel}
               tabs={workspaceNav.tabs}

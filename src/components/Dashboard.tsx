@@ -143,7 +143,6 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
   const { selectedMarket } = useAppConfig();
   const [drillStack, setDrillStack] = useState<DrillDetail[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const marketLabel = selectedMarket ? MARKET_LABELS[selectedMarket] : 'Platform';
 
   useEffect(() => {
     setDrillStack([]);
@@ -336,56 +335,7 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
 
   return (
     <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
-      <div
-        style={{
-          padding: '32px 40px 24px',
-          background: COLORS.white,
-          borderBottom: `1px solid ${COLORS.border}`,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-          <div style={{ width: 6, height: 6, borderRadius: 3, background: '#7b8fa0' }} />
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 600,
-              color: '#7b8fa0',
-              fontFamily: FONTS.body,
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-            }}
-          >
-            Live
-          </span>
-          <span
-            style={{
-              fontSize: 11,
-              color: '#7b8fa0',
-              fontFamily: FONTS.body,
-              marginLeft: 4,
-            }}
-          >
-            {marketLabel} · Last refreshed 4 min ago
-          </span>
-        </div>
-        <h1
-          data-testid="dashboard-title"
-          style={{
-            fontSize: 26,
-            fontWeight: 800,
-            color: COLORS.navy,
-            fontFamily: FONTS.head,
-            marginBottom: 4,
-          }}
-        >
-          {data.greeting}
-        </h1>
-        <p style={{ fontSize: 14, color: COLORS.slateLight, fontFamily: FONTS.body }}>
-          {data.subtitle}
-        </p>
-      </div>
-
-      <div style={{ padding: '28px 40px 60px', maxWidth: 1280 }}>
+      <div style={{ padding: '16px 24px 60px', maxWidth: 1280 }}>
         {data.alerts && data.alerts.length > 0 && (
           <AlertBanners alerts={data.alerts} delay={50} />
         )}
