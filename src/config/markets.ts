@@ -6,11 +6,11 @@ export interface MarketOption {
 }
 
 export const MARKET_OPTIONS: MarketOption[] = [
-  { id: 'medicaid',      label: 'Payer - Medicaid' },
-  { id: 'medicare',      label: 'Payer - Medicare' },
-  { id: 'payer-all',     label: 'Payer - All' },
-  { id: 'acos',          label: 'ACOs' },
-  { id: 'health-system', label: 'Health System' },
+  { id: 'medicaid',      label: 'BluePeak Health Plan - Medicaid' },
+  { id: 'medicare',      label: 'BluePeak Health Plan - Medicare' },
+  { id: 'payer-all',     label: 'BluePeak Health Plan' },
+  { id: 'acos',          label: 'Summit Ridge ACO' },
+  { id: 'health-system', label: 'Summit Ridge Health' },
 ];
 
 export const MARKET_IDS: MarketId[] = [
@@ -18,9 +18,9 @@ export const MARKET_IDS: MarketId[] = [
 ];
 
 export const MARKET_LABELS: Record<MarketId, string> = {
-  'medicaid':      'Payer - Medicaid',
-  'medicare':      'Payer - Medicare',
-  'payer-all':     'Payer - All',
-  'acos':          'ACOs',
-  'health-system': 'Health System',
+  'medicaid':      'BluePeak Health Plan - Medicaid',
+  'medicare':      'BluePeak Health Plan - Medicare',
+  'payer-all':     'BluePeak Health Plan',
+  'acos':          'Summit Ridge ACO',
+  'health-system': 'Summit Ridge Health',
 };

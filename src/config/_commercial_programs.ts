@@ -576,7 +576,7 @@ const commEmployerScorecard: DashboardData = {
     rows: [
       ['Acme Manufacturing', '4,812', '96.4%', 'Below Avg', '98.2%'],
       ['TechCorp Inc.', '3,247', '95.1%', 'Average', '97.8%'],
-      ['Metro Health Systems', '2,891', '94.8%', 'Average', '96.4%'],
+      ['Summit Ridge Health', '2,891', '94.8%', 'Average', '96.4%'],
       ['Pacific Financial Group', '2,478', '93.2%', 'Below Avg', '95.1%'],
       ['Redwood Education Dist.', '2,134', '92.7%', 'Above Avg', '97.2%'],
       ['Summit Energy Corp.', '1,968', '91.4%', 'Average', '94.8%'],
@@ -927,7 +927,7 @@ const commPha: DashboardData = {
     rows: [
       ['TechCorp Inc.', '3,247', '2,412', '74.3%', '$50 gift card', 'exceeding'],
       ['Acme Manufacturing', '4,812', '3,148', '65.4%', '$25 premium credit', 'on-track'],
-      ['Metro Health Systems', '2,891', '1,724', '59.6%', 'PTO hours', 'on-track'],
+      ['Summit Ridge Health', '2,891', '1,724', '59.6%', 'PTO hours', 'on-track'],
       ['Pacific Financial', '2,478', '1,284', '51.8%', '$50 gift card', 'at-risk'],
       ['Redwood Education', '2,134', '1,024', '48.0%', 'None', 'at-risk'],
       ['Summit Energy', '1,968', '842', '42.8%', '$25 gift card', 'below goal'],

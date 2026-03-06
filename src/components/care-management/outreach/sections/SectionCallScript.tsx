@@ -26,9 +26,9 @@ const SCRIPT_BLOCKS: ScriptBlock[] = [
     required: true,
     content: (p) => `"Hello, may I please speak with ${getFullName(p)}?
 
-[If answered by someone else]: "Thank you, this is [Your Name] calling from [Health Plan Name] Care Management. I'm calling for ${getFullName(p)} regarding their health benefits. Is ${p.demographics.firstName} available?"
+[If answered by someone else]: "Thank you, this is [Your Name] calling from BluePeak Health Plan Care Management. I'm calling for ${getFullName(p)} regarding their health benefits. Is ${p.demographics.firstName} available?"
 
-[When member is on the line]: "Hello ${p.demographics.firstName}, my name is [Your Name] and I'm a Care Coordinator with [Health Plan Name]. I'm calling because we have a care management program designed to help our members with complex health needs — and we noticed you may benefit from some additional support.
+[When member is on the line]: "Hello ${p.demographics.firstName}, my name is [Your Name] and I'm a Care Coordinator with BluePeak Health Plan. I'm calling because we have a care management program designed to help our members with complex health needs — and we noticed you may benefit from some additional support.
 
 Do you have about 10–15 minutes to speak with me today?"
 
