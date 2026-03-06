@@ -28,8 +28,14 @@ export async function openAdminPanelFromMarket(page: Page): Promise<void> {
   await expect(page.getByText('Admin Panel')).toBeVisible();
 }
 
-export async function selectMarketAndEnterPersona(page: Page, marketLabel: string): Promise<void> {
-  await page.getByTestId('market-select-dropdown').selectOption({ label: marketLabel });
+export async function selectMarketAndEnterPersona(page: Page, marketIdOrLabel: string): Promise<void> {
+  const marketSelect = page.getByTestId('market-select-dropdown');
+  const optionByValue = page.locator(`select[data-testid="market-select-dropdown"] option[value="${marketIdOrLabel}"]`);
+  if (await optionByValue.count()) {
+    await marketSelect.selectOption({ value: marketIdOrLabel });
+  } else {
+    await marketSelect.selectOption({ label: marketIdOrLabel });
+  }
   await page.getByTestId('market-continue-button').click();
   await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
   await expect(page.getByTestId('persona-cards')).toBeVisible();

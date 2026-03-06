@@ -161,23 +161,19 @@ function buildWorkspaceNav(
   if (qualityOverviewPage) tabs.push({ id: 'overview', label: 'Overview', page: qualityOverviewPage });
 
   const measurePage =
-    findQualityProgramByPattern(lobProgramPages, allowedPages, /(measure|hedis|quality|performance)/i) ||
-    firstAllowed(['care-gaps-measures'], allowedPages);
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(measure|hedis|quality|performance)/i);
   if (measurePage) tabs.push({ id: 'measure-performance', label: 'Measure Performance', page: measurePage });
 
   const gapPage =
-    findQualityProgramByPattern(lobProgramPages, allowedPages, /(gap|gaps)/i) ||
-    firstAllowed(['care-gaps', 'care-gaps-outreach'], allowedPages);
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(gap|gaps)/i);
   if (gapPage) tabs.push({ id: 'gap-closure', label: 'Gap Closure', page: gapPage });
 
   const providerPage =
-    findQualityProgramByPattern(lobProgramPages, allowedPages, /(provider|network|practice)/i) ||
-    firstAllowed(['physician-performance', 'practice-scorecard'], allowedPages);
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(provider|network|practice)/i);
   if (providerPage) tabs.push({ id: 'provider-performance', label: 'Provider Performance', page: providerPage });
 
   const benchmarkPage =
-    findQualityProgramByPattern(lobProgramPages, allowedPages, /(benchmark|star|trending|cut-point|comparison)/i) ||
-    firstAllowed(['ma-overall-star', 'ma-hedis-trending'], allowedPages);
+    findQualityProgramByPattern(lobProgramPages, allowedPages, /(benchmark|star|trending|cut-point|comparison)/i);
   if (benchmarkPage) tabs.push({ id: 'benchmarks', label: 'Benchmarks', page: benchmarkPage });
 
   const deduped = tabs.filter((tab, idx) => tabs.findIndex((other) => other.page === tab.page) === idx);

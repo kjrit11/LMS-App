@@ -7,6 +7,7 @@ import type { AuditEntry, AuditFilters } from '@/services/adminService';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { useToast } from '@/context/ToastContext';
 import { MARKET_IDS, MARKET_LABELS } from '@/config/markets';
+import { NAV_SECTION_ORDER } from '@/config/navigation';
 import type { MarketId, Persona } from '@/types';
 import { useAuth } from '@/context/AuthContext';
 
@@ -1025,7 +1026,16 @@ function SectionAccessTab() {
 
   const allQualityProgramIds = qualityGroups.flatMap((g) => g.programs.map((p) => p.id));
   const sectionsForMarket = (market: MarketId) =>
-    navSections.filter((section) => !section.marketVisibility || section.marketVisibility.length === 0 || section.marketVisibility.includes(market));
+    navSections
+      .filter((section) => {
+        const allowedMarkets = section.allowedMarkets || section.marketVisibility;
+        return !allowedMarkets || allowedMarkets.length === 0 || allowedMarkets.includes(market);
+      })
+      .sort((a, b) => {
+        const ai = NAV_SECTION_ORDER.indexOf(a.id);
+        const bi = NAV_SECTION_ORDER.indexOf(b.id);
+        return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+      });
   const sectionsForAdminMarket = sectionsForMarket(adminMarket);
   const sectionsForEditorMarket = sectionsForMarket(editorMarket);
   const sectionById = new Map(navSections.map((s) => [s.id, s]));
@@ -1236,7 +1246,7 @@ function SectionAccessTab() {
         }
       }
     } else if (section.subs && section.subs.length > 0) {
-      for (const sub of section.subs) {
+      for (const sub of section.subs.filter((item) => item.active !== false)) {
         rows.push({ kind: 'sub', parentId: section.id, subId: sub.id, label: sub.label, icon: sub.icon });
       }
     }

@@ -37,7 +37,7 @@ test.describe('CareIntelligence critical flows', () => {
     await login(page, credentials.adminEmail, credentials.adminPassword);
     await requireBackendSession(page);
 
-    await selectMarketAndEnterPersona(page, 'Payer - Medicare');
+    await selectMarketAndEnterPersona(page, 'medicare');
     await expect(page.getByTestId('dashboard-title')).toBeVisible();
 
     await page.reload();
@@ -107,7 +107,7 @@ test.describe('CareIntelligence critical flows', () => {
     await openAdminPanelFromMarket(page);
     await page.getByTestId('admin-tab-section-access').click();
 
-    await page.getByTestId('section-access-market-select').selectOption({ label: 'Payer - Medicare' });
+    await page.getByTestId('section-access-market-select').selectOption({ value: 'medicare' });
 
     const selectedToggleIds = await page.evaluate(() => {
       const pick = (prefix: string) => Array.from(document.querySelectorAll(`[data-testid^="${prefix}"]`))
@@ -147,7 +147,7 @@ test.describe('CareIntelligence critical flows', () => {
 
     await page.reload();
     await page.getByTestId('admin-tab-section-access').click();
-    await page.getByTestId('section-access-market-select').selectOption({ label: 'Payer - Medicare' });
+    await page.getByTestId('section-access-market-select').selectOption({ value: 'medicare' });
 
     for (const testId of selectedToggleIds) {
       await expect(page.getByTestId(testId)).toHaveAttribute('aria-pressed', expectedStateAfterToggle[testId]);
@@ -159,7 +159,7 @@ test.describe('CareIntelligence critical flows', () => {
     await login(page, credentials.adminEmail, credentials.adminPassword);
     await openAdminPanelFromMarket(page);
     await page.getByTestId('admin-tab-section-access').click();
-    await page.getByTestId('section-access-market-select').selectOption({ label: 'Payer - Medicare' });
+    await page.getByTestId('section-access-market-select').selectOption({ value: 'medicare' });
 
     for (const testId of selectedToggleIds) {
       await expect(page.getByTestId(testId)).toHaveAttribute('aria-pressed', expectedStateAfterToggle[testId]);
@@ -200,7 +200,7 @@ test.describe('CareIntelligence critical flows', () => {
     await login(page, credentials.demoEmail, credentials.demoPassword);
 
     await expect(page.getByTestId('admin-panel-button')).toHaveCount(0);
-    await selectMarketAndEnterPersona(page, 'Payer - Medicare');
+    await selectMarketAndEnterPersona(page, 'medicare');
     await expect(page.getByText('Admin Panel')).toHaveCount(0);
   });
 });

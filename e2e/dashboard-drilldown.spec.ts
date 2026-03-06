@@ -3,7 +3,7 @@ import { credentials, login } from './helpers/session';
 
 async function enterDashboard(page: import('@playwright/test').Page, personaId = 'quality-director') {
   await login(page, credentials.adminEmail, credentials.adminPassword);
-  await page.getByTestId('market-select-dropdown').selectOption({ label: 'Payer - Medicare' });
+  await page.getByTestId('market-select-dropdown').selectOption({ value: 'medicare' });
   await page.getByTestId('market-continue-button').click();
   await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
   await page.getByTestId(`persona-card-${personaId}`).click();
@@ -56,7 +56,8 @@ test.describe('Dashboard drilldown flows', () => {
 
     await expect(page.getByTestId('drilldown-patient-table')).toBeVisible();
     await page.locator('[data-testid^="patient-table-row-"]').first().click();
-
+    await expect(page.getByTestId('patient-command-drawer')).toBeVisible();
+    await page.getByRole('button', { name: 'View Full Patient Profile' }).click();
     await expect(page.getByTestId('patient-record-name')).toBeVisible();
   });
 });
