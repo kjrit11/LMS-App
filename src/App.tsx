@@ -669,19 +669,21 @@ export default function App() {
                 flexWrap: 'wrap',
               }}
             >
-              <div>
-                <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.15, fontWeight: 800, color: '#151744' }}>
-                  {workspaceMeta.title}
-                </h1>
-                <div style={{ marginTop: 2, fontSize: 11, color: '#64748b', fontWeight: 600 }}>
-                  LIVE • Last refreshed 4 min ago
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0 }}>
+                <button style={shellButtonStyle} onClick={() => setShowSearchModal(true)}>
+                  Patient Search
+                </button>
+                <div>
+                  <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.15, fontWeight: 800, color: '#151744' }}>
+                    {workspaceMeta.title}
+                  </h1>
+                  <div style={{ marginTop: 2, fontSize: 11, color: '#64748b', fontWeight: 600 }}>
+                    LIVE • Last refreshed 4 min ago
+                  </div>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {lobSelector}
-                <button style={shellButtonStyle} onClick={() => setShowSearchModal(true)}>
-                  Patient Search
-                </button>
               </div>
             </div>
           )}

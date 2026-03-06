@@ -1,5 +1,5 @@
 import { useState, useEffect, type ComponentType } from 'react';
-import { ChevronRight, ChevronLeft, ChevronDown, Search, LogOut } from 'lucide-react';
+import { ChevronRight, ChevronLeft, ChevronDown, LogOut } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS } from '@/config/markets';
@@ -248,79 +248,8 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
         </div>
       )}
 
-      {/* ── Patient Search ── */}
-      {!collapsed && (
-        <div style={{ padding: '6px 12px' }}>
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => onNavigate('__patient_search__')}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('__patient_search__'); } }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              height: 36,
-              padding: '0 10px',
-              borderRadius: 6,
-              background: '#f1f5f9',
-              border: `1px solid ${COLORS.borderLight}`,
-              cursor: 'pointer',
-              transition: 'border-color 0.12s, background 0.12s',
-              outline: 'none',
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#94a3b8'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.borderLight; }}
-            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #2563EB'; }}
-            onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
-          >
-            <Search style={{ width: 14, height: 14, color: '#94a3b8', flexShrink: 0 }} />
-            <span style={{ fontSize: 13, color: '#94a3b8', fontFamily: FONTS.body, flex: 1 }}>
-              Search patients or MRN
-            </span>
-            <span
-              style={{
-                fontSize: 10,
-                color: '#cbd5e1',
-                fontFamily: FONTS.body,
-                background: '#e2e8f0',
-                padding: '1px 5px',
-                borderRadius: 3,
-                lineHeight: '16px',
-              }}
-            >
-              ⌘K
-            </span>
-          </div>
-        </div>
-      )}
-      {collapsed && (
-        <div style={{ padding: '6px 0', display: 'flex', justifyContent: 'center' }}>
-          <button
-            onClick={() => onNavigate('__patient_search__')}
-            aria-label="Patient search"
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 6,
-              border: `1px solid ${COLORS.borderLight}`,
-              background: '#f1f5f9',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              outline: 'none',
-            }}
-            onFocus={(e) => { e.currentTarget.style.boxShadow = '0 0 0 2px #2563EB'; }}
-            onBlur={(e) => { e.currentTarget.style.boxShadow = 'none'; }}
-          >
-            <Search style={{ width: 14, height: 14, color: '#94a3b8' }} />
-          </button>
-        </div>
-      )}
-
       {/* ── Navigation items with section headers ── */}
-      <nav style={{ flex: 1, overflowY: 'auto', paddingTop: 2, paddingBottom: 4 }}>
+      <nav style={{ flex: 1, overflowY: 'auto', paddingTop: 4, paddingBottom: 4 }}>
         {filteredSections.map((entry) => {
           const section = entry.section;
           const hasSubs = entry.allowedSubs.length > 0;
