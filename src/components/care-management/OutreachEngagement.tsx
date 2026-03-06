@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import {
   Phone, MessageSquare, Mail, Send, Users, Activity,
   CheckCircle2, ArrowUpRight, ArrowDownLeft, Calendar,
-  PhoneCall, Clock, ArrowLeft, Plus, Megaphone, ListOrdered,
+  PhoneCall, Clock, Plus, Megaphone, ListOrdered,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
@@ -19,6 +19,7 @@ import ContactLogModal from './outreach/ContactLogModal';
 import { OutreachWorklist } from './outreach/OutreachWorklist';
 import { OutreachDetail } from './outreach/OutreachDetail';
 import type { CMDemoPatient } from '@/config/cmPatients';
+import { CMViewHeader } from './shared/CMWorkflowUI';
 
 /* ═══════════════════════════════════════════════════════════════
    OUTREACH & ENGAGEMENT — dashboard / drill / detail
@@ -143,21 +144,11 @@ export default function OutreachEngagement({
   if (viewMode === 'outreach-worklist') {
     return (
       <div style={{ fontFamily: FONTS.body }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <button
-            onClick={() => setViewMode('dashboard')}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px',
-              borderRadius: 8, border: `1px solid ${COLORS.border}`, background: COLORS.white,
-              color: COLORS.navy, fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: FONTS.body,
-            }}
-          >
-            <ArrowLeft style={{ width: 14, height: 14 }} /> Back
-          </button>
-          <span style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.body }}>
-            Outreach Priority Worklist
-          </span>
-        </div>
+        <CMViewHeader
+          onBack={() => setViewMode('dashboard')}
+          title="Outreach Priority Worklist"
+          subtitle="Ranked outreach workflow aligned with the same Care Management detail navigation model."
+        />
         <OutreachWorklist
           onSelectPatient={(patient) => {
             setSelectedCMPatient(patient);
@@ -222,24 +213,11 @@ export default function OutreachEngagement({
   if (viewMode === 'drill') {
     return (
       <div style={{ fontFamily: FONTS.body }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-          <button
-            onClick={() => { setViewMode('dashboard'); setDrillFilter(null); }}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '6px 14px', borderRadius: 8,
-              border: `1px solid ${COLORS.border}`, background: COLORS.white,
-              color: COLORS.navy, fontSize: 13, fontWeight: 600,
-              cursor: 'pointer', fontFamily: FONTS.body,
-            }}
-          >
-            <ArrowLeft style={{ width: 14, height: 14 }} /> Back
-          </button>
-          <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>
-            Showing: {drillLabel}
-          </span>
-          <span style={{ fontSize: 12, color: COLORS.slateLight }}>{filteredRows.length} patients</span>
-        </div>
+        <CMViewHeader
+          onBack={() => { setViewMode('dashboard'); setDrillFilter(null); }}
+          title={`Showing: ${drillLabel}`}
+          subtitle={`${filteredRows.length} patients`}
+        />
         <CMPatientList
           data={filteredRows}
           columns={drillColumns}

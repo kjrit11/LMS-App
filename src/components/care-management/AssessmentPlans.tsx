@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
-import { ArrowLeft, CalendarClock, CheckCircle2, ClipboardList, Plus, Search } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ClipboardList, Plus, Search } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
 import { useToast } from '@/context/ToastContext';
@@ -17,6 +17,7 @@ import {
   type AssessmentPlanTemplateResult,
 } from '@/config/careManagementWorkflowTemplates';
 import { workflowEntityService } from '@/services/workflowEntityService';
+import { CMEditorContainer, CMEmptyTableRow, CMFormActions, CMInlineNotice, CMViewHeader } from './shared/CMWorkflowUI';
 
 function statusColor(status: CMAssessmentPlan['status']): { bg: string; text: string } {
   if (status === 'Completed') return { bg: '#d1fae5', text: '#047857' };
@@ -158,12 +159,12 @@ function AssessmentPlanEditor({
   const showFollowUp = template.visibleSections.includes('follow-up');
 
   return (
-    <div style={{ background: '#fff', border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: 16, marginBottom: 16 }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.navy, marginBottom: 12, fontFamily: FONTS.head }}>
-        {initial ? 'Edit Assessment Plan' : 'Create Assessment Plan'}
-      </div>
+    <CMEditorContainer
+      title={initial ? 'Edit Assessment Plan' : 'Create Assessment Plan'}
+      subtitle="Use a template-driven workflow with consistent owner, status, due date, and linked record capture."
+    >
       {dynamicWorkflowEnabled && (
-        <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '8px 10px' }}>
+        <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontSize: 11, color: '#1e40af', fontWeight: 600 }}>
             Dynamic workflow enabled: assessment template and cadence rules applied.
           </div>
@@ -173,9 +174,7 @@ function AssessmentPlanEditor({
         </div>
       )}
       {dynamicWorkflowEnabled && template.suggestedAction && (
-        <div style={{ marginBottom: 12, background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', borderRadius: 8, padding: '8px 10px', fontSize: 11, fontWeight: 600 }}>
-          {template.suggestedAction}
-        </div>
+        <CMInlineNotice tone="success">{template.suggestedAction}</CMInlineNotice>
       )}
       {dynamicWorkflowEnabled && recommendedTemplates.length > 0 && (
         <div style={{ marginBottom: 12, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '8px 10px' }}>
@@ -229,7 +228,7 @@ function AssessmentPlanEditor({
           <input data-testid="assessment-plan-due-date-input" type="date" value={draft.dueDate} onChange={(e) => setDraft((p) => ({ ...p, dueDate: e.target.value }))} style={baseInputStyle} />
         </div>
         <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Assigned User</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Owner / Assigned User</div>
           <input data-testid="assessment-plan-assigned-user-input" value={draft.assignedUser} onChange={(e) => setDraft((p) => ({ ...p, assignedUser: e.target.value }))} style={baseInputStyle} />
         </div>
         <div>
@@ -334,43 +333,39 @@ function AssessmentPlanEditor({
         </div>
       )}
 
-      <div style={{ marginTop: 14, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-        <button onClick={onCancel} style={{ padding: '8px 14px', borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#fff', color: COLORS.slate, fontWeight: 600, cursor: 'pointer' }}>Cancel</button>
-        <button
-          data-testid="assessment-plan-save-button"
-          onClick={() => onSave({
-            memberId: draft.memberId,
-            assessmentType: draft.assessmentType,
-            relatedCampaignId: draft.relatedCampaignId || undefined,
-            relatedOutreachId: draft.relatedOutreachId || undefined,
-            dueDate: draft.dueDate,
-            assignedUser: draft.assignedUser,
-            status: draft.status,
-            frequency: draft.frequency,
-            triggerReason: draft.triggerReason,
-            notes: draft.notes,
-            completionDate: draft.completionDate || undefined,
-            followUpRequired: draft.followUpRequired,
-            relatedAssessmentId: draft.relatedAssessmentId || undefined,
-            followUpOwner: draft.followUpOwner || undefined,
-            followUpInstructions: draft.followUpInstructions || undefined,
-            templateId: template.template.id,
-            templateName: template.template.name,
-            templateSections: [...template.visibleSections],
-            workflowFieldValues: {
-              ...defaultAssessmentPlanWorkflowPayload(template.template),
-              selectedCondition: draft.selectedCondition || '',
-              positiveScreening: draft.positiveScreening,
-              isPostHospitalization: draft.isPostHospitalization,
-            },
-          })}
-          disabled={!draft.memberId || !draft.assessmentType || !draft.dueDate || !draft.assignedUser || !draft.triggerReason || (showFollowUp && draft.followUpRequired && !draft.followUpOwner)}
-          style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: !draft.memberId || !draft.assessmentType || !draft.dueDate || !draft.assignedUser || !draft.triggerReason || (showFollowUp && draft.followUpRequired && !draft.followUpOwner) ? '#94a3b8' : '#2563eb', color: '#fff', fontWeight: 700, cursor: !draft.memberId || !draft.assessmentType || !draft.dueDate || !draft.assignedUser || !draft.triggerReason || (showFollowUp && draft.followUpRequired && !draft.followUpOwner) ? 'not-allowed' : 'pointer' }}
-        >
-          Save Assessment Plan
-        </button>
-      </div>
-    </div>
+      <CMFormActions
+        onCancel={onCancel}
+        onSave={() => onSave({
+          memberId: draft.memberId,
+          assessmentType: draft.assessmentType,
+          relatedCampaignId: draft.relatedCampaignId || undefined,
+          relatedOutreachId: draft.relatedOutreachId || undefined,
+          dueDate: draft.dueDate,
+          assignedUser: draft.assignedUser,
+          status: draft.status,
+          frequency: draft.frequency,
+          triggerReason: draft.triggerReason,
+          notes: draft.notes,
+          completionDate: draft.completionDate || undefined,
+          followUpRequired: draft.followUpRequired,
+          relatedAssessmentId: draft.relatedAssessmentId || undefined,
+          followUpOwner: draft.followUpOwner || undefined,
+          followUpInstructions: draft.followUpInstructions || undefined,
+          templateId: template.template.id,
+          templateName: template.template.name,
+          templateSections: [...template.visibleSections],
+          workflowFieldValues: {
+            ...defaultAssessmentPlanWorkflowPayload(template.template),
+            selectedCondition: draft.selectedCondition || '',
+            positiveScreening: draft.positiveScreening,
+            isPostHospitalization: draft.isPostHospitalization,
+          },
+        })}
+        disabled={!draft.memberId || !draft.assessmentType || !draft.dueDate || !draft.assignedUser || !draft.triggerReason || (showFollowUp && draft.followUpRequired && !draft.followUpOwner)}
+        saveLabel="Save Assessment Plan"
+        saveTestId="assessment-plan-save-button"
+      />
+    </CMEditorContainer>
   );
 }
 
@@ -508,13 +503,12 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
     const sc = statusColor(selected.status);
     return (
       <div style={{ fontFamily: FONTS.body }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-          <button onClick={() => setSelectedId(null)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#fff', color: COLORS.navy, fontWeight: 600, cursor: 'pointer' }}>
-            <ArrowLeft size={14} /> Back
-          </button>
-          <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy }}>{selected.assessmentType}</div>
-          <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 14, background: sc.bg, color: sc.text }}>{selected.status}</span>
-        </div>
+        <CMViewHeader
+          onBack={() => setSelectedId(null)}
+          title={selected.assessmentType}
+          badge={{ label: selected.status, bg: sc.bg, text: sc.text }}
+          subtitle="Assessment Plan detail with consistent ownership, linkage, and follow-up visibility."
+        />
 
         {editingPlan ? (
           <AssessmentPlanEditor
@@ -646,13 +640,7 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
                 </tr>
               );
             })}
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={6} style={{ padding: 30, textAlign: 'center', color: COLORS.slateLight, fontSize: 13 }}>
-                  No assessment plans match the current filters.
-                </td>
-              </tr>
-            )}
+            {filtered.length === 0 && <CMEmptyTableRow colSpan={6} message="No assessment plans match the current filters." />}
           </tbody>
         </table>
       </div>

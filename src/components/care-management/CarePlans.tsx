@@ -32,6 +32,7 @@ import GoalEditor from './care-plans/GoalEditor';
 import TaskEditor from './care-plans/TaskEditor';
 import CarePlanTimeline from './care-plans/CarePlanTimeline';
 import type { CMGoal, CMTask, CMCarePlan, Persona } from '@/types';
+import { CMEditorContainer, CMFormActions, CMInlineNotice } from './shared/CMWorkflowUI';
 
 /* ═══════════════════════════════════════════════════════════════
    CARE PLANS — dashboard / drill / detail
@@ -1007,12 +1008,12 @@ function CarePlanEditor({
     || (template.requiredFields.includes('memberPreferences') && !draft.memberPreferences);
 
   return (
-    <div style={{ background: '#fff', borderRadius: 12, border: `1px solid ${COLORS.border}`, padding: 14 }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 10 }}>
-        {plan ? 'Edit Care Plan' : 'Create Care Plan'}
-      </div>
+    <CMEditorContainer
+      title={plan ? 'Edit Care Plan' : 'Create Care Plan'}
+      subtitle="Use a consistent member-centered workflow with owner assignment, linked records, status, review dates, and progress history."
+    >
       {dynamicWorkflowEnabled && (
-        <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 8, padding: '8px 10px' }}>
+        <div style={{ marginBottom: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ fontSize: 11, color: '#1e40af', fontWeight: 600 }}>
             Dynamic workflow enabled: template-driven defaults and risk-based section requirements.
           </div>
@@ -1022,9 +1023,7 @@ function CarePlanEditor({
         </div>
       )}
       {dynamicWorkflowEnabled && template.suggestedEscalation && (
-        <div style={{ marginBottom: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: 8, padding: '8px 10px', fontSize: 11, fontWeight: 600 }}>
-          {template.suggestedEscalation}
-        </div>
+        <CMInlineNotice tone="danger">{template.suggestedEscalation}</CMInlineNotice>
       )}
       {dynamicWorkflowEnabled && recommendedTemplates.length > 0 && (
         <div style={{ marginBottom: 10, background: '#f8fafc', border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '8px 10px' }}>
@@ -1141,18 +1140,14 @@ function CarePlanEditor({
       )}
       <div style={{ marginTop: 10 }}><Field label="Outcome / Progress Notes"><textarea data-testid="care-plan-outcome-textarea" value={draft.outcomeProgressNotes} onChange={(e) => setDraft((p) => ({ ...p, outcomeProgressNotes: e.target.value }))} style={{ ...editorInputStyle, minHeight: 52, resize: 'vertical' }} /></Field></div>
 
-      <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-        <button data-testid="care-plan-cancel-button" onClick={onCancel} style={{ padding: '8px 14px', borderRadius: 8, border: `1px solid ${COLORS.border}`, background: '#fff', color: COLORS.slate, cursor: 'pointer', fontWeight: 600 }}>Cancel</button>
-        <button
-          data-testid="care-plan-save-button"
-          onClick={() => onSave(draft)}
-          disabled={requiredMissing}
-          style={{ padding: '8px 14px', borderRadius: 8, border: 'none', background: requiredMissing ? '#94a3b8' : '#2563eb', color: '#fff', cursor: requiredMissing ? 'not-allowed' : 'pointer', fontWeight: 700 }}
-        >
-          Save Care Plan
-        </button>
-      </div>
-    </div>
+      <CMFormActions
+        onCancel={onCancel}
+        onSave={() => onSave(draft)}
+        disabled={requiredMissing}
+        saveLabel="Save Care Plan"
+        saveTestId="care-plan-save-button"
+      />
+    </CMEditorContainer>
   );
 }
 
