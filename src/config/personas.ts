@@ -43,6 +43,8 @@ export const PERSONAS: Persona[] = [
       'comm-hedis-current', 'comm-hedis-trending', 'comm-qrs', 'comm-ncqa-accreditation',
       'comm-cahps-survey', 'comm-cahps-trending',
       'comm-gaps-dashboard', 'comm-gaps-by-measure', 'comm-gaps-outreach',
+      // ACO Quality Measures
+      'app_plus', 'ecqm', 'mips', 'mssp',
     ],
   },
   {
@@ -119,6 +121,8 @@ export const PERSONAS: Persona[] = [
       'comm-cahps-survey',
       'comm-employer-scorecard', 'comm-vbp',
       'comm-gaps-dashboard',
+      // ACO Quality Measures
+      'app_plus', 'ecqm', 'mips', 'mssp',
     ],
   },
   {
@@ -148,6 +152,8 @@ export const PERSONAS: Persona[] = [
       // Commercial
       'comm-qrs', 'comm-employer-scorecard', 'comm-group-utilization',
       'comm-p4p', 'comm-vbp',
+      // ACO Quality Measures
+      'app_plus', 'ecqm', 'mips', 'mssp',
     ],
   },
   {
@@ -189,6 +195,8 @@ export const PERSONAS: Persona[] = [
       // Commercial
       'comm-hedis-current', 'comm-hedis-trending',
       'comm-gaps-dashboard', 'comm-gaps-by-measure',
+      // ACO Quality Measures
+      'app_plus', 'ecqm', 'mips', 'mssp',
     ],
   },
   {

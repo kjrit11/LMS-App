@@ -435,6 +435,17 @@ export const QUALITY_GROUPS: QualityGroup[] = [
       { id: 'comm-gaps-outreach', label: 'Outreach & Campaigns' },
     ],
   },
+  {
+    id: 'comm-aco-quality-measures',
+    label: 'ACO Quality Measures',
+    icon: ClipboardList,
+    programs: [
+      { id: 'app_plus', label: 'APP Plus' },
+      { id: 'ecqm', label: 'eCQM' },
+      { id: 'mips', label: 'MIPS' },
+      { id: 'mssp', label: 'MSSP' },
+    ],
+  },
 
 ];
 

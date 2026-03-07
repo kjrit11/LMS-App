@@ -264,6 +264,119 @@ const memberComplaints: DashboardData = {
   ] },
 };
 
+const appPlusDashboard: DashboardData = {
+  greeting: 'APP Plus',
+  subtitle: 'ACO-focused quality performance, gap closure progress, and patient cohort execution',
+  kpis: [
+    { label: 'Composite Rate', value: '86.4', prev: '83.2', icon: Trophy, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Total Measures', value: '24', prev: '22', icon: ClipboardList, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Total Gaps', value: '3,842', prev: '4,520', icon: CircleDot, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Patients Tracked', value: '18,640', prev: '17,420', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+  ],
+  charts: [
+    { title: 'APP Plus Composite by Performance Year', type: 'line', data: [
+      { year: 'PY2025', Rate: 82.8, Target: 84.0 }, { year: 'PY2026', Rate: 84.9, Target: 85.0 },
+      { year: 'PY2027', Rate: 86.4, Target: 86.0 }, { year: 'PY2028', Rate: 88.1, Target: 87.0 },
+    ], lines: [{ key: 'Rate', color: CHART_COLORS.chart1 }, { key: 'Target', color: CHART_COLORS.chart4 }] },
+    { title: 'APP Plus Measures by Gap Volume', type: 'bar', data: [
+      { measure: 'Diabetes Glycemic Status', gaps: 1084 }, { measure: '30-Day Readmission', gaps: 842 },
+      { measure: 'CAHPS Care Coordination', gaps: 736 }, { measure: 'Medication Adherence', gaps: 612 },
+      { measure: 'Preventive Screening', gaps: 568 },
+    ], bars: [{ key: 'gaps', color: CHART_COLORS.chart2, name: 'Open Gaps' }] },
+  ],
+  table: { title: 'APP Plus Measure Performance', headers: ['Measure', 'Rate', 'Target', 'Gaps', 'Patients', 'Drill'], rows: [
+    ['Diabetes: Glycemic Status (>9%)', '73.4%', '78.0%', '1,084', '4,620', 'Patients →'],
+    ['Hospital-Wide 30-Day Readmission', '84.2%', '87.0%', '842', '3,180', 'Patients →'],
+    ['CAHPS Care Coordination', '81.8%', '83.0%', '736', '2,940', 'Patients →'],
+    ['Medication Adherence Composite', '79.6%', '82.0%', '612', '4,020', 'Patients →'],
+    ['Preventive Care Compliance', '88.1%', '90.0%', '568', '3,880', 'Patients →'],
+  ] },
+};
+
+const ecqmDashboard: DashboardData = {
+  greeting: 'eCQM',
+  subtitle: 'Electronic clinical quality measure readiness, submission completeness, and measure-level performance',
+  kpis: [
+    { label: 'Measure Performance', value: '82.7', prev: '80.1', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Reporting Readiness', value: '91.2', prev: '88.4', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Submission Completeness', value: '94.5', prev: '91.6', icon: FileText, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+    { label: 'Patients Eligible', value: '42,180', prev: '40,920', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+  ],
+  charts: [
+    { title: 'eCQM Readiness by Domain', type: 'bar', data: [
+      { domain: 'Clinical Workflow', score: 93 }, { domain: 'Data Mapping', score: 90 },
+      { domain: 'Validation', score: 92 }, { domain: 'Submission QA', score: 89 },
+    ], bars: [{ key: 'score', color: CHART_COLORS.chart2, name: 'Readiness %' }] },
+    { title: 'eCQM Submission Completeness Trend', type: 'area', data: M12.map((month, index) => ({
+      month,
+      Completeness: +(89.8 + index * 0.4).toFixed(1),
+    })), areas: [{ key: 'Completeness', color: CHART_COLORS.chart1, name: 'Completeness' }] },
+  ],
+  table: { title: 'eCQM Measure Set', headers: ['Measure', 'Eligible', 'Numerator', 'Rate', 'Readiness', 'Drill'], rows: [
+    ['CMS122v12 - Diabetes HbA1c Poor Control', '8,640', '2,240', '74.1%', 'Ready', 'Patients →'],
+    ['CMS165v12 - Controlling High Blood Pressure', '9,820', '6,912', '70.4%', 'Ready', 'Patients →'],
+    ['CMS138v12 - Preventive Care: Tobacco', '7,200', '5,616', '78.0%', 'Ready', 'Patients →'],
+    ['CMS130v12 - Colorectal Cancer Screening', '6,980', '5,612', '80.4%', 'Ready', 'Patients →'],
+    ['CMS2v13 - Depression Screening & Follow-Up', '9,540', '6,961', '73.0%', 'In Review', 'Patients →'],
+  ] },
+};
+
+const mipsDashboard: DashboardData = {
+  greeting: 'MIPS',
+  subtitle: 'Merit-based quality reporting performance for eligible clinicians and groups',
+  kpis: [
+    { label: 'Composite Rate', value: '79.8', prev: '76.3', icon: Trophy, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Eligible Clinicians', value: '318', prev: '302', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Measures Submitted', value: '14', prev: '12', icon: ClipboardList, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'Total Gaps', value: '2,914', prev: '3,482', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+  ],
+  charts: [
+    { title: 'MIPS Clinician Performance Distribution', type: 'bar', data: [
+      { bucket: '90-100', clinicians: 64 }, { bucket: '80-89', clinicians: 112 },
+      { bucket: '70-79', clinicians: 88 }, { bucket: '60-69', clinicians: 42 },
+      { bucket: '<60', clinicians: 12 },
+    ], bars: [{ key: 'clinicians', color: CHART_COLORS.chart2, name: 'Clinicians' }] },
+    { title: 'MIPS Composite Trend', type: 'line', data: [
+      { year: '2023', Composite: 72.8 }, { year: '2024', Composite: 75.6 },
+      { year: '2025', Composite: 76.3 }, { year: '2026', Composite: 79.8 },
+    ], lines: [{ key: 'Composite', color: CHART_COLORS.chart1 }] },
+  ],
+  table: { title: 'MIPS Clinician Measure Detail', headers: ['Clinician Group', 'Composite', 'Measures', 'Gaps', 'Eligible Patients', 'Drill'], rows: [
+    ['Primary Care Group A', '84.1%', '14/14', '482', '6,420', 'Patients →'],
+    ['Primary Care Group B', '80.6%', '13/14', '624', '7,114', 'Patients →'],
+    ['Specialty Group - Cardiology', '78.2%', '12/14', '508', '4,220', 'Patients →'],
+    ['Specialty Group - Endocrinology', '76.8%', '12/14', '436', '3,842', 'Patients →'],
+    ['Community Health Group', '71.4%', '11/14', '864', '5,880', 'Patients →'],
+  ] },
+};
+
+const msspDashboard: DashboardData = {
+  greeting: 'MSSP',
+  subtitle: 'Medicare Shared Savings Program quality and attributed population performance',
+  kpis: [
+    { label: 'Quality Score', value: '93.4', prev: '90.1', icon: Star, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Attributed Lives', value: '62,840', prev: '60,420', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Total Gaps', value: '4,126', prev: '4,882', icon: CircleDot, trend: 'down', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'Measures Reported', value: '23', prev: '22', icon: FileSearch, trend: 'up', suffix: '', color: CHART_COLORS.chart4 },
+  ],
+  charts: [
+    { title: 'MSSP Quality Score & Savings Trend', type: 'line', data: [
+      { year: 'PY2023', Quality: 87.2, Savings: 4.2 }, { year: 'PY2024', Quality: 90.1, Savings: 6.4 },
+      { year: 'PY2025', Quality: 91.8, Savings: 8.1 }, { year: 'PY2026', Quality: 93.4, Savings: 9.6 },
+    ], lines: [{ key: 'Quality', color: CHART_COLORS.chart1 }, { key: 'Savings', color: CHART_COLORS.chart2 }] },
+    { title: 'MSSP Gaps by Quality Domain', type: 'bar', data: [
+      { domain: 'Preventive Health', gaps: 1180 }, { domain: 'At-Risk Population', gaps: 1426 },
+      { domain: 'Care Coordination', gaps: 920 }, { domain: 'Patient Experience', gaps: 600 },
+    ], bars: [{ key: 'gaps', color: CHART_COLORS.chart3, name: 'Open Gaps' }] },
+  ],
+  table: { title: 'MSSP Measure Summary', headers: ['Measure Domain', 'Score', 'Target', 'Gaps', 'Attributed Patients', 'Drill'], rows: [
+    ['Preventive Health', '90.8%', '92.0%', '1,180', '18,420', 'Patients →'],
+    ['At-Risk Population', '89.2%', '91.0%', '1,426', '22,640', 'Patients →'],
+    ['Care Coordination / Safety', '95.1%', '94.0%', '920', '12,880', 'Patients →'],
+    ['Patient/Caregiver Experience', '94.4%', '95.0%', '600', '8,900', 'Patients →'],
+  ] },
+};
+
 /* ═══════════════════════════════════════════════════════════════════
    POPULATION HEALTH — Sub-pages
    ═══════════════════════════════════════════════════════════════════ */
@@ -1635,6 +1748,11 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   'ma-hedis-trending': hedisTrending,
   'ma-cahps-survey': cahpsSurvey,
   'ma-member-complaints': memberComplaints,
+  // Quality Programs — ACO Quality Measures
+  'app_plus': appPlusDashboard,
+  'ecqm': ecqmDashboard,
+  'mips': mipsDashboard,
+  'mssp': msspDashboard,
   // Quality Programs — Medicare (generated)
   ...MEDICARE_PROGRAM_DATA,
   // Quality Programs — Medicaid (generated)

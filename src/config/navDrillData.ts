@@ -3994,6 +3994,11 @@ export const NAV_DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
   'ma-hedis-trending': hedis,
   'ma-cahps-survey': qp,
   'ma-member-complaints': qp,
+  // Quality Programs — ACO Quality Measures
+  'app_plus': qp,
+  'ecqm': qp,
+  'mips': qp,
+  'mssp': qp,
   // Quality Programs — Medicare (generated)
   ...MEDICARE_DRILL_DATA,
   // Quality Programs — Medicaid (generated)
