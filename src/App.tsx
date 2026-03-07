@@ -723,7 +723,7 @@ export default function App() {
             >
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0 }}>
                 <div>
-                  <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.15, fontWeight: 800, color: '#151744' }}>
+                  <h1 data-testid="dashboard-title" style={{ margin: 0, fontSize: 24, lineHeight: 1.15, fontWeight: 800, color: '#151744' }}>
                     {workspaceMeta.title}
                   </h1>
                   <div style={{ marginTop: 2, fontSize: 11, color: '#64748b', fontWeight: 600 }}>

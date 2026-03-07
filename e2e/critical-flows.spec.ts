@@ -197,6 +197,11 @@ test.describe('CareIntelligence critical flows', () => {
   });
 
   test('Flow 5 (optional): non-admin nav/access enforcement baseline', async ({ page }) => {
+    test.skip(
+      !process.env.TEST_DEMO_EMAIL || !process.env.TEST_DEMO_PASSWORD,
+      'Optional demo-user access test requires TEST_DEMO_EMAIL and TEST_DEMO_PASSWORD',
+    );
+
     await login(page, credentials.demoEmail, credentials.demoPassword);
 
     await expect(page.getByTestId('admin-panel-button')).toHaveCount(0);
