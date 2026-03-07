@@ -177,7 +177,7 @@ export default function ChronicDiseaseManagement({ onSelectPatient, globalFilter
 
   /* ═══ RENDER ═══ */
   return (
-    <main style={{ flex: 1, overflow: 'auto', background: COLORS.bg, fontFamily: FONTS.body, padding: '20px 24px' }}>
+    <main data-testid="chronic-disease-scroll-region" style={{ flex: 1, minHeight: 0, overflow: 'auto', background: COLORS.bg, fontFamily: FONTS.body, padding: '20px 24px' }}>
       {/* Header */}
       <div style={{ animation: 'fadeSlideUp 0.5s ease 0ms both' }}>
         <h1 style={{ fontSize: 24, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>

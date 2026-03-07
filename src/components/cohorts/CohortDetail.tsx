@@ -51,7 +51,7 @@ export default function CohortDetail({ cohort, dynamicCohort, onBack, onSelectPa
   }, [patients, dynamicCohort]);
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: '20px 24px' }}>
+    <div style={{ flex: 1, minHeight: 0, height: '100%', overflowY: 'auto', padding: '20px 24px' }}>
       {/* Header */}
       <button
         onClick={onBack}

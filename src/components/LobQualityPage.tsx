@@ -322,7 +322,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
 
   /* ═══ MAIN RENDER ═══ */
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: COLORS.bg }}>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: COLORS.bg }}>
       {/* Header */}
       <div style={{ padding: '20px 40px 0', background: COLORS.white, flexShrink: 0 }}>
         <div style={{
@@ -378,7 +378,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
       </div>
 
       {/* Tab Content — scrollable */}
-      <div style={{ flex: 1, overflowY: 'auto' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {renderTabContent()}
       </div>
     </div>

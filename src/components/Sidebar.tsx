@@ -78,14 +78,16 @@ interface NavBtnProps {
   hasChevron?: boolean;
   isOpen?: boolean;
   collapsed?: boolean;
+  dataTestId?: string;
 }
 
-function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isOpen, collapsed }: NavBtnProps) {
+function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isOpen, collapsed, dataTestId }: NavBtnProps) {
   const leftPad = collapsed ? 0 : NAV.leftPad + depth * NAV.childIndent;
   const iconSz = depth > 0 ? NAV.iconSizeChild : NAV.iconSize;
 
   return (
     <button
+      data-testid={dataTestId}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       data-active={active || undefined}
@@ -317,6 +319,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 hasChevron={hasSubs}
                 isOpen={isOpen}
                 collapsed={collapsed}
+                dataTestId={`sidebar-item-${section.id}`}
                 onClick={() => {
                   if (hasSubs) {
                     toggleSection(section.id);
@@ -341,6 +344,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                       icon={sub.icon}
                       label={sub.label}
                       depth={1}
+                      dataTestId={`sidebar-sub-${sub.id}`}
                       active={activePage === sub.id}
                       onClick={() => onNavigate(sub.id)}
                     />
@@ -355,6 +359,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       {/* ── Footer: Switch Persona & Sign Out ── */}
       <div style={{ padding: '8px 0', borderTop: `1px solid ${COLORS.border}`, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
         <button
+          data-testid="sidebar-switch-persona"
           onClick={() => onNavigate('__back__')}
           style={{
             display: 'flex',
@@ -383,6 +388,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
           {!collapsed && 'Switch Persona'}
         </button>
         <button
+          data-testid="sidebar-logout"
           onClick={() => onNavigate('__logout__')}
           style={{
             display: 'flex',

@@ -265,9 +265,9 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
   const activeConds = p.conditions.filter(c => c.status === 'Active').length;
 
   return (
-    <div style={{ flex: 1, display: 'flex', height: '100vh', overflow: 'hidden', background: COLORS.bg }}>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', height: '100%', overflow: 'hidden', background: COLORS.bg }}>
       {/* ── Main content ── */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
         {/* Top bar */}
         <div style={{ padding: '12px 28px', background: COLORS.white, borderBottom: `1px solid ${COLORS.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
           <button onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slate, fontSize: 13, fontWeight: 500, fontFamily: FONTS.body, padding: 0 }}>
@@ -330,7 +330,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
         </div>
 
         {/* Scrollable content */}
-        <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '20px 28px 60px' }}>
+        <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 28px 60px' }}>
           {/* ── Summary ── */}
           <div id="summary" style={{ background: COLORS.white, borderRadius: 12, border: `1px solid ${COLORS.border}`, marginBottom: 20, overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '16px 20px', borderBottom: `1px solid ${COLORS.borderLight}` }}>

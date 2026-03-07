@@ -342,7 +342,7 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
   }
 
   return (
-    <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', background: COLORS.bg }}>
+    <div data-testid="dashboard-scroll-region" ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto', background: COLORS.bg }}>
       <div style={{ padding: '16px 24px 60px', maxWidth: 1280 }}>
         {data.alerts && data.alerts.length > 0 && (
           <AlertBanners alerts={data.alerts} delay={50} />

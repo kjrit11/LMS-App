@@ -692,7 +692,7 @@ export default function App() {
   );
 
   return (
-    <div style={{ height: '100vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ height: '100dvh', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <UtilityHeader
         environmentLabel={selectedMarket ? `${MARKET_LABELS[selectedMarket]} · Demo` : 'Demo Environment'}
         onSignOut={() => { void handleSignOut(); }}
@@ -753,11 +753,16 @@ export default function App() {
               lastRefreshedAt={lastDashboardRefreshAt}
             />
           )}
-          <div style={{ flex: 1, minHeight: 0, display: 'flex', position: 'relative' }}>
+          <div
+            data-testid="app-main-content-region"
+            style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden', position: 'relative' }}
+          >
             <div
               style={{
                 flex: 1,
                 minWidth: 0,
+                minHeight: 0,
+                display: 'flex',
                 opacity: !selectedPatient && !showPatientSearch && isFilterRefreshing ? 0.66 : 1,
                 transition: 'opacity 0.18s ease',
               }}

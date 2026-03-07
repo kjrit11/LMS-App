@@ -67,7 +67,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
   );
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: COLORS.bg, overflow: 'hidden' }}>
+    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: COLORS.bg, overflow: 'hidden' }}>
       {/* Header */}
       <div style={{ padding: '20px 32px 16px', background: COLORS.white, borderBottom: `1px solid ${COLORS.border}` }}>
         <button onClick={onBack} style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none', cursor: 'pointer', color: COLORS.slate, fontSize: 13, fontWeight: 600, fontFamily: FONTS.body, marginBottom: 12, padding: 0 }}>
@@ -118,7 +118,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
       </div>
 
       {/* Table */}
-      <div style={{ flex: 1, overflow: 'auto', padding: '16px 32px 0' }}>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '16px 32px 0' }}>
         <div style={{ background: COLORS.white, borderRadius: 12, border: `1px solid ${COLORS.border}`, overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, fontFamily: FONTS.body }}>
             <thead>

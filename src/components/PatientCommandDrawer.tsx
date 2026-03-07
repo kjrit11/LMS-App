@@ -173,7 +173,7 @@ export default function PatientCommandDrawer({
           position: 'fixed',
           top: 0,
           right: 0,
-          height: '100vh',
+          height: '100dvh',
           width: 'min(460px, 92vw)',
           background: COLORS.white,
           borderLeft: `1px solid ${COLORS.border}`,

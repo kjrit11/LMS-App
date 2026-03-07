@@ -434,7 +434,7 @@ export default function PatientCohorts({ onSelectPatient, globalFilters }: Patie
 
   /* ═══ RENDER ═══ */
   return (
-    <main style={{ flex: 1, overflow: 'hidden', background: COLORS.bg, fontFamily: FONTS.body, display: 'flex', flexDirection: 'column' }}>
+    <main style={{ flex: 1, minHeight: 0, overflow: 'hidden', background: COLORS.bg, fontFamily: FONTS.body, display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
       <div style={{ padding: '20px 24px 0', flexShrink: 0 }}>
         <div style={{ animation: 'fadeSlideUp 0.5s ease 0ms both' }}>
@@ -548,7 +548,10 @@ export default function PatientCohorts({ onSelectPatient, globalFilters }: Patie
       )}
 
       {/* Tab Content */}
-      <div style={{ flex: 1, overflow: 'auto', padding: activeTab === 'builder' || activeTab === 'detail' ? 0 : '0 24px 24px' }}>
+      <div
+        data-testid="population-health-scroll-region"
+        style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: activeTab === 'builder' || activeTab === 'detail' ? 0 : '0 24px 24px' }}
+      >
         <div style={{ animation: 'fadeSlideUp 0.4s ease 0ms both' }}>
           {activeTab === 'management' && (
             <CohortManagementTab

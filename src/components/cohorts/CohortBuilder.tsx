@@ -105,9 +105,9 @@ export default function CohortBuilder({ onSave, onSelectPatient }: CohortBuilder
   };
 
   return (
-    <div style={{ display: 'flex', gap: 0, height: '100%', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', gap: 0, flex: 1, minHeight: 0, height: '100%', overflow: 'hidden' }}>
       {/* ── Left: Criteria Form ── */}
-      <div style={{ width: '42%', borderRight: `1px solid ${COLORS.border}`, overflowY: 'auto', padding: '20px 20px 40px' }}>
+      <div style={{ width: '42%', minHeight: 0, borderRight: `1px solid ${COLORS.border}`, overflowY: 'auto', padding: '20px 20px 40px' }}>
         <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, marginBottom: 16 }}>
           Build New Cohort
         </h3>
@@ -216,7 +216,7 @@ export default function CohortBuilder({ onSave, onSelectPatient }: CohortBuilder
       </div>
 
       {/* ── Right: Live Preview ── */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '20px 24px', background: COLORS.bg }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '20px 24px', background: COLORS.bg }}>
         {/* Match count */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20,
