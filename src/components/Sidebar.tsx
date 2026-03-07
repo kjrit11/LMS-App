@@ -74,6 +74,7 @@ interface NavBtnProps {
   label: string;
   active: boolean;
   onClick: () => void;
+  onChevronClick?: () => void;
   depth?: number;
   hasChevron?: boolean;
   isOpen?: boolean;
@@ -81,84 +82,110 @@ interface NavBtnProps {
   dataTestId?: string;
 }
 
-function NavBtn({ icon: Icon, label, active, onClick, depth = 0, hasChevron, isOpen, collapsed, dataTestId }: NavBtnProps) {
+function NavBtn({ icon: Icon, label, active, onClick, onChevronClick, depth = 0, hasChevron, isOpen, collapsed, dataTestId }: NavBtnProps) {
   const leftPad = collapsed ? 0 : NAV.leftPad + depth * NAV.childIndent;
   const iconSz = depth > 0 ? NAV.iconSizeChild : NAV.iconSize;
 
   return (
-    <button
-      data-testid={dataTestId}
-      onClick={onClick}
-      aria-current={active ? 'page' : undefined}
-      data-active={active || undefined}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: NAV.iconGap,
-        width: '100%',
-        height: NAV.rowHeight,
-        padding: collapsed ? '0' : `0 10px 0 ${leftPad}px`,
-        border: 'none',
-        cursor: 'pointer',
-        borderRadius: 0,
-        fontSize: NAV.fontSize,
-        fontFamily: FONTS.body,
-        fontWeight: active ? NAV.fontWeightActive : NAV.fontWeight,
-        lineHeight: NAV.lineHeight,
-        transition: 'background-color 0.12s ease, color 0.12s ease',
-        background: active ? NAV.activeBg : 'transparent',
-        color: active ? NAV.activeText : NAV.textColor,
-        borderLeft: active && !collapsed
-          ? `${NAV.accentBarWidth}px solid ${NAV.activeAccent}`
-          : `${NAV.accentBarWidth}px solid transparent`,
-        justifyContent: collapsed ? 'center' : 'flex-start',
-        outline: 'none',
-        position: 'relative',
-      }}
-      onMouseEnter={(e) => {
-        if (!active) e.currentTarget.style.background = NAV.hoverBg;
-      }}
-      onMouseLeave={(e) => {
-        if (!active) e.currentTarget.style.background = 'transparent';
-      }}
-      onFocus={(e) => {
-        e.currentTarget.style.boxShadow = `inset 0 0 0 2px #2563EB`;
-      }}
-      onBlur={(e) => {
-        e.currentTarget.style.boxShadow = 'none';
-      }}
-    >
-      {collapsed ? (
-        <Icon style={{ width: NAV.iconSize, height: NAV.iconSize, opacity: active ? 1 : 0.55, flexShrink: 0 }} />
-      ) : (
-        <Icon style={{ width: iconSz, height: iconSz, opacity: active ? 1 : 0.6, flexShrink: 0 }} />
-      )}
-      {!collapsed && (
-        <span
+    <div style={{ display: 'flex', alignItems: 'stretch', width: '100%', height: NAV.rowHeight }}>
+      <button
+        data-testid={dataTestId}
+        onClick={onClick}
+        aria-current={active ? 'page' : undefined}
+        data-active={active || undefined}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: NAV.iconGap,
+          flex: 1,
+          height: NAV.rowHeight,
+          padding: collapsed ? '0' : `0 10px 0 ${leftPad}px`,
+          border: 'none',
+          cursor: 'pointer',
+          borderRadius: 0,
+          fontSize: NAV.fontSize,
+          fontFamily: FONTS.body,
+          fontWeight: active ? NAV.fontWeightActive : NAV.fontWeight,
+          lineHeight: NAV.lineHeight,
+          transition: 'background-color 0.12s ease, color 0.12s ease',
+          background: active ? NAV.activeBg : 'transparent',
+          color: active ? NAV.activeText : NAV.textColor,
+          borderLeft: active && !collapsed
+            ? `${NAV.accentBarWidth}px solid ${NAV.activeAccent}`
+            : `${NAV.accentBarWidth}px solid transparent`,
+          justifyContent: collapsed ? 'center' : 'flex-start',
+          outline: 'none',
+          position: 'relative',
+        }}
+        onMouseEnter={(e) => {
+          if (!active) e.currentTarget.style.background = NAV.hoverBg;
+        }}
+        onMouseLeave={(e) => {
+          if (!active) e.currentTarget.style.background = 'transparent';
+        }}
+        onFocus={(e) => {
+          e.currentTarget.style.boxShadow = `inset 0 0 0 2px #2563EB`;
+        }}
+        onBlur={(e) => {
+          e.currentTarget.style.boxShadow = 'none';
+        }}
+      >
+        {collapsed ? (
+          <Icon style={{ width: NAV.iconSize, height: NAV.iconSize, opacity: active ? 1 : 0.55, flexShrink: 0 }} />
+        ) : (
+          <Icon style={{ width: iconSz, height: iconSz, opacity: active ? 1 : 0.6, flexShrink: 0 }} />
+        )}
+        {!collapsed && (
+          <span
+            style={{
+              flex: 1,
+              textAlign: 'left',
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+            }}
+          >
+            {label}
+          </span>
+        )}
+      </button>
+      {!collapsed && hasChevron && (
+        <button
+          aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${label}`}
+          aria-expanded={Boolean(isOpen)}
+          onClick={onChevronClick}
           style={{
-            flex: 1,
-            textAlign: 'left',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
+            width: 28,
+            height: NAV.rowHeight,
+            border: 'none',
+            borderLeft: `1px solid ${COLORS.borderLight}`,
+            background: active ? NAV.activeBg : 'transparent',
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            outline: 'none',
+          }}
+          onFocus={(e) => {
+            e.currentTarget.style.boxShadow = `inset 0 0 0 2px #2563EB`;
+          }}
+          onBlur={(e) => {
+            e.currentTarget.style.boxShadow = 'none';
           }}
         >
-          {label}
-        </span>
+          <ChevronRight
+            style={{
+              width: 14,
+              height: 14,
+              color: NAV.chevronColor,
+              transition: 'transform 0.15s ease',
+              transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
+              flexShrink: 0,
+            }}
+          />
+        </button>
       )}
-      {!collapsed && hasChevron && (
-        <ChevronRight
-          style={{
-            width: 14,
-            height: 14,
-            color: NAV.chevronColor,
-            transition: 'transform 0.15s ease',
-            transform: isOpen ? 'rotate(90deg)' : 'rotate(0deg)',
-            flexShrink: 0,
-          }}
-        />
-      )}
-    </button>
+    </div>
   );
 }
 
@@ -193,6 +220,29 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       setExpandedSections((prev) => new Set([...prev, 'quality-programs']));
     }
   }, [activePage]);
+
+  // Auto-expand the parent section when a child route is active.
+  useEffect(() => {
+    const parentWithActiveChild = filteredSections.find((entry) =>
+      entry.allowedSubs.some((sub) => sub.id === activePage)
+    );
+    if (!parentWithActiveChild) return;
+    setExpandedSections((prev) => {
+      if (prev.has(parentWithActiveChild.section.id)) return prev;
+      const next = new Set(prev);
+      next.add(parentWithActiveChild.section.id);
+      return next;
+    });
+  }, [activePage, filteredSections]);
+
+  // Prune stale expanded section ids when market/persona nav visibility changes.
+  useEffect(() => {
+    const validIds = new Set(filteredSections.map((entry) => entry.section.id));
+    setExpandedSections((prev) => {
+      const next = new Set([...prev].filter((id) => validIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [filteredSections]);
 
   const toggleSection = (id: string) => {
     setExpandedSections((prev) => {
@@ -300,7 +350,8 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
           const section = entry.section;
           const hasSubs = entry.allowedSubs.length > 0;
           const isOpen = expandedSections.has(section.id);
-          const isActive = activePage === section.id;
+          const hasActiveChild = entry.allowedSubs.some((sub) => activePage === sub.id);
+          const isActive = activePage === section.id || hasActiveChild;
 
           // Determine if we need a group header before this item
           const groupLabel = NAV_SECTION_GROUP_LABELS[section.id] ?? '';
@@ -323,12 +374,9 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 collapsed={collapsed}
                 dataTestId={`sidebar-item-${section.id}`}
                 onClick={() => {
-                  if (hasSubs) {
-                    toggleSection(section.id);
-                  } else {
-                    onNavigate(section.id);
-                  }
+                  onNavigate(section.id);
                 }}
+                onChevronClick={hasSubs ? () => toggleSection(section.id) : undefined}
               />
 
               {/* Sub items */}
