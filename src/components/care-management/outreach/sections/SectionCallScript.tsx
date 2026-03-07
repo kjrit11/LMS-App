@@ -18,6 +18,14 @@ interface ScriptBlock {
   required: boolean;
 }
 
+function getOrganizationName(patient: CMDemoPatient): string {
+  const payer = patient.demographics.payer.toLowerCase();
+  if (payer.includes('medicaid') || payer.includes('masshealth')) return 'Teton Health Plan - Medicaid';
+  if (payer.includes('medicare')) return 'Tri-City Health Plan - Medicare';
+  if (payer.includes('commercial')) return 'Alpine Health Plan';
+  return 'your health plan';
+}
+
 const SCRIPT_BLOCKS: ScriptBlock[] = [
   {
     id: 'greeting',
@@ -26,9 +34,9 @@ const SCRIPT_BLOCKS: ScriptBlock[] = [
     required: true,
     content: (p) => `"Hello, may I please speak with ${getFullName(p)}?
 
-[If answered by someone else]: "Thank you, this is [Your Name] calling from BluePeak Health Plan Care Management. I'm calling for ${getFullName(p)} regarding their health benefits. Is ${p.demographics.firstName} available?"
+[If answered by someone else]: "Thank you, this is [Your Name] calling from ${getOrganizationName(p)} Care Management. I'm calling for ${getFullName(p)} regarding their health benefits. Is ${p.demographics.firstName} available?"
 
-[When member is on the line]: "Hello ${p.demographics.firstName}, my name is [Your Name] and I'm a Care Coordinator with BluePeak Health Plan. I'm calling because we have a care management program designed to help our members with complex health needs — and we noticed you may benefit from some additional support.
+[When member is on the line]: "Hello ${p.demographics.firstName}, my name is [Your Name] and I'm a Care Coordinator with ${getOrganizationName(p)}. I'm calling because we have a care management program designed to help our members with complex health needs — and we noticed you may benefit from some additional support.
 
 Do you have about 10–15 minutes to speak with me today?"
 

@@ -7,7 +7,7 @@ async function requireBackendSession(page: Page): Promise<void> {
 }
 
 async function enterCareCoordinatorDashboard(page: Page): Promise<void> {
-  await page.getByTestId('market-select-dropdown').selectOption({ label: 'Payer - Medicare' });
+  await page.getByTestId('market-select-dropdown').selectOption({ label: 'Tri-City Health Plan - Medicare' });
   await page.getByTestId('market-continue-button').click();
   await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
   await page.getByTestId('persona-card-care-coordinator').click();
@@ -129,4 +129,3 @@ test.describe('Care Management persistence', () => {
     await expect(page.getByText(updatedNotes).first()).toBeVisible();
   });
 });
-

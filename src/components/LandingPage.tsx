@@ -1,7 +1,7 @@
 import { ArrowRight, LogOut } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
-import { MARKET_LABELS, MARKET_IDS } from '@/config/markets';
+import { MARKET_LABELS, MARKET_IDS, MARKET_PROFILES } from '@/config/markets';
 import AppSelect from '@/components/shared/AppSelect';
 import type { MarketId } from '@/types';
 
@@ -15,6 +15,7 @@ interface LandingPageProps {
 export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, onSignOut }: LandingPageProps) {
   const { personas: PERSONAS, selectedMarket } = useAppConfig();
   const marketLabel = selectedMarket ? MARKET_LABELS[selectedMarket] : '';
+  const marketSegment = selectedMarket ? MARKET_PROFILES[selectedMarket].segment : '';
 
   return (
     <div
@@ -110,6 +111,7 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
           }}
         >
           Select a persona to explore tailored dashboards, quality programs, and analytics views.
+          {marketSegment ? ` Active market: ${marketSegment}.` : ''}
         </p>
       </div>
 

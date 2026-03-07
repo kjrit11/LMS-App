@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Settings } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
-import { MARKET_OPTIONS } from '@/config/markets';
+import { MARKET_OPTIONS, MARKET_PROFILES } from '@/config/markets';
 import { useAuth } from '@/context/AuthContext';
 import UtilityHeader from '@/components/UtilityHeader';
 import AppSelect from '@/components/shared/AppSelect';
@@ -19,6 +19,7 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
   const welcomeMessage = firstName ? `Welcome, ${firstName}` : 'Welcome';
   const canOpenAdminPanel = user?.role === 'admin' || user?.role === 'demo_user';
   const [selected, setSelected] = useState('');
+  const selectedProfile = selected ? MARKET_PROFILES[selected as MarketId] : null;
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -135,6 +136,11 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
             <p style={{ fontSize: 13, color: COLORS.slateLight, margin: 0, lineHeight: 1.35 }}>
               Choose a market segment to explore dashboards and analytics
             </p>
+            {selectedProfile && (
+              <div style={{ marginTop: 2, fontSize: 11, color: COLORS.slate, lineHeight: 1.4 }}>
+                <strong>{selectedProfile.segment}</strong> · Focus: {selectedProfile.themes.slice(0, 2).join(' · ')}
+              </div>
+            )}
 
             <div style={{ marginTop: 2 }}>
               <label

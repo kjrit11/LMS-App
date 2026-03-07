@@ -1567,9 +1567,9 @@ const attribution: DashboardData = {
     { title: 'Attribution by Provider Segment', type: 'bar', data: [{ segment: 'Primary Care', lives: 74200 }, { segment: 'Specialist-Led', lives: 21400 }, { segment: 'Dual Eligible', lives: 13200 }, { segment: 'Post-Acute', lives: 9600 }], bars: [{ key: 'lives', color: CHART_COLORS.chart2, name: 'Lives' }] },
   ],
   table: { title: 'Attribution Integrity Detail', headers: ['Cohort', 'Lives', 'Stability', 'Leakage', 'PCP Match', 'Status'], rows: [
-    ['Summit Ridge ACO - Medicare', '62,400', '94.1%', '6.2%', '92.8%', 'strong'],
+    ['Sandhill ACO - Medicare', '62,400', '94.1%', '6.2%', '92.8%', 'strong'],
     ['Medicaid Shared Savings', '22,800', '88.7%', '9.4%', '89.1%', 'monitoring'],
-    ['Summit Ridge ACO - Commercial', '31,100', '90.4%', '7.5%', '91.3%', 'on-track'],
+    ['Sandhill ACO - Commercial', '31,100', '90.4%', '7.5%', '91.3%', 'on-track'],
     ['Dual Eligible', '12,100', '86.9%', '10.8%', '87.6%', 'at-risk'],
   ] },
 };

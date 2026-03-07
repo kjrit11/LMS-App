@@ -5,12 +5,18 @@ export interface MarketOption {
   label: string;
 }
 
+export interface MarketProfile {
+  segment: string;
+  primaryPersonas: string[];
+  themes: string[];
+}
+
 export const MARKET_OPTIONS: MarketOption[] = [
-  { id: 'medicaid',      label: 'BluePeak Health Plan - Medicaid' },
-  { id: 'medicare',      label: 'BluePeak Health Plan - Medicare' },
-  { id: 'payer-all',     label: 'BluePeak Health Plan' },
-  { id: 'acos',          label: 'Summit Ridge ACO' },
-  { id: 'health-system', label: 'Summit Ridge Health' },
+  { id: 'medicaid',      label: 'Teton Health Plan - Medicaid' },
+  { id: 'medicare',      label: 'Tri-City Health Plan - Medicare' },
+  { id: 'payer-all',     label: 'Alpine Health Plan' },
+  { id: 'acos',          label: 'Sandhill ACO' },
+  { id: 'health-system', label: 'Hoback Health System' },
 ];
 
 export const MARKET_IDS: MarketId[] = [
@@ -18,9 +24,37 @@ export const MARKET_IDS: MarketId[] = [
 ];
 
 export const MARKET_LABELS: Record<MarketId, string> = {
-  'medicaid':      'BluePeak Health Plan - Medicaid',
-  'medicare':      'BluePeak Health Plan - Medicare',
-  'payer-all':     'BluePeak Health Plan',
-  'acos':          'Summit Ridge ACO',
-  'health-system': 'Summit Ridge Health',
+  'medicaid':      'Teton Health Plan - Medicaid',
+  'medicare':      'Tri-City Health Plan - Medicare',
+  'payer-all':     'Alpine Health Plan',
+  'acos':          'Sandhill ACO',
+  'health-system': 'Hoback Health System',
+};
+
+export const MARKET_PROFILES: Record<MarketId, MarketProfile> = {
+  medicaid: {
+    segment: 'Medicaid Managed Care',
+    primaryPersonas: ['Population Health', 'Care Management', 'SDOH'],
+    themes: ['SDOH risk', 'Maternal health', 'ED utilization', 'Behavioral health access'],
+  },
+  medicare: {
+    segment: 'Medicare Advantage',
+    primaryPersonas: ['Executive', 'Risk Adjustment', 'Quality'],
+    themes: ['HCC capture', 'RAF performance', 'Star Ratings', 'Quality gaps'],
+  },
+  'payer-all': {
+    segment: 'Commercial Payer',
+    primaryPersonas: ['Executive', 'Population Health'],
+    themes: ['PMPM trend', 'Chronic disease control', 'Employer analytics', 'Avoidable admissions'],
+  },
+  acos: {
+    segment: 'Accountable Care Organization',
+    primaryPersonas: ['Executive', 'Population Health', 'Care Management'],
+    themes: ['MSSP savings', 'Quality compliance', 'Attributed lives', 'Preventable admissions'],
+  },
+  'health-system': {
+    segment: 'Integrated Delivery Network',
+    primaryPersonas: ['Executive', 'Clinical Leadership', 'Care Management'],
+    themes: ['Readmissions', 'LOS optimization', 'Referral leakage', 'Discharge follow-up'],
+  },
 };

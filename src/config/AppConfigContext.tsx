@@ -366,8 +366,20 @@ function clonePersonas(): Persona[] {
 function clonePersonasByMarket(): Record<MarketId, Persona[]> {
   const result = {} as Record<MarketId, Persona[]>;
   const acoSections = ['cost-utilization', 'provider-performance', 'attribution', 'patient-engagement', 'aco-command-center'];
+  const marketPersonaMap: Record<MarketId, string[]> = {
+    // Teton Health Plan - Medicaid
+    medicaid: ['analytics-director', 'care-coordinator', 'quality-director', 'executive'],
+    // Tri-City Health Plan - Medicare
+    medicare: ['executive', 'risk-director', 'quality-director', 'cfo'],
+    // Alpine Health Plan (Commercial payer)
+    'payer-all': ['executive', 'analytics-director', 'cfo', 'quality-director'],
+    // Sandhill ACO
+    acos: ['executive', 'analytics-director', 'care-coordinator', 'risk-director'],
+    // Hoback Health System
+    'health-system': ['executive', 'quality-director', 'care-coordinator'],
+  };
   for (const market of MARKET_IDS) {
-    const base = clonePersonas();
+    const base = clonePersonas().filter((persona) => marketPersonaMap[market].includes(persona.id));
     result[market] = market === 'acos'
       ? base.map((persona) => ({
           ...persona,
