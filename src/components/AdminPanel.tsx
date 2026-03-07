@@ -11,7 +11,13 @@ import { NAV_SECTION_ORDER } from '@/config/navigation';
 import type { MarketId, Persona } from '@/types';
 import { useAuth } from '@/context/AuthContext';
 import AppSelect from '@/components/shared/AppSelect';
-import { getEffectivePermissions, getSectionGroupKey, getQualityProgramSubgroupKey } from '@/lib/permissionResolver';
+import {
+  getEffectivePermissions,
+  getSectionGroupKey,
+  getQualityProgramSubgroupKey,
+  QUALITY_PROGRAM_FAMILY_LABELS,
+  QUALITY_PROGRAM_FAMILY_ORDER,
+} from '@/lib/permissionResolver';
 
 interface AdminPanelProps {
   onBack: () => void;
@@ -1076,6 +1082,7 @@ function SectionAccessTab() {
   const [accessPersonaId, setAccessPersonaId] = useState('');
   const [accessSearch, setAccessSearch] = useState('');
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [collapsedQualityFamilies, setCollapsedQualityFamilies] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!isDirty) setDraftByMarket(personasByMarket);
@@ -1353,24 +1360,33 @@ function SectionAccessTab() {
     return acc;
   }, {});
 
-  const qualityGroupsBySubgroup = qualityGroups.reduce<Record<string, typeof qualityGroups>>((acc, group) => {
-    const key = getQualityProgramSubgroupKey(group.id);
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(group);
-    return acc;
-  }, {});
+  const qualityProgramsByFamily = qualityGroups
+    .flatMap((group) =>
+      group.programs.map((program) => ({
+        program,
+        groupId: group.id,
+        groupLabel: group.label,
+        familyKey: getQualityProgramSubgroupKey(group.id, program.id),
+      }))
+    )
+    .reduce<Record<string, Array<{ program: { id: string; label: string }; groupId: string; groupLabel: string; familyKey: string }>>>((acc, item) => {
+      if (!acc[item.familyKey]) acc[item.familyKey] = [];
+      acc[item.familyKey].push(item);
+      return acc;
+    }, {});
 
-  const subgroupLabel: Record<string, string> = {
-    medicare_quality: 'Medicare Quality',
-    medicaid_quality: 'Medicaid Quality',
-    aco_quality_measures: 'ACO Quality Measures',
-    california_managed_care: 'California Managed Care',
-    commercial_quality: 'Commercial Quality',
-    regulatory_compliance: 'Regulatory / Compliance',
-    maternal_child_health: 'Maternal & Child Health',
-    behavioral_health: 'Behavioral Health',
-    care_gaps: 'Care Gaps',
+  const marketPreferredFamily: Record<MarketId, string> = {
+    medicaid: 'medicaid_quality',
+    medicare: 'medicare_quality',
+    'payer-all': 'commercial_quality',
+    acos: 'aco_quality_measures',
+    'health-system': 'health_system_quality',
   };
+
+  const orderedQualityFamilies = [
+    marketPreferredFamily[adminMarket],
+    ...QUALITY_PROGRAM_FAMILY_ORDER,
+  ].filter((value, index, arr) => value && arr.indexOf(value) === index);
 
   const toggleGroupEnabled = (groupKey: string, enable: boolean) => {
     if (!accessPersona) return;
@@ -1410,6 +1426,31 @@ function SectionAccessTab() {
         ...persona,
         navSections: Array.from(new Set(nextSections)),
         navSubItems: Array.from(new Set(nextSubs)),
+        qualityPrograms: Array.from(new Set(nextPrograms)),
+      };
+    });
+  };
+
+  const toggleQualityFamilyEnabled = (familyKey: string, enable: boolean) => {
+    if (!accessPersona) return;
+    const familyProgramIds = (qualityProgramsByFamily[familyKey] || []).map((item) => item.program.id);
+    if (familyProgramIds.length === 0) return;
+
+    setPersonaInDraft(adminMarket, accessPersona.id, (persona) => {
+      const add = (value: string, arr: string[]) => (arr.includes(value) ? arr : [...arr, value]);
+      let nextPrograms = [...persona.qualityPrograms];
+      let nextSections = [...persona.navSections];
+
+      if (enable) {
+        for (const programId of familyProgramIds) nextPrograms = add(programId, nextPrograms);
+        nextSections = add('quality-programs', nextSections);
+      } else {
+        nextPrograms = nextPrograms.filter((programId) => !familyProgramIds.includes(programId));
+      }
+
+      return {
+        ...persona,
+        navSections: Array.from(new Set(nextSections)),
         qualityPrograms: Array.from(new Set(nextPrograms)),
       };
     });
@@ -1616,12 +1657,21 @@ function SectionAccessTab() {
 
                 const enabledSections = sections.filter((section) => accessPersona.navSections.includes(section.id)).length;
                 const sectionCount = sections.length || 1;
+                const totalQualityPrograms = allQualityProgramIds.length;
+                const enabledQualityPrograms = accessPersona.qualityPrograms.filter((id) => allQualityProgramIds.includes(id)).length;
                 const groupEnabled = qualityRoot
-                  ? accessPersona.navSections.includes('quality-programs') && accessPersona.qualityPrograms.length > 0
+                  ? accessPersona.navSections.includes('quality-programs') && enabledQualityPrograms === totalQualityPrograms && totalQualityPrograms > 0
                   : enabledSections > 0;
-                const partial = !groupEnabled && enabledSections > 0;
+                const partial = qualityRoot
+                  ? enabledQualityPrograms > 0 && enabledQualityPrograms < totalQualityPrograms
+                  : !groupEnabled && enabledSections > 0;
                 const groupId = `group-${group.key}`;
                 const isCollapsed = collapsedGroups.has(groupId);
+                const qualityFamilyCount = orderedQualityFamilies.filter((familyKey) => (qualityProgramsByFamily[familyKey] || []).length > 0).length;
+                const enabledQualityFamilyCount = orderedQualityFamilies.filter((familyKey) => {
+                  const familyPrograms = qualityProgramsByFamily[familyKey] || [];
+                  return familyPrograms.length > 0 && familyPrograms.some(({ program }) => accessPersona.qualityPrograms.includes(program.id));
+                }).length;
 
                 return (
                   <div key={group.key} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
@@ -1634,7 +1684,9 @@ function SectionAccessTab() {
                         <ChevronRight size={14} color="#64748b" style={{ transform: isCollapsed ? 'none' : 'rotate(90deg)', transition: 'transform 0.15s' }} />
                         <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy }}>{group.label}</span>
                         <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>
-                          {enabledSections}/{sectionCount} sections
+                          {qualityRoot
+                            ? `${enabledQualityFamilyCount}/${qualityFamilyCount || 1} families`
+                            : `${enabledSections}/${sectionCount} sections`}
                         </span>
                         {partial && <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 20, background: '#fef3c7', color: '#92400e', fontWeight: 700 }}>Partial</span>}
                       </button>
@@ -1685,28 +1737,62 @@ function SectionAccessTab() {
 
                               {section.isQuality && (
                                 <div style={{ borderTop: '1px solid #f1f5f9', padding: '8px 12px 12px 18px', opacity: sectionEnabled ? 1 : 0.55 }}>
-                                  {Object.entries(qualityGroupsBySubgroup).map(([subgroup, groups]) => {
-                                    const subgroupPrograms = groups.flatMap((qualityGroup) => qualityGroup.programs);
-                                    const visiblePrograms = accessSearch.trim()
-                                      ? subgroupPrograms.filter((program) => program.label.toLowerCase().includes(accessSearch.trim().toLowerCase()))
-                                      : subgroupPrograms;
+                                  {orderedQualityFamilies.map((familyKey) => {
+                                    const familyItems = qualityProgramsByFamily[familyKey] || [];
+                                    if (familyItems.length === 0) return null;
+                                    const searchValue = accessSearch.trim().toLowerCase();
+                                    const visiblePrograms = searchValue
+                                      ? familyItems.filter(({ program, groupLabel }) =>
+                                        program.label.toLowerCase().includes(searchValue) || groupLabel.toLowerCase().includes(searchValue))
+                                      : familyItems;
                                     if (visiblePrograms.length === 0) return null;
+                                    const familyProgramIds = familyItems.map(({ program }) => program.id);
+                                    const familyEnabledCount = familyProgramIds.filter((id) => accessPersona.qualityPrograms.includes(id)).length;
+                                    const familyEnabled = sectionEnabled && familyEnabledCount === familyProgramIds.length && familyProgramIds.length > 0;
+                                    const familyPartial = sectionEnabled && familyEnabledCount > 0 && familyEnabledCount < familyProgramIds.length;
+                                    const familyCollapsed = collapsedQualityFamilies.has(familyKey);
+                                    const familyLabel = QUALITY_PROGRAM_FAMILY_LABELS[familyKey as keyof typeof QUALITY_PROGRAM_FAMILY_LABELS] || familyKey.replace(/_/g, ' ');
                                     return (
-                                      <div key={subgroup} style={{ marginBottom: 10 }}>
-                                        <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
-                                          {subgroupLabel[subgroup] || subgroup.replace(/_/g, ' ')}
-                                        </div>
-                                        {visiblePrograms.map((program) => (
-                                          <div key={program.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0 4px 10px' }}>
-                                            <span style={{ fontSize: 12, color: COLORS.slate }}>{program.label}</span>
-                                            <ToggleBtn
-                                              enabled={sectionEnabled && accessPersona.qualityPrograms.includes(program.id)}
-                                              onClick={() => handleToggleProgram(adminMarket, accessPersona.id, program.id)}
-                                              size={24}
-                                              dataTestId={`program-toggle-${adminMarket}-${accessPersona.id}-${program.id}`}
-                                            />
+                                      <div key={familyKey} style={{ marginBottom: 10, border: '1px solid #e2e8f0', borderRadius: 8, overflow: 'hidden' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: '#f8fafc', padding: '6px 8px' }}>
+                                          <button
+                                            onClick={() => setCollapsedQualityFamilies((prev) => {
+                                              const next = new Set(prev);
+                                              if (next.has(familyKey)) next.delete(familyKey); else next.add(familyKey);
+                                              return next;
+                                            })}
+                                            style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+                                          >
+                                            <ChevronRight size={12} color="#64748b" style={{ transform: familyCollapsed ? 'none' : 'rotate(90deg)', transition: 'transform 0.15s' }} />
+                                            <span style={{ fontSize: 11, fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>
+                                              {familyLabel}
+                                            </span>
+                                            <span style={{ fontSize: 10, color: '#64748b', fontWeight: 700 }}>
+                                              {familyEnabledCount}/{familyProgramIds.length}
+                                            </span>
+                                            {familyPartial && <span style={{ fontSize: 10, padding: '1px 5px', borderRadius: 12, background: '#fef3c7', color: '#92400e', fontWeight: 700 }}>Partial</span>}
+                                          </button>
+                                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                            <button onClick={() => toggleQualityFamilyEnabled(familyKey, true)} style={{ ...iconBtnStyle, padding: '3px 6px', fontSize: 10 }}>Enable all</button>
+                                            <button onClick={() => toggleQualityFamilyEnabled(familyKey, false)} style={{ ...iconBtnStyle, padding: '3px 6px', fontSize: 10 }}>Disable all</button>
+                                            <ToggleBtn enabled={familyEnabled} onClick={() => toggleQualityFamilyEnabled(familyKey, !familyEnabled)} size={24} />
                                           </div>
-                                        ))}
+                                        </div>
+                                        {!familyCollapsed && (
+                                          <div style={{ padding: '4px 0' }}>
+                                            {visiblePrograms.map(({ program }) => (
+                                              <div key={program.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 10px 4px 12px' }}>
+                                                <span style={{ fontSize: 12, color: COLORS.slate }}>{program.label}</span>
+                                                <ToggleBtn
+                                                  enabled={sectionEnabled && accessPersona.qualityPrograms.includes(program.id)}
+                                                  onClick={() => handleToggleProgram(adminMarket, accessPersona.id, program.id)}
+                                                  size={24}
+                                                  dataTestId={`program-toggle-${adminMarket}-${accessPersona.id}-${program.id}`}
+                                                />
+                                              </div>
+                                            ))}
+                                          </div>
+                                        )}
                                       </div>
                                     );
                                   })}

@@ -8,6 +8,63 @@ import {
 } from 'lucide-react';
 import type { Persona } from '@/types';
 
+const HEALTH_SYSTEM_QUALITY_PROGRAM_IDS = [
+  'hs-readmissions-performance',
+  'hs-los-optimization',
+  'hs-hac-performance',
+  'hs-mortality-safety',
+  'hs-core-measures',
+  'hs-joint-commission-readiness',
+  'hs-cms-reporting',
+  'hs-inpatient-quality-dashboard',
+  'hs-observation-utilization',
+  'hs-ed-throughput',
+  'hs-discharge-follow-up',
+  'hs-transitions-of-care',
+  'hs-referral-leakage',
+  'hs-referral-completion',
+  'hs-post-acute-network',
+  'hs-care-coordination-worklists',
+  'hs-high-risk-discharge',
+  'hs-readmission-risk-stratification',
+  'hs-sepsis-bundle',
+  'hs-chf-pathway',
+  'hs-copd-pathway',
+  'hs-diabetes-outcomes',
+  'hs-hypertension-control',
+  'hs-surgical-quality',
+  'hs-infection-prevention',
+  'hs-antibiotic-stewardship',
+  'hs-avoidable-admissions',
+  'hs-avoidable-ed',
+  'hs-bed-utilization',
+  'hs-service-line-performance',
+  'hs-specialist-access',
+  'hs-transfer-patterns',
+  'hs-network-leakage',
+  'hs-site-of-care',
+  'hs-sdoh-screening-rate',
+  'hs-health-equity-stratification',
+  'hs-language-access',
+  'hs-transportation-screening',
+  'hs-post-discharge-needs-closure',
+  'hs-hcahps-performance',
+  'hs-experience-trending',
+  'hs-complaints-grievances',
+  'hs-accreditation-readiness',
+  'hs-regulatory-audit-readiness',
+] as const;
+
+const HEALTH_SYSTEM_COORDINATION_PROGRAM_IDS = [
+  'hs-discharge-follow-up',
+  'hs-transitions-of-care',
+  'hs-referral-completion',
+  'hs-care-coordination-worklists',
+  'hs-high-risk-discharge',
+  'hs-readmission-risk-stratification',
+  'hs-post-discharge-needs-closure',
+] as const;
+
 export const PERSONAS: Persona[] = [
   {
     id: 'quality-director',
@@ -45,6 +102,8 @@ export const PERSONAS: Persona[] = [
       'comm-gaps-dashboard', 'comm-gaps-by-measure', 'comm-gaps-outreach',
       // ACO Quality Measures
       'app_plus', 'ecqm', 'mips', 'mssp',
+      // Health System Quality
+      ...HEALTH_SYSTEM_QUALITY_PROGRAM_IDS,
     ],
   },
   {
@@ -123,6 +182,8 @@ export const PERSONAS: Persona[] = [
       'comm-gaps-dashboard',
       // ACO Quality Measures
       'app_plus', 'ecqm', 'mips', 'mssp',
+      // Health System Quality
+      ...HEALTH_SYSTEM_QUALITY_PROGRAM_IDS,
     ],
   },
   {
@@ -216,6 +277,8 @@ export const PERSONAS: Persona[] = [
       'mcaid-gaps-dashboard', 'mcaid-gaps-by-measure', 'mcaid-gaps-outreach',
       'ca-ecm', 'ca-gaps-dashboard', 'ca-gaps-outreach',
       'comm-gaps-dashboard', 'comm-gaps-outreach',
+      // Health System care coordination
+      ...HEALTH_SYSTEM_COORDINATION_PROGRAM_IDS,
     ],
   },
 ];

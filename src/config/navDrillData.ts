@@ -4,6 +4,7 @@ import { MEDICARE_DRILL_DATA } from './_medicare_drill';
 import { MEDICAID_DRILL_DATA } from './_medicaid_drill';
 import { COMMERCIAL_DRILL_DATA } from './_commercial_drill';
 import { CALIFORNIA_DRILL_DATA } from './_california_drill';
+import { HEALTH_SYSTEM_DRILL_DATA } from './_health_system_drill';
 
 const M = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
 
@@ -4007,6 +4008,8 @@ export const NAV_DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
   ...CALIFORNIA_DRILL_DATA,
   // Quality Programs — Commercial (generated)
   ...COMMERCIAL_DRILL_DATA,
+  // Quality Programs — Health System (generated)
+  ...HEALTH_SYSTEM_DRILL_DATA,
   // Population Health
   'chronic-disease': cd,
   'cohorts': cohort,

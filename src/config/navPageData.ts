@@ -15,6 +15,7 @@ import { MEDICARE_PROGRAM_DATA } from './_medicare_programs';
 import { MEDICAID_PAGE_DATA } from './_medicaid_programs';
 import { COMMERCIAL_DASHBOARDS } from './_commercial_programs';
 import { CALIFORNIA_PAGE_DATA } from './_california_programs';
+import { HEALTH_SYSTEM_PAGE_DATA } from './_health_system_programs';
 
 const M12 = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
 
@@ -1761,6 +1762,8 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   ...CALIFORNIA_PAGE_DATA,
   // Quality Programs — Commercial (generated)
   ...COMMERCIAL_DASHBOARDS,
+  // Quality Programs — Health System (generated)
+  ...HEALTH_SYSTEM_PAGE_DATA,
   // Population Health
   'chronic-disease': chronicDisease,
   'cohorts': cohorts,

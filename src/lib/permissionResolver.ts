@@ -17,6 +17,15 @@ export type AccessGroupKey =
   | 'finance_operations'
   | 'admin_ai_foundry';
 
+export type QualityProgramFamilyKey =
+  | 'medicare_quality'
+  | 'medicaid_quality'
+  | 'aco_quality_measures'
+  | 'health_system_quality'
+  | 'commercial_quality'
+  | 'california_managed_care_quality'
+  | 'cross_market_quality';
+
 export interface PermissionEntry {
   marketKey: StableMarketKey;
   personaKey: string;
@@ -35,6 +44,26 @@ export interface EffectivePermissions {
   enabledSubsectionKeys: Set<string>;
   enabledProgramKeys: Set<string>;
 }
+
+export const QUALITY_PROGRAM_FAMILY_ORDER: QualityProgramFamilyKey[] = [
+  'medicare_quality',
+  'medicaid_quality',
+  'aco_quality_measures',
+  'health_system_quality',
+  'commercial_quality',
+  'california_managed_care_quality',
+  'cross_market_quality',
+];
+
+export const QUALITY_PROGRAM_FAMILY_LABELS: Record<QualityProgramFamilyKey, string> = {
+  medicare_quality: 'Medicare',
+  medicaid_quality: 'Medicaid',
+  aco_quality_measures: 'ACO',
+  health_system_quality: 'Health System',
+  commercial_quality: 'Commercial',
+  california_managed_care_quality: 'California Managed Care',
+  cross_market_quality: 'Cross-Market / Regulatory',
+};
 
 export function toStableMarketKey(marketId: MarketId): StableMarketKey {
   if (marketId === 'medicaid') return 'teton_medicaid';
@@ -66,13 +95,17 @@ export function getSectionGroupKey(sectionId: string): AccessGroupKey {
   return SECTION_TO_GROUP[sectionId] || 'core_navigation';
 }
 
-export function getQualityProgramSubgroupKey(groupId: string): string {
+const ACO_QUALITY_PROGRAM_IDS = new Set(['app_plus', 'ecqm', 'mips', 'mssp']);
+
+export function getQualityProgramSubgroupKey(groupId: string, programId?: string): QualityProgramFamilyKey {
+  if (programId && ACO_QUALITY_PROGRAM_IDS.has(programId)) return 'aco_quality_measures';
   if (groupId.startsWith('ma-')) return 'medicare_quality';
   if (groupId.startsWith('mcaid-')) return 'medicaid_quality';
-  if (groupId.startsWith('ca-')) return 'california_managed_care';
+  if (groupId.startsWith('ca-')) return 'california_managed_care_quality';
   if (groupId.startsWith('comm-')) return 'commercial_quality';
+  if (groupId.startsWith('hs-') || groupId.includes('health-system')) return 'health_system_quality';
   if (groupId.includes('aco-quality')) return 'aco_quality_measures';
-  return 'regulatory_compliance';
+  return 'cross_market_quality';
 }
 
 export function getEffectivePermissions(
@@ -118,8 +151,8 @@ export function getEffectivePermissions(
   }
 
   for (const group of qualityGroups) {
-    const subgroupKey = getQualityProgramSubgroupKey(group.id);
     for (const program of group.programs) {
+      const subgroupKey = getQualityProgramSubgroupKey(group.id, program.id);
       entries.push({
         marketKey,
         personaKey: persona.id,
