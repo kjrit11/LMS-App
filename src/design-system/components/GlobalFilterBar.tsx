@@ -12,9 +12,17 @@ interface GlobalFilterBarProps {
   filters: GlobalFilterState;
   lobOptions: Array<{ id: string; label: string }>;
   onChange: (filters: GlobalFilterState) => void;
+  isRefreshing?: boolean;
+  lastRefreshedAt?: number;
 }
 
-export default function GlobalFilterBar({ filters, lobOptions, onChange }: GlobalFilterBarProps) {
+export default function GlobalFilterBar({
+  filters,
+  lobOptions,
+  onChange,
+  isRefreshing = false,
+  lastRefreshedAt,
+}: GlobalFilterBarProps) {
   const defaultFilterValues: GlobalFilterState = {
     dateRange: 'current-quarter',
     lob: 'all',
@@ -37,6 +45,15 @@ export default function GlobalFilterBar({ filters, lobOptions, onChange }: Globa
   const update = (key: keyof GlobalFilterState, value: string) => {
     onChange({ ...filters, [key]: value });
   };
+
+  const lastRefreshedText = (() => {
+    if (isRefreshing) return 'Updating...';
+    if (!lastRefreshedAt) return 'LIVE';
+    const seconds = Math.max(0, Math.round((Date.now() - lastRefreshedAt) / 1000));
+    if (seconds < 60) return `LIVE • Last refreshed ${seconds}s ago`;
+    const minutes = Math.floor(seconds / 60);
+    return `LIVE • Last refreshed ${minutes}m ago`;
+  })();
 
   return (
     <section
@@ -100,6 +117,17 @@ export default function GlobalFilterBar({ filters, lobOptions, onChange }: Globa
       </label>
 
       <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+        <span
+          data-testid="global-filter-refresh-status"
+          style={{
+            fontSize: 11,
+            color: isRefreshing ? colors.semantic.info : colors.core.metadataText,
+            fontWeight: 700,
+            minWidth: 120,
+          }}
+        >
+          {lastRefreshedText}
+        </span>
         <span style={{ fontSize: 11, color: colors.core.metadataText, fontWeight: 600 }}>Showing: {filters.dateRange === 'current-quarter' ? 'Jan 1 - Mar 31' : filters.dateRange === 'last-quarter' ? 'Oct 1 - Dec 31' : 'Year to Date'}</span>
         {chips.map((chip) => (
           <button

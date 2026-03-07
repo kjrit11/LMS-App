@@ -248,11 +248,14 @@ export default function App() {
   const [drawerPatient, setDrawerPatient] = useState<Patient | null>(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedLob, setSelectedLob] = useState<LobId>('commercial');
+  const [isFilterRefreshing, setIsFilterRefreshing] = useState(false);
+  const [lastDashboardRefreshAt, setLastDashboardRefreshAt] = useState<number>(Date.now());
   const [globalFilters, setGlobalFilters] = useState<GlobalFilterState>({
     dateRange: 'current-quarter',
     lob: 'all',
     riskTier: 'all',
   });
+  const refreshSequenceRef = useRef(0);
 
   // Derive full persona object from context
   const activePersona = activePersonaId ? personas.find((p) => p.id === activePersonaId) ?? null : null;
@@ -512,6 +515,30 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (!activePersona || selectedPatient || showPatientSearch) return;
+    const sequence = refreshSequenceRef.current + 1;
+    refreshSequenceRef.current = sequence;
+    setIsFilterRefreshing(true);
+
+    const timer = window.setTimeout(() => {
+      if (refreshSequenceRef.current !== sequence) return;
+      setIsFilterRefreshing(false);
+      setLastDashboardRefreshAt(Date.now());
+    }, 260);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    activePersona,
+    activePage,
+    globalFilters.dateRange,
+    globalFilters.lob,
+    globalFilters.riskTier,
+    selectedMarket,
+    selectedPatient,
+    showPatientSearch,
+  ]);
+
   /* ═══ LOGIN GATE ═══ */
   if (!isDemoAuthenticated) {
     return <DemoLoginScreen onAuthenticated={() => setIsDemoAuthenticated(true)} />;
@@ -722,10 +749,48 @@ export default function App() {
               filters={globalFilters}
               lobOptions={LOB_CONFIG.map((lob) => ({ id: lob.id, label: lob.label }))}
               onChange={handleGlobalFilterChange}
+              isRefreshing={isFilterRefreshing}
+              lastRefreshedAt={lastDashboardRefreshAt}
             />
           )}
-          <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
-            {mainContent}
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', position: 'relative' }}>
+            <div
+              style={{
+                flex: 1,
+                minWidth: 0,
+                opacity: !selectedPatient && !showPatientSearch && isFilterRefreshing ? 0.66 : 1,
+                transition: 'opacity 0.18s ease',
+              }}
+            >
+              {mainContent}
+            </div>
+            {!selectedPatient && !showPatientSearch && isFilterRefreshing && (
+              <div
+                data-testid="dashboard-refresh-overlay"
+                aria-live="polite"
+                style={{
+                  position: 'absolute',
+                  top: 12,
+                  right: 18,
+                  pointerEvents: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  zIndex: 2,
+                }}
+              >
+                <div
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: 999,
+                    background: '#2563eb',
+                    animation: 'ciPulse 900ms ease-in-out infinite',
+                  }}
+                />
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#1e40af' }}>Refreshing data...</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
