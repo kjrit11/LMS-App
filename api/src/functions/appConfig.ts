@@ -56,6 +56,12 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
 
       let body: Record<string, unknown>;
       try { body = (await request.json()) as Record<string, unknown>; } catch { return { status: 400, jsonBody: { error: 'Invalid JSON' } }; }
+      const payload = (body.data ?? body) as Record<string, unknown>;
+      const selectionAccessAudit = (payload && typeof payload === 'object'
+        ? payload.selectionAccessAudit
+        : undefined) as Record<string, unknown> | undefined;
+      const isSelectionAccessUpdate = configType === 'sectionAccess'
+        || (selectionAccessAudit && typeof selectionAccessAudit === 'object');
 
       // Check if config already exists
       const { resources: existing } = await container.items
@@ -72,7 +78,7 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
         const prev = existing[0];
         const updated = {
           ...prev,
-          data: body.data ?? body,
+          data: payload,
           configType,
           updatedAt: now,
           updatedBy: caller.email,
@@ -82,11 +88,15 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
           performedBy: caller.email,
           performedByName: caller.displayName,
           role: caller.role,
-          action: configType === 'sectionAccess' ? AUDIT_ACTIONS.ADMIN_UPDATE_SECTION_ACCESS : AUDIT_ACTIONS.ADMIN_UPDATE_SETTINGS,
+          action: isSelectionAccessUpdate ? AUDIT_ACTIONS.ADMIN_UPDATE_SECTION_ACCESS : AUDIT_ACTIONS.ADMIN_UPDATE_SETTINGS,
           entity: CONTAINERS.APPCONFIG,
           entityId: String(prev.id),
           newValue: {
             configType,
+            marketId: selectionAccessAudit?.marketId ?? null,
+            personaId: selectionAccessAudit?.personaId ?? null,
+            scopeKey: selectionAccessAudit?.scopeKey ?? null,
+            changes: selectionAccessAudit?.changes ?? [],
             updatedBy: caller.email,
           },
           ...meta,
@@ -97,7 +107,7 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
         const doc = {
           id: uuidv4(),
           configType,
-          data: body.data ?? body,
+          data: payload,
           createdAt: now,
           updatedAt: now,
           createdBy: caller.email,
@@ -107,11 +117,15 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
           performedBy: caller.email,
           performedByName: caller.displayName,
           role: caller.role,
-          action: configType === 'sectionAccess' ? AUDIT_ACTIONS.ADMIN_UPDATE_SECTION_ACCESS : AUDIT_ACTIONS.ADMIN_UPDATE_SETTINGS,
+          action: isSelectionAccessUpdate ? AUDIT_ACTIONS.ADMIN_UPDATE_SECTION_ACCESS : AUDIT_ACTIONS.ADMIN_UPDATE_SETTINGS,
           entity: CONTAINERS.APPCONFIG,
           entityId: String(doc.id),
           newValue: {
             configType,
+            marketId: selectionAccessAudit?.marketId ?? null,
+            personaId: selectionAccessAudit?.personaId ?? null,
+            scopeKey: selectionAccessAudit?.scopeKey ?? null,
+            changes: selectionAccessAudit?.changes ?? [],
             createdBy: caller.email,
           },
           ...meta,

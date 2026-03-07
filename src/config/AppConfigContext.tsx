@@ -326,7 +326,16 @@ interface AppConfigActions {
   replaceMarketPersonas: (marketId: MarketId, personas: Persona[]) => void;
   removePersona: (marketId: MarketId, personaId: string) => void;
   updatePersona: (marketId: MarketId, personaId: string, updates: Partial<Pick<Persona, 'title' | 'name' | 'description' | 'icon'>>) => void;
-  savePersonasConfig: (snapshot?: Record<MarketId, Persona[]>) => Promise<void>;
+  savePersonasConfig: (
+    snapshot?: Record<MarketId, Persona[]>,
+    options?: {
+      source?: 'selection-access' | 'persona-editor';
+      marketId?: MarketId;
+      personaId?: string;
+      scopeKey?: string;
+      changes?: Array<{ key: string; oldValue: boolean; newValue: boolean }>;
+    }
+  ) => Promise<void>;
   /* AI Models */
   addAIModel: (model: AIModel) => void;
   removeAIModel: (id: string) => void;
@@ -388,6 +397,19 @@ function clonePersonasByMarket(): Record<MarketId, Persona[]> {
       : base;
   }
   return result;
+}
+
+function clonePersonasByMarketSnapshot(snapshot: Record<MarketId, Persona[]>): Record<MarketId, Persona[]> {
+  const cloned = {} as Record<MarketId, Persona[]>;
+  for (const market of MARKET_IDS) {
+    cloned[market] = (snapshot[market] || []).map((persona) => ({
+      ...persona,
+      navSections: [...(persona.navSections || [])],
+      navSubItems: [...(persona.navSubItems || [])],
+      qualityPrograms: [...(persona.qualityPrograms || [])],
+    }));
+  }
+  return cloned;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -731,7 +753,12 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   const replaceMarketPersonas = useCallback((marketId: MarketId, personas: Persona[]) => {
     setPersonasByMarket((prev) => ({
       ...prev,
-      [marketId]: personas,
+      [marketId]: personas.map((persona) => ({
+        ...persona,
+        navSections: [...(persona.navSections || [])],
+        navSubItems: [...(persona.navSubItems || [])],
+        qualityPrograms: [...(persona.qualityPrograms || [])],
+      })),
     }));
   }, []);
 
@@ -744,10 +771,28 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const savePersonasConfig = useCallback(async (snapshot?: Record<MarketId, Persona[]>) => {
-    const toPersist = snapshot || personasByMarket;
+  const savePersonasConfig = useCallback(async (
+    snapshot?: Record<MarketId, Persona[]>,
+    options?: {
+      source?: 'selection-access' | 'persona-editor';
+      marketId?: MarketId;
+      personaId?: string;
+      scopeKey?: string;
+      changes?: Array<{ key: string; oldValue: boolean; newValue: boolean }>;
+    },
+  ) => {
+    const toPersist = clonePersonasByMarketSnapshot(snapshot || personasByMarket);
     await configService.save('personas', {
       personasByMarket: serializePersonasByMarket(toPersist),
+      selectionAccessAudit: options?.source === 'selection-access'
+        ? {
+            marketId: options.marketId,
+            personaId: options.personaId,
+            scopeKey: options.scopeKey,
+            changes: options.changes || [],
+            changedAt: new Date().toISOString(),
+          }
+        : undefined,
     });
 
     // Read-after-write keeps UI aligned with what was actually committed.

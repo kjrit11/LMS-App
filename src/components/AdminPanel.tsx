@@ -1084,8 +1084,28 @@ function SectionAccessTab() {
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [collapsedQualityFamilies, setCollapsedQualityFamilies] = useState<Set<string>>(new Set());
 
+  const unique = (values: string[] | undefined): string[] => Array.from(new Set(values || []));
+  const clonePersona = (persona: Persona): Persona => ({
+    ...persona,
+    navSections: unique(persona.navSections),
+    navSubItems: unique(persona.navSubItems || []),
+    qualityPrograms: unique(persona.qualityPrograms),
+  });
+  const cloneSnapshot = (snapshot: Record<MarketId, Persona[]>): Record<MarketId, Persona[]> => {
+    const next = {} as Record<MarketId, Persona[]>;
+    for (const market of MARKET_IDS) {
+      const dedupedById = new Map<string, Persona>();
+      for (const persona of snapshot[market] || []) {
+        dedupedById.set(persona.id, clonePersona(persona));
+      }
+      next[market] = [...dedupedById.values()];
+    }
+    return next;
+  };
+  const scopeKey = (market: MarketId, personaId: string) => `${market}::${personaId}`;
+
   useEffect(() => {
-    if (!isDirty) setDraftByMarket(personasByMarket);
+    if (!isDirty) setDraftByMarket(cloneSnapshot(personasByMarket));
   }, [personasByMarket, isDirty]);
 
   useEffect(() => {
@@ -1094,6 +1114,15 @@ function SectionAccessTab() {
       setAccessPersonaId(marketPersonas[0]?.id || '');
     }
   }, [adminMarket, draftByMarket, accessPersonaId]);
+
+  useEffect(() => {
+    if (!adminMarket || !accessPersonaId) return;
+    console.info('[SelectionAccess] context', {
+      selectedMarketId: adminMarket,
+      selectedPersonaId: accessPersonaId,
+      scopeKey: scopeKey(adminMarket, accessPersonaId),
+    });
+  }, [adminMarket, accessPersonaId]);
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -1156,11 +1185,12 @@ function SectionAccessTab() {
   const applySnapshot = async (snapshot: Record<MarketId, Persona[]>, successMessage: string) => {
     setIsSaving(true);
     try {
+      const sanitized = cloneSnapshot(snapshot);
+      await savePersonasConfig(sanitized);
       for (const market of MARKET_IDS) {
-        replaceMarketPersonas(market, snapshot[market] || []);
+        replaceMarketPersonas(market, sanitized[market] || []);
       }
-      await savePersonasConfig(snapshot);
-      setDraftByMarket(snapshot);
+      setDraftByMarket(sanitized);
       setIsDirty(false);
       addToast(successMessage, 'success');
     } catch (err) {
@@ -1172,13 +1202,22 @@ function SectionAccessTab() {
   };
 
   const setPersonaInDraft = (market: MarketId, personaId: string, updater: (persona: Persona) => Persona) => {
-    setDraftByMarket((prev) => ({
-      ...prev,
-      [market]: (prev[market] || []).map((persona) => (
-        persona.id === personaId ? updater(persona) : persona
-      )),
-    }));
-    setIsDirty(true);
+    setDraftByMarket((prev) => {
+      const marketPersonas = prev[market] || [];
+      const found = marketPersonas.some((persona) => persona.id === personaId);
+      if (!found) {
+        console.warn('[SelectionAccess] Attempted update for missing persona scope', { market, personaId, scope: scopeKey(market, personaId) });
+        return prev;
+      }
+      const next = {
+        ...prev,
+        [market]: marketPersonas.map((persona) => (
+          persona.id === personaId ? clonePersona(updater(clonePersona(persona))) : persona
+        )),
+      };
+      setIsDirty(true);
+      return next;
+    });
   };
 
   const toggle = (id: string) =>
@@ -1299,7 +1338,79 @@ function SectionAccessTab() {
   };
 
   const handleSaveAccess = async () => {
-    await applySnapshot(draftByMarket, 'Selection Access saved');
+    if (!adminMarket || !accessPersonaId) {
+      addToast('Select both market and persona before saving', 'error');
+      return;
+    }
+
+    const draftPersona = (draftByMarket[adminMarket] || []).find((persona) => persona.id === accessPersonaId);
+    if (!draftPersona) {
+      addToast('Active persona scope is invalid. Re-select persona and try again.', 'error');
+      return;
+    }
+    const sourcePersona = (personasByMarket[adminMarket] || []).find((persona) => persona.id === accessPersonaId);
+    if (!sourcePersona) {
+      addToast('No persisted persona exists for this market/persona scope.', 'error');
+      return;
+    }
+
+    const source = clonePersona(sourcePersona);
+    const draft = clonePersona(draftPersona);
+    const diffEntries: Array<{ key: string; oldValue: boolean; newValue: boolean }> = [];
+    const collectDiff = (prefix: string, oldValues: string[], newValues: string[]) => {
+      const oldSet = new Set(oldValues);
+      const newSet = new Set(newValues);
+      const union = Array.from(new Set([...oldValues, ...newValues]));
+      for (const key of union) {
+        const oldValue = oldSet.has(key);
+        const newValue = newSet.has(key);
+        if (oldValue !== newValue) diffEntries.push({ key: `${prefix}:${key}`, oldValue, newValue });
+      }
+    };
+    collectDiff('section', source.navSections, draft.navSections);
+    collectDiff('subsection', source.navSubItems || [], draft.navSubItems || []);
+    collectDiff('program', source.qualityPrograms, draft.qualityPrograms);
+
+    if (diffEntries.length === 0) {
+      addToast('No scoped changes to save for current market/persona', 'info');
+      return;
+    }
+
+    const scopedSnapshot = cloneSnapshot(personasByMarket);
+    scopedSnapshot[adminMarket] = (scopedSnapshot[adminMarket] || []).map((persona) => (
+      persona.id === accessPersonaId ? draft : persona
+    ));
+
+    const scope = {
+      marketId: adminMarket,
+      personaId: accessPersonaId,
+      scopeKey: scopeKey(adminMarket, accessPersonaId),
+    };
+    console.info('[SelectionAccess] save scope', scope);
+    console.info('[SelectionAccess] override diff', diffEntries);
+    console.info('[SelectionAccess] loaded override count', diffEntries.length);
+
+    setIsSaving(true);
+    try {
+      await savePersonasConfig(scopedSnapshot, {
+        source: 'selection-access',
+        marketId: adminMarket,
+        personaId: accessPersonaId,
+        scopeKey: scope.scopeKey,
+        changes: diffEntries,
+      });
+      for (const market of MARKET_IDS) {
+        replaceMarketPersonas(market, scopedSnapshot[market] || []);
+      }
+      setDraftByMarket(scopedSnapshot);
+      setIsDirty(false);
+      addToast('Selection Access saved', 'success');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save access settings';
+      addToast(message, 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const switchAdminMarket = (nextMarket: MarketId) => {
@@ -1307,14 +1418,16 @@ function SectionAccessTab() {
       return;
     }
     setAdminMarket(nextMarket);
-    setDraftByMarket(personasByMarket);
+    setAccessPersonaId('');
+    setAccessSearch('');
+    setDraftByMarket(cloneSnapshot(personasByMarket));
     setIsDirty(false);
   };
 
   const handleDiscardAccessChanges = () => {
     if (!isDirty) return;
     if (!window.confirm('Discard unsaved Selection Access changes?')) return;
-    setDraftByMarket(personasByMarket);
+    setDraftByMarket(cloneSnapshot(personasByMarket));
     setIsDirty(false);
     addToast('Unsaved changes discarded', 'info');
   };
@@ -1338,6 +1451,15 @@ function SectionAccessTab() {
   };
 
   const accessPersona = personas.find((persona) => persona.id === accessPersonaId) || null;
+  const scopeSourcePersona = accessPersona
+    ? (personasByMarket[adminMarket] || []).find((persona) => persona.id === accessPersona.id) || null
+    : null;
+  const hasScopedDiff = Boolean(accessPersona && scopeSourcePersona && (
+    JSON.stringify(unique(accessPersona.navSections)) !== JSON.stringify(unique(scopeSourcePersona.navSections))
+    || JSON.stringify(unique(accessPersona.navSubItems || [])) !== JSON.stringify(unique(scopeSourcePersona.navSubItems || []))
+    || JSON.stringify(unique(accessPersona.qualityPrograms)) !== JSON.stringify(unique(scopeSourcePersona.qualityPrograms))
+  ));
+  const canSaveScopedAccess = Boolean(adminMarket && accessPersonaId) && !isSaving;
   const effectiveAccess = accessPersona
     ? getEffectivePermissions(accessPersona, navSections, qualityGroups, adminMarket)
     : null;
@@ -1587,6 +1709,9 @@ function SectionAccessTab() {
             <div style={{ fontSize: 13, color: COLORS.slateLight, marginTop: 2 }}>
               Market → Persona → Access Group → Section → Subsection / Program
             </div>
+            <div style={{ fontSize: 12, color: '#1d4ed8', marginTop: 4, fontWeight: 700 }}>
+              Editing Access For: {MARKET_LABELS[adminMarket]} · {(personas.find((persona) => persona.id === accessPersonaId)?.title || 'Select Persona')}
+            </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {isDirty && (
@@ -1618,7 +1743,7 @@ function SectionAccessTab() {
             <button onClick={handleDiscardAccessChanges} disabled={!isDirty || isSaving} style={{ ...iconBtnStyle, opacity: !isDirty || isSaving ? 0.5 : 1 }}>
               Discard
             </button>
-            <button data-testid="section-access-save-button" onClick={handleSaveAccess} disabled={!isDirty || isSaving} style={{ ...iconBtnStyle, background: '#2563eb', color: '#fff', border: 'none', opacity: !isDirty || isSaving ? 0.5 : 1 }}>
+            <button data-testid="section-access-save-button" onClick={handleSaveAccess} disabled={!canSaveScopedAccess} style={{ ...iconBtnStyle, background: '#2563eb', color: '#fff', border: 'none', opacity: !canSaveScopedAccess ? 0.5 : 1 }}>
               {isSaving ? 'Saving...' : 'Save Access'}
             </button>
           </div>
@@ -1813,332 +1938,6 @@ function SectionAccessTab() {
     );
   }
 
-  type Row =
-    | { kind: 'section'; section: typeof navSections[0] }
-    | { kind: 'sub'; parentId: string; subId: string; label: string; icon: React.ElementType }
-    | { kind: 'quality-group'; parentId: string; group: typeof qualityGroups[0] }
-    | { kind: 'quality-program'; parentId: string; groupId: string; programId: string; label: string };
-
-  const rows: Row[] = [];
-  for (const section of sectionsForAdminMarket) {
-    rows.push({ kind: 'section', section });
-    if (collapsed.has(section.id)) continue;
-    if (section.isQuality) {
-      for (const group of qualityGroups) {
-        rows.push({ kind: 'quality-group', parentId: section.id, group });
-        for (const prog of group.programs) {
-          rows.push({ kind: 'quality-program', parentId: section.id, groupId: group.id, programId: prog.id, label: prog.label });
-        }
-      }
-    } else {
-      const sectionSubs = (section.subs || []).filter((item) => item.active !== false);
-      for (const sub of sectionSubs) {
-        rows.push({ kind: 'sub', parentId: section.id, subId: sub.id, label: sub.label, icon: sub.icon });
-      }
-    }
-  }
-
-  return (
-    <div>
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 18, marginBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Persona Create / Edit</div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button
-              onClick={() => {
-                if (!confirmLosePersonaChanges()) return;
-                resetPersonaEditor();
-              }}
-              style={{ ...iconBtnStyle, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
-            >Create</button>
-            <button
-              onClick={() => {
-                if (!confirmLosePersonaChanges()) return;
-                setEditorMode('edit');
-                setIsPersonaDirty(false);
-              }}
-              style={{ ...iconBtnStyle, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
-            >Edit</button>
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 1fr', gap: 10, marginBottom: 10 }}>
-          <AppSelect
-            value={editorMarket}
-            onChange={(value) => {
-              if (!confirmLosePersonaChanges()) return;
-              setEditorMarket(value as MarketId);
-              setEditorPersonaId('');
-              setIsPersonaDirty(false);
-            }}
-            options={MARKET_IDS.map((market) => ({ value: market, label: MARKET_LABELS[market] }))}
-            selectStyle={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}
-          />
-          {editorMode === 'edit' && (
-            <AppSelect
-              value={editorPersonaId}
-              onChange={(value) => {
-                if (!confirmLosePersonaChanges()) return;
-                setEditorPersonaId(value);
-                setIsPersonaDirty(false);
-              }}
-              options={[
-                { value: '', label: 'Select persona...' },
-                ...editorPersonas.map((persona) => ({ value: persona.id, label: persona.title })),
-              ]}
-              selectStyle={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}
-            />
-          )}
-          <input value={personaTitle} onChange={(e) => { setPersonaTitle(e.target.value); setIsPersonaDirty(true); }} placeholder="Persona title (required)" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
-          <input value={personaName} onChange={(e) => { setPersonaName(e.target.value); setIsPersonaDirty(true); }} placeholder="Display name" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
-          <input value={personaDescription} onChange={(e) => { setPersonaDescription(e.target.value); setIsPersonaDirty(true); }} placeholder="Description" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginBottom: 12 }}>
-          {sectionsForEditorMarket.map((section) => {
-            const enabled = personaSections.includes(section.id);
-            return (
-              <label key={section.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid #e2e8f0', borderRadius: 8, cursor: 'pointer', background: enabled ? '#eff6ff' : '#fff' }}>
-                <input
-                  type="checkbox"
-                  checked={enabled}
-                  onChange={() => {
-                    setPersonaSections((prev) => prev.includes(section.id) ? prev.filter((id) => id !== section.id) : [...prev, section.id]);
-                    setIsPersonaDirty(true);
-                  }}
-                />
-                <span style={{ fontSize: 12, color: COLORS.navy }}>{section.label}</span>
-              </label>
-            );
-          })}
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          {isPersonaDirty ? (
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#b45309', fontFamily: FONTS.body }}>
-              Unsaved persona changes
-            </span>
-          ) : <span />}
-          <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            onClick={handleDiscardPersonaChanges}
-            disabled={!isPersonaDirty || isSaving}
-            style={{
-              padding: '8px 14px', borderRadius: 8,
-              border: `1px solid ${COLORS.border}`,
-              background: !isPersonaDirty || isSaving ? '#f1f5f9' : '#fff',
-              color: !isPersonaDirty || isSaving ? '#94a3b8' : COLORS.slate,
-              fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
-              cursor: !isPersonaDirty || isSaving ? 'not-allowed' : 'pointer',
-            }}
-          >
-            Discard
-          </button>
-          <button
-            onClick={handleSavePersona}
-            disabled={isSaving || !isPersonaDirty || !personaTitle.trim() || !editorMarket || (editorMode === 'edit' && !editorPersonaId)}
-            style={{
-              padding: '8px 14px', borderRadius: 8, border: 'none',
-              background: isSaving || !isPersonaDirty || !personaTitle.trim() || (editorMode === 'edit' && !editorPersonaId) ? '#94a3b8' : '#2563eb',
-              color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
-              cursor: isSaving || !isPersonaDirty || !personaTitle.trim() || (editorMode === 'edit' && !editorPersonaId) ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {isSaving ? 'Saving...' : 'Save Persona'}
-          </button>
-          </div>
-        </div>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Section Access</div>
-          <div style={{ fontSize: 13, color: COLORS.slateLight, marginTop: 2 }}>
-            Control which nav sections each persona can access
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {isDirty && (
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#b45309', fontFamily: FONTS.body }}>
-              Unsaved changes
-            </span>
-          )}
-          <label style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>Market:</label>
-          <AppSelect
-            dataTestId="section-access-market-select"
-            value={adminMarket}
-            onChange={(value) => switchAdminMarket(value as MarketId)}
-            options={MARKET_IDS.map((market) => ({ value: market, label: MARKET_LABELS[market] }))}
-            selectStyle={{
-              padding: '7px 32px 7px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
-              fontSize: 13, fontFamily: FONTS.body, fontWeight: 500, color: COLORS.navy,
-              background: COLORS.white, cursor: 'pointer',
-            }}
-          />
-          <button
-            onClick={handleDiscardAccessChanges}
-            disabled={!isDirty || isSaving}
-            style={{
-              padding: '8px 14px', borderRadius: 8,
-              border: `1px solid ${COLORS.border}`,
-              background: !isDirty || isSaving ? '#f1f5f9' : '#fff',
-              color: !isDirty || isSaving ? '#94a3b8' : COLORS.slate,
-              fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
-              cursor: !isDirty || isSaving ? 'not-allowed' : 'pointer',
-            }}
-          >
-            Discard
-          </button>
-          <button
-            data-testid="section-access-save-button"
-            onClick={handleSaveAccess}
-            disabled={!isDirty || isSaving}
-            style={{
-              padding: '8px 14px', borderRadius: 8, border: 'none',
-              background: !isDirty || isSaving ? '#94a3b8' : '#2563eb',
-              color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
-              cursor: !isDirty || isSaving ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {isSaving ? 'Saving...' : 'Save Access'}
-          </button>
-        </div>
-      </div>
-
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: 13, fontFamily: FONTS.body }}>
-          <thead>
-            <tr>
-              <th style={{ ...thStyle, position: 'sticky', left: 0, background: '#f8fafc', minWidth: 240, zIndex: 1 }}>
-                Section / Component
-              </th>
-              {personas.map(p => (
-                <th key={p.id} style={{ ...thStyle, textAlign: 'center', minWidth: 100 }}>{p.title}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, ri) => {
-              if (row.kind === 'section') {
-                const SIcon = row.section.icon;
-                const isOpen = !collapsed.has(row.section.id);
-                const hasSubs = row.section.isQuality ? qualityGroups.length > 0 : !!(row.section.subs && row.section.subs.length > 0);
-                return (
-                  <tr key={`s-${row.section.id}`} style={{ background: '#eef2f5' }}>
-                    <td
-                      onClick={() => hasSubs && toggle(row.section.id)}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 8,
-                        padding: '10px 14px', fontWeight: 700, color: COLORS.navy,
-                        fontFamily: FONTS.head, borderBottom: `1px solid ${COLORS.border}`,
-                        position: 'sticky', left: 0, background: '#eef2f5',
-                        cursor: hasSubs ? 'pointer' : 'default',
-                      }}
-                    >
-                      {hasSubs && (
-                        <ChevronRight size={14} color="#7b8fa0" style={{ transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s', flexShrink: 0 }} />
-                      )}
-                      <SIcon style={{ width: 15, height: 15, color: '#7b8fa0' }} />
-                      {row.section.label}
-                    </td>
-                    {personas.map(p => {
-                      const enabled = p.navSections.includes(row.section.id);
-                      return (
-                        <td key={p.id} style={{ textAlign: 'center', padding: '10px 12px', borderBottom: `1px solid ${COLORS.border}`, background: '#eef2f5' }}>
-                          <ToggleBtn
-                            enabled={enabled}
-                            onClick={() => handleToggleSection(adminMarket, p.id, row.section.id)}
-                            dataTestId={`section-toggle-${adminMarket}-${p.id}-${row.section.id}`}
-                          />
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              }
-
-              if (row.kind === 'sub') {
-                const SubIcon = row.icon;
-                return (
-                  <tr key={`sub-${row.subId}`} style={{ background: ri % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                    <td style={{
-                      display: 'flex', alignItems: 'center', gap: 8,
-                      padding: '8px 14px 8px 44px', fontWeight: 500, color: COLORS.slate,
-                      borderBottom: `1px solid #f1f5f9`, position: 'sticky', left: 0, background: 'inherit',
-                    }}>
-                      <SubIcon style={{ width: 13, height: 13, color: '#7b8fa0' }} />
-                      {row.label}
-                    </td>
-                    {personas.map(p => {
-                      const enabled = (p.navSubItems || []).includes(row.subId);
-                      return (
-                        <td key={p.id} style={{ textAlign: 'center', padding: '8px 12px', borderBottom: `1px solid #f1f5f9` }}>
-                          <ToggleBtn
-                            enabled={enabled}
-                            onClick={() => handleToggleSub(adminMarket, p.id, row.subId)}
-                            size={24}
-                            dataTestId={`sub-toggle-${adminMarket}-${p.id}-${row.subId}`}
-                          />
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              }
-
-              if (row.kind === 'quality-group') {
-                const GIcon = row.group.icon;
-                return (
-                  <tr key={`qg-${row.group.id}`}>
-                    <td colSpan={1 + personas.length} style={{
-                      padding: '8px 14px 4px 44px', fontWeight: 700, fontSize: 11,
-                      color: '#7b8fa0', textTransform: 'uppercase', letterSpacing: '0.5px',
-                      fontFamily: FONTS.head, borderBottom: `1px solid #f1f5f9`, background: '#eef2f5',
-                    }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <GIcon style={{ width: 12, height: 12, color: '#7b8fa0' }} />
-                        {row.group.label}
-                        <span style={{ fontSize: 11, fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>
-                          ({row.group.programs.length})
-                        </span>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              }
-
-              if (row.kind === 'quality-program') {
-                return (
-                  <tr key={`qp-${row.programId}`} style={{ background: ri % 2 === 0 ? '#fff' : '#f8fafc' }}>
-                    <td style={{
-                      padding: '7px 14px 7px 60px', fontWeight: 500, color: COLORS.slate,
-                      borderBottom: `1px solid #f1f5f9`, position: 'sticky', left: 0, background: 'inherit', fontSize: 12,
-                    }}>
-                      {row.label}
-                    </td>
-                    {personas.map(p => {
-                      const enabled = p.qualityPrograms.includes(row.programId);
-                      return (
-                        <td key={p.id} style={{ textAlign: 'center', padding: '7px 12px', borderBottom: `1px solid #f1f5f9` }}>
-                          <ToggleBtn
-                            enabled={enabled}
-                            onClick={() => handleToggleProgram(adminMarket, p.id, row.programId)}
-                            size={24}
-                            dataTestId={`program-toggle-${adminMarket}-${p.id}-${row.programId}`}
-                          />
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              }
-              return null;
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
 }
 
 /* ─── Main AdminPanel ──────────────────────────────────────── */
