@@ -20,6 +20,7 @@ import CohortDetailView from './cohorts/CohortDetail';
 import { filterPatients } from './cohorts/cohortFilterEngine';
 import AppSelect from '@/components/shared/AppSelect';
 import type { GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
+import { formatRAF } from '@/lib/formatters';
 
 /* ═══════════════════════════════════════════════════════════════
    COHORT → PATIENT FILTER MAPPING
@@ -676,7 +677,7 @@ function CohortManagementTab({
 /* ── Dynamic Cohort Row ── */
 function DynamicCohortRow({ cohort, delay, onClick }: { cohort: DynamicCohort; delay: number; onClick: () => void }) {
   const patients = useMemo(() => filterPatients(PATIENTS, cohort.criteria), [cohort.criteria]);
-  const avgRaf = patients.length ? +(patients.reduce((s, p) => s + p.raf, 0) / patients.length).toFixed(2) : 0;
+  const avgRaf = patients.length ? (patients.reduce((s, p) => s + p.raf, 0) / patients.length) : 0;
   const highPct = patients.length ? Math.round(patients.filter(p => p.riskLevel === 'HIGH').length / patients.length * 100) : 0;
 
   return (
@@ -700,7 +701,7 @@ function DynamicCohortRow({ cohort, delay, onClick }: { cohort: DynamicCohort; d
         {cohort.description && <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 2 }}>{cohort.description}</div>}
       </div>
       <span style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, textAlign: 'right' }}>{patients.length.toLocaleString()}</span>
-      <span style={{ fontSize: 12, color: COLORS.slate, textAlign: 'right' }}>RAF {avgRaf}</span>
+      <span style={{ fontSize: 12, color: COLORS.slate, textAlign: 'right' }}>RAF {formatRAF(avgRaf)}</span>
       <span style={{ fontSize: 12, fontWeight: 600, color: highPct > 30 ? COLORS.rose : COLORS.emerald, textAlign: 'right' }}>{highPct}% High Risk</span>
     </div>
   );

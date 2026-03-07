@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { COLORS, FONTS } from '@/config/tokens';
 import AppSelect from '@/components/shared/AppSelect';
+import { formatTableCellValue } from '@/lib/formatters';
 import type { TableConfig } from '@/types';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -242,7 +243,7 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
                         {cell}
                       </span>
                     ) : (
-                      cell
+                      formatTableCellValue(headers[ci] || '', cell)
                     )}
                   </td>
                 ))}

@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import { formatMetricValue } from '@/lib/formatters';
 import type { KpiData } from '@/types';
 
 interface KpiCardProps extends KpiData {
@@ -9,6 +10,8 @@ interface KpiCardProps extends KpiData {
 }
 
 export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix, color, delay, onClick, dataTestId }: KpiCardProps) {
+  const displayValue = formatMetricValue(label, value, { suffix });
+  const displayPrev = formatMetricValue(label, prev, { suffix });
   const isPositiveTrend =
     (trend === 'up' && !label.includes('Below') && !label.includes('Risk') && !label.includes('Suspected')) ||
     (trend === 'down' &&
@@ -70,6 +73,7 @@ export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix,
             {label}
           </p>
           <p
+            data-testid={dataTestId ? `${dataTestId}-value` : undefined}
             className="ci-metric-value"
             style={{
               fontSize: 32,
@@ -80,7 +84,7 @@ export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix,
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {value}
+            {displayValue}
             <span style={{ fontSize: 16, fontWeight: 500, color: COLORS.slateLight }}>{suffix}</span>
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 8 }}>
@@ -100,7 +104,7 @@ export default function KpiCard({ label, value, prev, icon: Icon, trend, suffix,
                 fontFamily: FONTS.body,
               }}
             >
-              vs prior: {prev}
+              vs prior: {displayPrev}
             </span>
           </div>
         </div>

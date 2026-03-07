@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import { Search, X, User } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
+import { formatRAF } from '@/lib/formatters';
 
 interface Props {
   onClose: () => void;
@@ -198,7 +199,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 </div>
               </div>
               <div style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: FONTS.body, flexShrink: 0 }}>
-                RAF {p.raf}
+                RAF {formatRAF(p.raf)}
               </div>
             </div>
           ))}

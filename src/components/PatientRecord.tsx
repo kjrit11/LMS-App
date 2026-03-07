@@ -7,6 +7,7 @@ import {
   ChevronDown, ChevronRight, Timer, Play, Pause, Square,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import { formatRAF } from '@/lib/formatters';
 import { useCCMTimer } from '@/hooks/useCCMTimer';
 import type { Patient } from '@/config/patientData';
 import type { CCMBillableStatus } from '@/types';
@@ -311,7 +312,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>RAF</div>
-                <span style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy }}>{p.raf}</span>
+                <span style={{ fontSize: 16, fontWeight: 800, color: COLORS.navy }}>{formatRAF(p.raf)}</span>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Programs</div>
@@ -450,7 +451,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
               {[
                 { label: 'Risk Level', value: p.riskLevel, color: RISK_COLORS[p.riskLevel] },
-                { label: 'RAF Score', value: String(p.raf), color: p.raf > 2.0 ? CLR.critical : p.raf > 1.2 ? CLR.warning : CLR.info },
+                { label: 'RAF Score', value: formatRAF(p.raf), color: p.raf > 2.0 ? CLR.critical : p.raf > 1.2 ? CLR.warning : CLR.info },
                 { label: 'HCC Codes', value: String(p.hccCodes.length), color: p.hccCodes.length > 0 ? CLR.info : CLR.muted },
                 { label: 'Open Gaps', value: String(p.careGaps.filter(g => g.status === 'Open').length), color: p.careGaps.filter(g => g.status === 'Open').length > 2 ? CLR.critical : p.careGaps.filter(g => g.status === 'Open').length > 0 ? CLR.warning : CLR.normal },
               ].map(item => (

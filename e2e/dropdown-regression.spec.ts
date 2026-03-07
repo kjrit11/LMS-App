@@ -50,6 +50,8 @@ test.describe('Dropdown/select/filter regression', () => {
     await expect(page.getByTestId('global-filter-refresh-status')).toContainText(/Updating/i);
     await page.getByTestId('global-filter-lob').selectOption('commercial');
     await page.getByTestId('global-filter-risk-tier').selectOption('medium');
+    const rafCard = page.locator('[data-testid^="dashboard-card-"]').filter({ hasText: /RAF/i }).first();
+    await expect(rafCard.locator('.ci-metric-value')).toHaveText(/^\d+\.\d{2}$/);
 
     await page.reload();
     await ensureLoggedInAtMarket(page);

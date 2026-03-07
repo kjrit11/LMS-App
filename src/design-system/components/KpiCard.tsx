@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { colors, typography } from '@/design-system/tokens';
+import { formatMetricValue } from '@/lib/formatters';
 
 type StatusTone = 'success' | 'warning' | 'critical' | 'info';
 
@@ -24,6 +25,8 @@ export default function KpiCard({
   onClick: () => void;
 }) {
   const accent = toneMap[tone];
+  const displayValue = formatMetricValue(label, value);
+  const displayComparison = comparison ? formatMetricValue(label, comparison) : undefined;
   return (
     <button
       type="button"
@@ -54,11 +57,11 @@ export default function KpiCard({
     >
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: accent }} />
       <div style={{ ...typography.kpiLabel, color: colors.core.metadataText }}>{label}</div>
-      <div className="ci-metric-value" style={{ ...typography.kpiValue, marginTop: 8, color: colors.core.primaryNavy }}>{value}</div>
-      {comparison && (
+      <div className="ci-metric-value" style={{ ...typography.kpiValue, marginTop: 8, color: colors.core.primaryNavy }}>{displayValue}</div>
+      {displayComparison && (
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: colors.core.secondaryText }}>
           <ArrowUpRight size={14} />
-          <span>{comparison}</span>
+          <span>{displayComparison}</span>
         </div>
       )}
       <div style={{ marginTop: 10, fontSize: 11, color: colors.core.metadataText }}>View details</div>

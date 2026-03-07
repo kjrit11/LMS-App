@@ -3,6 +3,7 @@ import { Search, ArrowLeft, Filter, User } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
 import AppSelect from '@/components/shared/AppSelect';
+import { formatRAF } from '@/lib/formatters';
 
 interface Props { onBack: () => void; onSelectPatient: (p: Patient) => void; }
 
@@ -174,7 +175,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
                       {p.riskLevel}
                     </span>
                   </td>
-                  <td style={{ padding: '10px 12px', fontWeight: 600, color: COLORS.navy }}>{p.raf}</td>
+                  <td style={{ padding: '10px 12px', fontWeight: 600, color: COLORS.navy }}>{formatRAF(p.raf)}</td>
                   <td style={{ padding: '10px 12px', color: COLORS.slate }}>{p.conditions.filter(c => c.status === 'Active').length}</td>
                   <td style={{ padding: '10px 12px' }}>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>

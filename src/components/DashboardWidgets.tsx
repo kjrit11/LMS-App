@@ -1,6 +1,7 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { CheckCircle2, XCircle, AlertTriangle, Info } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import { formatChartNumericValue } from '@/lib/formatters';
 import type { ProgressItem, AlertItem, ActivityItem, DonutConfig } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -254,7 +255,10 @@ export function DonutRow({ donuts, delay, onDonutClick, testIdPrefix = 'dashboar
                     <Cell key={j} fill={seg.color} stroke="none" />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  formatter={(value: unknown, name: string) => [formatChartNumericValue(donut.title, name || '', value), name]}
+                />
               </PieChart>
             </ResponsiveContainer>
             {donut.centerLabel && (

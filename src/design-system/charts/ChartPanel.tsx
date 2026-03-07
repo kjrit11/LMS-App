@@ -16,6 +16,7 @@ import {
   YAxis,
 } from 'recharts';
 import { colors, typography } from '@/design-system/tokens';
+import { formatChartNumericValue } from '@/lib/formatters';
 
 type ChartType = 'bar' | 'grouped-bar' | 'line' | 'area' | 'donut';
 
@@ -54,6 +55,7 @@ const axisStyle = {
 };
 
 export default function ChartPanel({ title, type, data, xKey, series, onDrill, height = 260 }: ChartPanelProps) {
+  const tooltipFormatter = (value: unknown, name: string) => [formatChartNumericValue(title, name || '', value), name];
   const renderHeader = (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
       <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: colors.core.primaryNavy }}>{title}</h3>
@@ -71,7 +73,7 @@ export default function ChartPanel({ title, type, data, xKey, series, onDrill, h
       <CartesianGrid strokeDasharray="3 3" stroke={colors.core.background} />
       <XAxis dataKey={xKey} tick={axisStyle} axisLine={false} tickLine={false} />
       <YAxis tick={axisStyle} axisLine={false} tickLine={false} />
-      <Tooltip />
+      <Tooltip formatter={tooltipFormatter} />
       <Legend />
       {series.map((s, idx) => (
         <Line
@@ -94,7 +96,7 @@ export default function ChartPanel({ title, type, data, xKey, series, onDrill, h
       <CartesianGrid strokeDasharray="3 3" stroke={colors.core.background} />
       <XAxis dataKey={xKey} tick={axisStyle} axisLine={false} tickLine={false} />
       <YAxis tick={axisStyle} axisLine={false} tickLine={false} />
-      <Tooltip />
+      <Tooltip formatter={tooltipFormatter} />
       <Legend />
       {series.map((s, idx) => (
         <Area
@@ -117,7 +119,7 @@ export default function ChartPanel({ title, type, data, xKey, series, onDrill, h
       <CartesianGrid strokeDasharray="3 3" stroke={colors.core.background} />
       <XAxis dataKey={xKey} tick={axisStyle} axisLine={false} tickLine={false} />
       <YAxis tick={axisStyle} axisLine={false} tickLine={false} />
-      <Tooltip />
+      <Tooltip formatter={tooltipFormatter} />
       <Legend />
       {series.map((s, idx) => (
         <Bar
@@ -134,7 +136,7 @@ export default function ChartPanel({ title, type, data, xKey, series, onDrill, h
 
   const donutNode = type === 'donut' ? (
     <PieChart>
-      <Tooltip />
+      <Tooltip formatter={tooltipFormatter} />
       <Legend />
       <Pie
         data={data}

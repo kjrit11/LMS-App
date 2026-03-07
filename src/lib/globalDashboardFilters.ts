@@ -1,5 +1,6 @@
 import type { DashboardData } from '@/types';
 import type { GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
+import { formatMetricValue, formatRAF } from '@/lib/formatters';
 
 const RISK_TOKENS: Record<string, string[]> = {
   critical: ['critical', 'very high', 'severe', 'high'],
@@ -28,27 +29,13 @@ function matchesRiskValue(value: unknown, riskTier: string): boolean {
   return (RISK_TOKENS[riskTier] || []).some((token) => text.includes(token));
 }
 
-function scaleDisplayValue(raw: string, factor: number): string {
+function scaleDisplayValue(raw: string, factor: number, label: string, suffix?: string): string {
   if (factor === 1) return raw;
   const parsed = Number(raw.replace(/[^0-9.-]/g, ''));
   if (!Number.isFinite(parsed)) return raw;
 
   const scaled = parsed * factor;
-  const hasPercent = raw.includes('%');
-  const hasCurrency = raw.includes('$');
-  const hasComma = raw.includes(',') || Math.abs(scaled) >= 1000;
-  const precision = hasPercent ? 1 : (Number.isInteger(parsed) ? 0 : 1);
-  const formatted = scaled.toLocaleString(undefined, {
-    minimumFractionDigits: precision,
-    maximumFractionDigits: precision,
-  });
-
-  let next = hasCurrency ? `$${formatted}` : formatted;
-  if (hasPercent) next = `${formatted}%`;
-  if (!hasComma && !hasPercent && !hasCurrency) {
-    next = String(Number(next.replace(/[^0-9.-]/g, '')));
-  }
-  return next;
+  return formatMetricValue(label, String(scaled), { suffix: suffix ?? '' });
 }
 
 function getDateFactor(dateRange: string): number {
@@ -112,8 +99,8 @@ export function applyGlobalFiltersToDashboardData(data: DashboardData, filters: 
   if (scaleFactor !== 1) {
     next.kpis = next.kpis.map((kpi) => ({
       ...kpi,
-      value: scaleDisplayValue(kpi.value, scaleFactor),
-      prev: scaleDisplayValue(kpi.prev, scaleFactor),
+      value: scaleDisplayValue(kpi.value, scaleFactor, kpi.label, kpi.suffix),
+      prev: scaleDisplayValue(kpi.prev, scaleFactor, kpi.label, kpi.suffix),
     }));
 
     next.donuts = next.donuts?.map((donut) => ({
@@ -130,6 +117,13 @@ export function applyGlobalFiltersToDashboardData(data: DashboardData, filters: 
       target: Math.max(0, Math.round(item.target * scaleFactor)),
     }));
   }
+
+  // RAF values must always remain fixed to 2 decimals after any dynamic filtering.
+  next.kpis = next.kpis.map((kpi) =>
+    kpi.label.toLowerCase().includes('raf')
+      ? { ...kpi, value: formatRAF(kpi.value), prev: formatRAF(kpi.prev) }
+      : kpi,
+  );
 
   return next;
 }

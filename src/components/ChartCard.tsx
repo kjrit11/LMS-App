@@ -19,6 +19,7 @@ import {
   Legend,
 } from 'recharts';
 import { COLORS, CHART_COLORS, FONTS } from '@/config/tokens';
+import { formatChartNumericValue } from '@/lib/formatters';
 import type { ChartConfig } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -111,6 +112,9 @@ const axisTickStyle = { fontSize: 11, fill: '#7b8fa0' };
 const legendStyle = { fontSize: 11, fontFamily: FONTS.body };
 
 export function RenderChart({ chart }: { chart: ChartConfig }) {
+  const tooltipFormatter = (value: unknown, name: string) =>
+    [formatChartNumericValue(chart.title, name || '', value), name];
+
   /* ─── LINE ─── */
   if (chart.type === 'line' && chart.lines) {
     const xKey = Object.keys(chart.data[0]).find(
@@ -122,7 +126,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
           <CartesianGrid strokeDasharray="3 3" stroke="#eef2f5" />
           <XAxis dataKey={xKey} tick={axisTickStyle} axisLine={false} tickLine={false} />
           <YAxis tick={axisTickStyle} axisLine={false} tickLine={false} />
-          <Tooltip contentStyle={tooltipStyle} />
+          <Tooltip contentStyle={tooltipStyle} formatter={tooltipFormatter} />
           <Legend wrapperStyle={legendStyle} />
           {chart.lines.map((l) => (
             <Line
@@ -151,7 +155,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
           <CartesianGrid strokeDasharray="3 3" stroke="#eef2f5" />
           <XAxis dataKey={xKey} tick={axisTickStyle} axisLine={false} tickLine={false} />
           <YAxis tick={axisTickStyle} axisLine={false} tickLine={false} />
-          <Tooltip contentStyle={tooltipStyle} />
+          <Tooltip contentStyle={tooltipStyle} formatter={tooltipFormatter} />
           <Legend wrapperStyle={legendStyle} />
           {chart.areas.map((a) => (
             <Area
@@ -180,7 +184,7 @@ export function RenderChart({ chart }: { chart: ChartConfig }) {
           <CartesianGrid strokeDasharray="3 3" stroke="#eef2f5" />
           <XAxis dataKey={xKey} tick={axisTickStyle} axisLine={false} tickLine={false} />
           <YAxis tick={axisTickStyle} axisLine={false} tickLine={false} />
-          <Tooltip contentStyle={tooltipStyle} />
+          <Tooltip contentStyle={tooltipStyle} formatter={tooltipFormatter} />
           {(chart.data[0] as Record<string, unknown>).target !== undefined && (
             <Bar dataKey="target" fill={CHART_COLORS.target} radius={[4, 4, 0, 0]} name="Target" />
           )}
