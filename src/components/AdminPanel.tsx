@@ -693,6 +693,34 @@ const ACTION_COLORS: Record<string, { bg: string; text: string }> = {
   UPDATE_CAREPLAN: { bg: '#fef9c3', text: '#a16207' },
 };
 
+function formatAuditDate(value?: string | null): string {
+  if (!value) return '—';
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return parsed.toLocaleString();
+}
+
+function toDurationLabel(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${minutes}m`;
+}
+
+function computeSessionDurationSeconds(entry: AuditEntry, nowMs: number): number | null {
+  if (typeof entry.sessionDurationSeconds === 'number') return Math.max(0, entry.sessionDurationSeconds);
+  const loginTime = entry.loginTime || (entry.action === 'USER_LOGIN' ? entry.timestamp : null);
+  if (!loginTime) return null;
+  const loginMs = Date.parse(loginTime);
+  if (!Number.isFinite(loginMs)) return null;
+  const endSource = entry.logoutTime || (entry.sessionStatus === 'active' ? new Date(nowMs).toISOString() : null);
+  if (!endSource) return null;
+  const endMs = Date.parse(endSource);
+  if (!Number.isFinite(endMs)) return null;
+  return Math.max(0, Math.round((endMs - loginMs) / 1000));
+}
+
 function AuditTab() {
   const [entries, setEntries] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -701,6 +729,7 @@ function AuditTab() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [exporting, setExporting] = useState(false);
+  const [nowMs, setNowMs] = useState(Date.now());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -718,6 +747,10 @@ function AuditTab() {
   }, [filters, page]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const handleExport = async () => {
     setExporting(true);
@@ -783,13 +816,27 @@ function AuditTab() {
           onChange={e => { setPage(1); setFilters(f => ({ ...f, action: e.target.value || undefined })); }}
           style={filterInputStyle}
         />
+        <AppSelect
+          ariaLabel="Filter by session status"
+          dataTestId="audit-session-status-filter"
+          value={filters.sessionStatus || 'all'}
+          onChange={(value) => { setPage(1); setFilters((f) => ({ ...f, sessionStatus: value === 'all' ? undefined : value })); }}
+          options={[
+            { value: 'all', label: 'All Sessions' },
+            { value: 'active', label: 'Active' },
+            { value: 'completed', label: 'Completed' },
+            { value: 'expired', label: 'Expired' },
+          ]}
+          minWidth={160}
+          selectStyle={{ height: 36 }}
+        />
       </div>
 
       <div data-testid="audit-log-table" style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-              {['Timestamp', 'Actor', 'Action', 'Entity/Target', 'Details/Metadata'].map(h => (
+              {['Timestamp', 'Actor', 'Action', 'Entity/Target', 'Login Time', 'Logout Time', 'Session Duration', 'Session Status', 'Details/Metadata'].map(h => (
                 <th key={h} style={thStyle}>{h}</th>
               ))}
             </tr>
@@ -797,17 +844,28 @@ function AuditTab() {
           <tbody>
             {entries.length === 0 ? (
               <tr>
-                <td colSpan={5} style={{ textAlign: 'center', padding: '40px', color: COLORS.slateLight, fontSize: 14 }}>
+                <td colSpan={9} style={{ textAlign: 'center', padding: '40px', color: COLORS.slateLight, fontSize: 14 }}>
                   No audit entries found
                 </td>
               </tr>
             ) : entries.map((entry, i) => {
               const actionColor = ACTION_COLORS[entry.action] ?? { bg: '#f1f5f9', text: '#475569' };
+              const durationSeconds = computeSessionDurationSeconds(entry, nowMs);
+              const status = entry.sessionStatus || (entry.action === 'USER_LOGIN' ? 'active' : null);
+              const durationLabel = durationSeconds === null ? '—' : toDurationLabel(durationSeconds);
+              const statusLabel = status
+                ? status.charAt(0).toUpperCase() + status.slice(1)
+                : '—';
+              const statusTone = status === 'active'
+                ? { bg: '#dcfce7', text: '#15803d' }
+                : status === 'expired'
+                  ? { bg: '#fee2e2', text: '#b91c1c' }
+                  : { bg: '#f1f5f9', text: '#475569' };
               return (
                 <tr key={entry.id} style={{ borderBottom: i < entries.length - 1 ? '1px solid #f1f5f9' : 'none' }}>
                   <td style={tdStyle}>
                     <div style={{ fontSize: 12, color: COLORS.slateLight }}>
-                      {new Date(entry.timestamp).toLocaleString()}
+                      {formatAuditDate(entry.timestamp)}
                     </div>
                   </td>
                   <td style={tdStyle}>
@@ -832,9 +890,39 @@ function AuditTab() {
                     {entry.entityId && <div style={{ fontSize: 11, color: COLORS.slateLight }}>ID: {entry.entityId}</div>}
                   </td>
                   <td style={tdStyle}>
+                    <div style={{ fontSize: 12, color: COLORS.slate }}>{formatAuditDate(entry.loginTime || (entry.action === 'USER_LOGIN' ? entry.timestamp : null))}</div>
+                  </td>
+                  <td style={tdStyle}>
+                    <div style={{ fontSize: 12, color: COLORS.slate }}>{formatAuditDate(entry.logoutTime)}</div>
+                  </td>
+                  <td style={tdStyle}>
+                    <div style={{ fontSize: 12, color: COLORS.slate }}>
+                      {status === 'active' && durationSeconds !== null ? `Active • ${durationLabel}` : durationLabel}
+                    </div>
+                  </td>
+                  <td style={tdStyle}>
+                    <span style={{
+                      display: 'inline-block',
+                      padding: '2px 8px',
+                      borderRadius: 20,
+                      fontSize: 11,
+                      fontWeight: 600,
+                      background: statusTone.bg,
+                      color: statusTone.text,
+                    }}>
+                      {statusLabel}
+                    </span>
+                  </td>
+                  <td style={tdStyle}>
                     <div style={{ fontSize: 12, color: COLORS.slate, maxWidth: 340, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {entry.newValue ? JSON.stringify(entry.newValue) : entry.previousValue ? JSON.stringify(entry.previousValue) : '—'}
                     </div>
+                    {(entry.ipAddress || entry.device) && (
+                      <div style={{ fontSize: 11, color: COLORS.slateLight, marginTop: 4 }}>
+                        {entry.ipAddress ? `IP ${entry.ipAddress}` : 'IP —'}
+                        {entry.device ? ` • ${entry.device}` : ''}
+                      </div>
+                    )}
                   </td>
                 </tr>
               );

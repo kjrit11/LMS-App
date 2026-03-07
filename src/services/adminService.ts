@@ -13,6 +13,16 @@ export interface AuditEntry {
   memberName: string | null;
   previousValue: Record<string, unknown> | null;
   newValue: Record<string, unknown> | null;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  device?: string | null;
+  sessionId?: string | null;
+  loginTime?: string | null;
+  logoutTime?: string | null;
+  sessionDuration?: string | null;
+  sessionDurationSeconds?: number | null;
+  sessionStatus?: 'active' | 'completed' | 'expired' | null;
+  sessionExpiresAt?: string | null;
   timestamp: string;
 }
 
@@ -34,6 +44,7 @@ export interface AuditFilters {
   action?: string;
   entity?: string;
   memberId?: string;
+  sessionStatus?: string;
   page?: number;
   pageSize?: number;
   // Backward compatibility for existing callers
@@ -51,6 +62,7 @@ function buildAuditParams(filters: AuditFilters): string {
   if (filters.action) params.set('action', filters.action);
   if (filters.entity) params.set('entity', filters.entity);
   if (filters.memberId) params.set('memberId', filters.memberId);
+  if (filters.sessionStatus) params.set('sessionStatus', filters.sessionStatus);
   if (filters.page) params.set('page', String(filters.page));
   if (filters.pageSize) params.set('pageSize', String(filters.pageSize));
   else if (filters.limit) params.set('pageSize', String(filters.limit));

@@ -1,8 +1,8 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions';
 import { getContainer, CONTAINERS } from '../lib/cosmosClient';
 import { requireAdmin } from '../lib/auth';
-import { logAuditEvent, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
-import { buildAuditResponse, buildAuditWhereClause, parseAuditFilters } from '../lib/auditLogQuery';
+import { expireAuditSession, logAuditEvent, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
+import { buildAuditResponse, buildAuditWhereClause, parseAuditFilters, withComputedSessionFields } from '../lib/auditLogQuery';
 
 async function auditlogHandler(request: HttpRequest, _context: InvocationContext): Promise<HttpResponseInit> {
   const requestId = request.headers.get('x-request-id') || _context.invocationId;
@@ -38,6 +38,18 @@ async function auditlogHandler(request: HttpRequest, _context: InvocationContext
       })
       .fetchAll();
 
+    const now = Date.now();
+    const normalizedResults = await Promise.all(
+      results.map(async (raw: Record<string, unknown>) => {
+        const computed = withComputedSessionFields(raw, now);
+        const becameExpired = raw.sessionStatus === 'active' && computed.sessionStatus === 'expired' && typeof raw.sessionId === 'string';
+        if (becameExpired && typeof computed.logoutTime === 'string') {
+          await expireAuditSession(raw.sessionId as string, computed.logoutTime);
+        }
+        return computed;
+      }),
+    );
+
     // Log the admin viewing the audit log
     const meta = getRequestMeta(request);
     logAuditEvent({
@@ -51,7 +63,7 @@ async function auditlogHandler(request: HttpRequest, _context: InvocationContext
 
     return {
       status: 200,
-      jsonBody: buildAuditResponse(results, total, filters.page, filters.pageSize),
+      jsonBody: buildAuditResponse(normalizedResults, total, filters.page, filters.pageSize),
     };
   } catch (error) {
     _context.log('Audit log query error', {

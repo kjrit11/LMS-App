@@ -1,5 +1,6 @@
 import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } from '@azure/functions';
 import bcrypt from 'bcryptjs';
+import { v4 as uuidv4 } from 'uuid';
 import { getContainer, CONTAINERS } from '../lib/cosmosClient';
 import { signToken } from '../lib/auth';
 import { writeAuditLog, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
@@ -43,11 +44,15 @@ async function loginHandler(request: HttpRequest, _context: InvocationContext): 
       return { status: 401, jsonBody: { error: 'Invalid credentials' } };
     }
 
+    const sessionId = uuidv4();
+    const tokenExpiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
     const token = signToken({
       userId: user.id,
       email: user.email,
       displayName: user.displayName,
       role: user.role,
+      sessionId,
+      tokenExpiresAt,
     });
 
     const meta = getRequestMeta(request);
@@ -58,6 +63,11 @@ async function loginHandler(request: HttpRequest, _context: InvocationContext): 
       action: AUDIT_ACTIONS.USER_LOGIN,
       entity: CONTAINERS.USERS,
       entityId: user.id,
+      sessionId,
+      sessionStatus: 'active',
+      loginTime: new Date().toISOString(),
+      sessionExpiresAt: tokenExpiresAt,
+      device: meta.userAgent,
       ...meta,
     });
 

@@ -1,6 +1,6 @@
 import { app, type HttpRequest, type HttpResponseInit } from '@azure/functions';
 import { requireAuth } from '../lib/auth';
-import { writeAuditLog, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
+import { writeAuditLog, AUDIT_ACTIONS, getRequestMeta, completeAuditSession } from '../lib/auditLogger';
 import { CONTAINERS } from '../lib/cosmosClient';
 
 async function logoutHandler(request: HttpRequest): Promise<HttpResponseInit> {
@@ -12,6 +12,11 @@ async function logoutHandler(request: HttpRequest): Promise<HttpResponseInit> {
   }
 
   const meta = getRequestMeta(request);
+  const logoutTime = new Date().toISOString();
+  if (caller.sessionId) {
+    await completeAuditSession(caller.sessionId, logoutTime);
+  }
+
   writeAuditLog({
     performedBy: caller.email,
     performedByName: caller.displayName,
@@ -19,6 +24,10 @@ async function logoutHandler(request: HttpRequest): Promise<HttpResponseInit> {
     action: AUDIT_ACTIONS.USER_LOGOUT,
     entity: CONTAINERS.USERS,
     entityId: caller.userId,
+    sessionId: caller.sessionId ?? null,
+    logoutTime,
+    sessionStatus: caller.sessionId ? 'completed' : null,
+    device: meta.userAgent,
     ...meta,
   });
 

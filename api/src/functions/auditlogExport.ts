@@ -2,7 +2,7 @@ import { app, type HttpRequest, type HttpResponseInit, type InvocationContext } 
 import { getContainer, CONTAINERS } from '../lib/cosmosClient';
 import { requireAdmin } from '../lib/auth';
 import { logAuditEvent, AUDIT_ACTIONS, getRequestMeta } from '../lib/auditLogger';
-import { buildAuditWhereClause, parseAuditFilters } from '../lib/auditLogQuery';
+import { buildAuditWhereClause, parseAuditFilters, withComputedSessionFields } from '../lib/auditLogQuery';
 
 function escapeCsvField(value: unknown): string {
   const str = value == null ? '' : String(value);
@@ -33,10 +33,28 @@ async function auditlogExportHandler(request: HttpRequest, _context: InvocationC
     const { resources: results } = await container.items
       .query({ query, parameters })
       .fetchAll();
+    const normalizedResults = results.map((result: Record<string, unknown>) => withComputedSessionFields(result));
 
     // Build CSV
-    const headers = ['Timestamp', 'User Email', 'User Name', 'Role', 'Action', 'Entity', 'Entity ID', 'Member ID', 'Member Name', 'IP Address'];
-    const rows = results.map((r: Record<string, unknown>) => [
+    const headers = [
+      'Timestamp',
+      'User Email',
+      'User Name',
+      'Role',
+      'Action',
+      'Entity',
+      'Entity ID',
+      'Member ID',
+      'Member Name',
+      'Login Time',
+      'Logout Time',
+      'Session Duration',
+      'Session Status',
+      'Session ID',
+      'IP Address',
+      'Device',
+    ];
+    const rows = normalizedResults.map((r: Record<string, unknown>) => [
       escapeCsvField(r.timestamp),
       escapeCsvField(r.performedBy),
       escapeCsvField(r.performedByName),
@@ -46,7 +64,13 @@ async function auditlogExportHandler(request: HttpRequest, _context: InvocationC
       escapeCsvField(r.entityId),
       escapeCsvField(r.memberId),
       escapeCsvField(r.memberName),
+      escapeCsvField(r.loginTime),
+      escapeCsvField(r.logoutTime),
+      escapeCsvField(r.sessionDuration),
+      escapeCsvField(r.sessionStatus),
+      escapeCsvField(r.sessionId),
       escapeCsvField(r.ipAddress),
+      escapeCsvField(r.device),
     ].join(','));
 
     const csv = [headers.join(','), ...rows].join('\n');
@@ -58,7 +82,7 @@ async function auditlogExportHandler(request: HttpRequest, _context: InvocationC
       role: caller.role,
       action: AUDIT_ACTIONS.ADMIN_EXPORT_AUDIT_LOG,
       entity: CONTAINERS.AUDITLOG,
-      newValue: { exportedCount: results.length },
+      newValue: { exportedCount: normalizedResults.length },
       ...meta,
     });
 

@@ -19,8 +19,15 @@ export interface AuditEntry {
   newValue: Record<string, unknown> | null;
   ipAddress: string | null;
   userAgent: string | null;
+  device: string | null;
   timestamp: string;
   sessionId: string | null;
+  loginTime: string | null;
+  logoutTime: string | null;
+  sessionDuration: string | null;
+  sessionDurationSeconds: number | null;
+  sessionStatus: 'active' | 'completed' | 'expired' | null;
+  sessionExpiresAt: string | null;
 }
 
 /** Action code constants */
@@ -100,7 +107,14 @@ interface WriteAuditParams {
   newValue?: Record<string, unknown> | null;
   ipAddress?: string | null;
   userAgent?: string | null;
+  device?: string | null;
   sessionId?: string | null;
+  loginTime?: string | null;
+  logoutTime?: string | null;
+  sessionDuration?: string | null;
+  sessionDurationSeconds?: number | null;
+  sessionStatus?: 'active' | 'completed' | 'expired' | null;
+  sessionExpiresAt?: string | null;
 }
 
 const SENSITIVE_DETAIL_KEYS = /password|passwordhash|token|secret|ssn|dob|mrn|membername|phone|address/i;
@@ -129,6 +143,7 @@ function sanitizeDetails(value: unknown): unknown {
 export async function writeAuditLog(params: WriteAuditParams): Promise<void> {
   try {
     const container = getContainer(CONTAINERS.AUDITLOG);
+    const now = new Date().toISOString();
     const entry: AuditEntry = {
       id: uuidv4(),
       performedBy: params.performedBy,
@@ -143,12 +158,89 @@ export async function writeAuditLog(params: WriteAuditParams): Promise<void> {
       newValue: (sanitizeDetails(params.newValue ?? null) as Record<string, unknown> | null),
       ipAddress: params.ipAddress ?? null,
       userAgent: params.userAgent ?? null,
-      timestamp: new Date().toISOString(),
+      device: params.device ?? params.userAgent ?? null,
+      timestamp: now,
       sessionId: params.sessionId ?? null,
+      loginTime: params.loginTime ?? (params.action === AUDIT_ACTIONS.USER_LOGIN ? now : null),
+      logoutTime: params.logoutTime ?? null,
+      sessionDuration: params.sessionDuration ?? null,
+      sessionDurationSeconds: params.sessionDurationSeconds ?? null,
+      sessionStatus: params.sessionStatus ?? (params.action === AUDIT_ACTIONS.USER_LOGIN ? 'active' : null),
+      sessionExpiresAt: params.sessionExpiresAt ?? null,
     };
     await container.items.create(entry);
   } catch (err) {
     console.error('Audit log write failed:', (err as Error).message);
+  }
+}
+
+function formatSessionDuration(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const hh = String(hours).padStart(2, '0');
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(seconds).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+async function updateSessionRecord(
+  sessionId: string,
+  status: 'completed' | 'expired',
+  endedAtIso: string,
+): Promise<void> {
+  const container = getContainer(CONTAINERS.AUDITLOG);
+  const { resources } = await container.items
+    .query({
+      query: `
+        SELECT TOP 1 * FROM c
+        WHERE c.sessionId = @sessionId
+          AND c.action = @action
+          AND c.sessionStatus = "active"
+        ORDER BY c.timestamp DESC
+      `,
+      parameters: [
+        { name: '@sessionId', value: sessionId },
+        { name: '@action', value: AUDIT_ACTIONS.USER_LOGIN },
+      ],
+    })
+    .fetchAll();
+
+  const activeSession = resources[0] as AuditEntry | undefined;
+  if (!activeSession) return;
+
+  const loginTimeMs = Date.parse(activeSession.loginTime || activeSession.timestamp);
+  const logoutTimeMs = Date.parse(endedAtIso);
+  const durationSeconds = Number.isFinite(loginTimeMs) && Number.isFinite(logoutTimeMs)
+    ? Math.max(0, Math.round((logoutTimeMs - loginTimeMs) / 1000))
+    : 0;
+
+  const updated: AuditEntry = {
+    ...activeSession,
+    logoutTime: endedAtIso,
+    sessionDurationSeconds: durationSeconds,
+    sessionDuration: formatSessionDuration(durationSeconds),
+    sessionStatus: status,
+    timestamp: activeSession.timestamp || endedAtIso,
+  };
+
+  await container.item(activeSession.id, activeSession.id).replace(updated);
+}
+
+export async function completeAuditSession(sessionId: string, endedAtIso = new Date().toISOString()): Promise<void> {
+  try {
+    await updateSessionRecord(sessionId, 'completed', endedAtIso);
+  } catch (err) {
+    console.error('Audit session completion failed:', (err as Error).message);
+  }
+}
+
+export async function expireAuditSession(sessionId: string, endedAtIso: string): Promise<void> {
+  try {
+    await updateSessionRecord(sessionId, 'expired', endedAtIso);
+  } catch (err) {
+    console.error('Audit session expiration update failed:', (err as Error).message);
   }
 }
 

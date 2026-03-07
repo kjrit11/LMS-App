@@ -10,6 +10,8 @@ export interface AuthUser {
   email: string;
   displayName: string;
   role: string;
+  sessionId?: string;
+  tokenExpiresAt?: string;
 }
 
 function getJwtSecret(): string {
@@ -25,7 +27,11 @@ export function signToken(user: AuthUser): string {
 }
 
 export function verifyToken(token: string): AuthUser {
-  return jwt.verify(token, getJwtSecret()) as AuthUser;
+  const decoded = jwt.verify(token, getJwtSecret()) as AuthUser & { exp?: number };
+  return {
+    ...decoded,
+    tokenExpiresAt: decoded.exp ? new Date(decoded.exp * 1000).toISOString() : undefined,
+  };
 }
 
 export function getUserFromRequest(request: HttpRequest): AuthUser | null {
