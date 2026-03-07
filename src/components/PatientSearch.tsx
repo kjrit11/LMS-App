@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Search, ArrowLeft, ChevronDown, Filter, User } from 'lucide-react';
+import { Search, ArrowLeft, Filter, User } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
+import AppSelect from '@/components/shared/AppSelect';
 
 interface Props { onBack: () => void; onSelectPatient: (p: Patient) => void; }
 
@@ -85,21 +86,31 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
             {/* Risk filter */}
             <div style={{ position: 'relative' }}>
               <Filter style={{ position: 'absolute', left: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7b8fa0', pointerEvents: 'none' }} />
-              <select value={riskFilter} onChange={e => { setRiskFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 28px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#eef2f5', cursor: 'pointer', appearance: 'none', outline: 'none' }}>
-                <option value="all">All Risk</option>
-                <option value="HIGH">High Risk</option>
-                <option value="MEDIUM">Medium Risk</option>
-                <option value="LOW">Low Risk</option>
-              </select>
-              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7b8fa0', pointerEvents: 'none' }} />
+              <AppSelect
+                dataTestId="patient-search-risk-filter"
+                ariaLabel="Patient risk filter"
+                value={riskFilter}
+                onChange={(value) => { setRiskFilter(value); setPage(0); }}
+                options={[
+                  { value: 'all', label: 'All Risk' },
+                  { value: 'HIGH', label: 'High Risk' },
+                  { value: 'MEDIUM', label: 'Medium Risk' },
+                  { value: 'LOW', label: 'Low Risk' },
+                ]}
+                selectStyle={{ height: 36, borderWidth: 1.5, background: '#eef2f5', paddingLeft: 28 }}
+              />
             </div>
             {/* Payer filter */}
             <div style={{ position: 'relative' }}>
-              <select value={payerFilter} onChange={e => { setPayerFilter(e.target.value); setPage(0); }} style={{ padding: '9px 28px 9px 10px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, color: COLORS.slate, background: '#eef2f5', cursor: 'pointer', appearance: 'none', outline: 'none', maxWidth: 200 }}>
-                <option value="all">All Payers</option>
-                {payers.map(p => <option key={p} value={p}>{p}</option>)}
-              </select>
-              <ChevronDown style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#7b8fa0', pointerEvents: 'none' }} />
+              <AppSelect
+                dataTestId="patient-search-payer-filter"
+                ariaLabel="Patient payer filter"
+                value={payerFilter}
+                onChange={(value) => { setPayerFilter(value); setPage(0); }}
+                options={[{ value: 'all', label: 'All Payers' }, ...payers.map((payer) => ({ value: payer, label: payer }))]}
+                minWidth={180}
+                selectStyle={{ height: 36, borderWidth: 1.5, background: '#eef2f5' }}
+              />
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, CheckCircle } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import AppSelect from '@/components/shared/AppSelect';
 import type { CMDemoPatient } from '@/config/cmPatients';
 
 interface Props { patient: CMDemoPatient; }
@@ -191,13 +192,12 @@ export function SectionActionsReferrals({ patient }: Props) {
             ].map(f => (
               <div key={f.key}>
                 <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 4 }}>{f.label}</label>
-                <select
+                <AppSelect
                   value={(newAction as Record<string, string>)[f.key] ?? ''}
-                  onChange={e => setNewAction(prev => ({ ...prev, [f.key]: e.target.value }))}
-                  style={{ width: '100%', padding: '7px 10px', fontSize: 12, fontFamily: FONTS.body, border: `1px solid ${COLORS.border}`, borderRadius: 6, color: COLORS.navy, background: COLORS.white, boxSizing: 'border-box', outline: 'none', cursor: 'pointer' }}
-                >
-                  {f.options.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
+                  onChange={(value) => setNewAction((prev) => ({ ...prev, [f.key]: value }))}
+                  options={f.options.map((option) => ({ value: option, label: option }))}
+                  selectStyle={{ width: '100%', padding: '7px 10px', fontSize: 12, fontFamily: FONTS.body, border: `1px solid ${COLORS.border}`, borderRadius: 6, color: COLORS.navy, background: COLORS.white, boxSizing: 'border-box', outline: 'none', cursor: 'pointer' }}
+                />
               </div>
             ))}
             {[

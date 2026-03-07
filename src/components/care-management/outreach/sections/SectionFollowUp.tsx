@@ -4,6 +4,7 @@ import { COLORS, FONTS } from '@/config/tokens';
 import type { CMDemoPatient } from '@/config/cmPatients';
 import { getFullName } from '@/config/cmPatients';
 import { OUTREACH_CHANNELS, OUTREACH_OUTCOMES } from '@/config/clinicalConstants';
+import AppSelect from '@/components/shared/AppSelect';
 
 interface Props {
   patient: CMDemoPatient;
@@ -113,13 +114,12 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
                   <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 6 }}>
                     Channel
                   </label>
-                  <select
+                  <AppSelect
                     value={followUpChannel}
-                    onChange={e => setFollowUpChannel(e.target.value)}
-                    style={{ width: '100%', padding: '8px 10px', fontSize: 13, fontFamily: FONTS.body, border: `1px solid ${COLORS.border}`, borderRadius: 8, color: COLORS.navy, background: COLORS.white, boxSizing: 'border-box', outline: 'none', cursor: 'pointer' }}
-                  >
-                    {OUTREACH_CHANNELS.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                    onChange={setFollowUpChannel}
+                    options={OUTREACH_CHANNELS.map((option) => ({ value: option, label: option }))}
+                    selectStyle={{ width: '100%', padding: '8px 10px', fontSize: 13, fontFamily: FONTS.body, border: `1px solid ${COLORS.border}`, borderRadius: 8, color: COLORS.navy, background: COLORS.white, boxSizing: 'border-box', outline: 'none', cursor: 'pointer' }}
+                  />
                 </div>
               </div>
 
@@ -192,18 +192,17 @@ export function SectionFollowUp({ patient, onComplete }: Props) {
                 <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: 6 }}>
                   Final Outreach Outcome *
                 </label>
-                <select
+                <AppSelect
                   value={finalOutcome}
-                  onChange={e => setFinalOutcome(e.target.value)}
-                  style={{
+                  onChange={setFinalOutcome}
+                  options={OUTREACH_OUTCOMES.map((option) => ({ value: option, label: option }))}
+                  selectStyle={{
                     width: '100%', padding: '8px 10px', fontSize: 13, fontFamily: FONTS.body,
                     border: `1px solid ${COLORS.border}`, borderRadius: 8, color: COLORS.navy,
                     background: finalOutcome.startsWith('Reached') ? '#e6f5f3' : '#fdf0cc',
                     boxSizing: 'border-box', outline: 'none', cursor: 'pointer', fontWeight: 600,
                   }}
-                >
-                  {OUTREACH_OUTCOMES.map(o => <option key={o} value={o}>{o}</option>)}
-                </select>
+                />
               </div>
 
               <div style={{ marginBottom: 12 }}>

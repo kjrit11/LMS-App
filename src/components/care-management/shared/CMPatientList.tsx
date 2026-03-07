@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Search, ArrowUpDown, Filter, ChevronRight, User } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
+import AppSelect from '@/components/shared/AppSelect';
 import { RiskBadge } from './CMStatusBadge';
 import type { Patient } from '@/config/patientData';
 
@@ -62,9 +63,13 @@ export function CMPatientList({ data, columns, kpis, onSelect }: {
             <input value={searchText} onChange={e => setSearchText(e.target.value)} placeholder="Search patients..." style={{ ...inputStyle, paddingLeft: 26, width: 200 }} />
           </div>
           <Filter style={{ width: 13, height: 13, color: COLORS.slateLight }} />
-          <select value={riskFilter} onChange={e => setRiskFilter(e.target.value)} style={{ ...inputStyle, width: 'auto', padding: '4px 8px', fontSize: 11, cursor: 'pointer', background: COLORS.white }}>
-            {['All', 'HIGH', 'MEDIUM', 'LOW'].map(o => <option key={o} value={o}>Risk: {o}</option>)}
-          </select>
+          <AppSelect
+            value={riskFilter}
+            onChange={setRiskFilter}
+            ariaLabel="Risk filter"
+            options={['All', 'HIGH', 'MEDIUM', 'LOW'].map((option) => ({ value: option, label: `Risk: ${option}` }))}
+            selectStyle={{ ...inputStyle, width: 'auto', height: 28, padding: '4px 24px 4px 8px', fontSize: 11, background: COLORS.white }}
+          />
           <button onClick={() => setSortBy(s => s === 'risk' ? 'name' : 'risk')} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 10px', borderRadius: 8, border: `1px solid ${COLORS.border}`, background: COLORS.white, color: COLORS.slate, fontSize: 11, fontWeight: 500, cursor: 'pointer', fontFamily: FONTS.body }}>
             <ArrowUpDown style={{ width: 11, height: 11 }} /> {sortBy === 'risk' ? 'Risk' : 'Name'}
           </button>

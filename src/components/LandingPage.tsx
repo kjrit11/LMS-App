@@ -1,7 +1,8 @@
-import { ArrowRight, ChevronDown, LogOut } from 'lucide-react';
+import { ArrowRight, LogOut } from 'lucide-react';
 import { COLORS, FONTS, PERSONA_THEMES, DEFAULT_PERSONA_THEME } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { MARKET_LABELS, MARKET_IDS } from '@/config/markets';
+import AppSelect from '@/components/shared/AppSelect';
 import type { MarketId } from '@/types';
 
 interface LandingPageProps {
@@ -254,52 +255,24 @@ export default function LandingPage({ onSelectPersona, onBack, onSwitchMarket, o
         }}
       >
         <div style={{ position: 'relative' }}>
-          <select
-            value={selectedMarket || ''}
-            onChange={(e) => {
-              const val = e.target.value as MarketId;
-              if (val && val !== selectedMarket) onSwitchMarket(val);
+          <AppSelect
+            dataTestId="landing-market-switch"
+            ariaLabel="Switch market"
+            value={selectedMarket || MARKET_IDS[0]}
+            onChange={(value) => {
+              const next = value as MarketId;
+              if (next && next !== selectedMarket) onSwitchMarket(next);
             }}
-            style={{
-              appearance: 'none',
-              padding: '9px 34px 9px 14px',
+            options={MARKET_IDS.map((id) => ({ value: id, label: MARKET_LABELS[id] }))}
+            minWidth={160}
+            selectStyle={{
+              height: 36,
               borderRadius: 8,
-              border: '1px solid rgba(255,255,255,0.2)',
+              borderColor: 'rgba(255,255,255,0.2)',
               background: 'rgba(255,255,255,0.08)',
-              color: 'rgba(255,255,255,0.7)',
+              color: 'rgba(255,255,255,0.82)',
               fontSize: 12,
               fontWeight: 600,
-              fontFamily: FONTS.body,
-              cursor: 'pointer',
-              outline: 'none',
-              transition: 'all 0.15s',
-              minWidth: 160,
-            }}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(4,92,140,0.5)';
-              e.currentTarget.style.background = 'rgba(4,92,140,0.1)';
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
-              e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
-            }}
-          >
-            {MARKET_IDS.map((id) => (
-              <option key={id} value={id} style={{ color: '#151744', background: '#fff' }}>
-                {MARKET_LABELS[id]}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            style={{
-              position: 'absolute',
-              right: 10,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              width: 14,
-              height: 14,
-              color: 'rgba(255,255,255,0.5)',
-              pointerEvents: 'none',
             }}
           />
         </div>

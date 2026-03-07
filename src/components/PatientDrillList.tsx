@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { Search, X, Filter, ChevronDown, RotateCcw } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
+import MultiSelectDropdown from '@/components/shared/MultiSelectDropdown';
 import PatientTable from './PatientTable';
 import type { PatientFilter } from '@/types';
 
@@ -72,138 +73,17 @@ interface DropdownProps {
 }
 
 function FilterDropdown({ label, options, selected, onToggle, color, multi = true }: DropdownProps) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Close on outside click
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open]);
-
-  const hasSelection = selected.length > 0;
-
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button
-        onClick={() => setOpen(o => !o)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 5,
-          padding: '5px 10px',
-          borderRadius: 8,
-          border: `1.5px solid ${hasSelection ? color : COLORS.border}`,
-          background: hasSelection ? color + '0a' : COLORS.white,
-          fontSize: 12,
-          fontFamily: FONTS.body,
-          fontWeight: hasSelection ? 600 : 500,
-          color: hasSelection ? color : COLORS.slate,
-          cursor: 'pointer',
-          whiteSpace: 'nowrap',
-          transition: 'all 0.15s',
-        }}
-      >
-        {label}
-        {hasSelection && (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minWidth: 17,
-              height: 17,
-              borderRadius: 10,
-              background: color,
-              color: '#fff',
-              fontSize: 11,
-              fontWeight: 700,
-              padding: '0 4px',
-            }}
-          >
-            {selected.length}
-          </span>
-        )}
-        <ChevronDown style={{ width: 12, height: 12, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
-      </button>
-
-      {open && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 4px)',
-            left: 0,
-            zIndex: 100,
-            background: COLORS.white,
-            border: `1px solid ${COLORS.border}`,
-            borderRadius: 10,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-            minWidth: 200,
-            maxHeight: 260,
-            overflowY: 'auto',
-            padding: '6px 0',
-          }}
-        >
-          {options.map(opt => {
-            const isSel = selected.includes(opt);
-            return (
-              <button
-                key={opt}
-                onClick={() => {
-                  onToggle(opt);
-                  if (!multi) setOpen(false);
-                }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  width: '100%',
-                  padding: '7px 14px',
-                  border: 'none',
-                  background: isSel ? color + '0c' : 'transparent',
-                  fontSize: 12,
-                  fontFamily: FONTS.body,
-                  fontWeight: isSel ? 600 : 400,
-                  color: isSel ? color : COLORS.slate,
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'background 0.1s',
-                }}
-                onMouseEnter={e => { if (!isSel) e.currentTarget.style.background = '#eef2f5'; }}
-                onMouseLeave={e => { if (!isSel) e.currentTarget.style.background = 'transparent'; }}
-              >
-                {/* Checkbox indicator */}
-                <span
-                  style={{
-                    width: 16,
-                    height: 16,
-                    borderRadius: 4,
-                    border: `1.5px solid ${isSel ? color : '#b8c4ce'}`,
-                    background: isSel ? color : 'transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    transition: 'all 0.1s',
-                  }}
-                >
-                  {isSel && (
-                    <svg width="10" height="10" viewBox="0 0 10 10">
-                      <path d="M2 5 L4 7 L8 3" stroke="white" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </span>
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <MultiSelectDropdown
+      label={label}
+      options={options}
+      selected={selected}
+      onToggle={onToggle}
+      multi={multi}
+      accentColor={color}
+      borderColor={COLORS.border}
+      inactiveTextColor={COLORS.slate}
+    />
   );
 }
 

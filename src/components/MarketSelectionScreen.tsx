@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { ChevronDown, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { MARKET_OPTIONS } from '@/config/markets';
 import { useAuth } from '@/context/AuthContext';
 import UtilityHeader from '@/components/UtilityHeader';
+import AppSelect from '@/components/shared/AppSelect';
 import type { MarketId } from '@/types';
 
 interface MarketSelectionScreenProps {
@@ -148,50 +149,22 @@ export default function MarketSelectionScreen({ onSelectMarket, onAdminPanel, on
                 Market Segment
               </label>
               <div style={{ position: 'relative' }}>
-                <select
-                  data-testid="market-select-dropdown"
+                <AppSelect
+                  dataTestId="market-select-dropdown"
+                  ariaLabel="Market segment"
                   value={selected}
-                  onChange={(e) => setSelected(e.target.value)}
-                  style={{
-                    width: '100%',
+                  onChange={setSelected}
+                  options={MARKET_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label }))}
+                  placeholder="Select a market..."
+                  selectStyle={{
                     height: 40,
-                    padding: '0 38px 0 12px',
                     borderRadius: 11,
-                    border: `1.5px solid ${COLORS.border}`,
+                    borderWidth: 1.5,
                     fontSize: 14,
-                    fontFamily: FONTS.body,
                     fontWeight: 500,
-                    color: selected ? COLORS.navy : '#7b8fa0',
-                    lineHeight: 1.2,
-                    outline: 'none',
-                    transition: 'border-color 0.2s',
                     background: '#f8fafc',
-                    boxSizing: 'border-box',
-                    appearance: 'none',
-                    cursor: 'pointer',
-                  }}
-                  onFocus={(e) => (e.target.style.borderColor = '#1E293B')}
-                  onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
-                >
-                  <option value="" disabled>
-                    Select a market...
-                  </option>
-                  {MARKET_OPTIONS.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  style={{
-                    position: 'absolute',
-                    right: 12,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    width: 17,
-                    height: 17,
-                    color: '#7b8fa0',
-                    pointerEvents: 'none',
+                    paddingLeft: 12,
+                    paddingRight: 38,
                   }}
                 />
               </div>

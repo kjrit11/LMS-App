@@ -18,6 +18,8 @@ import type { CohortDefinition, CohortAlert, PatientFilter, DrillDetail, Dynamic
 import CohortBuilder from './cohorts/CohortBuilder';
 import CohortDetailView from './cohorts/CohortDetail';
 import { filterPatients } from './cohorts/cohortFilterEngine';
+import AppSelect from '@/components/shared/AppSelect';
+import type { GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
 
 /* ═══════════════════════════════════════════════════════════════
    COHORT → PATIENT FILTER MAPPING
@@ -283,6 +285,7 @@ type SortKey = 'members' | 'pmpm' | 'gap-closure' | 'hedis';
 
 interface PatientCohortsProps {
   onSelectPatient?: (p: Patient) => void;
+  globalFilters: GlobalFilterState;
 }
 
 const PAYER_OPTIONS: PayerFilter[] = ['All', 'Medicare', 'Medicaid', 'Commercial'];
@@ -309,7 +312,15 @@ const tooltipStyle: React.CSSProperties = {
   boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
 };
 
-export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps) {
+function matchesGlobalRiskTier(highRiskShare: number, riskTier: string): boolean {
+  if (riskTier === 'all') return true;
+  if (riskTier === 'critical' || riskTier === 'high') return highRiskShare >= 25;
+  if (riskTier === 'medium') return highRiskShare >= 12 && highRiskShare < 25;
+  if (riskTier === 'low') return highRiskShare < 12;
+  return true;
+}
+
+export default function PatientCohorts({ onSelectPatient, globalFilters }: PatientCohortsProps) {
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [expandedCohortId, setExpandedCohortId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -326,6 +337,13 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
   const filteredCohorts = useMemo(() => {
     let list = [...COHORTS];
     if (payerFilter !== 'All') list = list.filter(c => c.payer === payerFilter);
+    if (globalFilters.riskTier !== 'all') {
+      list = list.filter((cohort) => {
+        const highRiskSegment = cohort.riskDistribution.find((segment) => segment.level.toLowerCase() === 'high');
+        const highRiskShare = highRiskSegment ? (highRiskSegment.count / cohort.memberCount) * 100 : 0;
+        return matchesGlobalRiskTier(highRiskShare, globalFilters.riskTier);
+      });
+    }
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       list = list.filter(c => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q));
@@ -340,7 +358,7 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
       }
     });
     return list;
-  }, [payerFilter, searchQuery, sortBy, sortDir]);
+  }, [globalFilters.riskTier, payerFilter, searchQuery, sortBy, sortDir]);
 
   // Filter dynamic cohorts too
   const filteredDynamicCohorts = useMemo(() => {
@@ -364,8 +382,17 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
         (a.patientName && a.patientName.toLowerCase().includes(q))
       );
     }
+    if (globalFilters.riskTier !== 'all') {
+      list = list.filter((alert) => {
+        if (globalFilters.riskTier === 'critical') return alert.severity === 'critical';
+        if (globalFilters.riskTier === 'high') return alert.severity === 'critical' || alert.severity === 'warning';
+        if (globalFilters.riskTier === 'medium') return alert.severity === 'warning';
+        if (globalFilters.riskTier === 'low') return alert.severity === 'info';
+        return true;
+      });
+    }
     return list;
-  }, [payerFilter, searchQuery]);
+  }, [globalFilters.riskTier, payerFilter, searchQuery]);
 
   const handleExport = () => {
     setShowExportToast(true);
@@ -477,16 +504,24 @@ export default function PatientCohorts({ onSelectPatient }: PatientCohortsProps)
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '6px 10px' }}>
             <Filter size={14} color={COLORS.slateLight} />
-            <select value={payerFilter} onChange={e => setPayerFilter(e.target.value as PayerFilter)} style={{ border: 'none', outline: 'none', background: 'transparent', fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer' }}>
-              {PAYER_OPTIONS.map(p => <option key={p} value={p}>{p === 'All' ? 'All Payers' : p}</option>)}
-            </select>
+            <AppSelect
+              value={payerFilter}
+              onChange={(value) => setPayerFilter(value as PayerFilter)}
+              ariaLabel="Payer filter"
+              options={PAYER_OPTIONS.map((payer) => ({ value: payer, label: payer === 'All' ? 'All Payers' : payer }))}
+              selectStyle={{ height: 28, border: 'none', background: 'transparent', padding: '0 22px 0 0' }}
+            />
           </div>
           {activeTab === 'management' && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: '6px 10px' }}>
               <ArrowUpDown size={14} color={COLORS.slateLight} />
-              <select value={sortBy} onChange={e => handleSort(e.target.value as SortKey)} style={{ border: 'none', outline: 'none', background: 'transparent', fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer' }}>
-                {SORT_OPTIONS.map(s => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
-              </select>
+              <AppSelect
+                value={sortBy}
+                onChange={(value) => handleSort(value as SortKey)}
+                ariaLabel="Cohort sort"
+                options={SORT_OPTIONS.map((sortOption) => ({ value: sortOption.key, label: `Sort: ${sortOption.label}` }))}
+                selectStyle={{ height: 28, border: 'none', background: 'transparent', padding: '0 22px 0 0' }}
+              />
               <button onClick={() => setSortDir(d => d === 'desc' ? 'asc' : 'desc')} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body }} title={sortDir === 'desc' ? 'Descending' : 'Ascending'}>
                 {sortDir === 'desc' ? '\u2193' : '\u2191'}
               </button>

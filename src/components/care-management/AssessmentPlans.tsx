@@ -4,6 +4,7 @@ import { COLORS, FONTS } from '@/config/tokens';
 import { useCMData } from '@/context/CareManagementDataContext';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
+import AppSelect from '@/components/shared/AppSelect';
 import type { CMAssessmentPlan, Persona } from '@/types';
 import {
   ALL_ASSESSMENT_PLAN_TEMPLATES,
@@ -209,16 +210,24 @@ function AssessmentPlanEditor({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Member</div>
-          <select data-testid="assessment-plan-member-select" value={draft.memberId} onChange={(e) => setDraft((p) => ({ ...p, memberId: e.target.value }))} style={baseInputStyle}>
-            {members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
-          </select>
+          <AppSelect
+            dataTestId="assessment-plan-member-select"
+            value={draft.memberId}
+            onChange={(value) => setDraft((p) => ({ ...p, memberId: value }))}
+            options={members.map((member) => ({ value: member.id, label: member.name }))}
+            selectStyle={baseInputStyle}
+          />
         </div>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Assessment Type</div>
           {dynamicWorkflowEnabled && templateLibraryEnabled ? (
-            <select data-testid="assessment-plan-type-input" value={draft.assessmentType} onChange={(e) => setDraft((p) => ({ ...p, assessmentType: e.target.value }))} style={baseInputStyle}>
-              {ALL_ASSESSMENT_PLAN_TEMPLATES.map((tpl) => <option key={tpl.id} value={tpl.name}>{tpl.name}</option>)}
-            </select>
+            <AppSelect
+              dataTestId="assessment-plan-type-input"
+              value={draft.assessmentType}
+              onChange={(value) => setDraft((p) => ({ ...p, assessmentType: value }))}
+              options={ALL_ASSESSMENT_PLAN_TEMPLATES.map((tpl) => ({ value: tpl.name, label: tpl.name }))}
+              selectStyle={baseInputStyle}
+            />
           ) : (
             <input data-testid="assessment-plan-type-input" value={draft.assessmentType} onChange={(e) => setDraft((p) => ({ ...p, assessmentType: e.target.value }))} style={baseInputStyle} />
           )}
@@ -233,13 +242,19 @@ function AssessmentPlanEditor({
         </div>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Status</div>
-          <select data-testid="assessment-plan-status-select" value={draft.status} onChange={(e) => setDraft((p) => ({ ...p, status: e.target.value as CMAssessmentPlan['status'] }))} style={baseInputStyle}>
-            <option value="Pending">Pending</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
-            <option value="Overdue">Overdue</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
+          <AppSelect
+            dataTestId="assessment-plan-status-select"
+            value={draft.status}
+            onChange={(value) => setDraft((p) => ({ ...p, status: value as CMAssessmentPlan['status'] }))}
+            options={[
+              { value: 'Pending', label: 'Pending' },
+              { value: 'In Progress', label: 'In Progress' },
+              { value: 'Completed', label: 'Completed' },
+              { value: 'Overdue', label: 'Overdue' },
+              { value: 'Cancelled', label: 'Cancelled' },
+            ]}
+            selectStyle={baseInputStyle}
+          />
         </div>
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Frequency / Cadence</div>
@@ -248,10 +263,16 @@ function AssessmentPlanEditor({
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Related Campaign</div>
           {showOutreachLinkage ? (
-            <select data-testid="assessment-plan-campaign-input" value={draft.relatedCampaignId} onChange={(e) => setDraft((p) => ({ ...p, relatedCampaignId: e.target.value }))} style={baseInputStyle}>
-              <option value="">Not linked</option>
-              {campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>{campaign.name}</option>)}
-            </select>
+            <AppSelect
+              dataTestId="assessment-plan-campaign-input"
+              value={draft.relatedCampaignId}
+              onChange={(value) => setDraft((p) => ({ ...p, relatedCampaignId: value }))}
+              options={[
+                { value: '', label: 'Not linked' },
+                ...campaigns.map((campaign) => ({ value: campaign.id, label: campaign.name })),
+              ]}
+              selectStyle={baseInputStyle}
+            />
           ) : (
             <input data-testid="assessment-plan-campaign-input" value={draft.relatedCampaignId} onChange={(e) => setDraft((p) => ({ ...p, relatedCampaignId: e.target.value }))} style={baseInputStyle} />
           )}
@@ -259,10 +280,16 @@ function AssessmentPlanEditor({
         <div>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Related Outreach</div>
           {showOutreachLinkage ? (
-            <select data-testid="assessment-plan-outreach-input" value={draft.relatedOutreachId} onChange={(e) => setDraft((p) => ({ ...p, relatedOutreachId: e.target.value }))} style={baseInputStyle}>
-              <option value="">Not linked</option>
-              {outreachOptions.map((outreach) => <option key={outreach.id} value={outreach.id}>{outreach.label}</option>)}
-            </select>
+            <AppSelect
+              dataTestId="assessment-plan-outreach-input"
+              value={draft.relatedOutreachId}
+              onChange={(value) => setDraft((p) => ({ ...p, relatedOutreachId: value }))}
+              options={[
+                { value: '', label: 'Not linked' },
+                ...outreachOptions.map((outreach) => ({ value: outreach.id, label: outreach.label })),
+              ]}
+              selectStyle={baseInputStyle}
+            />
           ) : (
             <input data-testid="assessment-plan-outreach-input" value={draft.relatedOutreachId} onChange={(e) => setDraft((p) => ({ ...p, relatedOutreachId: e.target.value }))} style={baseInputStyle} />
           )}
@@ -271,10 +298,16 @@ function AssessmentPlanEditor({
       {dynamicWorkflowEnabled && template.template.id === 'assessment-chronic-condition' && (
         <div style={{ marginTop: 12 }}>
           <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, marginBottom: 4 }}>Condition Focus</div>
-          <select data-testid="assessment-plan-condition-input" value={draft.selectedCondition} onChange={(e) => setDraft((p) => ({ ...p, selectedCondition: e.target.value }))} style={baseInputStyle}>
-            <option value="">Select condition</option>
-            {(template.template.supportsConditions || []).map((condition) => <option key={condition} value={condition}>{condition.toUpperCase()}</option>)}
-          </select>
+          <AppSelect
+            dataTestId="assessment-plan-condition-input"
+            value={draft.selectedCondition}
+            onChange={(value) => setDraft((p) => ({ ...p, selectedCondition: value }))}
+            options={[
+              { value: '', label: 'Select condition' },
+              ...(template.template.supportsConditions || []).map((condition) => ({ value: condition, label: condition.toUpperCase() })),
+            ]}
+            selectStyle={baseInputStyle}
+          />
         </div>
       )}
       {dynamicWorkflowEnabled && template.template.id === 'assessment-bh-screening' && (
@@ -610,14 +643,19 @@ export default function AssessmentPlans({ activePersona }: { activePersona: Pers
           <button data-testid="assessment-plan-create-button" onClick={() => setShowCreate((v) => !v)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 8, border: 'none', background: '#2563eb', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>
             <Plus size={14} /> New Assessment Plan
           </button>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | CMAssessmentPlan['status'])} style={{ ...baseInputStyle, maxWidth: 180 }}>
-            <option value="all">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
-            <option value="Overdue">Overdue</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
+          <AppSelect
+            value={statusFilter}
+            onChange={(value) => setStatusFilter(value as 'all' | CMAssessmentPlan['status'])}
+            options={[
+              { value: 'all', label: 'All Statuses' },
+              { value: 'Pending', label: 'Pending' },
+              { value: 'In Progress', label: 'In Progress' },
+              { value: 'Completed', label: 'Completed' },
+              { value: 'Overdue', label: 'Overdue' },
+              { value: 'Cancelled', label: 'Cancelled' },
+            ]}
+            selectStyle={{ ...baseInputStyle, maxWidth: 180 }}
+          />
           <div style={{ marginLeft: 'auto', position: 'relative' }}>
             <Search size={14} color="#94a3b8" style={{ position: 'absolute', left: 10, top: 10 }} />
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search assessment plans..." style={{ ...baseInputStyle, paddingLeft: 30, width: 280 }} />

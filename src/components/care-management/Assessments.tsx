@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import {
   ClipboardCheck, AlertTriangle, CheckCircle2, Zap,
-  ChevronDown, Calendar, Activity, FileText, ArrowLeft, PlayCircle,
+  Calendar, Activity, FileText, ArrowLeft, PlayCircle,
   ClipboardList,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
@@ -20,6 +20,7 @@ import type { AssessmentInstrument, AssessmentResponse, CMAssessment } from '@/t
 import { AssessmentDetail } from './assessments/AssessmentDetail';
 import { CM_DEMO_PATIENTS } from '@/config/cmPatients';
 import type { CMDemoPatient } from '@/config/cmPatients';
+import AppSelect from '@/components/shared/AppSelect';
 
 /* ═══════════════════════════════════════════════════════════════
    ASSESSMENTS — dashboard / drill / detail
@@ -264,19 +265,17 @@ export default function Assessments({
         <div style={{ marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px' }}>Assessment</span>
           <div style={{ position: 'relative' }}>
-            <select
+            <AppSelect
               disabled
-              style={{
+              value={sorted[0]?.name ?? ''}
+              onChange={() => {}}
+              options={sorted.map((assessment) => ({ value: assessment.name, label: assessment.name }))}
+              selectStyle={{
                 padding: '5px 28px 5px 10px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
                 fontSize: 12, fontFamily: FONTS.body, color: COLORS.slate, background: COLORS.white,
-                appearance: 'none', cursor: 'default', opacity: 0.8,
+                cursor: 'default', opacity: 0.8, height: 30,
               }}
-            >
-              {sorted.map(a => (
-                <option key={a.id} value={a.name}>{a.name}</option>
-              ))}
-            </select>
-            <ChevronDown style={{ position: 'absolute', right: 8, top: 7, width: 12, height: 12, color: COLORS.slateLight, pointerEvents: 'none' }} />
+            />
           </div>
 
           <div style={{ flex: 1 }} />

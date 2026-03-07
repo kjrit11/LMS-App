@@ -10,6 +10,7 @@ import { MARKET_IDS, MARKET_LABELS } from '@/config/markets';
 import { NAV_SECTION_ORDER } from '@/config/navigation';
 import type { MarketId, Persona } from '@/types';
 import { useAuth } from '@/context/AuthContext';
+import AppSelect from '@/components/shared/AppSelect';
 
 interface AdminPanelProps {
   onBack: () => void;
@@ -133,9 +134,12 @@ function AddUserForm({ onSuccess, onCancel, mode = 'standard' }: { onSuccess: ()
             {mode === 'demo' ? (
               <input value="Demo User" disabled style={{ ...inputStyle, background: '#f8fafc', color: '#64748b' }} />
             ) : (
-              <select value={role} onChange={e => setRole(e.target.value)} style={{ ...inputStyle, appearance: 'none' }}>
-                {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-              </select>
+              <AppSelect
+                value={role}
+                onChange={setRole}
+                options={ROLES.map((roleOption) => ({ value: roleOption.value, label: roleOption.label }))}
+                selectStyle={inputStyle}
+              />
             )}
           </div>
         </div>
@@ -293,14 +297,13 @@ function EditUserModal({ user, onSuccess, onCancel }: EditUserModalProps) {
 
             <div style={{ marginBottom: 20 }}>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: COLORS.slate, marginBottom: 6, fontFamily: FONTS.body }}>Role</label>
-              <select
-                data-testid="edit-user-role-select"
+              <AppSelect
+                dataTestId="edit-user-role-select"
                 value={role}
-                onChange={(e) => setRole(e.target.value)}
-                style={{ ...inputStyle, appearance: 'none' }}
-              >
-                {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-              </select>
+                onChange={setRole}
+                options={ROLES.map((roleOption) => ({ value: roleOption.value, label: roleOption.label }))}
+                selectStyle={inputStyle}
+              />
             </div>
 
             {/* Password Section */}
@@ -1277,23 +1280,31 @@ function SectionAccessTab() {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 1fr', gap: 10, marginBottom: 10 }}>
-          <select value={editorMarket} onChange={(e) => {
-            if (!confirmLosePersonaChanges()) return;
-            setEditorMarket(e.target.value as MarketId);
-            setEditorPersonaId('');
-            setIsPersonaDirty(false);
-          }} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}>
-            {MARKET_IDS.map((m) => <option key={m} value={m}>{MARKET_LABELS[m]}</option>)}
-          </select>
-          {editorMode === 'edit' && (
-            <select value={editorPersonaId} onChange={(e) => {
+          <AppSelect
+            value={editorMarket}
+            onChange={(value) => {
               if (!confirmLosePersonaChanges()) return;
-              setEditorPersonaId(e.target.value);
+              setEditorMarket(value as MarketId);
+              setEditorPersonaId('');
               setIsPersonaDirty(false);
-            }} style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}>
-              <option value="">Select persona...</option>
-              {editorPersonas.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-            </select>
+            }}
+            options={MARKET_IDS.map((market) => ({ value: market, label: MARKET_LABELS[market] }))}
+            selectStyle={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}
+          />
+          {editorMode === 'edit' && (
+            <AppSelect
+              value={editorPersonaId}
+              onChange={(value) => {
+                if (!confirmLosePersonaChanges()) return;
+                setEditorPersonaId(value);
+                setIsPersonaDirty(false);
+              }}
+              options={[
+                { value: '', label: 'Select persona...' },
+                ...editorPersonas.map((persona) => ({ value: persona.id, label: persona.title })),
+              ]}
+              selectStyle={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}
+            />
           )}
           <input value={personaTitle} onChange={(e) => { setPersonaTitle(e.target.value); setIsPersonaDirty(true); }} placeholder="Persona title (required)" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
           <input value={personaName} onChange={(e) => { setPersonaName(e.target.value); setIsPersonaDirty(true); }} placeholder="Display name" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
@@ -1370,19 +1381,17 @@ function SectionAccessTab() {
             </span>
           )}
           <label style={{ fontSize: 13, fontWeight: 600, color: COLORS.navy, fontFamily: FONTS.head }}>Market:</label>
-          <select
-            data-testid="section-access-market-select"
+          <AppSelect
+            dataTestId="section-access-market-select"
             value={adminMarket}
-            onChange={e => switchAdminMarket(e.target.value as MarketId)}
-            style={{
+            onChange={(value) => switchAdminMarket(value as MarketId)}
+            options={MARKET_IDS.map((market) => ({ value: market, label: MARKET_LABELS[market] }))}
+            selectStyle={{
               padding: '7px 32px 7px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`,
               fontSize: 13, fontFamily: FONTS.body, fontWeight: 500, color: COLORS.navy,
-              background: `${COLORS.white} url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 10px center`,
-              appearance: 'none', cursor: 'pointer',
+              background: COLORS.white, cursor: 'pointer',
             }}
-          >
-            {MARKET_IDS.map(m => <option key={m} value={m}>{MARKET_LABELS[m]}</option>)}
-          </select>
+          />
           <button
             onClick={handleDiscardAccessChanges}
             disabled={!isDirty || isSaving}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCCMTimer } from '@/hooks/useCCMTimer';
+import AppSelect from '@/components/shared/AppSelect';
 import type { CCMActivityType, CCMModality } from '@/types';
 
 const ACTIVITY_OPTIONS: CCMActivityType[] = [
@@ -186,33 +187,23 @@ export default function CCMStopModal() {
         {/* Activity Type */}
         <div style={{ marginBottom: 16 }}>
           <label style={labelStyle}>Activity Type</label>
-          <select
+          <AppSelect
             value={activityType}
-            onChange={(e) => setActivityType(e.target.value as CCMActivityType)}
-            style={selectStyle}
-          >
-            {ACTIVITY_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setActivityType(value as CCMActivityType)}
+            options={ACTIVITY_OPTIONS.map((opt) => ({ value: opt, label: opt }))}
+            selectStyle={selectStyle}
+          />
         </div>
 
         {/* Modality */}
         <div style={{ marginBottom: 16 }}>
           <label style={labelStyle}>Modality</label>
-          <select
+          <AppSelect
             value={modality}
-            onChange={(e) => setModality(e.target.value as CCMModality)}
-            style={selectStyle}
-          >
-            {MODALITY_OPTIONS.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setModality(value as CCMModality)}
+            options={MODALITY_OPTIONS.map((opt) => ({ value: opt, label: opt }))}
+            selectStyle={selectStyle}
+          />
         </div>
 
         {/* Note */}

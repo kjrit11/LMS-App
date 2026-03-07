@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { colors } from '@/design-system/tokens';
+import AppSelect from '@/components/shared/AppSelect';
 
 export interface GlobalFilterState {
   dateRange: string;
@@ -20,9 +21,16 @@ export default function GlobalFilterBar({ filters, lobOptions, onChange }: Globa
     riskTier: 'all',
   };
 
+  const lobLabelMap = new Map(lobOptions.map((lobOption) => [lobOption.id, lobOption.label]));
+  const dateLabelMap: Record<string, string> = {
+    'current-quarter': 'Current Quarter',
+    'last-quarter': 'Last Quarter',
+    ytd: 'Year to Date',
+  };
+
   const chips = [
-    filters.dateRange !== 'current-quarter' ? { key: 'dateRange' as const, label: `Date: ${filters.dateRange}` } : null,
-    filters.lob !== 'all' ? { key: 'lob' as const, label: `LOB: ${filters.lob}` } : null,
+    filters.dateRange !== 'current-quarter' ? { key: 'dateRange' as const, label: `Date: ${dateLabelMap[filters.dateRange] || filters.dateRange}` } : null,
+    filters.lob !== 'all' ? { key: 'lob' as const, label: `LOB: ${lobLabelMap.get(filters.lob) || filters.lob}` } : null,
     filters.riskTier !== 'all' ? { key: 'riskTier' as const, label: `Risk: ${filters.riskTier}` } : null,
   ].filter(Boolean) as Array<{ key: keyof GlobalFilterState; label: string }>;
 
@@ -47,30 +55,48 @@ export default function GlobalFilterBar({ filters, lobOptions, onChange }: Globa
     >
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: colors.core.secondaryText, fontWeight: 700 }}>
         Date Range
-        <select value={filters.dateRange} onChange={(e) => update('dateRange', e.target.value)} style={{ height: 32, borderRadius: 8, border: `1px solid ${colors.core.border}`, padding: '0 8px', fontSize: 12 }}>
-          <option value="current-quarter">Current Quarter</option>
-          <option value="last-quarter">Last Quarter</option>
-          <option value="ytd">Year to Date</option>
-        </select>
+        <AppSelect
+          dataTestId="global-filter-date-range"
+          ariaLabel="Date Range"
+          value={filters.dateRange}
+          onChange={(value) => update('dateRange', value)}
+          options={[
+            { value: 'current-quarter', label: 'Current Quarter' },
+            { value: 'last-quarter', label: 'Last Quarter' },
+            { value: 'ytd', label: 'Year to Date' },
+          ]}
+          selectStyle={{ height: 32, fontSize: 12 }}
+        />
       </label>
 
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: colors.core.secondaryText, fontWeight: 700 }}>
         Program / LOB
-        <select value={filters.lob} onChange={(e) => update('lob', e.target.value)} style={{ height: 32, borderRadius: 8, border: `1px solid ${colors.core.border}`, padding: '0 8px', fontSize: 12 }}>
-          <option value="all">All</option>
-          {lobOptions.map((lob) => <option key={lob.id} value={lob.id}>{lob.label}</option>)}
-        </select>
+        <AppSelect
+          dataTestId="global-filter-lob"
+          ariaLabel="Program or line of business"
+          value={filters.lob}
+          onChange={(value) => update('lob', value)}
+          options={[{ value: 'all', label: 'All' }, ...lobOptions.map((lob) => ({ value: lob.id, label: lob.label }))]}
+          selectStyle={{ height: 32, fontSize: 12 }}
+        />
       </label>
 
       <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: colors.core.secondaryText, fontWeight: 700 }}>
         Risk Tier
-        <select value={filters.riskTier} onChange={(e) => update('riskTier', e.target.value)} style={{ height: 32, borderRadius: 8, border: `1px solid ${colors.core.border}`, padding: '0 8px', fontSize: 12 }}>
-          <option value="all">All</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-        </select>
+        <AppSelect
+          dataTestId="global-filter-risk-tier"
+          ariaLabel="Risk tier"
+          value={filters.riskTier}
+          onChange={(value) => update('riskTier', value)}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'critical', label: 'Critical' },
+            { value: 'high', label: 'High' },
+            { value: 'medium', label: 'Medium' },
+            { value: 'low', label: 'Low' },
+          ]}
+          selectStyle={{ height: 32, fontSize: 12 }}
+        />
       </label>
 
       <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>

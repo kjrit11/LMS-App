@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { STAFF } from '@/config/careManagementData';
+import AppSelect from '@/components/shared/AppSelect';
 import type { CMTask, CMGoal } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -69,14 +70,20 @@ export default function TaskEditor({ task, goals, onSave, onCancel }: TaskEditor
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Status">
-            <select value={status} onChange={e => setStatus(e.target.value)} style={inputStyle}>
-              {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
+            <AppSelect
+              value={status}
+              onChange={setStatus}
+              options={STATUSES.map((s) => ({ value: s, label: s }))}
+              selectStyle={inputStyle}
+            />
           </Field>
           <Field label="Priority">
-            <select value={priority} onChange={e => setPriority(e.target.value)} style={inputStyle}>
-              {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
-            </select>
+            <AppSelect
+              value={priority}
+              onChange={setPriority}
+              options={PRIORITIES.map((p) => ({ value: p, label: p }))}
+              selectStyle={inputStyle}
+            />
           </Field>
         </div>
 
@@ -89,18 +96,28 @@ export default function TaskEditor({ task, goals, onSave, onCancel }: TaskEditor
             />
           </Field>
           <Field label="Assignee">
-            <select value={assignee} onChange={e => setAssignee(e.target.value)} style={inputStyle}>
-              <option value="">Select...</option>
-              {STAFF.map(s => <option key={s.name} value={s.name}>{s.name} ({s.role})</option>)}
-            </select>
+            <AppSelect
+              value={assignee}
+              onChange={setAssignee}
+              options={[
+                { value: '', label: 'Select...' },
+                ...STAFF.map((s) => ({ value: s.name, label: `${s.name} (${s.role})` })),
+              ]}
+              selectStyle={inputStyle}
+            />
           </Field>
         </div>
 
         <Field label="Linked Goal">
-          <select value={linkedGoalId} onChange={e => setLinkedGoalId(e.target.value)} style={inputStyle}>
-            <option value="">None</option>
-            {goals.map(g => <option key={g.id} value={g.id}>{g.title}</option>)}
-          </select>
+          <AppSelect
+            value={linkedGoalId}
+            onChange={setLinkedGoalId}
+            options={[
+              { value: '', label: 'None' },
+              ...goals.map((g) => ({ value: g.id, label: g.title })),
+            ]}
+            selectStyle={inputStyle}
+          />
         </Field>
       </div>
 

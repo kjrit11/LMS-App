@@ -12,6 +12,7 @@ import {
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
 import { useCCMTimer } from '@/hooks/useCCMTimer';
+import MultiSelectDropdown from '@/components/shared/MultiSelectDropdown';
 
 /* ═══════════════════════════════════════════════════════════════
    TYPES
@@ -103,91 +104,18 @@ interface DropdownProps {
 }
 
 function FilterDropdown({ label, options, selected, onToggle, multi = true }: DropdownProps) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [open]);
-
-  const hasSelection = selected.length > 0;
-
   return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button
-        onClick={() => setOpen(o => !o)}
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 5,
-          padding: '5px 10px',
-          borderRadius: 8,
-          border: `1px solid ${hasSelection ? ACCENT + '40' : COLORS.border}`,
-          background: hasSelection ? ACCENT + '08' : COLORS.white,
-          cursor: 'pointer',
-          fontSize: 12,
-          fontWeight: hasSelection ? 600 : 500,
-          color: hasSelection ? ACCENT : COLORS.slateLight,
-          fontFamily: FONTS.body,
-          transition: 'all 0.15s',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        <Filter style={{ width: 12, height: 12 }} />
-        {label}
-        {hasSelection && (
-          <span style={{
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-            width: 18, height: 18, borderRadius: 9, background: ACCENT, color: '#fff',
-            fontSize: 11, fontWeight: 700,
-          }}>
-            {selected.length}
-          </span>
-        )}
-        <ChevronDown style={{ width: 12, height: 12, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
-      </button>
-
-      {open && (
-        <div style={{
-          position: 'absolute', top: '100%', left: 0, marginTop: 4, minWidth: 180,
-          background: COLORS.white, border: `1px solid ${COLORS.border}`, borderRadius: 10,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)', zIndex: 50, padding: '6px 0',
-          maxHeight: 240, overflowY: 'auto',
-        }}>
-          {options.map(opt => {
-            const isSelected = selected.includes(opt);
-            return (
-              <button
-                key={opt}
-                onClick={() => { onToggle(opt); if (!multi) setOpen(false); }}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 8, width: '100%',
-                  padding: '7px 14px', border: 'none', background: isSelected ? ACCENT + '08' : 'transparent',
-                  cursor: 'pointer', fontSize: 12, color: isSelected ? ACCENT : COLORS.slate,
-                  fontWeight: isSelected ? 600 : 400, fontFamily: FONTS.body, textAlign: 'left',
-                }}
-              >
-                <span style={{
-                  width: 16, height: 16, borderRadius: 4,
-                  border: `1.5px solid ${isSelected ? ACCENT : '#b8c4ce'}`,
-                  background: isSelected ? ACCENT : 'transparent',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  flexShrink: 0,
-                }}>
-                  {isSelected && <span style={{ color: '#fff', fontSize: 11, fontWeight: 800 }}>✓</span>}
-                </span>
-                {opt}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <MultiSelectDropdown
+      label={label}
+      options={options}
+      selected={selected}
+      onToggle={onToggle}
+      multi={multi}
+      accentColor={ACCENT}
+      borderColor={COLORS.border}
+      inactiveTextColor={COLORS.slateLight}
+      buttonIcon={<Filter style={{ width: 12, height: 12 }} />}
+    />
   );
 }
 

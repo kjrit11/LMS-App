@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { BookOpen, ChevronDown, X } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { GOAL_LIBRARY } from '@/config/goalLibrary';
+import AppSelect from '@/components/shared/AppSelect';
 import type { CMGoal, GoalTemplate } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -147,15 +148,23 @@ export default function GoalEditor({ goal, patientConditions, onSave, onCancel }
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Field label="Category">
-            <select value={category} onChange={e => setCategory(e.target.value)} style={inputStyle}>
-              <option value="">Select...</option>
-              {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <AppSelect
+              value={category}
+              onChange={setCategory}
+              options={[
+                { value: '', label: 'Select...' },
+                ...CATEGORIES.map((categoryOption) => ({ value: categoryOption, label: categoryOption })),
+              ]}
+              selectStyle={inputStyle}
+            />
           </Field>
           <Field label="Priority">
-            <select value={priority} onChange={e => setPriority(e.target.value)} style={inputStyle}>
-              {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
-            </select>
+            <AppSelect
+              value={priority}
+              onChange={setPriority}
+              options={PRIORITIES.map((priorityOption) => ({ value: priorityOption, label: priorityOption }))}
+              selectStyle={inputStyle}
+            />
           </Field>
         </div>
 

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { COLORS, FONTS } from '@/config/tokens';
+import AppSelect from '@/components/shared/AppSelect';
 import type { TableConfig } from '@/types';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -113,33 +114,32 @@ export default function DataTable({ title, headers, rows, delay, onRowClick, fil
                 <span style={{ fontSize: 11, fontWeight: 600, color: '#7b8fa0', fontFamily: FONTS.body }}>
                   {headers[ci]}:
                 </span>
-                <select
-                  value={activeFilters[ci] || ''}
-                  onChange={(e) => {
+                <AppSelect
+                  ariaLabel={`${headers[ci]} filter`}
+                  value={activeFilters[ci] || 'all'}
+                  onChange={(value) => {
                     setActiveFilters((prev) => {
                       const next = { ...prev };
-                      if (e.target.value) next[ci] = e.target.value;
+                      if (value && value !== 'all') next[ci] = value;
                       else delete next[ci];
                       return next;
                     });
                   }}
-                  style={{
-                    padding: '4px 8px',
+                  options={[
+                    { value: 'all', label: 'All' },
+                    ...options.map((v) => ({ value: v, label: v })),
+                  ]}
+                  minWidth={120}
+                  selectStyle={{
+                    height: 28,
                     borderRadius: 6,
-                    border: `1px solid ${activeFilters[ci] ? '#2563EB' : COLORS.border}`,
+                    borderColor: activeFilters[ci] ? '#2563EB' : COLORS.border,
                     background: activeFilters[ci] ? '#eef2ff' : COLORS.white,
                     fontSize: 11,
-                    fontFamily: FONTS.body,
-                    color: COLORS.slate,
-                    outline: 'none',
-                    cursor: 'pointer',
+                    fontWeight: 500,
+                    padding: '0 26px 0 8px',
                   }}
-                >
-                  <option value="">All</option>
-                  {options.map((v) => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
+                />
               </div>
             );
           })}

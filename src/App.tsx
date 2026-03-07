@@ -21,6 +21,7 @@ import UtilityHeader from '@/components/UtilityHeader';
 import CCMFloatingTimer from '@/components/ccm/CCMFloatingTimer';
 import CCMStopModal from '@/components/ccm/CCMStopModal';
 import GlobalFilterBar, { type GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
+import AppSelect from '@/components/shared/AppSelect';
 import type { MarketId } from '@/types';
 import type { Patient } from '@/config/patientData';
 import type { Persona } from '@/types';
@@ -606,32 +607,28 @@ export default function App() {
       }}
     >
       Line of Business
-      <select
+      <AppSelect
+        dataTestId="workspace-lob-select"
+        ariaLabel="Line of business"
         value={selectedLob}
-        onChange={(event) => handleLobChange(event.target.value as LobId)}
-        style={{
-          borderRadius: 8,
-          border: '1px solid #cbd5e1',
-          background: '#fff',
-          color: '#0f172a',
-          fontSize: 13,
-          fontWeight: 600,
-          padding: '6px 10px',
-          minWidth: 170,
-          textTransform: 'none',
-          letterSpacing: 'normal',
-          fontFamily: 'inherit',
-          cursor: 'pointer',
-        }}
-      >
-        {LOB_CONFIG.map((lob) => (
-          <option key={lob.id} value={lob.id}>
-            {lob.label}
-          </option>
-        ))}
-      </select>
+        onChange={(value) => handleLobChange(value as LobId)}
+        options={LOB_CONFIG.map((lob) => ({ value: lob.id, label: lob.label }))}
+        minWidth={170}
+        selectStyle={{ height: 34, borderColor: '#cbd5e1', color: '#0f172a', fontWeight: 600 }}
+      />
     </label>
   ) : undefined;
+
+  const handleGlobalFilterChange = (nextFilters: GlobalFilterState) => {
+    setGlobalFilters(nextFilters);
+
+    if (nextFilters.lob !== globalFilters.lob && nextFilters.lob !== 'all') {
+      const lobMatch = LOB_CONFIG.find((lob) => lob.id === nextFilters.lob);
+      if (lobMatch && lobMatch.id !== selectedLob) {
+        setSelectedLob(lobMatch.id);
+      }
+    }
+  };
 
   const mainContent = selectedPatient ? (
     <PatientRecord
@@ -653,14 +650,15 @@ export default function App() {
       onNavigate={handleNavigate}
     />
   ) : isChronicDiseasePage ? (
-    <ChronicDiseaseManagement onSelectPatient={openPatientDrawer} />
+    <ChronicDiseaseManagement onSelectPatient={openPatientDrawer} globalFilters={globalFilters} />
   ) : isCohortsPage ? (
-    <PatientCohorts onSelectPatient={openPatientDrawer} />
+    <PatientCohorts onSelectPatient={openPatientDrawer} globalFilters={globalFilters} />
   ) : (
     <Dashboard
       persona={activePersona}
       activePage={activePage}
       selectedLob={selectedLob}
+      globalFilters={globalFilters}
       onNavigate={handleNavigate}
       onSelectPatient={openPatientDrawer}
     />
@@ -723,7 +721,7 @@ export default function App() {
             <GlobalFilterBar
               filters={globalFilters}
               lobOptions={LOB_CONFIG.map((lob) => ({ id: lob.id, label: lob.label }))}
-              onChange={setGlobalFilters}
+              onChange={handleGlobalFilterChange}
             />
           )}
           <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>

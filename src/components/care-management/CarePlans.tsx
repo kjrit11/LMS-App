@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import {
   ClipboardList, FileText, Sparkles, AlertTriangle, Target,
-  ChevronDown, Plus, Calendar, CheckCircle2, ArrowLeft, Pencil,
+  Plus, Calendar, CheckCircle2, ArrowLeft, Pencil,
   Check, XCircle, History, ShieldCheck,
 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
@@ -31,6 +31,7 @@ import { getCarePlansCharts } from '@/config/cmChartData';
 import GoalEditor from './care-plans/GoalEditor';
 import TaskEditor from './care-plans/TaskEditor';
 import CarePlanTimeline from './care-plans/CarePlanTimeline';
+import AppSelect from '@/components/shared/AppSelect';
 import type { CMGoal, CMTask, CMCarePlan, Persona } from '@/types';
 import { CMEditorContainer, CMFormActions, CMInlineNotice } from './shared/CMWorkflowUI';
 
@@ -480,20 +481,17 @@ export default function CarePlans({
             <div style={{ marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.slateLight, textTransform: 'uppercase', letterSpacing: '0.4px' }}>Template</span>
               <div style={{ position: 'relative' }}>
-                <select
+                <AppSelect
                   disabled
                   value={detail.carePlans[0]?.templateName ?? ''}
-                  style={{
+                  onChange={() => {}}
+                  options={detail.carePlans.map((cp) => ({ value: cp.templateName, label: cp.templateName }))}
+                  selectStyle={{
                     padding: '5px 28px 5px 10px', borderRadius: 6, border: `1px solid ${COLORS.border}`,
                     fontSize: 12, fontFamily: FONTS.body, color: COLORS.slate, background: COLORS.white,
-                    appearance: 'none', cursor: 'default', opacity: 0.8,
+                    cursor: 'default', opacity: 0.8, height: 30,
                   }}
-                >
-                  {detail.carePlans.map(cp => (
-                    <option key={cp.id} value={cp.templateName}>{cp.templateName}</option>
-                  ))}
-                </select>
-                <ChevronDown style={{ position: 'absolute', right: 8, top: 7, width: 12, height: 12, color: COLORS.slateLight, pointerEvents: 'none' }} />
+                />
               </div>
             </div>
 
@@ -1065,28 +1063,50 @@ function CarePlanEditor({
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
         <Field label="Member">
-          <select data-testid="care-plan-member-select" value={draft.memberId} onChange={(e) => setDraft((p) => ({ ...p, memberId: e.target.value }))} style={editorInputStyle}>
-            {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-          </select>
+          <AppSelect
+            dataTestId="care-plan-member-select"
+            value={draft.memberId}
+            onChange={(value) => setDraft((p) => ({ ...p, memberId: value }))}
+            options={members.map((member) => ({ value: member.id, label: member.name }))}
+            selectStyle={editorInputStyle}
+          />
         </Field>
         <Field label="Related Assessment">
-          <select data-testid="care-plan-related-assessment-select" value={draft.relatedAssessmentId} onChange={(e) => setDraft((p) => ({ ...p, relatedAssessmentId: e.target.value }))} style={editorInputStyle}>
-            <option value="">Not linked</option>
-            {memberContext.assessments.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
-          </select>
+          <AppSelect
+            dataTestId="care-plan-related-assessment-select"
+            value={draft.relatedAssessmentId}
+            onChange={(value) => setDraft((p) => ({ ...p, relatedAssessmentId: value }))}
+            options={[
+              { value: '', label: 'Not linked' },
+              ...memberContext.assessments.map((assessment) => ({ value: assessment.id, label: assessment.label })),
+            ]}
+            selectStyle={editorInputStyle}
+          />
         </Field>
         <Field label="Program / Focus Area">
-          <select data-testid="care-plan-program-select" value={draft.programFocusArea} onChange={(e) => setDraft((p) => ({ ...p, programFocusArea: e.target.value }))} style={editorInputStyle}>
-            <option value="">Not linked</option>
-            {memberContext.programs.map((program) => <option key={program} value={program}>{program}</option>)}
-          </select>
+          <AppSelect
+            dataTestId="care-plan-program-select"
+            value={draft.programFocusArea}
+            onChange={(value) => setDraft((p) => ({ ...p, programFocusArea: value }))}
+            options={[
+              { value: '', label: 'Not linked' },
+              ...memberContext.programs.map((program) => ({ value: program, label: program })),
+            ]}
+            selectStyle={editorInputStyle}
+          />
         </Field>
         {showOutreachLinkage && (
           <Field label="Related Outreach">
-            <select data-testid="care-plan-related-outreach-select" value={draft.relatedOutreachId} onChange={(e) => setDraft((p) => ({ ...p, relatedOutreachId: e.target.value }))} style={editorInputStyle}>
-              <option value="">Not linked</option>
-              {memberContext.outreach.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
+            <AppSelect
+              dataTestId="care-plan-related-outreach-select"
+              value={draft.relatedOutreachId}
+              onChange={(value) => setDraft((p) => ({ ...p, relatedOutreachId: value }))}
+              options={[
+                { value: '', label: 'Not linked' },
+                ...memberContext.outreach.map((outreach) => ({ value: outreach.id, label: outreach.label })),
+              ]}
+              selectStyle={editorInputStyle}
+            />
           </Field>
         )}
         <Field label="Care Plan Title">
@@ -1094,34 +1114,45 @@ function CarePlanEditor({
         </Field>
         <Field label="Care Plan Type">
           {dynamicWorkflowEnabled && templateLibraryEnabled ? (
-            <select
-              data-testid="care-plan-type-input"
+            <AppSelect
+              dataTestId="care-plan-type-input"
               value={draft.carePlanType}
-              onChange={(e) => setDraft((p) => ({ ...p, carePlanType: e.target.value, carePlanTitle: p.carePlanTitle || e.target.value }))}
-              style={editorInputStyle}
-            >
-              {ALL_CARE_PLAN_TEMPLATES.map((tpl) => <option key={tpl.id} value={tpl.name}>{tpl.name}</option>)}
-            </select>
+              onChange={(value) => setDraft((p) => ({ ...p, carePlanType: value, carePlanTitle: p.carePlanTitle || value }))}
+              options={ALL_CARE_PLAN_TEMPLATES.map((tpl) => ({ value: tpl.name, label: tpl.name }))}
+              selectStyle={editorInputStyle}
+            />
           ) : (
             <input data-testid="care-plan-type-input" value={draft.carePlanType} onChange={(e) => setDraft((p) => ({ ...p, carePlanType: e.target.value }))} style={editorInputStyle} />
           )}
         </Field>
         <Field label="Priority / Risk Level">
-          <select data-testid="care-plan-priority-select" value={draft.priorityLevel} onChange={(e) => setDraft((p) => ({ ...p, priorityLevel: e.target.value as 'Critical' | 'High' | 'Medium' | 'Low' }))} style={editorInputStyle}>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
+          <AppSelect
+            dataTestId="care-plan-priority-select"
+            value={draft.priorityLevel}
+            onChange={(value) => setDraft((p) => ({ ...p, priorityLevel: value as 'Critical' | 'High' | 'Medium' | 'Low' }))}
+            options={[
+              { value: 'Critical', label: 'Critical' },
+              { value: 'High', label: 'High' },
+              { value: 'Medium', label: 'Medium' },
+              { value: 'Low', label: 'Low' },
+            ]}
+            selectStyle={editorInputStyle}
+          />
         </Field>
         <Field label="Status">
-          <select data-testid="care-plan-status-select" value={draft.workflowStatus} onChange={(e) => setDraft((p) => ({ ...p, workflowStatus: e.target.value as 'draft' | 'active' | 'on hold' | 'completed' | 'closed' }))} style={editorInputStyle}>
-            <option value="draft">Draft</option>
-            <option value="active">Active</option>
-            <option value="on hold">On Hold</option>
-            <option value="completed">Completed</option>
-            <option value="closed">Closed</option>
-          </select>
+          <AppSelect
+            dataTestId="care-plan-status-select"
+            value={draft.workflowStatus}
+            onChange={(value) => setDraft((p) => ({ ...p, workflowStatus: value as 'draft' | 'active' | 'on hold' | 'completed' | 'closed' }))}
+            options={[
+              { value: 'draft', label: 'Draft' },
+              { value: 'active', label: 'Active' },
+              { value: 'on hold', label: 'On Hold' },
+              { value: 'completed', label: 'Completed' },
+              { value: 'closed', label: 'Closed' },
+            ]}
+            selectStyle={editorInputStyle}
+          />
         </Field>
         <Field label="Effective Date"><input data-testid="care-plan-effective-date-input" type="date" value={draft.effectiveDate} onChange={(e) => setDraft((p) => ({ ...p, effectiveDate: e.target.value }))} style={editorInputStyle} /></Field>
         <Field label="Target Completion Date"><input data-testid="care-plan-target-date-input" type="date" value={draft.targetCompletionDate} onChange={(e) => setDraft((p) => ({ ...p, targetCompletionDate: e.target.value }))} style={editorInputStyle} /></Field>

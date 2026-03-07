@@ -16,12 +16,15 @@ import DrillThroughView from './DrillThroughView';
 import LobQualityPage from './LobQualityPage';
 import { ProgressRow, AlertBanners, ActivityFeed, DonutRow } from './DashboardWidgets';
 import type { Patient } from '@/config/patientData';
+import type { GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
+import { applyGlobalFiltersToDashboardData } from '@/lib/globalDashboardFilters';
 import type { Persona, DrillDetail, DashboardData, DrillQueryContext } from '@/types';
 
 interface DashboardProps {
   persona: Persona;
   activePage: string;
   selectedLob?: LobId;
+  globalFilters: GlobalFilterState;
   onNavigate?: (page: string) => void;
   onSelectPatient?: (p: Patient) => void;
 }
@@ -139,7 +142,7 @@ function buildFallbackDetail(binding: DrillBinding, data: DashboardData): DrillD
   };
 }
 
-export default function Dashboard({ persona, activePage, selectedLob = 'commercial', onNavigate, onSelectPatient }: DashboardProps) {
+export default function Dashboard({ persona, activePage, selectedLob = 'commercial', globalFilters, onNavigate, onSelectPatient }: DashboardProps) {
   const { selectedMarket } = useAppConfig();
   const [drillStack, setDrillStack] = useState<DrillDetail[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -154,9 +157,11 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
   }, [activePage]);
 
   const isOverview = activePage === 'overview';
-  const data: DashboardData | undefined = isOverview
+  const rawData: DashboardData | undefined = isOverview
     ? PERSONA_DASHBOARDS[persona.id]
     : NAV_PAGE_DATA[activePage];
+
+  const data = useMemo(() => (rawData ? applyGlobalFiltersToDashboardData(rawData, globalFilters) : undefined), [rawData, globalFilters]);
 
   const drillMap: Record<string, DrillDetail> = isOverview
     ? (DRILL_DATA[persona.id] || {})
@@ -166,7 +171,10 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
     market: selectedMarket ? MARKET_LABELS[selectedMarket] : 'All',
     persona: persona.title,
     page: activePage,
-  }), [activePage, persona.title, selectedMarket]);
+    dateRange: globalFilters.dateRange,
+    lob: globalFilters.lob,
+    riskTier: globalFilters.riskTier,
+  }), [activePage, globalFilters.dateRange, globalFilters.lob, globalFilters.riskTier, persona.title, selectedMarket]);
 
   const drillBindings = useMemo(() => {
     const byKey = new Map<string, DrillBinding>();

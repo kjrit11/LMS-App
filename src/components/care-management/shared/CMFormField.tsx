@@ -1,4 +1,5 @@
 import { COLORS, FONTS } from '@/config/tokens';
+import AppSelect from '@/components/shared/AppSelect';
 
 const labelStyle: React.CSSProperties = {
   display: 'block', fontSize: 11, fontWeight: 700, color: COLORS.slate,
@@ -42,10 +43,12 @@ export function CMSelect({ label, value, onChange, options }: {
   return (
     <label style={{ display: 'block', marginBottom: 12 }}>
       <span style={labelStyle}>{label}</span>
-      <select value={value} onChange={e => onChange(e.target.value)} style={{ ...inputBase, cursor: 'pointer' }}>
-        <option value="">Select...</option>
-        {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      <AppSelect
+        value={value}
+        onChange={onChange}
+        options={[{ value: '', label: 'Select...' }, ...options]}
+        selectStyle={inputBase}
+      />
     </label>
   );
 }

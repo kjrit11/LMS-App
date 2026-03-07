@@ -12,7 +12,9 @@ import { COLORS, FONTS } from '@/config/tokens';
 import { CHRONIC_DISEASES, CHRONIC_DISEASE_ALERTS, CATEGORY_COLORS } from '@/config/chronicDiseaseData';
 import { PATIENTS, type Patient } from '@/config/patientData';
 import PatientDrillList from '@/components/PatientDrillList';
+import AppSelect from '@/components/shared/AppSelect';
 import type { ChronicDiseaseProgram, ChronicDiseaseAlert, DiseaseCategory, PatientFilter } from '@/types';
+import type { GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
 
 /* ═══════════════════════════════════════════════════════════════
    CHRONIC DISEASE MANAGEMENT — Disease Programs | Population Overview | Active Alerts
@@ -76,9 +78,24 @@ const ALL_CHRONIC_CONDITIONS = Object.values(DISEASE_CONDITION_MAP).flat();
 
 interface Props {
   onSelectPatient: (p: Patient) => void;
+  globalFilters: GlobalFilterState;
 }
 
-export default function ChronicDiseaseManagement({ onSelectPatient }: Props) {
+function matchesGlobalRiskTier(risk: 'HIGH' | 'MEDIUM' | 'LOW', riskTier: string): boolean {
+  if (riskTier === 'all') return true;
+  if (riskTier === 'critical' || riskTier === 'high') return risk === 'HIGH';
+  if (riskTier === 'medium') return risk === 'MEDIUM';
+  if (riskTier === 'low') return risk === 'LOW';
+  return true;
+}
+
+function getProgramRisk(program: ChronicDiseaseProgram): 'HIGH' | 'MEDIUM' | 'LOW' {
+  const dominant = [...program.severityDistribution].sort((a, b) => b.count - a.count)[0];
+  if (!dominant) return 'MEDIUM';
+  return SEVERITY_RISK_MAP[dominant.level] || 'MEDIUM';
+}
+
+export default function ChronicDiseaseManagement({ onSelectPatient, globalFilters }: Props) {
   const [activeTab, setActiveTab] = useState<TabId>('programs');
   const [expandedDiseaseId, setExpandedDiseaseId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,6 +120,9 @@ export default function ChronicDiseaseManagement({ onSelectPatient }: Props) {
   const filteredDiseases = useMemo(() => {
     let list = [...CHRONIC_DISEASES];
     if (categoryFilter !== 'All') list = list.filter(d => d.category === categoryFilter);
+    if (globalFilters.riskTier !== 'all') {
+      list = list.filter((disease) => matchesGlobalRiskTier(getProgramRisk(disease), globalFilters.riskTier));
+    }
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       list = list.filter(d => d.name.toLowerCase().includes(q) || d.description.toLowerCase().includes(q));
@@ -117,10 +137,18 @@ export default function ChronicDiseaseManagement({ onSelectPatient }: Props) {
       }
     });
     return list;
-  }, [categoryFilter, searchQuery, sortBy, sortDir]);
+  }, [categoryFilter, globalFilters.riskTier, searchQuery, sortBy, sortDir]);
 
   const filteredAlerts = useMemo(() => {
     let list = [...CHRONIC_DISEASE_ALERTS];
+    const diseaseById = new Map(CHRONIC_DISEASES.map((d) => [d.id, d]));
+    if (globalFilters.riskTier !== 'all') {
+      list = list.filter((a) => {
+        const disease = diseaseById.get(a.diseaseId);
+        if (!disease) return true;
+        return matchesGlobalRiskTier(getProgramRisk(disease), globalFilters.riskTier);
+      });
+    }
     if (categoryFilter !== 'All') {
       const diseaseIds = CHRONIC_DISEASES.filter(d => d.category === categoryFilter).map(d => d.id);
       list = list.filter(a => diseaseIds.includes(a.diseaseId));
@@ -135,7 +163,7 @@ export default function ChronicDiseaseManagement({ onSelectPatient }: Props) {
       );
     }
     return list;
-  }, [categoryFilter, searchQuery]);
+  }, [categoryFilter, globalFilters.riskTier, searchQuery]);
 
   const handleExport = () => {
     setShowExportToast(true);
@@ -191,16 +219,13 @@ export default function ChronicDiseaseManagement({ onSelectPatient }: Props) {
           borderRadius: 8, padding: '6px 10px',
         }}>
           <Filter size={14} color={COLORS.slateLight} />
-          <select
+          <AppSelect
             value={categoryFilter}
-            onChange={e => setCategoryFilter(e.target.value as CategoryFilter)}
-            style={{
-              border: 'none', outline: 'none', background: 'transparent',
-              fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer',
-            }}
-          >
-            {CATEGORY_OPTIONS.map(c => <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>)}
-          </select>
+            onChange={(value) => setCategoryFilter(value as CategoryFilter)}
+            ariaLabel="Disease category filter"
+            options={CATEGORY_OPTIONS.map((category) => ({ value: category, label: category === 'All' ? 'All Categories' : category }))}
+            selectStyle={{ height: 28, border: 'none', background: 'transparent', padding: '0 22px 0 0' }}
+          />
         </div>
 
         {/* Sort */}
@@ -210,16 +235,13 @@ export default function ChronicDiseaseManagement({ onSelectPatient }: Props) {
           borderRadius: 8, padding: '6px 10px',
         }}>
           <ArrowUpDown size={14} color={COLORS.slateLight} />
-          <select
+          <AppSelect
             value={sortBy}
-            onChange={e => handleSort(e.target.value as SortKey)}
-            style={{
-              border: 'none', outline: 'none', background: 'transparent',
-              fontFamily: FONTS.body, fontSize: 13, color: COLORS.navy, cursor: 'pointer',
-            }}
-          >
-            {SORT_OPTIONS.map(s => <option key={s.key} value={s.key}>Sort: {s.label}</option>)}
-          </select>
+            onChange={(value) => handleSort(value as SortKey)}
+            ariaLabel="Disease sort"
+            options={SORT_OPTIONS.map((sortOption) => ({ value: sortOption.key, label: `Sort: ${sortOption.label}` }))}
+            selectStyle={{ height: 28, border: 'none', background: 'transparent', padding: '0 22px 0 0' }}
+          />
           <button
             onClick={() => setSortDir(d => d === 'desc' ? 'asc' : 'desc')}
             style={{

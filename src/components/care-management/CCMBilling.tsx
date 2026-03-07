@@ -10,6 +10,7 @@ import { useCCMTimer } from '@/hooks/useCCMTimer';
 import { PATIENTS } from '@/config/patientData';
 import { CPT_CODES, computeCPTEligibility, CCM_TIME_ENTRIES } from '@/config/ccmData';
 import { ChartCard, RenderChart } from '@/components/ChartCard';
+import AppSelect from '@/components/shared/AppSelect';
 import { getBillingCharts } from '@/config/cmChartData';
 import type { CCMBillableStatus } from '@/types';
 
@@ -270,22 +271,22 @@ export default function CCMBilling({ onSelectPatient }: Props) {
       }}>
         <Filter style={{ width: 13, height: 13, color: COLORS.slateLight, flexShrink: 0 }} />
 
-        <select
+        <AppSelect
           value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value as StatusFilterValue)}
-          style={selectStyle}
-        >
-          {STATUS_FILTER_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+          onChange={(value) => setStatusFilter(value as StatusFilterValue)}
+          options={STATUS_FILTER_OPTIONS.map((option) => ({ value: option.value, label: option.label }))}
+          selectStyle={selectStyle}
+        />
 
-        <select
+        <AppSelect
           value={careManagerFilter}
-          onChange={e => setCareManagerFilter(e.target.value)}
-          style={selectStyle}
-        >
-          <option value="all">All Care Managers</option>
-          {careManagers.map(cm => <option key={cm} value={cm}>{cm}</option>)}
-        </select>
+          onChange={setCareManagerFilter}
+          options={[
+            { value: 'all', label: 'All Care Managers' },
+            ...careManagers.map((manager) => ({ value: manager, label: manager })),
+          ]}
+          selectStyle={selectStyle}
+        />
 
         <div style={{ position: 'relative' }}>
           <Search style={{

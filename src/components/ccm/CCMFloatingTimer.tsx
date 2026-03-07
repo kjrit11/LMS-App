@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Play, Pause, Square, Minimize2, Maximize2 } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useCCMTimer } from '@/hooks/useCCMTimer';
+import AppSelect from '@/components/shared/AppSelect';
 import type { CCMActivityType } from '@/types';
 
 const ACTIVITY_OPTIONS: CCMActivityType[] = [
@@ -193,10 +194,11 @@ export default function CCMFloatingTimer() {
         >
           Activity
         </label>
-        <select
+        <AppSelect
           value={activeSession.activityType}
-          onChange={(e) => changeActivity(e.target.value as CCMActivityType)}
-          style={{
+          onChange={(value) => changeActivity(value as CCMActivityType)}
+          options={ACTIVITY_OPTIONS.map((opt) => ({ value: opt, label: opt }))}
+          selectStyle={{
             width: '100%',
             height: 32,
             border: `1px solid ${COLORS.border}`,
@@ -209,13 +211,7 @@ export default function CCMFloatingTimer() {
             cursor: 'pointer',
             outline: 'none',
           }}
-        >
-          {ACTIVITY_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>
-              {opt}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       {/* Timer display */}

@@ -3,6 +3,7 @@ import { COLORS, FONTS } from '@/config/tokens';
 import type { CMDemoPatient } from '@/config/cmPatients';
 import { OUTREACH_OUTCOMES, OUTREACH_CHANNELS } from '@/config/clinicalConstants';
 import type { CallState } from '../OutreachDetail';
+import AppSelect from '@/components/shared/AppSelect';
 
 interface Props {
   patient: CMDemoPatient;
@@ -94,28 +95,26 @@ export function SectionDocumentation({ patient, callState, callDuration }: Props
             </div>
 
             <FormField label="Channel" required>
-              <select
+              <AppSelect
                 value={channel}
-                onChange={e => setChannel(e.target.value)}
-                style={{ ...inputStyle, cursor: 'pointer' }}
-              >
-                {OUTREACH_CHANNELS.map(c => <option key={c} value={c}>{c}</option>)}
-              </select>
+                onChange={setChannel}
+                options={OUTREACH_CHANNELS.map((option) => ({ value: option, label: option }))}
+                selectStyle={{ ...inputStyle, cursor: 'pointer' }}
+              />
             </FormField>
 
             <FormField label="Outcome" required>
-              <select
+              <AppSelect
                 value={outcome}
-                onChange={e => { setOutcome(e.target.value); setSaved(false); }}
-                style={{
+                onChange={(value) => { setOutcome(value); setSaved(false); }}
+                options={OUTREACH_OUTCOMES.map((option) => ({ value: option, label: option }))}
+                selectStyle={{
                   ...inputStyle,
                   background: outcome.startsWith('Reached') ? '#e6f5f3' : '#fdf0cc',
                   color: outcome.startsWith('Reached') ? '#065f46' : '#92400e',
                   cursor: 'pointer', fontWeight: 600,
                 }}
-              >
-                {OUTREACH_OUTCOMES.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              />
             </FormField>
 
             {callDuration > 0 && (
