@@ -11,6 +11,7 @@ import { NAV_SECTION_ORDER } from '@/config/navigation';
 import type { MarketId, Persona } from '@/types';
 import { useAuth } from '@/context/AuthContext';
 import AppSelect from '@/components/shared/AppSelect';
+import { getEffectivePermissions, getSectionGroupKey, getQualityProgramSubgroupKey } from '@/lib/permissionResolver';
 
 interface AdminPanelProps {
   onBack: () => void;
@@ -1072,10 +1073,20 @@ function SectionAccessTab() {
 
   const personas = draftByMarket[adminMarket] || [];
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [accessPersonaId, setAccessPersonaId] = useState('');
+  const [accessSearch, setAccessSearch] = useState('');
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!isDirty) setDraftByMarket(personasByMarket);
   }, [personasByMarket, isDirty]);
+
+  useEffect(() => {
+    const marketPersonas = draftByMarket[adminMarket] || [];
+    if (!accessPersonaId || !marketPersonas.some((persona) => persona.id === accessPersonaId)) {
+      setAccessPersonaId(marketPersonas[0]?.id || '');
+    }
+  }, [adminMarket, draftByMarket, accessPersonaId]);
 
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -1319,6 +1330,403 @@ function SectionAccessTab() {
     addToast('Unsaved persona changes discarded', 'info');
   };
 
+  const accessPersona = personas.find((persona) => persona.id === accessPersonaId) || null;
+  const effectiveAccess = accessPersona
+    ? getEffectivePermissions(accessPersona, navSections, qualityGroups, adminMarket)
+    : null;
+
+  const ACCESS_GROUPS: Array<{ key: string; label: string }> = [
+    { key: 'core_navigation', label: 'Core Navigation' },
+    { key: 'population_health', label: 'Population Health' },
+    { key: 'risk', label: 'Risk' },
+    { key: 'sdoh', label: 'SDOH' },
+    { key: 'quality_programs', label: 'Quality Programs' },
+    { key: 'care_management', label: 'Care Management' },
+    { key: 'finance_operations', label: 'Finance / Operations' },
+    { key: 'admin_ai_foundry', label: 'Admin / AI Foundry' },
+  ];
+
+  const sectionsByGroup = sectionsForAdminMarket.reduce<Record<string, typeof sectionsForAdminMarket>>((acc, section) => {
+    const key = getSectionGroupKey(section.id);
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(section);
+    return acc;
+  }, {});
+
+  const qualityGroupsBySubgroup = qualityGroups.reduce<Record<string, typeof qualityGroups>>((acc, group) => {
+    const key = getQualityProgramSubgroupKey(group.id);
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(group);
+    return acc;
+  }, {});
+
+  const subgroupLabel: Record<string, string> = {
+    medicare_quality: 'Medicare Quality',
+    medicaid_quality: 'Medicaid Quality',
+    aco_quality_measures: 'ACO Quality Measures',
+    california_managed_care: 'California Managed Care',
+    commercial_quality: 'Commercial Quality',
+    regulatory_compliance: 'Regulatory / Compliance',
+    maternal_child_health: 'Maternal & Child Health',
+    behavioral_health: 'Behavioral Health',
+    care_gaps: 'Care Gaps',
+  };
+
+  const toggleGroupEnabled = (groupKey: string, enable: boolean) => {
+    if (!accessPersona) return;
+    setPersonaInDraft(adminMarket, accessPersona.id, (persona) => {
+      let nextSections = [...persona.navSections];
+      let nextSubs = [...(persona.navSubItems || [])];
+      let nextPrograms = [...persona.qualityPrograms];
+
+      const targetSections = sectionsByGroup[groupKey] || [];
+      const add = (value: string, arr: string[]) => (arr.includes(value) ? arr : [...arr, value]);
+
+      for (const section of targetSections) {
+        if (enable) {
+          nextSections = add(section.id, nextSections);
+          for (const sub of section.subs || []) {
+            if (sub.active !== false) nextSubs = add(sub.id, nextSubs);
+          }
+        } else {
+          nextSections = nextSections.filter((id) => id !== section.id);
+          const subIds = (section.subs || []).map((sub) => sub.id);
+          nextSubs = nextSubs.filter((id) => !subIds.includes(id));
+        }
+      }
+
+      if (groupKey === 'quality_programs') {
+        const allProgramIds = qualityGroups.flatMap((group) => group.programs.map((program) => program.id));
+        if (enable) {
+          nextSections = add('quality-programs', nextSections);
+          for (const id of allProgramIds) nextPrograms = add(id, nextPrograms);
+        } else {
+          nextSections = nextSections.filter((id) => id !== 'quality-programs');
+          nextPrograms = nextPrograms.filter((id) => !allProgramIds.includes(id));
+        }
+      }
+
+      return {
+        ...persona,
+        navSections: Array.from(new Set(nextSections)),
+        navSubItems: Array.from(new Set(nextSubs)),
+        qualityPrograms: Array.from(new Set(nextPrograms)),
+      };
+    });
+  };
+
+  const resetSelectedPersonaToMarketDefault = () => {
+    if (!accessPersona) return;
+    const sourcePersona = (personasByMarket[adminMarket] || []).find((persona) => persona.id === accessPersona.id);
+    if (!sourcePersona) return;
+    setPersonaInDraft(adminMarket, accessPersona.id, () => ({
+      ...sourcePersona,
+      navSections: [...sourcePersona.navSections],
+      navSubItems: [...(sourcePersona.navSubItems || [])],
+      qualityPrograms: [...sourcePersona.qualityPrograms],
+    }));
+  };
+
+  if (true) {
+    return (
+      <div>
+        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 18, marginBottom: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Persona Create / Edit</div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                onClick={() => {
+                  if (!confirmLosePersonaChanges()) return;
+                  resetPersonaEditor();
+                }}
+                style={{ ...iconBtnStyle, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
+              >Create</button>
+              <button
+                onClick={() => {
+                  if (!confirmLosePersonaChanges()) return;
+                  setEditorMode('edit');
+                  setIsPersonaDirty(false);
+                }}
+                style={{ ...iconBtnStyle, padding: '6px 12px', fontSize: 12, fontWeight: 600 }}
+              >Edit</button>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr 1fr', gap: 10, marginBottom: 10 }}>
+            <AppSelect
+              value={editorMarket}
+              onChange={(value) => {
+                if (!confirmLosePersonaChanges()) return;
+                setEditorMarket(value as MarketId);
+                setEditorPersonaId('');
+                setIsPersonaDirty(false);
+              }}
+              options={MARKET_IDS.map((market) => ({ value: market, label: MARKET_LABELS[market] }))}
+              selectStyle={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}
+            />
+            {editorMode === 'edit' && (
+              <AppSelect
+                value={editorPersonaId}
+                onChange={(value) => {
+                  if (!confirmLosePersonaChanges()) return;
+                  setEditorPersonaId(value);
+                  setIsPersonaDirty(false);
+                }}
+                options={[
+                  { value: '', label: 'Select persona...' },
+                  ...editorPersonas.map((persona) => ({ value: persona.id, label: persona.title })),
+                ]}
+                selectStyle={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }}
+              />
+            )}
+            <input value={personaTitle} onChange={(e) => { setPersonaTitle(e.target.value); setIsPersonaDirty(true); }} placeholder="Persona title (required)" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
+            <input value={personaName} onChange={(e) => { setPersonaName(e.target.value); setIsPersonaDirty(true); }} placeholder="Display name" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
+            <input value={personaDescription} onChange={(e) => { setPersonaDescription(e.target.value); setIsPersonaDirty(true); }} placeholder="Description" style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 12, fontFamily: FONTS.body }} />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginBottom: 12 }}>
+            {sectionsForEditorMarket.map((section) => {
+              const enabled = personaSections.includes(section.id);
+              return (
+                <label key={section.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', border: '1px solid #e2e8f0', borderRadius: 8, cursor: 'pointer', background: enabled ? '#eff6ff' : '#fff' }}>
+                  <input
+                    type="checkbox"
+                    checked={enabled}
+                    onChange={() => {
+                      setPersonaSections((prev) => prev.includes(section.id) ? prev.filter((id) => id !== section.id) : [...prev, section.id]);
+                      setIsPersonaDirty(true);
+                    }}
+                  />
+                  <span style={{ fontSize: 12, color: COLORS.navy }}>{section.label}</span>
+                </label>
+              );
+            })}
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            {isPersonaDirty ? (
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#b45309', fontFamily: FONTS.body }}>
+                Unsaved persona changes
+              </span>
+            ) : <span />}
+            <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              onClick={handleDiscardPersonaChanges}
+              disabled={!isPersonaDirty || isSaving}
+              style={{
+                padding: '8px 14px', borderRadius: 8,
+                border: `1px solid ${COLORS.border}`,
+                background: !isPersonaDirty || isSaving ? '#f1f5f9' : '#fff',
+                color: !isPersonaDirty || isSaving ? '#94a3b8' : COLORS.slate,
+                fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
+                cursor: !isPersonaDirty || isSaving ? 'not-allowed' : 'pointer',
+              }}
+            >
+              Discard
+            </button>
+            <button
+              onClick={handleSavePersona}
+              disabled={isSaving || !isPersonaDirty || !personaTitle.trim() || !editorMarket || (editorMode === 'edit' && !editorPersonaId)}
+              style={{
+                padding: '8px 14px', borderRadius: 8, border: 'none',
+                background: isSaving || !isPersonaDirty || !personaTitle.trim() || (editorMode === 'edit' && !editorPersonaId) ? '#94a3b8' : '#2563eb',
+                color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: FONTS.body,
+                cursor: isSaving || !isPersonaDirty || !personaTitle.trim() || (editorMode === 'edit' && !editorPersonaId) ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {isSaving ? 'Saving...' : 'Save Persona'}
+            </button>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 10, flexWrap: 'wrap' }}>
+          <div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head }}>Selection Access Control Plane</div>
+            <div style={{ fontSize: 13, color: COLORS.slateLight, marginTop: 2 }}>
+              Market → Persona → Access Group → Section → Subsection / Program
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {isDirty && (
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#b45309', fontFamily: FONTS.body }}>
+                Unsaved changes
+              </span>
+            )}
+            <AppSelect
+              dataTestId="section-access-market-select"
+              value={adminMarket}
+              onChange={(value) => switchAdminMarket(value as MarketId)}
+              options={MARKET_IDS.map((market) => ({ value: market, label: MARKET_LABELS[market] }))}
+              selectStyle={{ padding: '7px 32px 7px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, fontWeight: 500, color: COLORS.navy }}
+            />
+            <AppSelect
+              dataTestId="section-access-persona-select"
+              value={accessPersonaId}
+              onChange={(value) => setAccessPersonaId(value)}
+              options={personas.map((persona) => ({ value: persona.id, label: persona.title }))}
+              selectStyle={{ padding: '7px 32px 7px 12px', borderRadius: 8, border: `1px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, fontWeight: 500, color: COLORS.navy, minWidth: 220 }}
+            />
+            <input
+              value={accessSearch}
+              onChange={(e) => setAccessSearch(e.target.value)}
+              placeholder="Search sections/programs"
+              style={{ ...filterInputStyle, width: 220 }}
+            />
+            <button onClick={resetSelectedPersonaToMarketDefault} style={{ ...iconBtnStyle }}>Reset Persona</button>
+            <button onClick={handleDiscardAccessChanges} disabled={!isDirty || isSaving} style={{ ...iconBtnStyle, opacity: !isDirty || isSaving ? 0.5 : 1 }}>
+              Discard
+            </button>
+            <button data-testid="section-access-save-button" onClick={handleSaveAccess} disabled={!isDirty || isSaving} style={{ ...iconBtnStyle, background: '#2563eb', color: '#fff', border: 'none', opacity: !isDirty || isSaving ? 0.5 : 1 }}>
+              {isSaving ? 'Saving...' : 'Save Access'}
+            </button>
+          </div>
+        </div>
+
+        {!accessPersona ? (
+          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 24, color: COLORS.slateLight }}>
+            Select a persona to configure access.
+          </div>
+        ) : (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 12, marginBottom: 12 }}>
+              <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 14 }}>
+                <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b', fontWeight: 700 }}>Context</div>
+                <div style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: COLORS.navy }}>{MARKET_LABELS[adminMarket]} · {accessPersona.title}</div>
+                <div style={{ marginTop: 4, fontSize: 12, color: COLORS.slateLight }}>{accessPersona.description}</div>
+              </div>
+              <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div><div style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Enabled Groups</div><div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy }}>{effectiveAccess?.enabledGroupKeys.size || 0}</div></div>
+                <div><div style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Enabled Sections</div><div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy }}>{effectiveAccess?.enabledSectionKeys.size || 0}</div></div>
+                <div><div style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Programs</div><div style={{ fontSize: 20, fontWeight: 800, color: COLORS.navy }}>{effectiveAccess?.enabledProgramKeys.size || 0}</div></div>
+                <div><div style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', fontWeight: 700 }}>Source</div><div style={{ fontSize: 12, fontWeight: 700, color: '#2563eb', marginTop: 4 }}>Override</div></div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {ACCESS_GROUPS.map((group) => {
+                const sections = sectionsByGroup[group.key] || [];
+                const qualityRoot = group.key === 'quality_programs';
+                if (!qualityRoot && sections.length === 0) return null;
+                const sectionMatches = (section: { label: string }) => section.label.toLowerCase().includes(accessSearch.trim().toLowerCase());
+                const visibleSections = accessSearch.trim()
+                  ? sections.filter(sectionMatches)
+                  : sections;
+                if (!qualityRoot && visibleSections.length === 0) return null;
+
+                const enabledSections = sections.filter((section) => accessPersona.navSections.includes(section.id)).length;
+                const sectionCount = sections.length || 1;
+                const groupEnabled = qualityRoot
+                  ? accessPersona.navSections.includes('quality-programs') && accessPersona.qualityPrograms.length > 0
+                  : enabledSections > 0;
+                const partial = !groupEnabled && enabledSections > 0;
+                const groupId = `group-${group.key}`;
+                const isCollapsed = collapsedGroups.has(groupId);
+
+                return (
+                  <div key={group.key} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                      <button onClick={() => setCollapsedGroups((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(groupId)) next.delete(groupId); else next.add(groupId);
+                        return next;
+                      })} style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <ChevronRight size={14} color="#64748b" style={{ transform: isCollapsed ? 'none' : 'rotate(90deg)', transition: 'transform 0.15s' }} />
+                        <span style={{ fontSize: 13, fontWeight: 700, color: COLORS.navy }}>{group.label}</span>
+                        <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>
+                          {enabledSections}/{sectionCount} sections
+                        </span>
+                        {partial && <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 20, background: '#fef3c7', color: '#92400e', fontWeight: 700 }}>Partial</span>}
+                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <button onClick={() => toggleGroupEnabled(group.key, true)} style={{ ...iconBtnStyle, padding: '4px 8px', fontSize: 11 }}>Enable all</button>
+                        <button onClick={() => toggleGroupEnabled(group.key, false)} style={{ ...iconBtnStyle, padding: '4px 8px', fontSize: 11 }}>Disable all</button>
+                        <ToggleBtn enabled={groupEnabled} onClick={() => toggleGroupEnabled(group.key, !groupEnabled)} />
+                      </div>
+                    </div>
+
+                    {!isCollapsed && (
+                      <div style={{ padding: 12 }}>
+                        {visibleSections.map((section) => {
+                          const sectionEnabled = accessPersona.navSections.includes(section.id);
+                          const visibleSubs = (section.subs || []).filter((sub) => sub.active !== false);
+                          return (
+                            <div key={section.id} style={{ border: '1px solid #e2e8f0', borderRadius: 10, marginBottom: 10 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 10px', background: '#ffffff' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  <section.icon style={{ width: 14, height: 14, color: '#64748b' }} />
+                                  <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.navy }}>{section.label}</span>
+                                  <span style={{ fontSize: 10, padding: '2px 6px', borderRadius: 12, background: '#eff6ff', color: '#1d4ed8', fontWeight: 700 }}>override</span>
+                                </div>
+                                <ToggleBtn
+                                  enabled={sectionEnabled}
+                                  onClick={() => handleToggleSection(adminMarket, accessPersona.id, section.id)}
+                                  dataTestId={`section-toggle-${adminMarket}-${accessPersona.id}-${section.id}`}
+                                />
+                              </div>
+                              {visibleSubs.length > 0 && (
+                                <div style={{ borderTop: '1px solid #f1f5f9', padding: '8px 12px 10px 28px', opacity: sectionEnabled ? 1 : 0.55 }}>
+                                  {visibleSubs.map((sub) => (
+                                    <div key={sub.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0' }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+                                        <sub.icon style={{ width: 12, height: 12, color: '#94a3b8' }} />
+                                        <span style={{ fontSize: 12, color: COLORS.slate }}>{sub.label}</span>
+                                      </div>
+                                      <ToggleBtn
+                                        enabled={sectionEnabled && (accessPersona.navSubItems || []).includes(sub.id)}
+                                        onClick={() => handleToggleSub(adminMarket, accessPersona.id, sub.id)}
+                                        size={24}
+                                        dataTestId={`sub-toggle-${adminMarket}-${accessPersona.id}-${sub.id}`}
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
+                              {section.isQuality && (
+                                <div style={{ borderTop: '1px solid #f1f5f9', padding: '8px 12px 12px 18px', opacity: sectionEnabled ? 1 : 0.55 }}>
+                                  {Object.entries(qualityGroupsBySubgroup).map(([subgroup, groups]) => {
+                                    const subgroupPrograms = groups.flatMap((qualityGroup) => qualityGroup.programs);
+                                    const visiblePrograms = accessSearch.trim()
+                                      ? subgroupPrograms.filter((program) => program.label.toLowerCase().includes(accessSearch.trim().toLowerCase()))
+                                      : subgroupPrograms;
+                                    if (visiblePrograms.length === 0) return null;
+                                    return (
+                                      <div key={subgroup} style={{ marginBottom: 10 }}>
+                                        <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: 6 }}>
+                                          {subgroupLabel[subgroup] || subgroup.replace(/_/g, ' ')}
+                                        </div>
+                                        {visiblePrograms.map((program) => (
+                                          <div key={program.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 0 4px 10px' }}>
+                                            <span style={{ fontSize: 12, color: COLORS.slate }}>{program.label}</span>
+                                            <ToggleBtn
+                                              enabled={sectionEnabled && accessPersona.qualityPrograms.includes(program.id)}
+                                              onClick={() => handleToggleProgram(adminMarket, accessPersona.id, program.id)}
+                                              size={24}
+                                              dataTestId={`program-toggle-${adminMarket}-${accessPersona.id}-${program.id}`}
+                                            />
+                                          </div>
+                                        ))}
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
+
   type Row =
     | { kind: 'section'; section: typeof navSections[0] }
     | { kind: 'sub'; parentId: string; subId: string; label: string; icon: React.ElementType }
@@ -1336,8 +1744,9 @@ function SectionAccessTab() {
           rows.push({ kind: 'quality-program', parentId: section.id, groupId: group.id, programId: prog.id, label: prog.label });
         }
       }
-    } else if (section.subs && section.subs.length > 0) {
-      for (const sub of section.subs.filter((item) => item.active !== false)) {
+    } else {
+      const sectionSubs = (section.subs || []).filter((item) => item.active !== false);
+      for (const sub of sectionSubs) {
         rows.push({ kind: 'sub', parentId: section.id, subId: sub.id, label: sub.label, icon: sub.icon });
       }
     }

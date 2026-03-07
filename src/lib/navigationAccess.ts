@@ -1,4 +1,5 @@
 import type { MarketId, NavSection, Persona, QualityGroup } from '@/types';
+import { getEffectivePermissions } from '@/lib/permissionResolver';
 
 export interface BuiltNavSection {
   section: NavSection;
@@ -11,9 +12,13 @@ export function buildNavFromAccess(
   persona: Persona,
   marketId?: MarketId | null,
 ): BuiltNavSection[] {
-  const allowedSectionIds = new Set(persona.navSections);
-  const allowedSubIds = new Set(persona.navSubItems || []);
-  const allowedProgramIds = new Set(persona.qualityPrograms || []);
+  const effective = marketId
+    ? getEffectivePermissions(persona, navSections, qualityGroups, marketId)
+    : {
+        enabledSectionKeys: new Set(persona.navSections),
+        enabledSubsectionKeys: new Set(persona.navSubItems || []),
+        enabledProgramKeys: new Set(persona.qualityPrograms || []),
+      };
 
   return navSections
     .filter((section) => {
@@ -25,16 +30,16 @@ export function buildNavFromAccess(
       const personaAllowed = !section.allowedPersonas || section.allowedPersonas.length === 0
         ? true
         : section.allowedPersonas.includes(persona.id);
-      return personaAllowed && allowedSectionIds.has(section.id);
+      return personaAllowed && effective.enabledSectionKeys.has(section.id);
     })
     .map((section) => {
       const allowedSubs = (section.subs || []).filter(
-        (sub) => sub.active !== false && allowedSubIds.has(sub.id)
+        (sub) => sub.active !== false && effective.enabledSubsectionKeys.has(sub.id)
       );
       return { section, allowedSubs };
     })
     .filter(({ section, allowedSubs }) => {
-      if (section.isQuality) return qualityGroups.some((group) => group.programs.some((program) => allowedProgramIds.has(program.id)));
+      if (section.isQuality) return qualityGroups.some((group) => group.programs.some((program) => effective.enabledProgramKeys.has(program.id)));
       if (section.subs && section.subs.length > 0) return allowedSubs.length > 0;
       return true;
     });
@@ -48,7 +53,9 @@ export function getAllowedPagesFromAccess(
 ): string[] {
   const built = buildNavFromAccess(navSections, qualityGroups, persona, marketId);
   const pages = new Set<string>(['overview']);
-  const allowedProgramIds = new Set(persona.qualityPrograms || []);
+  const allowedProgramIds = marketId
+    ? getEffectivePermissions(persona, navSections, qualityGroups, marketId).enabledProgramKeys
+    : new Set(persona.qualityPrograms || []);
 
   for (const item of built) {
     const { section, allowedSubs } = item;
