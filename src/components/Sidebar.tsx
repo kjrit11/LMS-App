@@ -228,6 +228,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
             </div>
           )}
           <div
+            data-testid="sidebar-patient-search"
             role="button"
             tabIndex={0}
             onClick={() => onNavigate('__patient_search__')}
@@ -270,6 +271,7 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       {collapsed && (
         <div style={{ padding: '8px 0', display: 'flex', justifyContent: 'center', borderBottom: `1px solid ${COLORS.borderLight}` }}>
           <button
+            data-testid="sidebar-patient-search-collapsed"
             onClick={() => onNavigate('__patient_search__')}
             aria-label="Patient search"
             style={{

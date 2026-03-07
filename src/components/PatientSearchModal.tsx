@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Search, X, User } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
@@ -15,6 +15,8 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [dob, setDob] = useState('');
+  const [memberQuery, setMemberQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
   const backdropRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
 
@@ -31,7 +33,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
     return () => window.removeEventListener('keydown', handler);
   }, [onClose]);
 
-  const hasQuery = firstName.trim() || lastName.trim() || dob.trim();
+  const hasQuery = firstName.trim() || lastName.trim() || dob.trim() || memberQuery.trim();
 
   const results = useMemo(() => {
     if (!hasQuery) return [];
@@ -39,13 +41,47 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
     const fn = firstName.trim().toLowerCase();
     const ln = lastName.trim().toLowerCase();
     const db = dob.trim();
+    const mq = memberQuery.trim().toLowerCase();
 
     if (fn) list = list.filter(p => p.firstName.toLowerCase().includes(fn));
     if (ln) list = list.filter(p => p.lastName.toLowerCase().includes(ln));
     if (db) list = list.filter(p => p.dob.includes(db));
+    if (mq) list = list.filter((p) => p.id.toLowerCase().includes(mq) || p.mrn.toLowerCase().includes(mq));
 
     return list.slice(0, 20);
-  }, [firstName, lastName, dob, hasQuery]);
+  }, [firstName, lastName, dob, memberQuery, hasQuery]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [firstName, lastName, dob, memberQuery]);
+
+  const handleSelect = (patient: Patient, source: string) => {
+    console.info('[PatientSearchModal] select patient', {
+      source,
+      selectedPatientId: patient.id,
+      selectedPatientName: `${patient.firstName} ${patient.lastName}`,
+      target: 'patient-record',
+    });
+    onSelectPatient(patient);
+  };
+
+  const handleResultKeydown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (!results.length) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % results.length);
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
+      return;
+    }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const selected = results[activeIndex] || results[0];
+    if (selected) handleSelect(selected, 'keyboard-enter');
+  };
 
   return (
     <div
@@ -64,6 +100,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
       }}
     >
       <div
+        data-testid="patient-search-modal"
         style={{
           width: 560,
           maxHeight: '75vh',
@@ -107,9 +144,11 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 First Name
               </label>
               <input
+                data-testid="patient-search-modal-first-name-input"
                 ref={firstInputRef}
                 value={firstName}
                 onChange={e => setFirstName(e.target.value)}
+                onKeyDown={handleResultKeydown}
                 placeholder="e.g. John"
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`,
@@ -124,8 +163,10 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 Last Name
               </label>
               <input
+                data-testid="patient-search-modal-last-name-input"
                 value={lastName}
                 onChange={e => setLastName(e.target.value)}
+                onKeyDown={handleResultKeydown}
                 placeholder="e.g. Smith"
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`,
@@ -140,9 +181,29 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
                 Date of Birth
               </label>
               <input
+                data-testid="patient-search-modal-dob-input"
                 value={dob}
                 onChange={e => setDob(e.target.value)}
+                onKeyDown={handleResultKeydown}
                 placeholder="MM/DD/YYYY"
+                style={{
+                  width: '100%', padding: '9px 12px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`,
+                  fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box',
+                }}
+                onFocus={e => e.target.style.borderColor = COLORS.slate}
+                onBlur={e => e.target.style.borderColor = COLORS.border}
+              />
+            </div>
+            <div style={{ flex: 1 }}>
+              <label style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, fontFamily: FONTS.body, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 4, display: 'block' }}>
+                Member ID / MRN
+              </label>
+              <input
+                data-testid="patient-search-modal-member-input"
+                value={memberQuery}
+                onChange={e => setMemberQuery(e.target.value)}
+                onKeyDown={handleResultKeydown}
+                placeholder="M7000123 or MRN123456"
                 style={{
                   width: '100%', padding: '9px 12px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`,
                   fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box',
@@ -171,10 +232,20 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
           {results.map(p => (
             <div
               key={p.id}
-              onClick={() => onSelectPatient(p)}
+              data-testid={`patient-search-modal-result-${p.id}`}
+              role="button"
+              tabIndex={0}
+              onClick={() => handleSelect(p, 'mouse-click')}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleSelect(p, 'result-keyboard');
+                }
+              }}
               style={{
                 display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px',
                 borderRadius: 10, cursor: 'pointer', transition: 'background 0.1s',
+                background: results[activeIndex]?.id === p.id ? '#eef2f5' : 'transparent',
               }}
               onMouseEnter={e => e.currentTarget.style.background = '#eef2f5'}
               onMouseLeave={e => e.currentTarget.style.background = 'transparent'}

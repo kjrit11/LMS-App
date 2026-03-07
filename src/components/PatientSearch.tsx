@@ -66,6 +66,16 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
     </span>
   );
 
+  const handleSelectPatient = (patient: Patient, source: string) => {
+    console.info('[PatientSearchPage] select patient', {
+      source,
+      selectedPatientId: patient.id,
+      selectedPatientName: `${patient.firstName} ${patient.lastName}`,
+      target: 'patient-record',
+    });
+    onSelectPatient(patient);
+  };
+
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', background: COLORS.bg, overflow: 'hidden' }}>
       {/* Header */}
@@ -82,7 +92,21 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
             {/* Search */}
             <div style={{ position: 'relative', width: 280 }}>
               <Search style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 15, height: 15, color: '#7b8fa0' }} />
-              <input value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} placeholder="Search name, MRN, condition..." style={{ width: '100%', padding: '9px 12px 9px 34px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box' }} onFocus={e => e.target.style.borderColor = COLORS.slate} onBlur={e => e.target.style.borderColor = COLORS.border} />
+              <input
+                value={query}
+                onChange={e => { setQuery(e.target.value); setPage(0); }}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter') return;
+                  const first = filtered[0];
+                  if (!first) return;
+                  e.preventDefault();
+                  handleSelectPatient(first, filtered.length === 1 ? 'search-enter-single-match' : 'search-enter-first-result');
+                }}
+                placeholder="Search name, MRN, condition..."
+                style={{ width: '100%', padding: '9px 12px 9px 34px', borderRadius: 8, border: `1.5px solid ${COLORS.border}`, fontSize: 13, fontFamily: FONTS.body, outline: 'none', background: '#eef2f5', boxSizing: 'border-box' }}
+                onFocus={e => e.target.style.borderColor = COLORS.slate}
+                onBlur={e => e.target.style.borderColor = COLORS.border}
+              />
             </div>
             {/* Risk filter */}
             <div style={{ position: 'relative' }}>
@@ -153,7 +177,8 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
               {pageData.map((p) => (
                 <tr
                   key={p.id}
-                  onClick={() => onSelectPatient(p)}
+                  data-testid={`patient-search-page-result-${p.id}`}
+                  onClick={() => handleSelectPatient(p, 'table-row-click')}
                   style={{ borderBottom: `1px solid ${COLORS.borderLight}`, cursor: 'pointer', transition: 'background 0.1s' }}
                   onMouseEnter={e => (e.currentTarget.style.background = '#eef2f5')}
                   onMouseLeave={e => (e.currentTarget.style.background = '')}

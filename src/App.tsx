@@ -436,6 +436,23 @@ export default function App() {
     setDrawerPatient(patient);
   }, []);
 
+  const openPatientRecordFromSearch = useCallback((patient: Patient, source: string) => {
+    if (!patient?.id) {
+      console.error('[PatientSearch] selection failed: missing stable patient id', { source, patient });
+      return;
+    }
+    console.info('[PatientSearch] direct navigation', {
+      source,
+      selectedPatientId: patient.id,
+      selectedPatientName: `${patient.firstName} ${patient.lastName}`,
+      target: 'patient-record',
+    });
+    setShowSearchModal(false);
+    setShowPatientSearch(false);
+    setDrawerPatient(null);
+    setSelectedPatient(patient);
+  }, []);
+
   const handleSelectPersona = (personaId: string) => {
     const persona = personas.find((p) => p.id === personaId) ?? null;
     setActivePersonaId(personaId);
@@ -573,8 +590,7 @@ export default function App() {
   }
 
   const handleModalSelect = (p: Patient) => {
-    openPatientDrawer(p);
-    setShowSearchModal(false);
+    openPatientRecordFromSearch(p, 'global-search-modal');
   };
 
   const searchModal = showSearchModal ? (
@@ -665,7 +681,7 @@ export default function App() {
   ) : showPatientSearch ? (
     <PatientSearch
       onBack={() => setShowPatientSearch(false)}
-      onSelectPatient={openPatientDrawer}
+      onSelectPatient={(patient) => openPatientRecordFromSearch(patient, 'patient-search-page')}
     />
   ) : isCareCoordinator ? (
     <CareCoordinatorDashboard onSelectPatient={openPatientDrawer} />
