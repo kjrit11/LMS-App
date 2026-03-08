@@ -294,9 +294,9 @@ const caOverview: DashboardData = {
 const commercialOverview: DashboardData = {
   ...QUALITY_OVERVIEW_COPY,
   kpis: [
-    { label: 'Total Commercial Members', value: '1.56M', prev: '1.48M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Total Members', value: '18420', prev: '17980', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'NCQA Accreditation', value: 'Excellent', prev: 'Commendable', icon: ShieldCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
-    { label: 'QRS Overall Rating', value: '4.2', prev: '3.8', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
+    { label: 'QRS Overall Rating', value: '4.4', prev: '4.2', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart1 },
     { label: 'Net Promoter Score', value: '+42', prev: '+36', icon: TrendingUp, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
   ],
   alerts: [
@@ -343,13 +343,13 @@ const commercialOverview: DashboardData = {
     {
       title: 'Product Mix',
       segments: [
-        { name: 'Large Group', value: 780, color: CHART_COLORS.chart1 },
-        { name: 'Small Group', value: 390, color: CHART_COLORS.chart3 },
-        { name: 'Individual/Exchange', value: 312, color: CHART_COLORS.chart4 },
-        { name: 'ASO', value: 78, color: CHART_COLORS.chart5 },
+        { name: 'Large Group', value: 9200, color: CHART_COLORS.chart1 },
+        { name: 'Small Group', value: 4600, color: CHART_COLORS.chart3 },
+        { name: 'Individual/Exchange', value: 3680, color: CHART_COLORS.chart4 },
+        { name: 'ASO', value: 920, color: CHART_COLORS.chart5 },
       ],
       centerLabel: 'Members',
-      centerValue: '1.56M',
+      centerValue: '18,420',
     },
     {
       title: 'Employer Satisfaction',
@@ -368,11 +368,11 @@ const commercialOverview: DashboardData = {
     filterableColumns: [5],
     rows: [
       ['Quality Measures', '81.2%', '85.0%', '-3.8pp', '↑ 4.1pp', 'on-track'],
-      ['Commercial CAHPS', '76.4%', '80.0%', '-3.6pp', '↑ 2.8pp', 'on-track'],
+      ['CAHPS', '76.4%', '80.0%', '-3.6pp', '↑ 2.8pp', 'on-track'],
       ['Employer & Group Perf.', '88.6%', '90.0%', '-1.4pp', '↑ 3.2pp', 'improving'],
       ['Preventive & Wellness', '74.0%', '82.0%', '-8.0pp', '↑ 3.5pp', 'at-risk'],
       ['Network Quality', '86.2%', '90.0%', '-3.8pp', '↑ 2.4pp', 'on-track'],
-      ['Commercial Care Gaps', '71.8%', '80.0%', '-8.2pp', '↑ 5.1pp', 'improving'],
+      ['Care Gaps', '71.8%', '80.0%', '-8.2pp', '↑ 5.1pp', 'improving'],
     ],
   },
 };

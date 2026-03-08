@@ -141,6 +141,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
             key={`${pageKey}-kpi-${i}`}
             {...kpi}
             delay={100 + i * 80}
+            dataTestId={`${pageKey}-kpi-${i}`}
             onClick={drillMap[`kpi-${i}`] ? () => openDrill(`kpi-${i}`) : undefined}
           />
         ))}
@@ -347,9 +348,6 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
             </h1>
             <p data-testid="quality-header-subtitle" style={{ fontSize: 13, color: COLORS.slateLight, fontFamily: FONTS.body, margin: 0 }}>
               {QUALITY_MODULE_HEADER.subtitle}
-            </p>
-            <p data-testid="quality-header-context-chip" style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: FONTS.body, margin: '4px 0 0' }}>
-              Context: {lob.label}
             </p>
           </div>
         </div>

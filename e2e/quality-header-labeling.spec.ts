@@ -17,8 +17,12 @@ test.describe('Quality header labeling regression', () => {
 
     await expect(page.getByText('Commercial Quality Management')).toHaveCount(0);
     await expect(page.getByText('Comprehensive quality program performance across all Commercial lines')).toHaveCount(0);
-
-    await expect(page.getByTestId('quality-header-context-chip')).toContainText('Commercial');
     await expect(page.getByTestId('quality-header-title')).toHaveText('Quality Measures');
+    await expect(page.getByText('TOTAL COMMERCIAL MEMBERS')).toHaveCount(0);
+    await expect(page.getByText('TOTAL MEMBERS')).toBeVisible();
+
+    const totalMembersText = await page.getByTestId('lob-overview-commercial-kpi-0-value').innerText();
+    const totalMembers = Number(totalMembersText.replace(/[^0-9]/g, ''));
+    expect(totalMembers).toBeGreaterThan(1000);
   });
 });
