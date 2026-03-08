@@ -290,8 +290,8 @@ const caOverview: DashboardData = {
    ═══════════════════════════════════════════════════════════════════ */
 
 const commercialOverview: DashboardData = {
-  greeting: 'Commercial Quality Management',
-  subtitle: 'Quality performance across all Commercial and Exchange lines of business',
+  greeting: 'Quality Measures',
+  subtitle: 'Quality performance across selected programs and lines of business',
   kpis: [
     { label: 'Total Commercial Members', value: '1.56M', prev: '1.48M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'NCQA Accreditation', value: 'Excellent', prev: 'Commendable', icon: ShieldCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
