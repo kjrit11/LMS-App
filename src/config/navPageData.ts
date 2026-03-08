@@ -16,6 +16,7 @@ import { MEDICAID_PAGE_DATA } from './_medicaid_programs';
 import { COMMERCIAL_DASHBOARDS } from './_commercial_programs';
 import { CALIFORNIA_PAGE_DATA } from './_california_programs';
 import { HEALTH_SYSTEM_PAGE_DATA } from './_health_system_programs';
+import { QUALITY_MODULE_HEADER } from './qualityModuleConfig';
 
 const M12 = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
 
@@ -24,8 +25,8 @@ const M12 = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','
    ═══════════════════════════════════════════════════════════════════ */
 
 const allPrograms: DashboardData = {
-  greeting: 'All Quality Programs',
-  subtitle: 'Consolidated view of Star Ratings, HEDIS, CAHPS, and member experience',
+  greeting: QUALITY_MODULE_HEADER.title,
+  subtitle: QUALITY_MODULE_HEADER.subtitle,
   kpis: [
     { label: 'Programs Tracked', value: '7', prev: '7', icon: Trophy, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
     { label: 'Above Target', value: '4', prev: '3', icon: CheckCircle2, trend: 'up', suffix: '/7', color: CHART_COLORS.chart1 },

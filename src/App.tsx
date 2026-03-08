@@ -27,6 +27,7 @@ import type { Patient } from '@/config/patientData';
 import type { Persona } from '@/types';
 import { MARKET_LABELS } from '@/config/markets';
 import { LOB_CONFIG, type LobId } from '@/config/navigation';
+import { QUALITY_MODULE_HEADER } from '@/config/qualityModuleConfig';
 
 const CM_PAGES = new Set([
   'cm-work-queue',
@@ -191,13 +192,12 @@ function titleCase(input: string): string {
 function getWorkspaceMeta(
   activePage: string,
   persona: Persona,
-  selectedLobLabel: string,
   qualityProgramSet: Set<string>,
 ): { title: string; description: string } {
   if (activePage === 'quality-programs' || qualityProgramSet.has(activePage)) {
     return {
-      title: 'Quality Programs',
-      description: selectedLobLabel,
+      title: QUALITY_MODULE_HEADER.title,
+      description: QUALITY_MODULE_HEADER.subtitle,
     };
   }
 
@@ -632,8 +632,7 @@ export default function App() {
   const isCMPage = CM_PAGES.has(activePage);
   const isCohortsPage = activePage === 'cohorts';
   const isChronicDiseasePage = activePage === 'chronic-disease';
-  const selectedLobLabel = LOB_CONFIG.find((lob) => lob.id === selectedLob)?.label ?? 'Commercial';
-  const workspaceMeta = getWorkspaceMeta(activePage, activePersona, selectedLobLabel, qualityProgramSet);
+  const workspaceMeta = getWorkspaceMeta(activePage, activePersona, qualityProgramSet);
   const showCompactPageHeader = activePage === 'overview' && !selectedPatient;
   const showLobSelector = !selectedPatient && detectWorkspaceDomain(activePage, qualityProgramSet) === 'quality';
   const lobSelector = showLobSelector ? (

@@ -4,17 +4,21 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { CHART_COLORS } from './tokens';
+import { QUALITY_MODULE_HEADER } from './qualityModuleConfig';
 import type { DashboardData } from '@/types';
 
 const M12 = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const QUALITY_OVERVIEW_COPY = {
+  greeting: QUALITY_MODULE_HEADER.title,
+  subtitle: QUALITY_MODULE_HEADER.subtitle,
+} as const;
 
 /* ═══════════════════════════════════════════════════════════════════
    MEDICARE ADVANTAGE — LOB Overview
    ═══════════════════════════════════════════════════════════════════ */
 
 const medicareOverview: DashboardData = {
-  greeting: 'Medicare Quality Management',
-  subtitle: 'Comprehensive quality program performance across all Medicare Advantage lines',
+  ...QUALITY_OVERVIEW_COPY,
   kpis: [
     { label: 'Total MA Members', value: '913K', prev: '882K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'Overall Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart2 },
@@ -103,8 +107,7 @@ const medicareOverview: DashboardData = {
    ═══════════════════════════════════════════════════════════════════ */
 
 const medicaidOverview: DashboardData = {
-  greeting: 'Medicaid Quality Management',
-  subtitle: 'Quality performance across all Medicaid managed care programs',
+  ...QUALITY_OVERVIEW_COPY,
   kpis: [
     { label: 'Total Medicaid Members', value: '1.24M', prev: '1.18M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'HEDIS Composite', value: '71.2', prev: '67.8', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
@@ -193,8 +196,7 @@ const medicaidOverview: DashboardData = {
    ═══════════════════════════════════════════════════════════════════ */
 
 const caOverview: DashboardData = {
-  greeting: 'CA Medi-Cal Quality Management',
-  subtitle: 'Quality performance across all California Medi-Cal managed care programs',
+  ...QUALITY_OVERVIEW_COPY,
   kpis: [
     { label: 'Total Medi-Cal Members', value: '2.1M', prev: '1.96M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'MCAS Composite', value: '74.6', prev: '70.1', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
@@ -290,8 +292,7 @@ const caOverview: DashboardData = {
    ═══════════════════════════════════════════════════════════════════ */
 
 const commercialOverview: DashboardData = {
-  greeting: 'Quality Measures',
-  subtitle: 'Quality performance across selected programs and lines of business',
+  ...QUALITY_OVERVIEW_COPY,
   kpis: [
     { label: 'Total Commercial Members', value: '1.56M', prev: '1.48M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'NCQA Accreditation', value: 'Excellent', prev: 'Commendable', icon: ShieldCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },

@@ -6,6 +6,7 @@ import { LOB_OVERVIEW_DATA } from '@/config/_lob_overview_data';
 import { NAV_PAGE_DATA } from '@/config/navPageData';
 import { NAV_DRILL_DATA } from '@/config/navDrillData';
 import { useAppConfig } from '@/config/AppConfigContext';
+import { QUALITY_MODULE_HEADER } from '@/config/qualityModuleConfig';
 import KpiCard from './KpiCard';
 import { ChartCard, RenderChart } from './ChartCard';
 import DataTable from './DataTable';
@@ -52,6 +53,10 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
     setSelectedProgram(null);
     setDrillStack([]);
   }, [activeTab]);
+
+  useEffect(() => {
+    document.title = `${QUALITY_MODULE_HEADER.title} | CareIntelligence`;
+  }, []);
 
   /* ── Filter quality groups for this LOB + persona ── */
   const visibleGroups: QualityGroup[] = useMemo(() => {
@@ -337,11 +342,14 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
             <LobIcon style={{ width: 20, height: 20, color: lob.color }} />
           </div>
           <div>
-            <h1 style={{ fontSize: 24, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
-              {lob.label} Quality Management
+            <h1 data-testid="quality-header-title" style={{ fontSize: 24, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>
+              {QUALITY_MODULE_HEADER.title}
             </h1>
-            <p style={{ fontSize: 13, color: COLORS.slateLight, fontFamily: FONTS.body, margin: 0 }}>
-              Comprehensive quality program performance across all {lob.label} lines
+            <p data-testid="quality-header-subtitle" style={{ fontSize: 13, color: COLORS.slateLight, fontFamily: FONTS.body, margin: 0 }}>
+              {QUALITY_MODULE_HEADER.subtitle}
+            </p>
+            <p data-testid="quality-header-context-chip" style={{ fontSize: 12, color: COLORS.slateLight, fontFamily: FONTS.body, margin: '4px 0 0' }}>
+              Context: {lob.label}
             </p>
           </div>
         </div>
