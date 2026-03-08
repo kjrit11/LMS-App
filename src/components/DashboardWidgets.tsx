@@ -1,7 +1,7 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { CheckCircle2, XCircle, AlertTriangle, Info } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
-import { formatChartNumericValue } from '@/lib/formatters';
+import { formatChartNumericValue, formatMetricValue } from '@/lib/formatters';
 import type { ProgressItem, AlertItem, ActivityItem, DonutConfig } from '@/types';
 
 /* ═══════════════════════════════════════════════════════════════
@@ -21,6 +21,8 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
       {items.map((item, i) => {
         const pct = Math.min((item.value / item.target) * 100, 100);
         const isComplete = item.value >= item.target;
+        const displayValue = formatMetricValue(item.label, String(item.value), { suffix: item.suffix });
+        const displayTarget = formatMetricValue(item.label, String(item.target), { suffix: item.suffix });
         return (
           <div
             key={i}
@@ -36,7 +38,7 @@ export function ProgressRow({ items, delay }: { items: ProgressItem[]; delay: nu
                 {item.label}
               </span>
               <span style={{ fontSize: 12, fontWeight: 700, color: isComplete ? COLORS.emerald : item.color, fontFamily: FONTS.body }}>
-                {item.value}{item.suffix || ''} / {item.target}{item.suffix || ''}
+                {displayValue} / {displayTarget}
               </span>
             </div>
             <div style={{ height: 6, borderRadius: 3, background: '#eef2f5', overflow: 'hidden' }}>
@@ -200,6 +202,9 @@ export function DonutRow({ donuts, delay, onDonutClick, testIdPrefix = 'dashboar
     >
       {donuts.map((donut, i) => {
         const clickable = onDonutClick !== undefined;
+        const displayCenterValue = donut.centerValue && donut.centerLabel
+          ? formatMetricValue(`${donut.title} ${donut.centerLabel}`, donut.centerValue)
+          : donut.centerValue;
         return (
         <div
           key={i}
@@ -272,7 +277,7 @@ export function DonutRow({ donuts, delay, onDonutClick, testIdPrefix = 'dashboar
                 }}
               >
                 <div style={{ fontSize: 22, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>
-                  {donut.centerValue}
+                  <span data-testid={`${testIdPrefix}-${i}-center-value`}>{displayCenterValue}</span>
                 </div>
                 <div style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, marginTop: 2 }}>
                   {donut.centerLabel}

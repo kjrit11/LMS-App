@@ -1,6 +1,7 @@
 import type { DashboardData } from '@/types';
 import type { GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
-import { formatMetricValue, formatRAF } from '@/lib/formatters';
+import { formatMetricValue, formatRAF, parseMetricNumber } from '@/lib/formatters';
+import { enforceDashboardMetricConsistency } from '@/lib/metricConsistency';
 
 const RISK_TOKENS: Record<string, string[]> = {
   critical: ['critical', 'very high', 'severe', 'high'],
@@ -31,8 +32,8 @@ function matchesRiskValue(value: unknown, riskTier: string): boolean {
 
 function scaleDisplayValue(raw: string, factor: number, label: string, suffix?: string): string {
   if (factor === 1) return raw;
-  const parsed = Number(raw.replace(/[^0-9.-]/g, ''));
-  if (!Number.isFinite(parsed)) return raw;
+  const parsed = parseMetricNumber(raw);
+  if (parsed === null) return raw;
 
   const scaled = parsed * factor;
   return formatMetricValue(label, String(scaled), { suffix: suffix ?? '' });
@@ -125,5 +126,5 @@ export function applyGlobalFiltersToDashboardData(data: DashboardData, filters: 
       : kpi,
   );
 
-  return next;
+  return enforceDashboardMetricConsistency(next);
 }

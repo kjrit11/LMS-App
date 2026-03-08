@@ -1,4 +1,5 @@
 import { COLORS, CHART_COLORS } from './tokens';
+import { ENTERPRISE_MEMBERSHIP, ENTERPRISE_MEMBERSHIP_DISPLAY } from './metricCatalog';
 import type { DrillDetail } from '@/types';
 
 const MONTHS = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
@@ -289,9 +290,9 @@ const exec_members: DrillDetail = {
   subtitle: 'Membership growth by product line and region',
   color: COLORS.blue,
   summaryCards: [
-    { label: 'Total Members', value: '913K', subtext: '+31K vs prior' },
-    { label: 'MA Members', value: '594K', subtext: '+20K growth' },
-    { label: 'Medicaid', value: '203K', subtext: '+7K growth' },
+    { label: 'Total Members', value: ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers, subtext: '+31K vs prior' },
+    { label: 'MA Members', value: ENTERPRISE_MEMBERSHIP_DISPLAY.byLob.medicare, subtext: '+20K growth' },
+    { label: 'Medicaid', value: ENTERPRISE_MEMBERSHIP_DISPLAY.byLob.medicaid, subtext: '+7K growth' },
     { label: 'Retention Rate', value: '94.2%', subtext: '+0.8pp vs prior' },
   ],
   breakdownTable: {
@@ -858,13 +859,13 @@ export const DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
     'table-3': { title: 'SDOH Data Integration — Detail', subtitle: 'Social determinants data collection and utilization', color: COLORS.blue, summaryCards: [{ label: 'Timeline', value: 'Sep 2026' }, { label: 'Members Screened', value: '124K' }, { label: 'Z-Code Capture', value: '34%' }, { label: 'Status', value: 'On Track' }], breakdownTable: { headers: ['Domain', 'Screened', 'Positive', 'Referred', 'Resolved'], rows: [{ Domain: 'Food Insecurity', Screened: '42,000', Positive: '8,400', Referred: '7,200', Resolved: '4,800' }, { Domain: 'Housing Instability', Screened: '42,000', Positive: '6,300', Referred: '5,100', Resolved: '2,900' }, { Domain: 'Transportation', Screened: '40,000', Positive: '12,000', Referred: '10,800', Resolved: '8,400' }] }, insights: [{ type: 'positive', text: 'Transportation referral resolution rate highest at 78% — ride-share partnership effective.' }] },
     'table-4': { title: 'Member Experience Redesign — Detail', subtitle: 'Digital experience and satisfaction improvements', color: COLORS.blue, summaryCards: [{ label: 'Timeline', value: 'Dec 2025' }, { label: 'NPS Impact', value: '+5 pts' }, { label: 'Digital Adoption', value: '62%' }, { label: 'Status', value: 'Complete' }], breakdownTable: { headers: ['Deliverable', 'Launch Date', 'Adoption', 'NPS Impact', 'Status'], rows: [{ Deliverable: 'New Member Portal', 'Launch Date': 'Aug 2025', Adoption: '58%', 'NPS Impact': '+9', Status: 'complete' }, { Deliverable: 'Mobile App Redesign', 'Launch Date': 'Oct 2025', Adoption: '41%', 'NPS Impact': '+6', Status: 'complete' }, { Deliverable: 'Claims Transparency', 'Launch Date': 'Nov 2025', Adoption: '34%', 'NPS Impact': '+4', Status: 'complete' }] }, insights: [{ type: 'positive', text: 'All deliverables completed on time — NPS impact exceeded projections.' }] },
     'donut-0': { title: 'Membership by LOB — Breakdown', subtitle: 'Detailed enrollment, growth, and retention metrics across all lines of business', color: COLORS.blue,
-      summaryCards: [{ label: 'Total Members', value: '913K' }, { label: 'Net Growth (YoY)', value: '+4.8%' }, { label: 'Retention Rate', value: '94.2%' }, { label: 'D-SNP Growth', value: '+12.4%' }],
+      summaryCards: [{ label: 'Total Members', value: ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers }, { label: 'Net Growth (YoY)', value: '+4.8%' }, { label: 'Retention Rate', value: '94.2%' }, { label: 'D-SNP Growth', value: '+12.4%' }],
       breakdownTable: { headers: ['Line of Business', 'Members', '% of Total', 'YoY Growth', 'Retention', 'PMPM Revenue', 'Avg Risk Score', 'Star Rating', 'Status'],
         rows: [
-          { 'Line of Business': 'Medicare Advantage', Members: '369,000', '% of Total': '40.4%', 'YoY Growth': '+3.2%', Retention: '95.1%', 'PMPM Revenue': '$1,245', 'Avg Risk Score': '1.08', 'Star Rating': '4.0', Status: 'growing' },
-          { 'Line of Business': 'Medicaid', Members: '239,000', '% of Total': '26.2%', 'YoY Growth': '+5.4%', Retention: '91.8%', 'PMPM Revenue': '$485', 'Avg Risk Score': '0.94', 'Star Rating': '—', Status: 'growing' },
-          { 'Line of Business': 'Commercial', Members: '195,000', '% of Total': '21.4%', 'YoY Growth': '+2.1%', Retention: '93.4%', 'PMPM Revenue': '$620', 'Avg Risk Score': '0.72', 'Star Rating': '—', Status: 'stable' },
-          { 'Line of Business': 'D-SNP (Dual Eligible)', Members: '110,000', '% of Total': '12.0%', 'YoY Growth': '+12.4%', Retention: '96.8%', 'PMPM Revenue': '$1,860', 'Avg Risk Score': '1.42', 'Star Rating': '4.25', Status: 'accelerating' },
+          { 'Line of Business': 'Medicare Advantage', Members: ENTERPRISE_MEMBERSHIP.byLob.medicare.toLocaleString(), '% of Total': '65.1%', 'YoY Growth': '+3.2%', Retention: '95.1%', 'PMPM Revenue': '$1,245', 'Avg Risk Score': '1.08', 'Star Rating': '4.0', Status: 'growing' },
+          { 'Line of Business': 'Medicaid', Members: ENTERPRISE_MEMBERSHIP.byLob.medicaid.toLocaleString(), '% of Total': '22.2%', 'YoY Growth': '+5.4%', Retention: '91.8%', 'PMPM Revenue': '$485', 'Avg Risk Score': '0.94', 'Star Rating': '—', Status: 'growing' },
+          { 'Line of Business': 'Commercial', Members: ENTERPRISE_MEMBERSHIP.byLob.commercial.toLocaleString(), '% of Total': '5.4%', 'YoY Growth': '+2.1%', Retention: '93.4%', 'PMPM Revenue': '$620', 'Avg Risk Score': '0.72', 'Star Rating': '—', Status: 'stable' },
+          { 'Line of Business': 'D-SNP (Dual Eligible)', Members: ENTERPRISE_MEMBERSHIP.byLob.dsnp.toLocaleString(), '% of Total': '7.3%', 'YoY Growth': '+12.4%', Retention: '96.8%', 'PMPM Revenue': '$1,860', 'Avg Risk Score': '1.42', 'Star Rating': '4.25', Status: 'accelerating' },
         ] },
       insights: [
         { type: 'positive', text: 'D-SNP fastest growing LOB at +12.4% YoY — highest retention (96.8%) and PMPM revenue ($1,860) across the portfolio.' },

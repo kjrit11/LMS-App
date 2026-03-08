@@ -5,6 +5,7 @@ import { MEDICAID_DRILL_DATA } from './_medicaid_drill';
 import { COMMERCIAL_DRILL_DATA } from './_commercial_drill';
 import { CALIFORNIA_DRILL_DATA } from './_california_drill';
 import { HEALTH_SYSTEM_DRILL_DATA } from './_health_system_drill';
+import { ENTERPRISE_MEMBERSHIP_DISPLAY } from './metricCatalog';
 
 const M = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
 
@@ -76,7 +77,7 @@ const os: Record<string, DrillDetail> = {
   'kpi-3': d('QBP Tier Impact — Revenue Analysis', 'Quality Bonus Payment revenue by tier achievement', CHART_COLORS.chart1,
     [{label:'Total QBP',value:'$18.4M'},{label:'Tier Level',value:'4-Star'},{label:'Incremental',value:'+$6.2M vs 3.5★'},{label:'Max at 5★',value:'$32.0M'}],
     ['Tier','Star Level','QBP Amount','% of Max','Revenue Lift','Members Affected'],
-    [{Tier:'Tier 1','Star Level':'3.0-3.5★','QBP Amount':'$12.2M','% of Max':'38%','Revenue Lift':'Baseline',  'Members Affected':'913K'},{Tier:'Tier 2','Star Level':'4.0-4.5★','QBP Amount':'$18.4M','% of Max':'58%','Revenue Lift':'+$6.2M','Members Affected':'913K'},{Tier:'Tier 3','Star Level':'4.5-5.0★','QBP Amount':'$32.0M','% of Max':'100%','Revenue Lift':'+$19.8M','Members Affected':'913K'}],
+    [{Tier:'Tier 1','Star Level':'3.0-3.5★','QBP Amount':'$12.2M','% of Max':'38%','Revenue Lift':'Baseline',  'Members Affected':ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers},{Tier:'Tier 2','Star Level':'4.0-4.5★','QBP Amount':'$18.4M','% of Max':'58%','Revenue Lift':'+$6.2M','Members Affected':ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers},{Tier:'Tier 3','Star Level':'4.5-5.0★','QBP Amount':'$32.0M','% of Max':'100%','Revenue Lift':'+$19.8M','Members Affected':ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers}],
     [{type:'positive',text:'Achieving 4.0★ moved plan from Tier 1 to Tier 2 — $6.2M incremental QBP.'},{type:'neutral',text:'Path to Tier 3 (4.5★) would unlock additional $13.6M in QBP.'}]),
   'chart-0': d('Star Rating 5-Year Analysis', 'Detailed trajectory analysis with drivers', CHART_COLORS.chart1,
     [{label:'5yr Gain',value:'+0.75★'},{label:'Avg Annual',value:'+0.15★'},{label:'Acceleration',value:'Yes'},{label:'Projected 2026',value:'4.25★'}],
@@ -248,9 +249,9 @@ const cd: Record<string, DrillDetail> = {
    ═══════════════════════════════════════════════════════════════ */
 const cohort: Record<string, DrillDetail> = {
   'kpi-0': d('Total Population — Detail', 'Full population breakdown by demographics and risk', CHART_COLORS.chart2,
-    [{label:'Total Members',value:'913K'},{label:'Medicare',value:'596K'},{label:'Medicaid',value:'228K'},{label:'Commercial',value:'89K'}],
+    [{label:'Total Members',value:ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers},{label:'Medicare',value:ENTERPRISE_MEMBERSHIP_DISPLAY.byLob.medicare},{label:'Medicaid',value:ENTERPRISE_MEMBERSHIP_DISPLAY.byLob.medicaid},{label:'Commercial',value:ENTERPRISE_MEMBERSHIP_DISPLAY.byLob.commercial}],
     ['Segment','Members','Avg Age','Avg RAF','PMPM','Growth'],
-    [{Segment:'MA HMO',Members:'377K','Avg Age':'72','Avg RAF':'1.18','PMPM':'$480',Growth:'+3.2%'},{Segment:'MA PPO',Members:'219K','Avg Age':'69','Avg RAF':'1.04','PMPM':'$420',Growth:'+2.1%'},{Segment:'Medicaid MCO',Members:'161K','Avg Age':'42','Avg RAF':'0.88','PMPM':'$380',Growth:'+4.8%'},{Segment:'D-SNP',Members:'67K','Avg Age':'68','Avg RAF':'1.82','PMPM':'$1,240',Growth:'+6.9%'},{Segment:'Commercial ASO',Members:'89K','Avg Age':'44','Avg RAF':'0.54','PMPM':'$310',Growth:'+0.4%'}],
+    [{Segment:'MA HMO',Members:'338K','Avg Age':'72','Avg RAF':'1.18','PMPM':'$480',Growth:'+3.2%'},{Segment:'MA PPO',Members:'256K','Avg Age':'69','Avg RAF':'1.04','PMPM':'$420',Growth:'+2.1%'},{Segment:'Medicaid MCO',Members:'203K','Avg Age':'42','Avg RAF':'0.88','PMPM':'$380',Growth:'+4.8%'},{Segment:'D-SNP',Members:'67K','Avg Age':'68','Avg RAF':'1.82','PMPM':'$1,240',Growth:'+6.9%'},{Segment:'Commercial ASO',Members:'49K','Avg Age':'44','Avg RAF':'0.54','PMPM':'$310',Growth:'+0.4%'}],
     [{type:'positive',text:'D-SNP segment growing fastest at 6.9% — integrated care model attracting enrollment.'},{type:'neutral',text:'Commercial segment flat — competitive market pressures.'}],
     undefined,
     { label: 'All Patients — Drill to Record' },
@@ -304,7 +305,7 @@ const cohort: Record<string, DrillDetail> = {
       { label: 'Newly Enrolled Members', riskLevels: ['LOW', 'MEDIUM'] },
     ]),
   'chart-0': d('Risk Tier Distribution — Breakdown', 'Membership volume by risk tier with demographic detail', CHART_COLORS.chart2,
-    [{label:'High Risk',value:'91.3K'},{label:'Rising Risk',value:'182K'},{label:'Healthy/Low',value:'639K'},{label:'Total',value:'913K'}],
+    [{label:'High Risk',value:'91.3K'},{label:'Rising Risk',value:'182K'},{label:'Healthy/Low',value:'639K'},{label:'Total',value:ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers}],
     ['Tier','Members','% of Pop','Avg RAF','Avg Age','PMPM','Status'],
     [{Tier:'Healthy / Low',Members:'639,800','% of Pop':'70.0%','Avg RAF':'0.72','Avg Age':'58','PMPM':'$218',Status:'on-track'},{Tier:'Rising Risk',Members:'182,000','% of Pop':'20.0%','Avg RAF':'1.11','Avg Age':'62','PMPM':'$452',Status:'at-risk'},{Tier:'High Risk',Members:'91,300','% of Pop':'10.0%','Avg RAF':'2.14','Avg Age':'72','PMPM':'$2,180',Status:'at-risk'}],
     [{type:'positive',text:'70% of population in low-risk tier — strong preventive care foundation.'},{type:'warning',text:'High-risk tier (10%) accounts for 52% of total medical spend.'}],

@@ -20,7 +20,7 @@ const QUALITY_OVERVIEW_COPY = {
 const medicareOverview: DashboardData = {
   ...QUALITY_OVERVIEW_COPY,
   kpis: [
-    { label: 'Total MA Members', value: '913K', prev: '882K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Total Members', value: '913000', prev: '882000', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'Overall Star Rating', value: '4.0', prev: '3.75', icon: Star, trend: 'up', suffix: '★', color: CHART_COLORS.chart2 },
     { label: 'HEDIS Composite', value: '78.4', prev: '74.2', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
     { label: 'Open Care Gaps', value: '42.8K', prev: '51.3K', icon: Target, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
@@ -69,12 +69,12 @@ const medicareOverview: DashboardData = {
     {
       title: 'Risk Distribution',
       segments: [
-        { name: 'High Risk', value: 182, color: '#EF4444' },
-        { name: 'Medium Risk', value: 365, color: '#F59E0B' },
-        { name: 'Low Risk', value: 366, color: '#10B981' },
+        { name: 'High Risk', value: 182000, color: '#EF4444' },
+        { name: 'Medium Risk', value: 365000, color: '#F59E0B' },
+        { name: 'Low Risk', value: 366000, color: '#10B981' },
       ],
       centerLabel: 'Members',
-      centerValue: '913K',
+      centerValue: '913000',
     },
     {
       title: 'Star Category Performance',
@@ -109,7 +109,7 @@ const medicareOverview: DashboardData = {
 const medicaidOverview: DashboardData = {
   ...QUALITY_OVERVIEW_COPY,
   kpis: [
-    { label: 'Total Medicaid Members', value: '1.24M', prev: '1.18M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Total Members', value: '1240000', prev: '1180000', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'HEDIS Composite', value: '71.2', prev: '67.8', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
     { label: 'NCQA Accreditation', value: 'Excellent', prev: 'Commendable', icon: ShieldCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'State Scorecard Rank', value: '#3', prev: '#5', icon: TrendingUp, trend: 'up', suffix: ' of 12', color: CHART_COLORS.chart2 },
@@ -158,12 +158,12 @@ const medicaidOverview: DashboardData = {
     {
       title: 'Member Demographics',
       segments: [
-        { name: 'Children (0-17)', value: 496, color: CHART_COLORS.chart3 },
-        { name: 'Adults (18-64)', value: 620, color: CHART_COLORS.chart2 },
-        { name: 'Aged/Disabled', value: 124, color: CHART_COLORS.chart4 },
+        { name: 'Children (0-17)', value: 496000, color: CHART_COLORS.chart3 },
+        { name: 'Adults (18-64)', value: 620000, color: CHART_COLORS.chart2 },
+        { name: 'Aged/Disabled', value: 124000, color: CHART_COLORS.chart4 },
       ],
       centerLabel: 'Members',
-      centerValue: '1.24M',
+      centerValue: '1240000',
     },
     {
       title: 'Measure Performance',
@@ -198,7 +198,7 @@ const medicaidOverview: DashboardData = {
 const caOverview: DashboardData = {
   ...QUALITY_OVERVIEW_COPY,
   kpis: [
-    { label: 'Total Medi-Cal Members', value: '2.1M', prev: '1.96M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Total Members', value: '2100000', prev: '1960000', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
     { label: 'MCAS Composite', value: '74.6', prev: '70.1', icon: Gauge, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
     { label: 'Auto-Assignment Score', value: '88.2', prev: '84.5', icon: Activity, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
     { label: 'ECM Enrolled', value: '48.2K', prev: '32.1K', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
@@ -250,13 +250,13 @@ const caOverview: DashboardData = {
     {
       title: 'Population of Focus',
       segments: [
-        { name: 'Children', value: 672, color: CHART_COLORS.chart3 },
-        { name: 'Adults', value: 966, color: CHART_COLORS.chart2 },
-        { name: 'SPD', value: 252, color: CHART_COLORS.chart4 },
-        { name: 'Duals', value: 210, color: CHART_COLORS.chart5 },
+        { name: 'Children', value: 672000, color: CHART_COLORS.chart3 },
+        { name: 'Adults', value: 966000, color: CHART_COLORS.chart2 },
+        { name: 'SPD', value: 252000, color: CHART_COLORS.chart4 },
+        { name: 'Duals', value: 210000, color: CHART_COLORS.chart5 },
       ],
       centerLabel: 'Members',
-      centerValue: '2.1M',
+      centerValue: '2100000',
     },
     {
       title: 'Regulatory Compliance',

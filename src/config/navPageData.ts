@@ -17,6 +17,7 @@ import { COMMERCIAL_DASHBOARDS } from './_commercial_programs';
 import { CALIFORNIA_PAGE_DATA } from './_california_programs';
 import { HEALTH_SYSTEM_PAGE_DATA } from './_health_system_programs';
 import { QUALITY_MODULE_HEADER } from './qualityModuleConfig';
+import { ENTERPRISE_MEMBERSHIP_DISPLAY } from './metricCatalog';
 
 const M12 = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
 
@@ -417,7 +418,7 @@ const cohorts: DashboardData = {
   greeting: 'Patient Cohorts',
   subtitle: 'Population segmentation by risk tier, age, and clinical profile',
   kpis: [
-    { label: 'Total Population', value: '913K', prev: '882K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Total Population', value: ENTERPRISE_MEMBERSHIP_DISPLAY.totalMembers, prev: ENTERPRISE_MEMBERSHIP_DISPLAY.priorTotalMembers, icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
     { label: 'High-Risk Tier', value: '91.3K', prev: '88.4K', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
     { label: 'Rising Risk', value: '182K', prev: '186K', icon: TrendingUp, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
     { label: 'Low Risk/Healthy', value: '639K', prev: '607K', icon: Heart, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },

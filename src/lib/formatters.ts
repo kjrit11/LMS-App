@@ -7,8 +7,33 @@ function toNumber(value: unknown): number | null {
   if (typeof value !== 'string') return null;
   const cleaned = value.trim().replace(/,/g, '');
   if (!cleaned) return null;
-  const parsed = Number(cleaned.replace(/[^0-9.+-]/g, ''));
-  return Number.isFinite(parsed) ? parsed : null;
+  const suffixMatch = cleaned.match(/([kmb])$/i);
+  const suffix = suffixMatch?.[1]?.toUpperCase();
+  const multiplier = suffix === 'K' ? 1_000 : suffix === 'M' ? 1_000_000 : suffix === 'B' ? 1_000_000_000 : 1;
+  const numericToken = cleaned
+    .replace(/([kmb])$/i, '')
+    .replace(/[^0-9.+-]/g, '');
+  const parsed = Number(numericToken);
+  if (!Number.isFinite(parsed)) return null;
+  return parsed * multiplier;
+}
+
+export function parseMetricNumber(value: unknown): number | null {
+  return toNumber(value);
+}
+
+function formatCompactCount(parsed: number): string {
+  const abs = Math.abs(parsed);
+  if (abs >= 1_000_000_000) return `${(parsed / 1_000_000_000).toFixed(1)}B`;
+  if (abs >= 1_000_000) return `${(parsed / 1_000_000).toFixed(1)}M`;
+  if (abs >= 10_000) return `${(parsed / 1_000).toFixed(abs >= 100_000 ? 0 : 1)}K`;
+  return countFormatter.format(Math.round(parsed));
+}
+
+export function formatCountCompact(value: number | string | null | undefined): string {
+  const parsed = toNumber(value);
+  if (parsed === null) return value == null ? '' : String(value);
+  return formatCompactCount(parsed);
 }
 
 function hasToken(text: string, tokens: string[]): boolean {
@@ -31,7 +56,7 @@ export function formatPercent(value: number | string | null | undefined, decimal
 export function formatCount(value: number | string | null | undefined): string {
   const parsed = toNumber(value);
   if (parsed === null) return value == null ? '' : String(value);
-  return countFormatter.format(parsed);
+  return formatCompactCount(parsed);
 }
 
 export function formatCurrency(value: number | string | null | undefined): string {
