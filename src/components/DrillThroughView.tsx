@@ -5,6 +5,42 @@ import { RenderChart } from './ChartCard';
 import PatientDrillList from './PatientDrillList';
 import type { DrillDetail, DrillInsight, PatientFilter } from '@/types';
 import type { Patient } from '@/config/patientData';
+import { parseMetricNumber } from '@/lib/formatters';
+
+function normalizeText(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function metricLabelMatches(sourceLabel: string, detailTitle: string): boolean {
+  const ignoredTokens = new Set(['detail', 'overall', 'performance', 'score', 'scores', 'rate', 'rates', 'summary', 'dashboard', 'view']);
+  const sourceTokens = normalizeText(sourceLabel).split(' ').filter((token) => token && !ignoredTokens.has(token));
+  const titleTokens = new Set(normalizeText(detailTitle).split(' ').filter((token) => token && !ignoredTokens.has(token)));
+  if (sourceTokens.length === 0) return true;
+  return sourceTokens.some((token) => titleTokens.has(token));
+}
+
+function metricValueMatches(sourceValue: string, valuesToCheck: string[]): boolean {
+  const numericSource = parseMetricNumber(sourceValue);
+  const rawSource = sourceValue.trim();
+  const sourceHasPercent = rawSource.includes('%');
+  const sourceHasCurrency = rawSource.includes('$');
+  const sourceHasStar = rawSource.includes('★');
+
+  return valuesToCheck.some((candidate) => {
+    const rawCandidate = String(candidate).trim();
+    if (rawCandidate === rawSource) return true;
+
+    const numericCandidate = parseMetricNumber(rawCandidate);
+    if (numericSource !== null && numericCandidate !== null && Math.abs(numericSource - numericCandidate) < 0.001) {
+      if (sourceHasPercent && !rawCandidate.includes('%')) return false;
+      if (sourceHasCurrency && !rawCandidate.includes('$')) return false;
+      if (sourceHasStar && !rawCandidate.includes('★')) return false;
+      return true;
+    }
+
+    return false;
+  });
+}
 
 function InsightBadge({ insight }: { insight: DrillInsight }) {
   const config = {
@@ -76,9 +112,25 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
 
   const tableHeaders = detail.breakdownTable?.headers ?? [];
   const tableRows = detail.breakdownTable?.rows ?? [];
+  const sourceType = detail.queryContext?.sourceType;
   const expectedCount = Number(detail.queryContext?.filters?.summaryCount);
   const hasExpectedCount = Number.isFinite(expectedCount) && expectedCount >= 0;
-  const countMatches = hasExpectedCount ? expectedCount === tableRows.length : null;
+  const detailRowCount = Number(detail.queryContext?.filters?.detailRowCount);
+  const hasDetailRowCount = Number.isFinite(detailRowCount) && detailRowCount >= 0;
+  const expectedLabel = String(detail.queryContext?.filters?.sourceLabel || detail.title).trim();
+  const expectedValue = String(detail.queryContext?.filters?.sourceValue || '').trim();
+  const valueCandidates = [
+    ...detail.summaryCards.map((card) => String(card.value)),
+    ...tableRows.flatMap((row) => Object.values(row).map((value) => String(value))),
+  ];
+  const metricLabelMatch = metricLabelMatches(expectedLabel, detail.title);
+  const metricValueMatch = expectedValue ? metricValueMatches(expectedValue, valueCandidates) : true;
+  const metricMatch = sourceType === 'chart' || sourceType === 'table-row'
+    ? metricLabelMatch
+    : metricLabelMatch && metricValueMatch;
+  const countMatches = sourceType === 'kpi'
+    ? metricValueMatch
+    : (hasExpectedCount && hasDetailRowCount ? expectedCount === detailRowCount : null);
   const hasRowFilters = !!(detail.rowFilters && detail.rowFilters.length > 0 && detail.patientFilter && onSelectPatient);
   const hasRowDrill = !!onRowDrill && !hasRowFilters;
 
@@ -326,6 +378,17 @@ export default function DrillThroughView({ detail, onBack, onSelectPatient, onRo
                   {countMatches ? 'Summary matched' : 'Summary differs'}
                 </span>
               )}
+              <span
+                data-testid="drilldown-metric-match"
+                style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: metricMatch ? COLORS.emerald : COLORS.amber,
+                  fontFamily: FONTS.body,
+                }}
+              >
+                {metricMatch ? 'Metric matched' : 'Metric differs'}
+              </span>
             </div>
             {hasRowFilters && (
               <span style={{ fontSize: 11, color: COLORS.slateLight, fontFamily: FONTS.body, fontStyle: 'italic' }}>

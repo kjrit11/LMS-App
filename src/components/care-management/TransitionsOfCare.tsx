@@ -161,6 +161,12 @@ export default function TransitionsOfCare({
     }
   }, [drillFilter]);
 
+  const memberCounts = useMemo(() => ({
+    active: allRows.filter(r => Number(r.stats.active) > 0).length,
+    highRisk: allRows.filter(r => r.stats.readmissionRisk === 'High').length,
+    overdue: filteredRows.length,
+  }), [allRows, filteredRows.length]);
+
   /* ---------- detail-view data ---------- */
   const detail = useMemo(() => {
     if (!selectedPatientId) return null;
@@ -388,8 +394,8 @@ export default function TransitionsOfCare({
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
         <KpiCard
-          label="Active Transitions"
-          value={String(kpiValues.activeTrans)}
+          label="Members in Transition"
+          value={String(memberCounts.active)}
           prev="18"
           icon={ArrowRightLeft}
           trend="up"
@@ -400,7 +406,7 @@ export default function TransitionsOfCare({
         />
         <KpiCard
           label="High Readmission Risk"
-          value={String(kpiValues.highRisk)}
+          value={String(memberCounts.highRisk)}
           prev="8"
           icon={AlertTriangle}
           trend="down"
@@ -410,8 +416,8 @@ export default function TransitionsOfCare({
           onClick={() => { setDrillFilter('high-risk'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Overdue Follow-ups"
-          value={String(kpiValues.overdue)}
+          label="Members Overdue Follow-up"
+          value={String(memberCounts.overdue)}
           prev="6"
           icon={Clock}
           trend="down"
@@ -429,16 +435,15 @@ export default function TransitionsOfCare({
           suffix=""
           color={COLORS.slate}
           delay={300}
-          onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}
         />
       </div>
 
       {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-        <ChartCard title={chart1.title} delay={300} onClick={() => { setDrillFilter('high-risk'); setViewMode('drill'); }}>
+        <ChartCard title={chart1.title} delay={300}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard title={chart2.title} delay={400} onClick={() => { setDrillFilter('overdue'); setViewMode('drill'); }}>
+        <ChartCard title={chart2.title} delay={400}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>

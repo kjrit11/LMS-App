@@ -124,6 +124,25 @@ export default function Referrals({
     'rejected': 'Rejected Referrals',
   };
 
+  const memberCounts = useMemo(() => ({
+    pending: rows.filter(r => {
+      const cm = state.patients.find(d => d.patient.id === r.patient.id);
+      return cm?.referrals.some(ref => ref.status === 'Pending');
+    }).length,
+    sent: rows.filter(r => {
+      const cm = state.patients.find(d => d.patient.id === r.patient.id);
+      return cm?.referrals.some(ref => ref.status === 'Sent');
+    }).length,
+    accepted: rows.filter(r => {
+      const cm = state.patients.find(d => d.patient.id === r.patient.id);
+      return cm?.referrals.some(ref => ref.status === 'Accepted' || ref.status === 'Completed');
+    }).length,
+    rejected: rows.filter(r => {
+      const cm = state.patients.find(d => d.patient.id === r.patient.id);
+      return cm?.referrals.some(ref => ref.status === 'Rejected');
+    }).length,
+  }), [rows, state.patients]);
+
   /* ---------- detail-view data ---------- */
   const detail = useMemo(() => {
     if (!selectedPatientId) return null;
@@ -451,8 +470,8 @@ export default function Referrals({
           {/* KPI grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
             <KpiCard
-              label="Pending"
-              value={String(pendingCount)}
+              label="Members Pending"
+              value={String(memberCounts.pending)}
               prev="22"
               icon={Clock}
               trend="down"
@@ -462,8 +481,8 @@ export default function Referrals({
               onClick={() => { setDrillFilter('pending'); setViewMode('drill'); }}
             />
             <KpiCard
-              label="Sent (Awaiting)"
-              value={String(sentCount)}
+              label="Members Sent"
+              value={String(memberCounts.sent)}
               prev="15"
               icon={Send}
               trend="up"
@@ -473,8 +492,8 @@ export default function Referrals({
               onClick={() => { setDrillFilter('sent'); setViewMode('drill'); }}
             />
             <KpiCard
-              label="Accepted / Completed"
-              value={String(acceptedCompletedCount)}
+              label="Members Accepted / Completed"
+              value={String(memberCounts.accepted)}
               prev="38"
               icon={CheckCircle2}
               trend="up"
@@ -484,8 +503,8 @@ export default function Referrals({
               onClick={() => { setDrillFilter('accepted'); setViewMode('drill'); }}
             />
             <KpiCard
-              label="Rejected"
-              value={String(rejectedCount)}
+              label="Members Rejected"
+              value={String(memberCounts.rejected)}
               prev="7"
               icon={XCircle}
               trend="down"
@@ -498,10 +517,10 @@ export default function Referrals({
 
           {/* Charts grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-            <ChartCard title={chart1.title} delay={300} onClick={() => { setDrillFilter('pending'); setViewMode('drill'); }}>
+            <ChartCard title={chart1.title} delay={300}>
               <RenderChart chart={chart1} />
             </ChartCard>
-            <ChartCard title={chart2.title} delay={400} onClick={() => { setDrillFilter('sent'); setViewMode('drill'); }}>
+            <ChartCard title={chart2.title} delay={400}>
               <RenderChart chart={chart2} />
             </ChartCard>
           </div>

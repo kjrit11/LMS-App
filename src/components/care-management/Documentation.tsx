@@ -114,6 +114,16 @@ export default function Documentation({
     'phone': 'Phone Notes',
   };
 
+  const memberCounts = useMemo(() => ({
+    all: rows.filter(r => Number(r.stats.total) > 0).length,
+    thisWeek: rows.filter(r => {
+      const cm = state.patients.find(d => d.patient.id === r.patient.id);
+      return Boolean(cm?.documentation.some(n => n.date >= '2026-02-19'));
+    }).length,
+    progress: rows.filter(r => Number(r.stats.progress) > 0).length,
+    phone: rows.filter(r => Number(r.stats.phone) > 0).length,
+  }), [rows, state.patients]);
+
   /* ---------- detail-view data ---------- */
   const detail = useMemo(() => {
     if (!selectedPatientId) return null;
@@ -388,8 +398,8 @@ export default function Documentation({
       {/* KPI grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
         <KpiCard
-          label="Total Notes"
-          value={String(totalNotes)}
+          label="Members with Notes"
+          value={String(memberCounts.all)}
           prev="412"
           icon={FileText}
           trend="up"
@@ -399,8 +409,8 @@ export default function Documentation({
           onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Notes This Week"
-          value={String(notesThisWeek)}
+          label="Members This Week"
+          value={String(memberCounts.thisWeek)}
           prev="38"
           icon={Clock}
           trend="up"
@@ -410,8 +420,8 @@ export default function Documentation({
           onClick={() => { setDrillFilter('this-week'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Progress Notes"
-          value={String(progressNotes)}
+          label="Members with Progress Notes"
+          value={String(memberCounts.progress)}
           prev="156"
           icon={PenLine}
           trend="up"
@@ -421,8 +431,8 @@ export default function Documentation({
           onClick={() => { setDrillFilter('progress'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Phone Notes"
-          value={String(phoneNotes)}
+          label="Members with Phone Notes"
+          value={String(memberCounts.phone)}
           prev="89"
           icon={Phone}
           trend="up"
@@ -435,18 +445,10 @@ export default function Documentation({
 
       {/* Charts grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-        <ChartCard
-          title={chart1.title}
-          delay={300}
-          onClick={() => { setDrillFilter('this-week'); setViewMode('drill'); }}
-        >
+        <ChartCard title={chart1.title} delay={300}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard
-          title={chart2.title}
-          delay={400}
-          onClick={() => { setDrillFilter('progress'); setViewMode('drill'); }}
-        >
+        <ChartCard title={chart2.title} delay={400}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>

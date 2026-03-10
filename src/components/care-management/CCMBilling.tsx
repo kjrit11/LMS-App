@@ -88,7 +88,7 @@ export default function CCMBilling({ onSelectPatient }: Props) {
 
   /* --- KPI calculations --------------------------------------------- */
   const membersWithEntries = useMemo(() => rollups.filter(r => r.entryCount > 0), [rollups]);
-  const totalMembers = membersWithEntries.length;
+  const totalMembers = rollups.length;
   const eligibleCount = useMemo(
     () => rollups.filter(r => r.billableStatus === 'Eligible' || r.billableStatus === 'Eligible 60+').length,
     [rollups],
@@ -102,10 +102,10 @@ export default function CCMBilling({ onSelectPatient }: Props) {
     [rollups],
   );
   const avgMinutes = useMemo(() => {
-    if (totalMembers === 0) return 0;
+    if (membersWithEntries.length === 0) return 0;
     const total = membersWithEntries.reduce((sum, r) => sum + r.totalMinutes, 0);
-    return Math.round((total / totalMembers) * 10) / 10;
-  }, [membersWithEntries, totalMembers]);
+    return Math.round((total / membersWithEntries.length) * 10) / 10;
+  }, [membersWithEntries]);
 
   /* --- CPT eligibility & revenue ------------------------------------ */
   const cptEligibility = useMemo(() => computeCPTEligibility(rollups), [rollups]);
@@ -190,7 +190,7 @@ export default function CCMBilling({ onSelectPatient }: Props) {
         <KpiChip icon={CheckCircle2} label="Eligible" value={eligibleCount} color={COLORS.emerald} onClick={() => drillToCohort('eligible')} />
         <KpiChip icon={AlertTriangle} label="At Risk 10-19m" value={atRiskCount} color={COLORS.amber} onClick={() => drillToCohort('at-risk')} />
         <KpiChip icon={Clock} label="Not Started" value={notStartedCount} color={COLORS.slateLight} onClick={() => drillToCohort('not-started')} />
-        <KpiChip icon={BarChart3} label="Avg Minutes" value={avgMinutes} color={COLORS.violet} isDecimal onClick={() => { drillToCohort('all'); setSortCol('totalMinutes'); setSortDir('desc'); }} />
+        <KpiChip icon={BarChart3} label="Avg Minutes" value={avgMinutes} color={COLORS.violet} isDecimal />
       </div>
 
       {/* ─── CPT Code Summary ─── */}
@@ -200,11 +200,10 @@ export default function CCMBilling({ onSelectPatient }: Props) {
           return (
             <div
               key={cpt.code}
-              onClick={() => { drillToCohort('eligible'); setSortCol('totalMinutes'); setSortDir('desc'); }}
               style={{
                 background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`,
                 padding: '12px 14px', borderTop: `3px solid ${cpt.color}`,
-                cursor: 'pointer', transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
               }}
               onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#7b8fa0'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.06)'; }}
               onMouseLeave={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
@@ -228,11 +227,9 @@ export default function CCMBilling({ onSelectPatient }: Props) {
 
       {/* ─── Total Projected Revenue Banner ─── */}
       <div
-        onClick={() => { drillToCohort('eligible'); setSortCol('totalMinutes'); setSortDir('desc'); }}
         style={{
         background: 'linear-gradient(135deg, #1E293B, #1e3a5f)', borderRadius: 10,
         padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 12,
-        cursor: 'pointer',
       }}>
         <DollarSign style={{ width: 20, height: 20, color: '#0a8a7a' }} />
         <div>
@@ -251,14 +248,12 @@ export default function CCMBilling({ onSelectPatient }: Props) {
         <ChartCard
           title={billingCharts.chart1.title}
           delay={0}
-          onClick={() => { drillToCohort('eligible'); setSortCol('totalMinutes'); setSortDir('desc'); }}
         >
           <RenderChart chart={billingCharts.chart1} />
         </ChartCard>
         <ChartCard
           title={billingCharts.chart2.title}
           delay={100}
-          onClick={() => { drillToCohort('at-risk'); setSortCol('totalMinutes'); setSortDir('desc'); }}
         >
           <RenderChart chart={billingCharts.chart2} />
         </ChartCard>
@@ -525,6 +520,7 @@ function KpiChip({
   return (
     <button
       onClick={onClick}
+      aria-label={onClick ? `View details for ${label}` : undefined}
       style={{
       display: 'inline-flex', alignItems: 'center', gap: 8,
       padding: '8px 14px', borderRadius: 8,
@@ -550,7 +546,7 @@ function KpiChip({
         <Icon style={{ width: 14, height: 14, color }} />
       </div>
       <div>
-        <div style={{ fontSize: 18, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>
+        <div className="ci-metric-value" style={{ fontSize: 18, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, lineHeight: 1 }}>
           {isDecimal ? value.toFixed(1) : value}
         </div>
         <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.slateLight, marginTop: 1 }}>{label}</div>

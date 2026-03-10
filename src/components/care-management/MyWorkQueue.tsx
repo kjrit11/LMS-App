@@ -34,14 +34,6 @@ const ALERT_TYPE_CONFIG: Record<string, { icon: typeof Activity; color: string }
   'documentation-due': { icon: FileText, color: COLORS.slate },
 };
 
-/* Performance snapshot data */
-const PERFORMANCE_KPIS = [
-  { icon: CheckCircle2, value: '7', label: 'Tasks Completed Today', color: COLORS.emerald, drillFilter: 'all' },
-  { icon: Zap, value: '4.2h', label: 'Avg Response Time', color: COLORS.amber, drillFilter: 'due-today' },
-  { icon: SmilePlus, value: '4.6/5', label: 'Member Satisfaction', color: COLORS.blue, drillFilter: 'all' },
-  { icon: Target, value: '12', label: 'Care Gaps Closed (Week)', color: COLORS.violet, drillFilter: 'all' },
-];
-
 /* ═══════════════════════════════════════════════════════════════
    COMPONENT — My Work Queue (daily priority panel / drill)
    ═══════════════════════════════════════════════════════════════ */
@@ -157,6 +149,21 @@ export default function MyWorkQueue({
     'overdue': 'Patients with Overdue Items',
     'escalated': 'Patients with Escalated Items',
   };
+
+  const performanceKpis = useMemo(() => {
+    const overduePatients = new Set(
+      myQueue.filter(i => i.slaStatus === 'breached').map(i => i.memberId),
+    ).size;
+    const escalatedPatients = new Set(
+      myQueue.filter(i => i.escalated).map(i => i.memberId),
+    ).size;
+    return [
+      { icon: CheckCircle2, value: String(rows.length), label: 'Active Members', color: COLORS.emerald, drillFilter: 'all' },
+      { icon: Zap, value: String(filteredRows.length), label: 'Due Today', color: COLORS.amber, drillFilter: 'due-today' },
+      { icon: SmilePlus, value: String(overduePatients), label: 'Overdue', color: COLORS.blue, drillFilter: 'overdue' },
+      { icon: Target, value: String(escalatedPatients), label: 'Escalated', color: COLORS.violet, drillFilter: 'escalated' },
+    ];
+  }, [filteredRows.length, myQueue, rows.length]);
 
   const alertDrillFilter = (alertType: CMAlert['type']): string => {
     switch (alertType) {
@@ -371,6 +378,16 @@ export default function MyWorkQueue({
                 <div
                   key={alert.id}
                   onClick={() => { setDrillFilter(alertDrillFilter(alert.type)); setViewMode('drill'); }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View alert cohort for ${alert.title}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setDrillFilter(alertDrillFilter(alert.type));
+                      setViewMode('drill');
+                    }
+                  }}
                   style={{
                     display: 'flex',
                     alignItems: 'flex-start',
@@ -447,12 +464,22 @@ export default function MyWorkQueue({
           Performance Snapshot
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
-          {PERFORMANCE_KPIS.map((kpi) => {
+          {performanceKpis.map((kpi) => {
             const KpiIcon = kpi.icon;
             return (
               <div
                 key={kpi.label}
                 onClick={() => { setDrillFilter(kpi.drillFilter); setViewMode('drill'); }}
+                role="button"
+                tabIndex={0}
+                aria-label={`View details for ${kpi.label}`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setDrillFilter(kpi.drillFilter);
+                    setViewMode('drill');
+                  }
+                }}
                 style={{
                   background: COLORS.white,
                   borderRadius: 10,

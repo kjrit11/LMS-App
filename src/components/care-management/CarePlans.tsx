@@ -142,6 +142,24 @@ export default function CarePlans({
     'goals-at-risk': 'Goals At Risk',
   };
 
+  const memberCounts = useMemo(() => ({
+    active: allRows.filter(r => Number(r.stats.active) > 0).length,
+    needsReview: allRows.filter(row => {
+      const patientData = state.patients.find(d => d.patient.id === row.patient.id);
+      if (!patientData) return false;
+      const now = new Date(2026, 1, 26);
+      return patientData.carePlans.some(cp => {
+        const d = new Date(cp.lastUpdated);
+        return cp.status === 'Active' && (now.getTime() - d.getTime()) > 14 * 86400000;
+      });
+    }).length,
+    aiSuggestions: allRows.filter(row => {
+      const patientData = state.patients.find(d => d.patient.id === row.patient.id);
+      return Boolean(patientData?.carePlans.some(cp => cp.aiInterventions.length > 0));
+    }).length,
+    goalsAtRisk: allRows.filter(row => Number(row.stats.atRiskGoals) > 0).length,
+  }), [allRows, state.patients]);
+
   /* ---------- detail-view data ---------- */
   const detail = useMemo(() => {
     if (!selectedPatientId) return null;
@@ -797,8 +815,8 @@ export default function CarePlans({
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
         <KpiCard
-          label="Active Plans"
-          value={String(kpiCounts.totalActive)}
+          label="Members with Active Plans"
+          value={String(memberCounts.active)}
           prev="98"
           icon={ClipboardList}
           trend="up"
@@ -808,8 +826,8 @@ export default function CarePlans({
           onClick={() => { setDrillFilter('active'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Needs Review"
-          value={String(kpiCounts.needsReview)}
+          label="Members Needing Review"
+          value={String(memberCounts.needsReview)}
           prev="22"
           icon={FileText}
           trend="down"
@@ -819,8 +837,8 @@ export default function CarePlans({
           onClick={() => { setDrillFilter('needs-review'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="AI Suggestions"
-          value={String(kpiCounts.aiSuggestions)}
+          label="Members with AI Suggestions"
+          value={String(memberCounts.aiSuggestions)}
           prev="41"
           icon={Sparkles}
           trend="up"
@@ -830,8 +848,8 @@ export default function CarePlans({
           onClick={() => { setDrillFilter('ai-suggestions'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Goals At Risk"
-          value={String(kpiCounts.goalsAtRisk)}
+          label="Members with Goals At Risk"
+          value={String(memberCounts.goalsAtRisk)}
           prev="18"
           icon={AlertTriangle}
           trend="down"
@@ -844,18 +862,10 @@ export default function CarePlans({
 
       {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-        <ChartCard
-          title={chart1.title}
-          delay={300}
-          onClick={() => { setDrillFilter('active'); setViewMode('drill'); }}
-        >
+        <ChartCard title={chart1.title} delay={300}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard
-          title={chart2.title}
-          delay={400}
-          onClick={() => { setDrillFilter('goals-at-risk'); setViewMode('drill'); }}
-        >
+        <ChartCard title={chart2.title} delay={400}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>

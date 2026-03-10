@@ -39,6 +39,40 @@ function scaleDisplayValue(raw: string, factor: number, label: string, suffix?: 
   return formatMetricValue(label, String(scaled), { suffix: suffix ?? '' });
 }
 
+function shouldScaleMetric(label: string, raw: string, suffix?: string): boolean {
+  const text = `${label} ${suffix ?? ''}`.toLowerCase();
+  if (raw.includes('★') || text.includes('rating') || text.includes('raf') || text.includes('mlr') || text.includes('nps')) {
+    return false;
+  }
+  if (raw.includes('%') || (suffix ?? '').includes('%')) {
+    return false;
+  }
+  return [
+    'member',
+    'members',
+    'lives',
+    'patients',
+    'gaps',
+    'claims',
+    'visits',
+    'admissions',
+    'revenue',
+    'cost',
+    'spend',
+    'dollars',
+    'pmpm',
+    'recaptured',
+    'opportunities',
+    'tracked',
+    'eligible',
+  ].some((token) => text.includes(token) || raw.includes('$'));
+}
+
+function shouldScaleDonut(title: string, centerLabel?: string): boolean {
+  const text = `${title} ${centerLabel ?? ''}`.toLowerCase();
+  return ['member', 'members', 'lives', 'population', 'patients', 'revenue', 'cost', 'spend'].some((token) => text.includes(token));
+}
+
 function getDateFactor(dateRange: string): number {
   if (dateRange === 'last-quarter') return 0.95;
   if (dateRange === 'ytd') return 1.08;
@@ -60,7 +94,23 @@ function getLobFactor(lob: string): number {
   return 0.98;
 }
 
+function isShortHorizonTemporalSeries(data: Record<string, unknown>[]): boolean {
+  if (data.length === 0) return false;
+  const first = data[0];
+  const xKey = Object.keys(first).find((key) => typeof first[key] === 'string');
+  if (!xKey) return false;
+  const values = data.map((record) => String(record[xKey]));
+  return values.every((value) =>
+    ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].includes(value.toLowerCase())
+    || /^q[1-4]/i.test(value)
+    || /\d{4}-\d{2}-\d{2}/.test(value),
+  );
+}
+
 function applyDateRangeToChartData(data: Record<string, unknown>[], dateRange: string): Record<string, unknown>[] {
+  if (!isShortHorizonTemporalSeries(data)) {
+    return data;
+  }
   if (dateRange === 'current-quarter') {
     return data.slice(-3);
   }
@@ -100,22 +150,32 @@ export function applyGlobalFiltersToDashboardData(data: DashboardData, filters: 
   if (scaleFactor !== 1) {
     next.kpis = next.kpis.map((kpi) => ({
       ...kpi,
-      value: scaleDisplayValue(kpi.value, scaleFactor, kpi.label, kpi.suffix),
-      prev: scaleDisplayValue(kpi.prev, scaleFactor, kpi.label, kpi.suffix),
+      value: shouldScaleMetric(kpi.label, kpi.value, kpi.suffix)
+        ? scaleDisplayValue(kpi.value, scaleFactor, kpi.label, kpi.suffix)
+        : kpi.value,
+      prev: shouldScaleMetric(kpi.label, kpi.prev, kpi.suffix)
+        ? scaleDisplayValue(kpi.prev, scaleFactor, kpi.label, kpi.suffix)
+        : kpi.prev,
     }));
 
     next.donuts = next.donuts?.map((donut) => ({
       ...donut,
-      segments: donut.segments.map((segment) => ({
-        ...segment,
-        value: Math.max(0, Math.round(segment.value * scaleFactor)),
-      })),
+      segments: shouldScaleDonut(donut.title, donut.centerLabel)
+        ? donut.segments.map((segment) => ({
+            ...segment,
+            value: Math.max(0, Math.round(segment.value * scaleFactor)),
+          }))
+        : donut.segments,
     }));
 
     next.progressItems = next.progressItems?.map((item) => ({
       ...item,
-      value: Math.max(0, Math.round(item.value * scaleFactor)),
-      target: Math.max(0, Math.round(item.target * scaleFactor)),
+      value: shouldScaleMetric(item.label, String(item.value), item.suffix)
+        ? Math.max(0, Math.round(item.value * scaleFactor))
+        : item.value,
+      target: shouldScaleMetric(item.label, String(item.target), item.suffix)
+        ? Math.max(0, Math.round(item.target * scaleFactor))
+        : item.target,
     }));
   }
 

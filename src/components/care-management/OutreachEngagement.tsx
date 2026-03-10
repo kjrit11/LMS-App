@@ -126,6 +126,18 @@ export default function OutreachEngagement({
     }
   }, [drillFilter]);
 
+  const memberCounts = useMemo(() => ({
+    unreached: allRows.filter(r => Number(r.stats.engScore) < 40).length,
+    pendingFollowup: allRows.filter(r => {
+      const patient = state.patients.find(d => d.patient.id === r.patient.id);
+      return Boolean(patient?.outreach.some(o => o.followUpDate && !o.closedLoop));
+    }).length,
+    closedLoop: allRows.filter(r => {
+      const patient = state.patients.find(d => d.patient.id === r.patient.id);
+      return Boolean(patient && patient.outreach.length > 0 && patient.outreach.every(o => o.closedLoop));
+    }).length,
+  }), [allRows, state.patients]);
+
   /* ---------- detail-view data ---------- */
   const detail = useMemo(() => {
     if (!selectedPatientId) return null;
@@ -272,11 +284,10 @@ export default function OutreachEngagement({
           suffix=""
           color={COLORS.blue}
           delay={0}
-          onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Unreached (<40)"
-          value={String(kpiValues.unreached)}
+          label="Members Unreached (<40)"
+          value={String(memberCounts.unreached)}
           prev="18"
           icon={Users}
           trend="down"
@@ -286,8 +297,8 @@ export default function OutreachEngagement({
           onClick={() => { setDrillFilter('unreached'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Pending Follow-ups"
-          value={String(kpiValues.pendingFollowups)}
+          label="Members Pending Follow-up"
+          value={String(memberCounts.pendingFollowup)}
           prev="34"
           icon={Clock}
           trend="down"
@@ -297,12 +308,12 @@ export default function OutreachEngagement({
           onClick={() => { setDrillFilter('pending-followup'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Closed Loop Rate"
-          value={String(kpiValues.closedLoopRate)}
-          prev="38%"
+          label="Closed Loop Members"
+          value={String(memberCounts.closedLoop)}
+          prev="18"
           icon={CheckCircle2}
           trend="up"
-          suffix="%"
+          suffix=""
           color={COLORS.emerald}
           delay={300}
           onClick={() => { setDrillFilter('closed-loop'); setViewMode('drill'); }}
@@ -336,10 +347,10 @@ export default function OutreachEngagement({
 
       {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-        <ChartCard title={chart1.title} delay={300} onClick={() => { setDrillFilter('unreached'); setViewMode('drill'); }}>
+        <ChartCard title={chart1.title} delay={300}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard title={chart2.title} delay={400} onClick={() => { setDrillFilter('pending-followup'); setViewMode('drill'); }}>
+        <ChartCard title={chart2.title} delay={400}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>
@@ -373,6 +384,15 @@ function CampaignCard({ campaign, onClick }: { campaign: CMCampaign; onClick?: (
   return (
     <div
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? `Open campaign ${campaign.name}` : undefined}
+      onKeyDown={onClick ? (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      } : undefined}
       style={{
       background: COLORS.white, borderRadius: 10, border: `1px solid ${COLORS.border}`,
       padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 8,

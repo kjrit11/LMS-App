@@ -13,6 +13,8 @@ async function enterDashboard(page: import('@playwright/test').Page, personaId =
 test.describe('Dashboard drilldown flows', () => {
   test('cards are clickable and open detail routes', async ({ page }) => {
     await enterDashboard(page, 'quality-director');
+    await page.getByTestId('global-filter-lob').selectOption('medicare');
+    await expect(page.getByTestId('global-filter-lob')).toHaveValue('medicare');
 
     const cards = page.locator('[data-testid^="dashboard-card-"]');
     const count = await cards.count();
@@ -26,8 +28,11 @@ test.describe('Dashboard drilldown flows', () => {
       await expect(page.getByTestId('drilldown-detail-view')).toBeVisible();
       await expect(page.getByTestId('drilldown-breakdown-table')).toBeVisible();
       await expect(page.getByTestId('drilldown-summary-match')).toContainText('Summary matched');
+      await expect(page.getByTestId('drilldown-metric-match')).toContainText('Metric matched');
+      await expect(page.getByTestId('drilldown-detail-view').getByText('lob: medicare')).toBeVisible();
       await page.getByRole('button', { name: 'Back' }).click();
       await expect(page.getByTestId('dashboard-title')).toBeVisible();
+      await expect(page.getByTestId('global-filter-lob')).toHaveValue('medicare');
     }
 
     const donutCards = page.locator('[data-testid^="dashboard-donut-card-"]');
@@ -39,13 +44,19 @@ test.describe('Dashboard drilldown flows', () => {
       await expect(page).toHaveURL(/\/dashboard\/[^/]+\/detail\/[^/]+/);
       await expect(page.getByTestId('drilldown-breakdown-table')).toBeVisible();
       await expect(page.getByTestId('drilldown-summary-match')).toContainText('Summary matched');
+      await expect(page.getByTestId('drilldown-metric-match')).toContainText('Metric matched');
+      await expect(page.getByTestId('drilldown-detail-view').getByText('lob: medicare')).toBeVisible();
       await page.getByRole('button', { name: 'Back' }).click();
+      await expect(page.getByTestId('global-filter-lob')).toHaveValue('medicare');
     }
 
     await page.getByTestId('dashboard-table-row-0').click();
     await expect(page).toHaveURL(/\/dashboard\/[^/]+\/detail\/[^/]+/);
     await expect(page.getByTestId('drilldown-breakdown-table')).toBeVisible();
-    await expect(page.getByTestId('drilldown-summary-match')).toContainText('Summary matched');
+    await expect(page.getByTestId('drilldown-metric-match')).toContainText('Metric matched');
+    await expect(page.getByTestId('drilldown-detail-view').getByText('lob: medicare')).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByTestId('global-filter-lob')).toHaveValue('medicare');
   });
 
   test('patient-level navigation works from drilldown detail', async ({ page }) => {

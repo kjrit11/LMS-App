@@ -224,6 +224,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
           {group.programs.map((prog) => (
             <button
               key={prog.id}
+              data-testid={`quality-program-card-${prog.id}`}
               onClick={() => setSelectedProgram(prog.id)}
               style={{
                 display: 'flex', alignItems: 'center', gap: 12,
@@ -364,6 +365,7 @@ export default function LobQualityPage({ lobId, persona, onNavigate, onSelectPat
             return (
               <button
                 key={tab.id}
+                data-testid={`quality-tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 style={{
                   display: 'flex', alignItems: 'center', gap: 6,

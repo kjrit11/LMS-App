@@ -118,6 +118,23 @@ export default function Assessments({
     triggers: 'Workflow Triggers',
   };
 
+  const memberCounts = useMemo(() => ({
+    due: allRows.filter(r => Number(r.stats.due) > 0).length,
+    overdue: allRows.filter(r => Number(r.stats.overdue) > 0).length,
+    completed: allRows.filter(row => {
+      const patientData = state.patients.find(d => d.patient.id === row.patient.id);
+      return Boolean(patientData?.assessments.some(a => {
+        if (a.status !== 'Completed' || !a.completedDate) return false;
+        const d = new Date(a.completedDate);
+        return d.getMonth() === 1 && d.getFullYear() === 2026;
+      }));
+    }).length,
+    triggers: allRows.filter(row => {
+      const patientData = state.patients.find(d => d.patient.id === row.patient.id);
+      return Boolean(patientData?.assessments.some(a => a.workflowTrigger && a.workflowTrigger.length > 0));
+    }).length,
+  }), [allRows, state.patients]);
+
   /* ---------- detail-view data ---------- */
   const detail = useMemo(() => {
     if (!selectedPatientId) return null;
@@ -474,8 +491,8 @@ export default function Assessments({
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16, marginBottom: 24 }}>
         <KpiCard
-          label="Total Due"
-          value={String(kpiCounts.totalDue)}
+          label="Members Due"
+          value={String(memberCounts.due)}
           prev="28"
           icon={ClipboardCheck}
           trend="down"
@@ -485,8 +502,8 @@ export default function Assessments({
           onClick={() => { setDrillFilter('due'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Overdue"
-          value={String(kpiCounts.overdue)}
+          label="Members Overdue"
+          value={String(memberCounts.overdue)}
           prev="11"
           icon={AlertTriangle}
           trend="down"
@@ -496,8 +513,8 @@ export default function Assessments({
           onClick={() => { setDrillFilter('overdue'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Completed This Month"
-          value={String(kpiCounts.completedMonth)}
+          label="Members Completed This Month"
+          value={String(memberCounts.completed)}
           prev="45"
           icon={CheckCircle2}
           trend="up"
@@ -507,8 +524,8 @@ export default function Assessments({
           onClick={() => { setDrillFilter('completed'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Workflow Triggers"
-          value={String(kpiCounts.triggers)}
+          label="Members with Workflow Triggers"
+          value={String(memberCounts.triggers)}
           prev="37"
           icon={Zap}
           trend="up"
@@ -521,18 +538,10 @@ export default function Assessments({
 
       {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-        <ChartCard
-          title={chart1.title}
-          delay={300}
-          onClick={() => { setDrillFilter('due'); setViewMode('drill'); }}
-        >
+        <ChartCard title={chart1.title} delay={300}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard
-          title={chart2.title}
-          delay={400}
-          onClick={() => { setDrillFilter('triggers'); setViewMode('drill'); }}
-        >
+        <ChartCard title={chart2.title} delay={400}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>

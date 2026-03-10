@@ -117,6 +117,7 @@ function buildWorkspaceNav(
   allowedPages: Set<string>,
   qualityProgramIds: string[],
   selectedLob: LobId,
+  selectedMarket: MarketId | null,
 ): { domainLabel: string; tabs: WorkspaceTab[] } | null {
   const dedupeByPage = (tabs: WorkspaceTab[]) =>
     tabs.filter((tab, idx) => tabs.findIndex((other) => other.page === tab.page) === idx);
@@ -162,6 +163,30 @@ function buildWorkspaceNav(
 
   const tabs: WorkspaceTab[] = [];
   if (qualityOverviewPage) tabs.push({ id: 'overview', label: 'Overview', page: qualityOverviewPage });
+
+  if (selectedMarket === 'acos') {
+    const acoPrograms = [
+      { id: 'app_plus', label: 'APP Plus' },
+      { id: 'ecqm', label: 'eCQM' },
+      { id: 'mips', label: 'MIPS' },
+      { id: 'mssp', label: 'MSSP' },
+    ].filter((program) => allowedPages.has(program.id));
+
+    return acoPrograms.length > 0
+      ? { domainLabel: 'Quality Programs', tabs: [...tabs, ...acoPrograms.map((program) => ({ id: program.id, label: program.label, page: program.id }))] }
+      : (tabs.length > 1 ? { domainLabel: 'Quality Programs', tabs } : null);
+  }
+
+  if (selectedMarket === 'health-system') {
+    const hsPrograms = qualityProgramIds
+      .filter((id) => id.startsWith('hs-') && allowedPages.has(id))
+      .slice(0, 5)
+      .map((id) => ({ id, label: titleCase(id.replace(/^hs-/, '')) }));
+
+    return hsPrograms.length > 0
+      ? { domainLabel: 'Quality Programs', tabs: [...tabs, ...hsPrograms.map((program) => ({ id: program.id, label: program.label, page: program.id }))] }
+      : (tabs.length > 1 ? { domainLabel: 'Quality Programs', tabs } : null);
+  }
 
   const measurePage =
     findQualityProgramByPattern(lobProgramPages, allowedPages, /(measure|hedis|quality|performance)/i);
@@ -274,8 +299,9 @@ export default function App() {
       allowedPages,
       qualityProgramIds,
       selectedLob,
+      selectedMarket,
     );
-  }, [activePage, allowedPages, qualityProgramIds, qualityProgramSet, selectedLob]);
+  }, [activePage, allowedPages, qualityProgramIds, qualityProgramSet, selectedLob, selectedMarket]);
 
   useEffect(() => {
     const matchedLob = LOB_CONFIG.find((lob) => activePage.startsWith(QUALITY_LOB_PREFIX[lob.id]));
@@ -498,6 +524,7 @@ export default function App() {
       allowedPages,
       qualityProgramIds,
       lob,
+      selectedMarket,
     );
 
     if (!nextWorkspaceNav || nextWorkspaceNav.tabs.length === 0) {
@@ -634,7 +661,10 @@ export default function App() {
   const isChronicDiseasePage = activePage === 'chronic-disease';
   const workspaceMeta = getWorkspaceMeta(activePage, activePersona, qualityProgramSet);
   const showCompactPageHeader = activePage === 'overview' && !selectedPatient;
-  const showLobSelector = !selectedPatient && detectWorkspaceDomain(activePage, qualityProgramSet) === 'quality';
+  const showLobSelector =
+    !selectedPatient &&
+    detectWorkspaceDomain(activePage, qualityProgramSet) === 'quality' &&
+    (selectedMarket === 'medicaid' || selectedMarket === 'medicare' || selectedMarket === 'payer-all');
   const lobSelector = showLobSelector ? (
     <label
       style={{

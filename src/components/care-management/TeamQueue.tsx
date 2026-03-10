@@ -119,6 +119,9 @@ export default function TeamQueue({
     return `${drillFilter}'s Patients`;
   }, [drillFilter]);
 
+  const assignedPatientCount = allRows.length;
+  const overduePatientCount = allRows.filter(r => Number(r.stats.overdue) > 0).length;
+
   /* ═══════════════════════════════════════════════════════════════
      DRILL VIEW
      ═══════════════════════════════════════════════════════════════ */
@@ -168,11 +171,10 @@ export default function TeamQueue({
           suffix=""
           color={COLORS.blue}
           delay={0}
-          onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Open Items"
-          value={String(totalOpen)}
+          label="Assigned Patients"
+          value={String(assignedPatientCount)}
           prev="312"
           icon={ListChecks}
           trend="up"
@@ -182,8 +184,8 @@ export default function TeamQueue({
           onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}
         />
         <KpiCard
-          label="Overdue"
-          value={String(overdueItems)}
+          label="Overdue Patients"
+          value={String(overduePatientCount)}
           prev="34"
           icon={AlertTriangle}
           trend="down"
@@ -201,16 +203,15 @@ export default function TeamQueue({
           suffix="%"
           color={COLORS.emerald}
           delay={300}
-          onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}
         />
       </div>
 
       {/* Charts — stacked vertically for better label readability with 8 members */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
-        <ChartCard title={chart1.title} delay={300} onClick={() => { setDrillFilter('all'); setViewMode('drill'); }}>
+        <ChartCard title={chart1.title} delay={300}>
           <RenderChart chart={chart1} />
         </ChartCard>
-        <ChartCard title={chart2.title} delay={400} onClick={() => { setDrillFilter('overdue'); setViewMode('drill'); }}>
+        <ChartCard title={chart2.title} delay={400}>
           <RenderChart chart={chart2} />
         </ChartCard>
       </div>
@@ -225,6 +226,16 @@ export default function TeamQueue({
           <div
             key={member.name}
             onClick={() => { setDrillFilter(member.name); setViewMode('drill'); }}
+            role="button"
+            tabIndex={0}
+            aria-label={`View patients for ${member.name}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setDrillFilter(member.name);
+                setViewMode('drill');
+              }
+            }}
             style={{
               background: COLORS.white, borderRadius: 10,
               border: `1px solid ${COLORS.border}`, padding: '12px 14px',

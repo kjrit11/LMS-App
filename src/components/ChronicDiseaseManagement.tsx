@@ -74,8 +74,6 @@ const SEVERITY_RISK_MAP: Record<string, 'HIGH' | 'MEDIUM' | 'LOW'> = {
   Mild: 'LOW',
 };
 
-const ALL_CHRONIC_CONDITIONS = Object.values(DISEASE_CONDITION_MAP).flat();
-
 interface Props {
   onSelectPatient: (p: Patient) => void;
   globalFilters: GlobalFilterState;
@@ -280,6 +278,7 @@ export default function ChronicDiseaseManagement({ onSelectPatient, globalFilter
             <button
               key={tab.id}
               onClick={() => { setActiveTab(tab.id); closeDrill(); }}
+              data-testid={`chronic-tab-${tab.id}`}
               style={{
                 display: 'flex', alignItems: 'center', gap: 6,
                 padding: '10px 20px', border: 'none', cursor: 'pointer',
@@ -312,10 +311,9 @@ export default function ChronicDiseaseManagement({ onSelectPatient, globalFilter
             diseases={filteredDiseases}
             expandedId={expandedDiseaseId}
             onToggle={id => setExpandedDiseaseId(prev => prev === id ? null : id)}
-            onDrill={openDrill}
           />
         )}
-        {activeTab === 'overview' && <PopulationOverviewTab diseases={filteredDiseases} onDrill={openDrill} />}
+        {activeTab === 'overview' && <PopulationOverviewTab diseases={filteredDiseases} />}
         {activeTab === 'alerts' && <ActiveAlertsTab alerts={filteredAlerts} onDrill={openDrill} onSelectPatient={onSelectPatient} />}
       </div>
 
@@ -369,12 +367,10 @@ function DiseaseProgramsTab({
   diseases,
   expandedId,
   onToggle,
-  onDrill,
 }: {
   diseases: ChronicDiseaseProgram[];
   expandedId: string | null;
   onToggle: (id: string) => void;
-  onDrill: (filter: PatientFilter, color: string) => void;
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -400,7 +396,6 @@ function DiseaseProgramsTab({
           disease={disease}
           isExpanded={expandedId === disease.id}
           onToggle={() => onToggle(disease.id)}
-          onDrill={onDrill}
           delay={i * 40}
         />
       ))}
@@ -419,13 +414,11 @@ function DiseaseRow({
   disease,
   isExpanded,
   onToggle,
-  onDrill,
   delay,
 }: {
   disease: ChronicDiseaseProgram;
   isExpanded: boolean;
   onToggle: () => void;
-  onDrill: (filter: PatientFilter, color: string) => void;
   delay: number;
 }) {
   const controlColor = disease.controlRate >= disease.controlTarget ? COLORS.emerald
@@ -437,12 +430,6 @@ function DiseaseRow({
     : COLORS.rose;
 
   const catColor = CATEGORY_COLORS[disease.category];
-
-  const handleDrillPatients = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const conditions = DISEASE_CONDITION_MAP[disease.id] || [disease.name];
-    onDrill({ conditions, label: `${disease.name} — All Patients` }, disease.color);
-  };
 
   return (
     <div style={{ animation: `fadeSlideUp 0.4s ease ${delay}ms both` }}>
@@ -507,48 +494,27 @@ function DiseaseRow({
             </LineChart>
           </ResponsiveContainer>
         </div>
-
-        {/* Drill to patients */}
-        <button
-          onClick={handleDrillPatients}
-          title="View patients"
+        <div
+          title="Patient drill not available for aggregate disease rollups"
+          aria-hidden="true"
           style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: 28, height: 28, borderRadius: 6, border: `1px solid ${COLORS.border}`,
-            background: COLORS.bg, cursor: 'pointer', transition: 'all 0.15s ease',
+            background: COLORS.bg, color: COLORS.slateLight,
           }}
-          onMouseEnter={e => { e.currentTarget.style.background = disease.color + '14'; e.currentTarget.style.borderColor = disease.color; }}
-          onMouseLeave={e => { e.currentTarget.style.background = COLORS.bg; e.currentTarget.style.borderColor = COLORS.border; }}
         >
-          <Users size={13} color={disease.color} />
-        </button>
+          <Users size={13} color={COLORS.slateLight} />
+        </div>
       </div>
 
       {/* Expanded 3-panel detail */}
-      {isExpanded && <DiseaseDetail disease={disease} onDrill={onDrill} />}
+      {isExpanded && <DiseaseDetail disease={disease} />}
     </div>
   );
 }
 
 /* ── Expanded Detail — 3-panel view ── */
-function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; onDrill: (filter: PatientFilter, color: string) => void }) {
-  const conditions = DISEASE_CONDITION_MAP[disease.id] || [disease.name];
-
-  const handlePieClick = (_: unknown, index: number) => {
-    const seg = disease.severityDistribution[index];
-    if (!seg) return;
-    const riskLevel = SEVERITY_RISK_MAP[seg.level];
-    if (riskLevel) {
-      onDrill({ conditions, riskLevels: [riskLevel], label: `${disease.name} — ${seg.level} Severity` }, seg.color);
-    } else {
-      onDrill({ conditions, label: `${disease.name} — ${seg.level} Severity` }, disease.color);
-    }
-  };
-
-  const handleInterventionClick = (intName: string) => {
-    onDrill({ conditions, label: `${disease.name} — ${intName}` }, disease.color);
-  };
-
+function DiseaseDetail({ disease }: { disease: ChronicDiseaseProgram }) {
   return (
     <div style={{
       display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16,
@@ -576,8 +542,6 @@ function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; o
               paddingAngle={3}
               dataKey="count"
               nameKey="level"
-              style={{ cursor: 'pointer' }}
-              onClick={handlePieClick}
             >
               {disease.severityDistribution.map((seg, j) => (
                 <Cell key={j} fill={seg.color} stroke="none" />
@@ -591,7 +555,7 @@ function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; o
             />
           </PieChart>
         </ResponsiveContainer>
-        <div style={{ fontSize: 11, color: COLORS.slateLight, textAlign: 'center', marginTop: 2 }}>Click a segment to view patients</div>
+        <div style={{ fontSize: 11, color: COLORS.slateLight, textAlign: 'center', marginTop: 2 }}>Severity mix for the selected disease program</div>
       </div>
 
       {/* Panel 2: 6-Month Control Rate Trend */}
@@ -633,10 +597,7 @@ function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; o
             {disease.topInterventions.map(int => (
               <tr
                 key={int.name}
-                onClick={() => handleInterventionClick(int.name)}
-                style={{ cursor: 'pointer', transition: 'background 0.15s ease' }}
-                onMouseEnter={e => { e.currentTarget.style.background = disease.color + '0A'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                style={{ transition: 'background 0.15s ease' }}
               >
                 <td style={{ padding: '6px 0', fontWeight: 600, color: COLORS.navy }}>{int.name}</td>
                 <td style={{ padding: '6px 0', textAlign: 'right', color: COLORS.slate }}>{int.enrolled.toLocaleString()}</td>
@@ -647,7 +608,7 @@ function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; o
             ))}
           </tbody>
         </table>
-        <div style={{ fontSize: 11, color: COLORS.slateLight, textAlign: 'center', marginTop: 6 }}>Click a row to view patients</div>
+        <div style={{ fontSize: 11, color: COLORS.slateLight, textAlign: 'center', marginTop: 6 }}>Intervention enrollment and adherence summary</div>
       </div>
     </div>
   );
@@ -657,7 +618,7 @@ function DiseaseDetail({ disease, onDrill }: { disease: ChronicDiseaseProgram; o
    TAB 2 — POPULATION OVERVIEW
    ═══════════════════════════════════════════════════════════════ */
 
-function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDiseaseProgram[]; onDrill: (filter: PatientFilter, color: string) => void }) {
+function PopulationOverviewTab({ diseases }: { diseases: ChronicDiseaseProgram[] }) {
   const popData = diseases.map(d => ({ name: d.name.length > 18 ? d.name.slice(0, 16) + '...' : d.name, fullName: d.name, members: d.memberCount, fill: d.color, diseaseId: d.id }));
   const controlData = diseases.map(d => ({ name: d.name.length > 14 ? d.name.slice(0, 12) + '...' : d.name, fullName: d.name, rate: d.controlRate, target: d.controlTarget, fill: d.color, diseaseId: d.id }));
   const pmpmData = [...diseases].sort((a, b) => b.pmpm - a.pmpm).map(d => ({ name: d.name.length > 14 ? d.name.slice(0, 12) + '...' : d.name, fullName: d.name, pmpm: d.pmpm, fill: d.color, diseaseId: d.id }));
@@ -667,28 +628,6 @@ function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDisease
   const avgControl = diseases.length ? (diseases.reduce((s, d) => s + d.controlRate, 0) / diseases.length).toFixed(1) : '0';
   const avgReadmit = diseases.length ? (diseases.reduce((s, d) => s + d.readmitRate, 0) / diseases.length).toFixed(1) : '0';
   const avgPmpm = diseases.length ? Math.round(diseases.reduce((s, d) => s + d.pmpm, 0) / diseases.length) : 0;
-
-  const drillByDiseaseId = (diseaseId: string, label: string) => {
-    const disease = CHRONIC_DISEASES.find(d => d.id === diseaseId);
-    const conditions = DISEASE_CONDITION_MAP[diseaseId] || (disease ? [disease.name] : ALL_CHRONIC_CONDITIONS);
-    onDrill({ conditions, label }, disease?.color || COLORS.blue);
-  };
-
-  /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-  const handleBarClick = (data: any) => {
-    if (data?.activePayload?.[0]?.payload) {
-      const p = data.activePayload[0].payload;
-      drillByDiseaseId(p.diseaseId, `${p.fullName} — Patients`);
-    }
-  };
-
-  const kpiDrills: PatientFilter[] = [
-    { conditions: ALL_CHRONIC_CONDITIONS, label: 'All Chronic Disease Members' },
-    { conditions: ALL_CHRONIC_CONDITIONS, label: 'All Chronic Disease Members — Control Rate' },
-    { riskLevels: ['HIGH'], label: 'High-Risk Chronic Members — Readmission' },
-    { riskLevels: ['HIGH', 'MEDIUM'], conditions: ALL_CHRONIC_CONDITIONS, label: 'Medium+ Risk Chronic Members — Cost' },
-  ];
-  const kpiColors = [COLORS.blue, COLORS.emerald, COLORS.rose, COLORS.violet];
 
   return (
     <div>
@@ -704,15 +643,12 @@ function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDisease
           return (
             <div
               key={i}
-              onClick={() => onDrill(kpiDrills[i], kpiColors[i])}
+              data-testid={`chronic-overview-kpi-${i}`}
               style={{
                 background: COLORS.white, borderRadius: 10, padding: '16px 20px',
-                border: `1px solid ${COLORS.border}`, cursor: 'pointer',
+                border: `1px solid ${COLORS.border}`,
                 animation: `fadeSlideUp 0.4s ease ${i * 60}ms both`,
-                transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = kpi.color; e.currentTarget.style.boxShadow = `0 2px 8px ${kpi.color}20`; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.boxShadow = 'none'; }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: kpi.color + '14', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -729,21 +665,26 @@ function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDisease
       {/* Charts */}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
         {/* Horizontal bar: Population by Disease */}
-        <div style={{
-          background: COLORS.white, borderRadius: 10, padding: 20,
-          border: `1px solid ${COLORS.border}`,
-          animation: 'fadeSlideUp 0.4s ease 200ms both',
-        }}>
+        <div
+          data-testid="chronic-overview-population-chart"
+          style={{
+            background: COLORS.white,
+            borderRadius: 10,
+            padding: 20,
+            border: `1px solid ${COLORS.border}`,
+            animation: 'fadeSlideUp 0.4s ease 200ms both',
+          }}
+        >
           <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>
             Disease Population
           </h3>
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={popData} layout="vertical" margin={{ left: 10 }} onClick={handleBarClick}>
+            <BarChart data={popData} layout="vertical" margin={{ left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} horizontal={false} />
               <XAxis type="number" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} tickFormatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(0)}K` : String(v)} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: COLORS.slate }} axisLine={false} tickLine={false} width={120} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [v.toLocaleString(), 'Members']} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
-              <Bar dataKey="members" radius={[0, 4, 4, 0]} barSize={18} style={{ cursor: 'pointer' }}>
+              <Bar dataKey="members" radius={[0, 4, 4, 0]} barSize={18}>
                 {popData.map((d, i) => <Cell key={i} fill={d.fill} />)}
               </Bar>
             </BarChart>
@@ -755,19 +696,21 @@ function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDisease
           background: COLORS.white, borderRadius: 10, padding: 20,
           border: `1px solid ${COLORS.border}`,
           animation: 'fadeSlideUp 0.4s ease 260ms both',
-        }}>
+        }}
+          data-testid="chronic-overview-control-chart"
+        >
           <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>
             Control Rate vs Target
           </h3>
           <ResponsiveContainer width="100%" height={260}>
-            <BarChart data={controlData} margin={{ left: 10 }} onClick={handleBarClick}>
+            <BarChart data={controlData} margin={{ left: 10 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
               <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} domain={[0, 100]} />
               <Tooltip contentStyle={tooltipStyle} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
               <Legend verticalAlign="top" height={28} formatter={(v: string) => <span style={{ fontSize: 11, color: COLORS.slate }}>{v}</span>} />
-              <Bar dataKey="rate" name="Control Rate" fill={COLORS.blue} radius={[4, 4, 0, 0]} barSize={14} style={{ cursor: 'pointer' }} />
-              <Bar dataKey="target" name="Target" fill={COLORS.borderLight} radius={[4, 4, 0, 0]} barSize={14} stroke={COLORS.slateLight} strokeWidth={1} strokeDasharray="3 3" style={{ cursor: 'pointer' }} />
+              <Bar dataKey="rate" name="Control Rate" fill={COLORS.blue} radius={[4, 4, 0, 0]} barSize={14} />
+              <Bar dataKey="target" name="Target" fill={COLORS.borderLight} radius={[4, 4, 0, 0]} barSize={14} stroke={COLORS.slateLight} strokeWidth={1} strokeDasharray="3 3" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -778,17 +721,19 @@ function PopulationOverviewTab({ diseases, onDrill }: { diseases: ChronicDisease
         background: COLORS.white, borderRadius: 10, padding: 20,
         border: `1px solid ${COLORS.border}`,
         animation: 'fadeSlideUp 0.4s ease 320ms both',
-      }}>
+      }}
+        data-testid="chronic-overview-pmpm-chart"
+      >
         <h3 style={{ fontSize: 14, fontWeight: 700, color: COLORS.navy, fontFamily: FONTS.head, margin: '0 0 12px' }}>
           PMPM Cost by Disease
         </h3>
         <ResponsiveContainer width="100%" height={260}>
-          <BarChart data={pmpmData} margin={{ left: 10 }} onClick={handleBarClick}>
+          <BarChart data={pmpmData} margin={{ left: 10 }}>
             <CartesianGrid strokeDasharray="3 3" stroke={COLORS.borderLight} />
             <XAxis dataKey="name" tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} angle={-30} textAnchor="end" height={60} />
             <YAxis tick={{ fontSize: 11, fill: COLORS.slateLight }} axisLine={false} tickLine={false} tickFormatter={(v: number) => `$${v.toLocaleString()}`} />
             <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${v.toLocaleString()}`, 'PMPM']} labelFormatter={(_: unknown, payload: Array<{ payload?: { fullName?: string } }>) => payload?.[0]?.payload?.fullName ?? ''} />
-            <Bar dataKey="pmpm" radius={[4, 4, 0, 0]} barSize={24} style={{ cursor: 'pointer' }}>
+            <Bar dataKey="pmpm" radius={[4, 4, 0, 0]} barSize={24}>
               {pmpmData.map((d, i) => <Cell key={i} fill={d.fill} />)}
             </Bar>
           </BarChart>
@@ -889,6 +834,7 @@ function DiseaseAlertCard({
   return (
     <div
       onClick={handleClick}
+      data-testid={`chronic-alert-card-${alert.id}`}
       style={{
         display: 'flex', gap: 12, padding: '12px 16px',
         background: COLORS.white, borderRadius: 8,

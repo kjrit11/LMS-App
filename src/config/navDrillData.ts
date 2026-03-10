@@ -3997,10 +3997,10 @@ export const NAV_DRILL_DATA: Record<string, Record<string, DrillDetail>> = {
   'ma-cahps-survey': qp,
   'ma-member-complaints': qp,
   // Quality Programs — ACO Quality Measures
-  'app_plus': qp,
-  'ecqm': qp,
-  'mips': qp,
-  'mssp': qp,
+  'app_plus': {},
+  'ecqm': {},
+  'mips': {},
+  'mssp': {},
   // Quality Programs — Medicare (generated)
   ...MEDICARE_DRILL_DATA,
   // Quality Programs — Medicaid (generated)

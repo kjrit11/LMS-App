@@ -18,6 +18,7 @@ import { ProgressRow, AlertBanners, ActivityFeed, DonutRow } from './DashboardWi
 import type { Patient } from '@/config/patientData';
 import type { GlobalFilterState } from '@/design-system/components/GlobalFilterBar';
 import { applyGlobalFiltersToDashboardData } from '@/lib/globalDashboardFilters';
+import { formatMetricValue } from '@/lib/formatters';
 import type { Persona, DrillDetail, DashboardData, DrillQueryContext } from '@/types';
 
 interface DashboardProps {
@@ -46,14 +47,14 @@ function normalizeCellValue(value: unknown): string | number {
 
 function buildFallbackDetail(binding: DrillBinding, data: DashboardData): DrillDetail {
   if (binding.sourceType === 'kpi') {
-    const payload = binding.fallbackPayload as { value: string; prev: string };
+    const payload = binding.fallbackPayload as { value: string; prev: string; displayValue: string; displayPrev: string };
     return {
       title: `${binding.title} — Detail`,
       subtitle: 'Summary metric drill-down view with cohort context and patient-level records',
       color: COLORS.blue,
       summaryCards: [
-        { label: 'Current Value', value: payload.value },
-        { label: 'Prior Period', value: payload.prev },
+        { label: 'Current Value', value: payload.displayValue },
+        { label: 'Prior Period', value: payload.displayPrev },
         { label: 'Market', value: String(binding.queryContext.filters.market) },
         { label: 'Persona', value: String(binding.queryContext.filters.persona) },
       ],
@@ -62,8 +63,8 @@ function buildFallbackDetail(binding: DrillBinding, data: DashboardData): DrillD
         rows: [
           {
             Metric: binding.title,
-            Current: payload.value,
-            Prior: payload.prev,
+            Current: payload.displayValue,
+            Prior: payload.displayPrev,
             Page: String(binding.queryContext.filters.page),
             Status: 'active',
           },
@@ -157,9 +158,13 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
   }, [activePage]);
 
   const isOverview = activePage === 'overview';
+  const qualityOverviewPage = activePage === 'quality-programs';
+  const useLobQualityOverview = qualityOverviewPage && (selectedMarket === 'medicaid' || selectedMarket === 'medicare' || selectedMarket === 'payer-all');
   const rawData: DashboardData | undefined = isOverview
     ? PERSONA_DASHBOARDS[persona.id]
-    : NAV_PAGE_DATA[activePage];
+    : qualityOverviewPage && !useLobQualityOverview
+      ? NAV_PAGE_DATA['all-programs']
+      : NAV_PAGE_DATA[activePage];
 
   const data = useMemo(() => (rawData ? applyGlobalFiltersToDashboardData(rawData, globalFilters) : undefined), [rawData, globalFilters]);
 
@@ -193,6 +198,7 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
       const key = `kpi-${index}`;
       const metricId = slugifyMetricId(kpi.drillKey || `${activePage}-${kpi.label}`);
       const parsedValue = Number(String(kpi.value).replace(/[^0-9.]/g, ''));
+      const displayValue = formatMetricValue(kpi.label, kpi.value, { suffix: kpi.suffix });
       register({
         key,
         sourceType: 'kpi',
@@ -201,10 +207,16 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
         destinationRoute: buildDetailRoute(persona.id, metricId),
         queryContext: defaultQueryContext('kpi', metricId, {
           ...baseFilters,
-          value: kpi.value,
+          sourceLabel: kpi.label,
+          sourceValue: displayValue,
           summaryCount: Number.isFinite(parsedValue) ? parsedValue : data.table.rows.length,
         }),
-        fallbackPayload: { value: kpi.value, prev: kpi.prev },
+        fallbackPayload: {
+          value: kpi.value,
+          prev: kpi.prev,
+          displayValue,
+          displayPrev: formatMetricValue(kpi.label, kpi.prev, { suffix: kpi.suffix }),
+        },
       });
     });
 
@@ -217,7 +229,12 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
         metricId,
         title: chart.title,
         destinationRoute: buildDetailRoute(persona.id, metricId),
-        queryContext: defaultQueryContext('chart', metricId, { ...baseFilters, summaryCount: chart.data.length }),
+        queryContext: defaultQueryContext('chart', metricId, {
+          ...baseFilters,
+          sourceLabel: chart.title,
+          sourceValue: String(chart.data.length),
+          summaryCount: chart.data.length,
+        }),
         fallbackPayload: chart,
       });
     });
@@ -231,7 +248,12 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
         metricId,
         title: donut.title,
         destinationRoute: buildDetailRoute(persona.id, metricId),
-        queryContext: defaultQueryContext('donut', metricId, { ...baseFilters, summaryCount: donut.segments.length }),
+        queryContext: defaultQueryContext('donut', metricId, {
+          ...baseFilters,
+          sourceLabel: donut.title,
+          sourceValue: donut.centerValue || String(donut.segments.length),
+          summaryCount: donut.segments.length,
+        }),
         fallbackPayload: donut,
       });
     });
@@ -246,7 +268,12 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
         metricId,
         title: rowLabel,
         destinationRoute: buildDetailRoute(persona.id, metricId),
-        queryContext: defaultQueryContext('table-row', metricId, { ...baseFilters, summaryCount: 1 }),
+        queryContext: defaultQueryContext('table-row', metricId, {
+          ...baseFilters,
+          sourceLabel: String(rowLabel),
+          sourceValue: '1',
+          summaryCount: 1,
+        }),
         fallbackPayload: { rowIndex: index },
       });
     });
@@ -261,7 +288,7 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
       ...binding.queryContext,
       filters: {
         ...binding.queryContext.filters,
-        summaryCount: detail.breakdownTable.rows.length,
+        detailRowCount: detail.breakdownTable.rows.length,
       },
     };
     return {
@@ -318,7 +345,7 @@ export default function Dashboard({ persona, activePage, selectedLob = 'commerci
     setDrillStack([detail]);
   }, [data, drillBindings.byMetricId, drillStack.length, persona.id, resolveDrillDetail]);
 
-  const lobMatch = activePage === 'quality-programs'
+  const lobMatch = useLobQualityOverview
     ? LOB_CONFIG.find((lob) => lob.id === selectedLob)
     : activePage.startsWith('lob-')
       ? LOB_CONFIG.find((l) => `lob-${l.id}` === activePage)

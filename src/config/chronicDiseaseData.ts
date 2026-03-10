@@ -4,6 +4,7 @@
 
 import type { ChronicDiseaseProgram, ChronicDiseaseAlert, DiseaseCategory } from '@/types';
 import { COLORS, CHART_COLORS } from '@/config/tokens';
+import { PATIENTS } from './patientData';
 
 /* ─── Seeded random (same pattern as patientData.ts) ─── */
 function sr(seed: number) {
@@ -312,6 +313,30 @@ const LAST_NAMES = ['Garcia', 'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 
 
 const r2 = sr(8831);
 
+const DISEASE_PATIENT_MATCH: Record<string, string[]> = {
+  'diabetes-t2': ['Diabetes'],
+  hypertension: ['Hypertension'],
+  'heart-failure': ['Heart Failure'],
+  copd: ['COPD'],
+  'ckd-stage3': ['CKD'],
+  depression: ['Depressive Disorder'],
+  asthma: ['Asthma'],
+  cad: ['Atrial Fibrillation', 'Peripheral Vascular'],
+  obesity: ['Obesity'],
+  anxiety: ['Anxiety'],
+};
+
+function pickPatientForDisease(diseaseId: string, offset: number) {
+  const conditions = DISEASE_PATIENT_MATCH[diseaseId] || [];
+  const matches = PATIENTS.filter((patient) =>
+    patient.conditions.some((condition) =>
+      conditions.some((needle) => condition.name.includes(needle)),
+    ),
+  );
+  if (matches.length === 0) return null;
+  return matches[offset % matches.length];
+}
+
 function generateAlerts(): ChronicDiseaseAlert[] {
   const alerts: ChronicDiseaseAlert[] = [];
   let id = 1;
@@ -320,8 +345,9 @@ function generateAlerts(): ChronicDiseaseAlert[] {
     // Readmission alerts (2-3 per disease)
     const readmitCount = ri(2, 3, r2);
     for (let i = 0; i < readmitCount; i++) {
-      const fn = FIRST_NAMES[ri(0, FIRST_NAMES.length - 1, r2)];
-      const ln = LAST_NAMES[ri(0, LAST_NAMES.length - 1, r2)];
+      const patient = pickPatientForDisease(disease.id, i + id);
+      const fn = patient?.firstName || FIRST_NAMES[ri(0, FIRST_NAMES.length - 1, r2)];
+      const ln = patient?.lastName || LAST_NAMES[ri(0, LAST_NAMES.length - 1, r2)];
       const hour = ri(0, 23, r2);
       const min = ri(0, 59, r2);
       const day = ri(20, 26, r2);
@@ -335,7 +361,7 @@ function generateAlerts(): ChronicDiseaseAlert[] {
         detail: `${r2() > 0.5 ? 'Hospital readmission within 30 days' : 'Emergency department visit'} for ${disease.name}-related complication. ${r2() > 0.5 ? 'Northwestern Memorial' : 'Rush University Medical Center'}.`,
         timestamp: `Feb ${day}, 2026 ${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}`,
         patientName: `${fn} ${ln}`,
-        mrn: `MRN${String(ri(100000, 999999, r2))}`,
+        mrn: patient?.mrn || `MRN${String(ri(100000, 999999, r2))}`,
       });
     }
 
