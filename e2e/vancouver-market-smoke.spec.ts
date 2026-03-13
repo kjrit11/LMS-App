@@ -34,4 +34,23 @@ test.describe('Vancouver Health Authority smoke', () => {
     await expect(page.getByRole('heading', { name: 'Patient 360 Access Patterns' })).toBeVisible();
     await expect(page.getByText('Patients Available')).toBeVisible();
   });
+
+  test('chief data & analytics officer sees Vancouver population health dashboard data', async ({ page }) => {
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+
+    await page.getByTestId('market-select-dropdown').selectOption({ value: 'vancouver-health-authority' });
+    await page.getByTestId('market-continue-button').click();
+
+    await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
+    await page.getByTestId('persona-card-vha-chief-data-analytics-officer').click();
+
+    await expect(page.getByRole('heading', { name: 'Chief Data & Analytics Officer' })).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-population-health')).toBeVisible();
+
+    await page.getByTestId('sidebar-item-population-health').click();
+
+    await expect(page.getByText('Dashboard data not configured for this view.')).toHaveCount(0);
+    await expect(page.getByText('Population Served')).toBeVisible();
+    await expect(page.getByText('Chronic Disease Burden')).toBeVisible();
+  });
 });

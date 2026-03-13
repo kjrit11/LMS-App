@@ -438,6 +438,7 @@ const vancouverPatient360 = buildVancouverDashboard({
 });
 
 const VANCOUVER_PAGE_DATA: Record<string, DashboardData> = {
+  'population-health': vancouverPopulationOverview,
   'public-health': vancouverPublicHealth,
   'epidemiology-dashboard': vancouverPublicHealth,
   'preventive-programs': buildVancouverDashboard({
