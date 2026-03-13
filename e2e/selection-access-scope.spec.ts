@@ -8,7 +8,7 @@ async function openSectionAccess(page: import('@playwright/test').Page) {
 
 async function pickScope(
   page: import('@playwright/test').Page,
-  market: 'medicaid' | 'medicare' | 'payer-all' | 'acos' | 'health-system',
+  market: 'medicaid' | 'medicare' | 'payer-all' | 'acos' | 'health-system' | 'vancouver-health-authority',
   personaId: string,
 ) {
   await page.getByTestId('section-access-market-select').selectOption({ value: market });
@@ -50,6 +50,56 @@ async function saveAccess(page: import('@playwright/test').Page) {
   await expect(saveButton).toBeEnabled();
   await saveButton.click();
   await expect(saveButton).toContainText('Save Access', { timeout: 15000 });
+}
+
+async function readPersistedPersonaSections(
+  page: import('@playwright/test').Page,
+  market: 'medicaid' | 'medicare' | 'payer-all' | 'acos' | 'health-system' | 'vancouver-health-authority',
+  personaId: string,
+) {
+  const token = await page.evaluate(() => sessionStorage.getItem('ci_auth_token'));
+  const payload = token
+    ? await (async () => {
+        const response = await page.request.get('/api/config?type=personas', {
+          headers: {
+            'X-Auth-Token': token,
+          },
+        });
+        expect(response.ok()).toBeTruthy();
+        return response.json();
+      })()
+    : await page.evaluate(() => {
+        const raw = window.localStorage.getItem('ci_config_personas');
+        return raw ? JSON.parse(raw) : null;
+      });
+
+  expect(payload).toBeTruthy();
+  const personasByMarket = payload?.data?.personasByMarket || payload?.personasByMarket;
+  const persona = (personasByMarket?.[market] || []).find((entry: { id: string }) => entry.id === personaId);
+  expect(persona).toBeTruthy();
+  return persona?.navSections || [];
+}
+
+async function navigateToMarketSelection(page: import('@playwright/test').Page) {
+  await page.goto('/');
+  if (await page.getByTestId('login-screen').count()) {
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+    return;
+  }
+  if (await page.getByTestId('market-selection-screen').count()) {
+    await expect(page.getByTestId('market-selection-screen')).toBeVisible();
+    return;
+  }
+  if (await page.getByTestId('sidebar-switch-persona').count()) {
+    await page.getByTestId('sidebar-switch-persona').click();
+    await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
+  }
+  if (await page.getByTestId('landing-market-switch').count()) {
+    await page.getByTestId('landing-market-switch').click();
+    await expect(page.getByTestId('market-selection-screen')).toBeVisible();
+    return;
+  }
+  await expect(page.getByTestId('market-selection-screen')).toBeVisible();
 }
 
 test.describe('Selection access scoped by market + persona', () => {
@@ -113,5 +163,72 @@ test.describe('Selection access scoped by market + persona', () => {
     await pickScope(page, market, primaryPersona);
     await setToggleState(page, market, primaryPersona, sectionId, primaryBefore);
     await saveAccess(page);
+  });
+
+  test('Vancouver market access changes only affect the selected Vancouver persona at runtime', async ({ page }) => {
+    page.on('dialog', async (dialog) => {
+      await dialog.accept();
+    });
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+    await openSectionAccess(page);
+
+    const market = 'vancouver-health-authority';
+    const scopedPersona = 'vha-public-health-officer';
+    const comparisonPersona = 'vha-ceo';
+    const sectionId = 'analytics-reporting';
+
+    await pickScope(page, market, scopedPersona);
+    const scopedBefore = await readToggleState(page, market, scopedPersona, sectionId);
+
+    await pickScope(page, market, comparisonPersona);
+    const comparisonBefore = await readToggleState(page, market, comparisonPersona, sectionId);
+    try {
+      await pickScope(page, market, scopedPersona);
+      await setToggleState(page, market, scopedPersona, sectionId, false);
+      await saveAccess(page);
+
+      const persistedSections = await readPersistedPersonaSections(page, market, scopedPersona);
+      expect(persistedSections).not.toContain(sectionId);
+
+      await navigateToMarketSelection(page);
+
+      await page.getByTestId('market-select-dropdown').selectOption({ value: market });
+      await page.getByTestId('market-continue-button').click();
+      await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
+
+      const reloadedSections = await page.evaluate(({ currentMarket, currentPersona }) => {
+        const debug = (window as Window & {
+          __ciDebugAppConfig?: {
+            personasByMarket?: Record<string, Array<{ id: string; navSections?: string[] }>>;
+          };
+        }).__ciDebugAppConfig;
+        const persona = debug?.personasByMarket?.[currentMarket]?.find((entry) => entry.id === currentPersona);
+        return persona?.navSections || [];
+      }, { currentMarket: market, currentPersona: scopedPersona });
+      expect(reloadedSections).not.toContain(sectionId);
+
+      await page.getByTestId(`persona-card-${scopedPersona}`).click();
+      await expect(page.getByRole('heading', { name: 'Public Health Officer' })).toBeVisible();
+      await expect(page.getByTestId('sidebar-item-analytics-reporting')).toHaveCount(0);
+      await expect(page.getByTestId('sidebar-item-mental-health-substance-use')).toBeVisible();
+
+      await page.getByTestId('sidebar-switch-persona').click();
+      await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
+      await page.getByTestId(`persona-card-${comparisonPersona}`).click();
+      await expect(page.getByRole('heading', { name: 'CEO' })).toBeVisible();
+      await expect(page.getByTestId('sidebar-item-analytics-reporting')).toBeVisible();
+
+      await navigateToMarketSelection(page);
+      await openSectionAccess(page);
+      await pickScope(page, market, comparisonPersona);
+      const comparisonAfter = await readToggleState(page, market, comparisonPersona, sectionId);
+      expect(comparisonAfter).toBe(comparisonBefore);
+    } finally {
+      await navigateToMarketSelection(page);
+      await openSectionAccess(page);
+      await pickScope(page, market, scopedPersona);
+      await setToggleState(page, market, scopedPersona, sectionId, scopedBefore);
+      await saveAccess(page);
+    }
   });
 });

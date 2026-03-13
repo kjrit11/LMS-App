@@ -10,7 +10,7 @@ function getStorageKey(type: ConfigType): string {
 
 function isNetworkError(err: unknown): boolean {
   const message = err instanceof Error ? err.message : String(err);
-  return /fetch|network|failed to fetch|err_connection|err_name_not_resolved|load failed|request failed|http 404/i.test(message);
+  return /fetch|network|failed to fetch|err_connection|err_name_not_resolved|load failed|request failed|http 404|unexpected token|json/i.test(message);
 }
 
 function readLocalConfig<T>(type: ConfigType): T | null {
