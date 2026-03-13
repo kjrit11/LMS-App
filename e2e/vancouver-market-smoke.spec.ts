@@ -45,6 +45,9 @@ test.describe('Vancouver Health Authority smoke', () => {
     await page.getByTestId('persona-card-vha-chief-data-analytics-officer').click();
 
     await expect(page.getByRole('heading', { name: 'Chief Data & Analytics Officer' })).toBeVisible();
+    await expect(page.getByText('Dashboard data not configured for this view.')).toHaveCount(0);
+    await expect(page.getByText('Population Served')).toBeVisible();
+    await expect(page.getByText('Predictive Alerts')).toBeVisible();
     await expect(page.getByTestId('sidebar-item-population-health')).toBeVisible();
 
     await page.getByTestId('sidebar-item-population-health').click();

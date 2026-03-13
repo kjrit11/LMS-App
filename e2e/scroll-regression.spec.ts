@@ -53,4 +53,14 @@ test.describe('Scroll and overflow regression', () => {
     await page.getByTestId('sidebar-sub-cohorts').click();
     await assertElementScrollable(page, '[data-testid="population-health-scroll-region"]');
   });
+
+  test('data quality parent route renders overview instead of blank state', async ({ page }) => {
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+    await enterPersona(page, 'quality-director', 'medicare');
+
+    await page.getByTestId('sidebar-item-data-quality').click();
+    await expect(page.getByText('Dashboard data not configured for this view.')).toHaveCount(0);
+    await expect(page.getByText('Overall Quality Score')).toBeVisible();
+    await expect(page.getByText('Quality Domain Scorecard')).toBeVisible();
+  });
 });

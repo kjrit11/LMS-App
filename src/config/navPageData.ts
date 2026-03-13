@@ -1210,6 +1210,56 @@ const referralAnalysis: DashboardData = {
    DATA QUALITY — Sub-pages
    ═══════════════════════════════════════════════════════════════════ */
 
+const dataQualityOverview: DashboardData = {
+  greeting: 'Data Quality Overview',
+  subtitle: 'Enterprise data quality performance across completeness, conformance, validity, timeliness, and feed health',
+  kpis: [
+    { label: 'Overall Quality Score', value: '93.4', prev: '90.8', icon: ShieldCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Domains Passing', value: '9', prev: '7', icon: CheckCircle2, trend: 'up', suffix: '/12', color: CHART_COLORS.chart2 },
+    { label: 'Critical Issues Open', value: '18', prev: '26', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Feeds Within SLA', value: '98.2', prev: '94.6', icon: Signal, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+  ],
+  charts: [
+    {
+      title: 'Quality Domain Scorecard',
+      type: 'bar',
+      data: [
+        { domain: 'Completeness', score: 94.2 },
+        { domain: 'Conformance', score: 93.8 },
+        { domain: 'Validity', score: 91.6 },
+        { domain: 'Timeliness', score: 89.4 },
+        { domain: 'Feed Scores', score: 97.3 },
+      ],
+      bars: [{ key: 'score', color: CHART_COLORS.chart1, name: 'Score %' }],
+    },
+    {
+      title: '30-Day Issue Trend',
+      type: 'line',
+      data: [
+        { week: 'W1', Issues: 31, Resolved: 22 },
+        { week: 'W2', Issues: 27, Resolved: 24 },
+        { week: 'W3', Issues: 24, Resolved: 21 },
+        { week: 'W4', Issues: 18, Resolved: 26 },
+      ],
+      lines: [
+        { key: 'Issues', color: CHART_COLORS.chart4 },
+        { key: 'Resolved', color: CHART_COLORS.chart2 },
+      ],
+    },
+  ],
+  table: {
+    title: 'Priority Quality Domains',
+    headers: ['Domain', 'Score', 'Primary Risk', 'Feeds', 'Open Issues', 'Owner', 'Status'],
+    rows: [
+      ['Completeness', '94.2%', 'Lab result sparsity', '14', '6', 'Data Ops', 'passing'],
+      ['Conformance', '93.8%', 'HL7/837 mapping drift', '12', '5', 'Integration Team', 'passing'],
+      ['Validity', '91.6%', 'Cross-field rule failures', '11', '4', 'Clinical Data QA', 'at-risk'],
+      ['Timeliness', '89.4%', 'Clinical latency spikes', '9', '3', 'Platform Engineering', 'at-risk'],
+      ['Feed Scores', '97.3%', 'Vendor file variance', '18', '0', 'Data Partnerships', 'passing'],
+    ],
+  },
+};
+
 const completeness: DashboardData = {
   greeting: 'Data Completeness',
   subtitle: 'Field-level completeness scoring across all data domains',
@@ -2033,6 +2083,7 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   'network-leakage': networkLeakage,
   'referral-analysis': referralAnalysis,
   // Data Quality
+  'data-quality': dataQualityOverview,
   'completeness': completeness,
   'conformance': conformance,
   'validity': validity,

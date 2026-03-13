@@ -556,6 +556,99 @@ const analyticsDirector: DashboardData = {
 };
 
 /* ═══════════════════════════════════════════════════════════════
+   VANCOUVER HEALTH AUTHORITY — CHIEF DATA & ANALYTICS OFFICER
+   ═══════════════════════════════════════════════════════════════ */
+const vhaChiefDataAnalyticsOfficer: DashboardData = {
+  greeting: 'Regional Analytics Command Center',
+  subtitle: 'Cross-system analytics, predictive surveillance, public health intelligence, and regional reporting',
+  alerts: [
+    { type: 'warning', title: 'Outbreak surveillance alert', message: 'Respiratory admissions are 12% above baseline in the North Shore cluster. Predictive surveillance escalation is active.' },
+    { type: 'positive', title: 'Data quality milestone', message: 'Regional data quality score reached 96.2% this quarter after HL7 normalization and provider feed cleanup.' },
+  ],
+  kpis: [
+    { label: 'Population Served', value: '1.62M', prev: '1.58M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Predictive Alerts', value: '128', prev: '96', icon: Brain, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Data Quality Score', value: '96.2', prev: '93.7', icon: Database, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+    { label: 'Reporting SLAs Met', value: '98.4', prev: '95.1', icon: Clock, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+  ],
+  progressItems: [
+    { label: 'Population Health Forecasting', value: 82, target: 90, color: CHART_COLORS.chart6, suffix: '%' },
+    { label: 'Public Health Data Coverage', value: 94, target: 98, color: CHART_COLORS.chart2, suffix: '%' },
+    { label: 'Regional Reporting Backlog', value: 14, target: 8, color: CHART_COLORS.chart4 },
+    { label: 'Model Validation Completion', value: 18, target: 20, color: CHART_COLORS.chart1 },
+  ],
+  charts: [
+    {
+      title: 'Regional Population Health Trend',
+      type: 'line',
+      data: MONTHS.map((month, i) => ({
+        month,
+        Served: 1540000 + i * 6200,
+        HighRisk: 184000 + i * 900,
+        PreventiveCompliance: +(72.4 + i * 0.5).toFixed(1),
+      })),
+      lines: [
+        { key: 'Served', color: CHART_COLORS.chart1 },
+        { key: 'HighRisk', color: CHART_COLORS.chart4 },
+        { key: 'PreventiveCompliance', color: CHART_COLORS.chart2 },
+      ],
+    },
+    {
+      title: 'Public Health & Surveillance Signals',
+      type: 'bar',
+      data: [
+        { signal: 'Vaccination Gaps', count: 4200 },
+        { signal: 'Outbreak Alerts', count: 128 },
+        { signal: 'Overdose Signals', count: 82 },
+        { signal: 'ED Utilization Spikes', count: 214 },
+        { signal: 'Housing Risk Closures', count: 640 },
+      ],
+      bars: [{ key: 'count', color: CHART_COLORS.chart6, name: 'Signals' }],
+    },
+  ],
+  donuts: [
+    {
+      title: 'Analytics Delivery Portfolio',
+      centerValue: '42',
+      centerLabel: 'Active Workstreams',
+      segments: [
+        { name: 'Regional Reporting', value: 14, color: CHART_COLORS.chart1 },
+        { name: 'Predictive Models', value: 9, color: CHART_COLORS.chart6 },
+        { name: 'Population Health', value: 11, color: CHART_COLORS.chart2 },
+        { name: 'Public Health', value: 8, color: CHART_COLORS.chart4 },
+      ],
+    },
+    {
+      title: 'Data Source Health',
+      centerValue: '96%',
+      centerLabel: 'Avg Feed Score',
+      segments: [
+        { name: 'Healthy', value: 18, color: CHART_COLORS.chart1 },
+        { name: 'Monitor', value: 5, color: CHART_COLORS.chart4 },
+        { name: 'At Risk', value: 2, color: CHART_COLORS.chart5 },
+      ],
+    },
+  ],
+  table: {
+    title: 'Regional Analytics Priorities',
+    headers: ['Workstream', 'Owner', 'Current Metric', 'Target', 'Next Milestone'],
+    rows: [
+      ['Predictive Surveillance', 'Data Science', '128 active alerts', '<100 unresolved', 'North Shore outbreak review'],
+      ['Population Risk Stratification', 'Population Health', '18.4% high-risk', '<17.5%', 'Q2 risk recalibration'],
+      ['Vaccination Coverage Reporting', 'Public Health', '91.2%', '94.0%', 'School-based campaign refresh'],
+      ['Facility Throughput Analytics', 'Clinical Ops', '36.4 min median', '<32 min', 'ED surge model tuning'],
+      ['Housing & Health Linkage', 'Community Programs', '640 closures', '800 closures', 'Partner feed expansion'],
+    ],
+  },
+  activities: [
+    { time: '12 min ago', label: 'Surveillance model refreshed', detail: 'Respiratory outbreak model retrained with latest facility and lab feeds', icon: Brain, color: CHART_COLORS.chart6 },
+    { time: '38 min ago', label: 'Regional scorecard published', detail: 'Executive scorecard distributed to CEO, CMO, and Public Health Officer', icon: FileText, color: CHART_COLORS.chart1 },
+    { time: '1h ago', label: 'Data quality exception resolved', detail: 'Community clinic feed latency restored within SLA', icon: Database, color: CHART_COLORS.chart2 },
+    { time: '2h ago', label: 'Predictive alert triage', detail: '82 overdose-risk signals routed to crisis intervention teams', icon: AlertTriangle, color: CHART_COLORS.chart4 },
+  ],
+};
+
+/* ═══════════════════════════════════════════════════════════════
    CARE COORDINATOR
    ═══════════════════════════════════════════════════════════════ */
 const careCoordinator: DashboardData = {
@@ -668,4 +761,5 @@ export const PERSONA_DASHBOARDS: Record<string, DashboardData> = {
   'cfo': cfo,
   'analytics-director': analyticsDirector,
   'care-coordinator': careCoordinator,
+  'vha-chief-data-analytics-officer': vhaChiefDataAnalyticsOfficer,
 };

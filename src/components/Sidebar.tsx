@@ -202,6 +202,7 @@ function NavBtn({
             style={{
               flex: 1,
               minWidth: 0,
+              textAlign: 'left',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
