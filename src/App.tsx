@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { Menu } from 'lucide-react';
 import { useAppConfig } from '@/config/AppConfigContext';
 import { useAuth } from '@/context/AuthContext';
 import { getAllowedPagesFromAccess, getFirstAllowedPage } from '@/lib/navigationAccess';
@@ -42,6 +43,8 @@ const CM_PAGES = new Set([
   'cm-ccm-billing',
 ]);
 const FILTER_STORAGE_KEY = 'ci.globalFilters.v1';
+const SIDEBAR_COLLAPSE_STORAGE_KEY = 'ci.sidebar.collapsed.v1';
+const MOBILE_NAV_BREAKPOINT = 1100;
 
 type WorkspaceDomain = 'care-management' | 'population-health' | 'risk' | 'quality' | null;
 
@@ -291,7 +294,19 @@ export default function App() {
   const [showAdmin, setShowAdmin] = useState(false);
 
   /* ── App state ── */
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(SIDEBAR_COLLAPSE_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [isMobileNav, setIsMobileNav] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth <= MOBILE_NAV_BREAKPOINT;
+  });
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [activePage, setActivePage] = useState('overview');
   const [showPatientSearch, setShowPatientSearch] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
@@ -350,6 +365,26 @@ export default function App() {
     } catch {
       // Ignore invalid persisted filter state.
     }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(SIDEBAR_COLLAPSE_STORAGE_KEY, sidebarCollapsed ? '1' : '0');
+    } catch {
+      // best-effort persistence only
+    }
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    const syncMobileState = () => {
+      const nextIsMobile = window.innerWidth <= MOBILE_NAV_BREAKPOINT;
+      setIsMobileNav(nextIsMobile);
+      if (!nextIsMobile) setMobileSidebarOpen(false);
+    };
+
+    syncMobileState();
+    window.addEventListener('resize', syncMobileState);
+    return () => window.removeEventListener('resize', syncMobileState);
   }, []);
 
   useEffect(() => {
@@ -507,6 +542,7 @@ export default function App() {
   const handleSelectPersona = (personaId: string) => {
     const persona = personas.find((p) => p.id === personaId) ?? null;
     setActivePersonaId(personaId);
+    setMobileSidebarOpen(false);
     if (!persona) {
       setActivePage('overview');
       return;
@@ -519,6 +555,7 @@ export default function App() {
     if (page === '__back__') {
       setActivePersonaId(null);
       setDrawerPatient(null);
+      setMobileSidebarOpen(false);
     } else if (page === '__logout__') {
       void handleSignOut();
     } else if (page === '__patient_search__') {
@@ -534,6 +571,7 @@ export default function App() {
       setShowPatientSearch(false);
       setSelectedPatient(null);
       setDrawerPatient(null);
+      setMobileSidebarOpen(false);
     }
   };
 
@@ -787,6 +825,29 @@ export default function App() {
     <div style={{ height: '100dvh', minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
       <UtilityHeader
         environmentLabel={selectedMarket ? `${MARKET_LABELS[selectedMarket]} · Demo` : 'Demo Environment'}
+        leftControl={activePersona && isMobileNav ? (
+          <button
+            type="button"
+            data-testid="utility-nav-toggle"
+            aria-label="Open navigation"
+            onClick={() => setMobileSidebarOpen(true)}
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 12,
+              border: '1px solid #dbe3ec',
+              background: 'rgba(255,255,255,0.92)',
+              color: '#64748b',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <Menu style={{ width: 18, height: 18 }} />
+          </button>
+        ) : undefined}
         onSignOut={() => { void handleSignOut(); }}
       />
       <div style={{ flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden' }}>
@@ -796,6 +857,9 @@ export default function App() {
           onToggle={() => setSidebarCollapsed(c => !c)}
           activePage={activePage}
           onNavigate={handleNavigate}
+          isMobile={isMobileNav}
+          mobileOpen={mobileSidebarOpen}
+          onRequestClose={() => setMobileSidebarOpen(false)}
         />
 
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>

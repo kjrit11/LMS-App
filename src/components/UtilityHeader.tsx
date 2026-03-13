@@ -5,17 +5,19 @@ import { COLORS, FONTS } from '@/config/tokens';
 interface UtilityHeaderProps {
   environmentLabel?: string;
   onSignOut?: () => void;
+  leftControl?: ReactNode;
   rightContent?: ReactNode;
   signOutTestId?: string;
 }
 
-export default function UtilityHeader({ environmentLabel, onSignOut, rightContent, signOutTestId = 'utility-signout-button' }: UtilityHeaderProps) {
+export default function UtilityHeader({ environmentLabel, onSignOut, leftControl, rightContent, signOutTestId = 'utility-signout-button' }: UtilityHeaderProps) {
   return (
     <header
       style={{
         height: 60,
         borderBottom: `1px solid ${COLORS.border}`,
-        background: COLORS.white,
+        background: 'rgba(255,255,255,0.94)',
+        backdropFilter: 'blur(14px)',
         position: 'sticky',
         top: 0,
         display: 'flex',
@@ -26,13 +28,14 @@ export default function UtilityHeader({ environmentLabel, onSignOut, rightConten
         zIndex: 20,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+        {leftControl}
         <img
           src="/careinmotion-logo.svg"
           alt="CareInMotion"
           style={{ width: 28, height: 28, borderRadius: 7, flexShrink: 0 }}
         />
-        <div>
+        <div style={{ minWidth: 0 }}>
           <div style={{ fontFamily: FONTS.head, fontWeight: 800, color: COLORS.navy, fontSize: 16, lineHeight: 1.15 }}>
             CareInMotion
           </div>

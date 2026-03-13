@@ -75,4 +75,23 @@ test.describe('Vancouver Health Authority smoke', () => {
     await expect(publicHealthToggle).toHaveAttribute('aria-expanded', 'false');
     await expect(epidemiologySub).toHaveCount(0);
   });
+
+  test('mobile viewport uses sidebar drawer toggle cleanly', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+
+    await page.getByTestId('market-select-dropdown').selectOption({ value: 'vancouver-health-authority' });
+    await page.getByTestId('market-continue-button').click();
+    await page.getByTestId('persona-card-vha-ceo').click();
+
+    await expect(page.getByTestId('utility-nav-toggle')).toBeVisible();
+    await expect(page.getByTestId('app-sidebar')).toHaveCount(0);
+
+    await page.getByTestId('utility-nav-toggle').click();
+    await expect(page.getByTestId('sidebar-mobile-backdrop')).toBeVisible();
+    await expect(page.getByTestId('app-sidebar')).toBeVisible();
+
+    await page.getByTestId('sidebar-mobile-backdrop').click({ position: { x: 380, y: 120 } });
+    await expect(page.getByTestId('app-sidebar')).toHaveCount(0);
+  });
 });
