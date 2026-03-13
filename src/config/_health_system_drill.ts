@@ -82,10 +82,10 @@ function buildHealthSystemDrill(label: string, domain: string, index: number): R
   };
 
   return {
-    'kpi-0': detailBase,
-    'kpi-1': { ...detailBase, title: `${label} — Target Attainment` },
-    'kpi-2': { ...detailBase, title: `${label} — Patients Impacted` },
-    'kpi-3': { ...detailBase, title: `${label} — Open Actions` },
+    'kpi-0': { ...detailBase, title: `Current Performance — ${label}` },
+    'kpi-1': { ...detailBase, title: `Target — ${label}` },
+    'kpi-2': { ...detailBase, title: `Patients Impacted — ${label}` },
+    'kpi-3': { ...detailBase, title: `Open Actions — ${label}` },
     'chart-0': { ...detailBase, title: `${label} — Trend Breakdown` },
     'chart-1': { ...detailBase, title: `${label} — Cohort Breakdown` },
     'table-0': { ...detailBase, title: `${label} — Work Queue` },
@@ -96,4 +96,3 @@ export const HEALTH_SYSTEM_DRILL_DATA: Record<string, Record<string, DrillDetail
   acc[program.id] = buildHealthSystemDrill(program.label, program.domain, index);
   return acc;
 }, {} as Record<string, Record<string, DrillDetail>>);
-
