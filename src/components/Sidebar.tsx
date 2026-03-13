@@ -1,4 +1,4 @@
-import { useState, useEffect, type ComponentType } from 'react';
+import { useState, useEffect, useMemo, type ComponentType } from 'react';
 import { ChevronRight, ChevronLeft, Search, LogOut } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { useAppConfig } from '@/config/AppConfigContext';
@@ -80,9 +80,10 @@ interface NavBtnProps {
   isOpen?: boolean;
   collapsed?: boolean;
   dataTestId?: string;
+  chevronTestId?: string;
 }
 
-function NavBtn({ icon: Icon, label, active, onClick, onChevronClick, depth = 0, hasChevron, isOpen, collapsed, dataTestId }: NavBtnProps) {
+function NavBtn({ icon: Icon, label, active, onClick, onChevronClick, depth = 0, hasChevron, isOpen, collapsed, dataTestId, chevronTestId }: NavBtnProps) {
   const leftPad = collapsed ? 0 : NAV.leftPad + depth * NAV.childIndent;
   const iconSz = depth > 0 ? NAV.iconSizeChild : NAV.iconSize;
 
@@ -151,6 +152,8 @@ function NavBtn({ icon: Icon, label, active, onClick, onChevronClick, depth = 0,
       </button>
       {!collapsed && hasChevron && (
         <button
+          type="button"
+          data-testid={chevronTestId}
           aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${label}`}
           aria-expanded={Boolean(isOpen)}
           onClick={onChevronClick}
@@ -214,6 +217,29 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
     });
 
+  const sidebarExpansionStorageKey = useMemo(
+    () => `sidebar-expanded:${selectedMarket ?? 'default'}:${persona.id}`,
+    [persona.id, selectedMarket],
+  );
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(sidebarExpansionStorageKey);
+      if (!raw) {
+        setExpandedSections(new Set());
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        setExpandedSections(new Set());
+        return;
+      }
+      setExpandedSections(new Set(parsed.filter((value): value is string => typeof value === 'string')));
+    } catch {
+      setExpandedSections(new Set());
+    }
+  }, [sidebarExpansionStorageKey]);
+
   // Auto-expand quality-programs section when navigating to the section entry.
   useEffect(() => {
     if (activePage === 'quality-programs') {
@@ -243,6 +269,17 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
       return next.size === prev.size ? prev : next;
     });
   }, [filteredSections]);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        sidebarExpansionStorageKey,
+        JSON.stringify([...expandedSections]),
+      );
+    } catch {
+      // Ignore storage failures; sidebar expansion still works in-memory.
+    }
+  }, [expandedSections, sidebarExpansionStorageKey]);
 
   const toggleSection = (id: string) => {
     setExpandedSections((prev) => {
@@ -373,7 +410,11 @@ export default function Sidebar({ persona, collapsed, onToggle, activePage, onNa
                 isOpen={isOpen}
                 collapsed={collapsed}
                 dataTestId={`sidebar-item-${section.id}`}
+                chevronTestId={hasSubs ? `sidebar-toggle-${section.id}` : undefined}
                 onClick={() => {
+                  if (hasSubs && !isOpen) {
+                    toggleSection(section.id);
+                  }
                   onNavigate(section.id);
                 }}
                 onChevronClick={hasSubs ? () => toggleSection(section.id) : undefined}

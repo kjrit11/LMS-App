@@ -53,4 +53,26 @@ test.describe('Vancouver Health Authority smoke', () => {
     await expect(page.getByText('Population Served')).toBeVisible();
     await expect(page.getByText('Chronic Disease Burden')).toBeVisible();
   });
+
+  test('Vancouver sidebar sections expand and collapse from chevron controls', async ({ page }) => {
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+
+    await page.getByTestId('market-select-dropdown').selectOption({ value: 'vancouver-health-authority' });
+    await page.getByTestId('market-continue-button').click();
+    await page.getByTestId('persona-card-vha-ceo').click();
+
+    const publicHealthToggle = page.getByTestId('sidebar-toggle-public-health');
+    const epidemiologySub = page.getByTestId('sidebar-sub-epidemiology-dashboard');
+
+    await expect(publicHealthToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(epidemiologySub).toHaveCount(0);
+
+    await publicHealthToggle.click();
+    await expect(publicHealthToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(epidemiologySub).toBeVisible();
+
+    await publicHealthToggle.click();
+    await expect(publicHealthToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(epidemiologySub).toHaveCount(0);
+  });
 });
