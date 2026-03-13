@@ -3,7 +3,13 @@ import type { ComponentType } from 'react';
 /* ═══════════════════════════════════════════════════════════════
    MARKET TYPES
    ═══════════════════════════════════════════════════════════════ */
-export type MarketId = 'medicaid' | 'medicare' | 'payer-all' | 'acos' | 'health-system';
+export type MarketId =
+  | 'medicaid'
+  | 'medicare'
+  | 'payer-all'
+  | 'acos'
+  | 'health-system'
+  | 'vancouver-health-authority';
 
 /* ═══════════════════════════════════════════════════════════════
    PERSONA TYPES

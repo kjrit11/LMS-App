@@ -5,6 +5,13 @@ import {
   DollarSign,
   Brain,
   ClipboardCheck,
+  HeartPulse,
+  Stethoscope,
+  Activity,
+  Globe,
+  BarChart3,
+  FileText,
+  UserCheck,
 } from 'lucide-react';
 import type { Persona } from '@/types';
 
@@ -63,6 +70,60 @@ const HEALTH_SYSTEM_COORDINATION_PROGRAM_IDS = [
   'hs-high-risk-discharge',
   'hs-readmission-risk-stratification',
   'hs-post-discharge-needs-closure',
+] as const;
+
+const VHA_HEALTH_SYSTEM_QUALITY_PROGRAM_IDS = [
+  'hs-readmissions-performance',
+  'hs-los-optimization',
+  'hs-hac-performance',
+  'hs-mortality-safety',
+  'hs-core-measures',
+  'hs-joint-commission-readiness',
+  'hs-cms-reporting',
+  'hs-inpatient-quality-dashboard',
+  'hs-observation-utilization',
+  'hs-ed-throughput',
+  'hs-discharge-follow-up',
+  'hs-transitions-of-care',
+  'hs-referral-leakage',
+  'hs-referral-completion',
+  'hs-post-acute-network',
+  'hs-care-coordination-worklists',
+  'hs-high-risk-discharge',
+  'hs-readmission-risk-stratification',
+] as const;
+
+const VHA_PUBLIC_HEALTH_SUBS = [
+  'epidemiology-dashboard',
+  'preventive-programs',
+] as const;
+
+const VHA_MENTAL_HEALTH_SUBS = [
+  'opioid-crisis-monitoring',
+  'mental-health-utilization',
+  'addiction-treatment-engagement',
+  'crisis-intervention-services',
+] as const;
+
+const VHA_HOSPITAL_SUBS = [
+  'facility-capacity',
+  'surgical-waitlists',
+  'emergency-throughput',
+  'icu-capacity',
+] as const;
+
+const VHA_COMMUNITY_SUBS = [
+  'indigenous-health-programs',
+  'seniors-home-care',
+  'maternal-health-programs',
+  'school-health-programs',
+  'housing-health-initiatives',
+] as const;
+
+const VHA_ANALYTICS_SUBS = [
+  'regional-analytics',
+  'quality-benchmark-reporting',
+  'predictive-surveillance',
 ] as const;
 
 export const PERSONAS: Persona[] = [
@@ -280,5 +341,125 @@ export const PERSONAS: Persona[] = [
       // Health System care coordination
       ...HEALTH_SYSTEM_COORDINATION_PROGRAM_IDS,
     ],
+  },
+  {
+    id: 'vha-ceo',
+    title: 'CEO',
+    name: 'Avery McKenna',
+    description: 'Regional executive oversight across population health, facilities, and public service performance',
+    icon: Building2,
+    navSections: ['overview', 'population-health', 'quality-programs', 'care-management', 'public-health', 'mental-health-substance-use', 'hospitals-facilities', 'community-health-programs', 'analytics-reporting', 'patient-360'],
+    navSubItems: ['cohorts', 'chronic-disease', 'stratification', 'cm-work-queue', 'cm-care-plans', 'cm-outreach', 'cm-transitions', ...VHA_PUBLIC_HEALTH_SUBS, ...VHA_MENTAL_HEALTH_SUBS, ...VHA_HOSPITAL_SUBS, ...VHA_COMMUNITY_SUBS, ...VHA_ANALYTICS_SUBS],
+    qualityPrograms: [...VHA_HEALTH_SYSTEM_QUALITY_PROGRAM_IDS],
+  },
+  {
+    id: 'vha-chief-medical-officer',
+    title: 'Chief Medical Officer',
+    name: 'Dr. Eliana Foster',
+    description: 'Clinical quality, facility performance, emergency access, and care delivery leadership',
+    icon: Stethoscope,
+    navSections: ['overview', 'population-health', 'quality-programs', 'care-management', 'mental-health-substance-use', 'hospitals-facilities', 'patient-360'],
+    navSubItems: ['cohorts', 'chronic-disease', 'stratification', 'cm-assessments', 'cm-transitions', 'cm-referrals', ...VHA_MENTAL_HEALTH_SUBS, ...VHA_HOSPITAL_SUBS],
+    qualityPrograms: [...VHA_HEALTH_SYSTEM_QUALITY_PROGRAM_IDS],
+  },
+  {
+    id: 'vha-chief-data-analytics-officer',
+    title: 'Chief Data & Analytics Officer',
+    name: 'Noah Liang',
+    description: 'Cross-system analytics, surveillance, data science operations, and executive reporting',
+    icon: Brain,
+    navSections: ['overview', 'population-health', 'public-health', 'analytics-reporting', 'patient-360'],
+    navSubItems: ['cohorts', 'chronic-disease', 'stratification', ...VHA_PUBLIC_HEALTH_SUBS, ...VHA_ANALYTICS_SUBS],
+    qualityPrograms: [...VHA_HEALTH_SYSTEM_QUALITY_PROGRAM_IDS],
+  },
+  {
+    id: 'vha-population-health-director',
+    title: 'Population Health Director',
+    name: 'Leah Robertson',
+    description: 'Regional chronic disease burden, access gaps, and community health strategy',
+    icon: HeartPulse,
+    navSections: ['overview', 'population-health', 'quality-programs', 'public-health', 'community-health-programs', 'patient-360'],
+    navSubItems: ['cohorts', 'chronic-disease', 'stratification', ...VHA_PUBLIC_HEALTH_SUBS, ...VHA_COMMUNITY_SUBS],
+    qualityPrograms: ['hs-readmissions-performance', 'hs-los-optimization', 'hs-core-measures', 'hs-hcahps-performance'],
+  },
+  {
+    id: 'vha-care-management-director',
+    title: 'Care Management Director',
+    name: 'Priya Khatri',
+    description: 'Care coordination operations, transitions, discharge planning, and outreach workflow management',
+    icon: ClipboardCheck,
+    navSections: ['overview', 'care-management', 'mental-health-substance-use', 'hospitals-facilities', 'community-health-programs', 'patient-360'],
+    navSubItems: ['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-assessment-plans', 'cm-outreach', 'cm-referrals', 'cm-transitions', 'cm-documentation', 'cm-ccm-billing', ...VHA_MENTAL_HEALTH_SUBS, ...VHA_HOSPITAL_SUBS, ...VHA_COMMUNITY_SUBS],
+    qualityPrograms: [...HEALTH_SYSTEM_COORDINATION_PROGRAM_IDS],
+  },
+  {
+    id: 'vha-public-health-officer',
+    title: 'Public Health Officer',
+    name: 'Dr. Maya Chen',
+    description: 'Epidemiology, vaccination coverage, outbreak response, and preventive program oversight',
+    icon: Globe,
+    navSections: ['overview', 'public-health', 'mental-health-substance-use', 'community-health-programs', 'analytics-reporting', 'patient-360'],
+    navSubItems: [...VHA_PUBLIC_HEALTH_SUBS, ...VHA_MENTAL_HEALTH_SUBS, ...VHA_COMMUNITY_SUBS, ...VHA_ANALYTICS_SUBS],
+    qualityPrograms: ['hs-hcahps-performance', 'hs-health-equity-stratification', 'hs-language-access'],
+  },
+  {
+    id: 'vha-population-health-analyst',
+    title: 'Population Health Analyst',
+    name: 'Ethan Sinclair',
+    description: 'Cohort analytics, utilization trending, disease prevalence, and intervention opportunity analysis',
+    icon: BarChart3,
+    navSections: ['overview', 'population-health', 'public-health', 'analytics-reporting', 'patient-360'],
+    navSubItems: ['cohorts', 'chronic-disease', 'stratification', ...VHA_PUBLIC_HEALTH_SUBS, ...VHA_ANALYTICS_SUBS],
+    qualityPrograms: ['hs-readmissions-performance', 'hs-los-optimization', 'hs-core-measures'],
+  },
+  {
+    id: 'vha-quality-analyst',
+    title: 'Quality Analyst',
+    name: 'Sofia Hart',
+    description: 'Quality scorecards, hospital quality reporting, and measure performance monitoring',
+    icon: Trophy,
+    navSections: ['overview', 'quality-programs', 'analytics-reporting', 'patient-360'],
+    navSubItems: [...VHA_ANALYTICS_SUBS],
+    qualityPrograms: [...VHA_HEALTH_SYSTEM_QUALITY_PROGRAM_IDS],
+  },
+  {
+    id: 'vha-data-scientist',
+    title: 'Data Scientist',
+    name: 'Kian Patel',
+    description: 'Predictive surveillance, risk modeling, and operational analytics development',
+    icon: Brain,
+    navSections: ['overview', 'population-health', 'public-health', 'analytics-reporting', 'patient-360'],
+    navSubItems: ['cohorts', 'chronic-disease', 'stratification', ...VHA_PUBLIC_HEALTH_SUBS, ...VHA_ANALYTICS_SUBS],
+    qualityPrograms: ['hs-readmissions-performance', 'hs-los-optimization', 'hs-ed-throughput', 'hs-health-equity-stratification'],
+  },
+  {
+    id: 'vha-primary-care-provider',
+    title: 'Primary Care Provider',
+    name: 'Dr. Jacob Mercer',
+    description: 'Primary care access, preventive programs, quality closure, and patient-level follow-up',
+    icon: UserCheck,
+    navSections: ['overview', 'population-health', 'quality-programs', 'care-management', 'community-health-programs', 'patient-360'],
+    navSubItems: ['cohorts', 'chronic-disease', 'cm-care-plans', 'cm-assessments', 'cm-outreach', ...VHA_COMMUNITY_SUBS],
+    qualityPrograms: ['hs-core-measures', 'hs-discharge-follow-up', 'hs-hcahps-performance'],
+  },
+  {
+    id: 'vha-hospitalist',
+    title: 'Hospitalist',
+    name: 'Dr. Nina Wallace',
+    description: 'Inpatient throughput, discharge readiness, readmission reduction, and bed capacity awareness',
+    icon: Activity,
+    navSections: ['overview', 'quality-programs', 'care-management', 'hospitals-facilities', 'patient-360'],
+    navSubItems: ['cm-transitions', 'cm-documentation', 'cm-referrals', ...VHA_HOSPITAL_SUBS],
+    qualityPrograms: ['hs-readmissions-performance', 'hs-los-optimization', 'hs-hac-performance', 'hs-ed-throughput'],
+  },
+  {
+    id: 'vha-care-coordinator',
+    title: 'Care Coordinator',
+    name: 'Mia Sullivan',
+    description: 'Community follow-up, outreach, care plans, and patient coordination across programs and facilities',
+    icon: ClipboardCheck,
+    navSections: ['overview', 'care-management', 'community-health-programs', 'mental-health-substance-use', 'patient-360'],
+    navSubItems: ['cm-work-queue', 'cm-team-queue', 'cm-care-plans', 'cm-assessments', 'cm-outreach', 'cm-referrals', 'cm-transitions', ...VHA_MENTAL_HEALTH_SUBS, ...VHA_COMMUNITY_SUBS],
+    qualityPrograms: [...HEALTH_SYSTEM_COORDINATION_PROGRAM_IDS],
   },
 ];

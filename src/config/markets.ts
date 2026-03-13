@@ -17,10 +17,11 @@ export const MARKET_OPTIONS: MarketOption[] = [
   { id: 'payer-all',     label: 'Alpine Health Plan' },
   { id: 'acos',          label: 'Sandhill ACO' },
   { id: 'health-system', label: 'Hoback Health System' },
+  { id: 'vancouver-health-authority', label: 'Vancouver Health Authority' },
 ];
 
 export const MARKET_IDS: MarketId[] = [
-  'medicaid', 'medicare', 'payer-all', 'acos', 'health-system',
+  'medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority',
 ];
 
 export const MARKET_LABELS: Record<MarketId, string> = {
@@ -29,6 +30,7 @@ export const MARKET_LABELS: Record<MarketId, string> = {
   'payer-all':     'Alpine Health Plan',
   'acos':          'Sandhill ACO',
   'health-system': 'Hoback Health System',
+  'vancouver-health-authority': 'Vancouver Health Authority',
 };
 
 export const MARKET_PROFILES: Record<MarketId, MarketProfile> = {
@@ -56,5 +58,10 @@ export const MARKET_PROFILES: Record<MarketId, MarketProfile> = {
     segment: 'Integrated Delivery Network',
     primaryPersonas: ['Executive', 'Clinical Leadership', 'Care Management'],
     themes: ['Readmissions', 'LOS optimization', 'Referral leakage', 'Discharge follow-up'],
+  },
+  'vancouver-health-authority': {
+    segment: 'Regional Health Authority',
+    primaryPersonas: ['Executive Leadership', 'Clinical Operations', 'Public Health'],
+    themes: ['Population served', 'Epidemiology surveillance', 'Primary care access', 'Community health'],
   },
 };

@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test';
+import { credentials, login } from './helpers/session';
+
+test.describe('Vancouver Health Authority smoke', () => {
+  test('market selection exposes Vancouver personas and Vancouver-specific navigation', async ({ page }) => {
+    await login(page, credentials.adminEmail, credentials.adminPassword);
+
+    await page.getByTestId('market-select-dropdown').selectOption({ value: 'vancouver-health-authority' });
+    await page.getByTestId('market-continue-button').click();
+
+    await expect(page.getByTestId('persona-selection-screen')).toBeVisible();
+    await expect(page.getByTestId('persona-card-vha-ceo')).toBeVisible();
+    await expect(page.getByTestId('persona-card-vha-public-health-officer')).toBeVisible();
+    await expect(page.getByText('Vancouver Health Authority Demo')).toBeVisible();
+
+    await page.getByTestId('persona-card-vha-ceo').click();
+    await expect(page.getByRole('heading', { name: 'CEO' })).toBeVisible();
+
+    await expect(page.getByTestId('sidebar-item-population-health')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-quality-programs')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-care-management')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-public-health')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-mental-health-substance-use')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-hospitals-facilities')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-community-health-programs')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-analytics-reporting')).toBeVisible();
+    await expect(page.getByTestId('sidebar-item-patient-360')).toBeVisible();
+
+    await page.getByTestId('sidebar-item-public-health').click();
+    await expect(page.getByTestId('dashboard-card-public-health-vaccination-coverage')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Preventive Program Performance' })).toBeVisible();
+
+    await page.getByTestId('sidebar-item-patient-360').click();
+    await expect(page.getByRole('heading', { name: 'Patient 360 Access Patterns' })).toBeVisible();
+    await expect(page.getByText('Patients Available')).toBeVisible();
+  });
+});

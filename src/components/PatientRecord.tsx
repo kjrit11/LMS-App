@@ -323,7 +323,7 @@ export default function PatientRecord({ patient: p, onBack }: Props) {
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: 11, color: COLORS.slateLight, fontWeight: 600, marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Payer</div>
-                <span style={{ fontSize: 12, fontWeight: 500, color: COLORS.navy }}>{p.payer}</span>
+                <span data-testid="patient-record-payer" style={{ fontSize: 12, fontWeight: 500, color: COLORS.navy }}>{p.payer}</span>
               </div>
             </div>
           </div>

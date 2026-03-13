@@ -177,7 +177,7 @@ function buildWorkspaceNav(
       : (tabs.length > 1 ? { domainLabel: 'Quality Programs', tabs } : null);
   }
 
-  if (selectedMarket === 'health-system') {
+  if (selectedMarket === 'health-system' || selectedMarket === 'vancouver-health-authority') {
     const hsPrograms = qualityProgramIds
       .filter((id) => id.startsWith('hs-') && allowedPages.has(id))
       .slice(0, 5)
@@ -241,10 +241,35 @@ function getWorkspaceMeta(
     cohorts: { title: 'Patient Cohorts', description: 'Segmented cohort analytics and patient-level drill-downs.' },
     'chronic-disease': { title: 'Chronic Disease Management', description: 'Condition-focused population analytics and intervention targeting.' },
     stratification: { title: 'High-Risk Patients', description: 'Risk-segmented member populations with operational worklists.' },
+    'population-health': { title: 'Population Health', description: 'Regional chronic disease burden, access, utilization, and social risk insights.' },
+    'public-health': { title: 'Public Health', description: 'Epidemiology, vaccination coverage, outbreak monitoring, and preventive programs.' },
+    'epidemiology-dashboard': { title: 'Epidemiology Dashboard', description: 'Regional public-health surveillance, infectious disease alerts, and outbreak intelligence.' },
+    'preventive-programs': { title: 'Preventive Programs', description: 'Vaccination campaigns, screening programs, harm reduction services, and outreach.' },
+    'mental-health-substance-use': { title: 'Mental Health & Substance Use', description: 'Crisis response, addiction treatment engagement, and psychiatric utilization trends.' },
+    'opioid-crisis-monitoring': { title: 'Opioid Crisis Monitoring', description: 'Overdose surveillance, response coverage, and high-risk regional cohorts.' },
+    'mental-health-utilization': { title: 'Mental Health Utilization', description: 'Program access, psychiatric admissions, and community mental-health demand.' },
+    'addiction-treatment-engagement': { title: 'Addiction Treatment Engagement', description: 'Engagement rates, retention, and service utilization across addiction treatment programs.' },
+    'crisis-intervention-services': { title: 'Crisis Intervention Services', description: 'Crisis encounters, stabilization pathways, and follow-up readiness.' },
     adjustment: { title: 'Risk Adjustment', description: 'RAF optimization, recapture opportunities, and coding accuracy trends.' },
     'care-gaps': { title: 'Care Gaps', description: 'Gap closure progress, measure-level performance, and actionable cohorts.' },
     'care-gaps-measures': { title: 'Measure Performance', description: 'Measure-level quality performance and closure opportunity tracking.' },
     'care-gaps-outreach': { title: 'Gap Closure Outreach', description: 'Targeted outreach operations for members with open quality gaps.' },
+    'hospitals-facilities': { title: 'Hospitals & Facilities', description: 'Capacity, throughput, wait times, and operational pressure across facilities.' },
+    'facility-capacity': { title: 'Facility Capacity', description: 'Bed occupancy, regional throughput, and facility-level operational load.' },
+    'surgical-waitlists': { title: 'Surgical Waitlists', description: 'Procedure backlog, specialty bottlenecks, and regional waitlist pressure.' },
+    'emergency-throughput': { title: 'Emergency Throughput', description: 'Emergency wait times, flow, and care-site throughput performance.' },
+    'icu-capacity': { title: 'ICU Capacity', description: 'Critical care utilization, surge readiness, and capacity management.' },
+    'community-health-programs': { title: 'Community Health Programs', description: 'Community-based interventions, home care, maternal health, and housing-linked programs.' },
+    'indigenous-health-programs': { title: 'Indigenous Health Programs', description: 'Community-centered health services, culturally safe care, and access performance.' },
+    'seniors-home-care': { title: 'Seniors Home Care', description: 'Home care coverage, visit completion, and transition support for seniors.' },
+    'maternal-health-programs': { title: 'Maternal Health', description: 'Prenatal, postpartum, and maternal outreach performance across the region.' },
+    'school-health-programs': { title: 'School Health Programs', description: 'School-linked screenings, immunization support, and child wellness services.' },
+    'housing-health-initiatives': { title: 'Housing & Health', description: 'Housing-linked interventions, social needs closure, and care coordination outcomes.' },
+    'analytics-reporting': { title: 'Analytics & Reporting', description: 'Regional reporting, benchmark visibility, and predictive surveillance operations.' },
+    'regional-analytics': { title: 'Regional Analytics', description: 'Cross-regional dashboards and service-line analytics for leadership and operations.' },
+    'quality-benchmark-reporting': { title: 'Quality Benchmark Reporting', description: 'Board-ready quality reporting, scorecards, and benchmark comparisons.' },
+    'predictive-surveillance': { title: 'Predictive Surveillance', description: 'Predictive analytics, proactive alerts, and model-driven prioritization.' },
+    'patient-360': { title: 'Patient 360', description: 'Direct patient search, cohort drill-down, and longitudinal patient context.' },
     'aco-command-center': { title: 'ACO Command Center', description: 'Real-time value-based performance across quality, risk, cost, and operations.' },
   };
 
@@ -257,7 +282,7 @@ function getWorkspaceMeta(
 }
 
 export default function App() {
-  const { personas, selectedMarket, setSelectedMarket, navSections, qualityGroups } = useAppConfig();
+  const { personas, selectedMarket, setSelectedMarket, navSections, qualityGroups, isConfigLoading } = useAppConfig();
   const auth = useAuth();
 
   /* ── Auth state ── */
@@ -588,6 +613,26 @@ export default function App() {
     return <DemoLoginScreen onAuthenticated={() => setIsDemoAuthenticated(true)} />;
   }
 
+  if (isConfigLoading) {
+    return (
+      <div
+        data-testid="app-config-loading"
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#f8fafc',
+          color: '#334155',
+          fontSize: 14,
+          fontWeight: 600,
+        }}
+      >
+        Loading workspace configuration…
+      </div>
+    );
+  }
+
   /* ═══ ADMIN PANEL ═══ */
   if (showAdmin) {
     return <AdminPanel onBack={() => setShowAdmin(false)} />;
@@ -624,6 +669,7 @@ export default function App() {
     <PatientSearchModal
       onClose={() => setShowSearchModal(false)}
       onSelectPatient={handleModalSelect}
+      marketId={selectedMarket}
     />
   ) : null;
 
@@ -711,6 +757,7 @@ export default function App() {
     <PatientSearch
       onBack={() => setShowPatientSearch(false)}
       onSelectPatient={(patient) => openPatientRecordFromSearch(patient, 'patient-search-page')}
+      marketId={selectedMarket}
     />
   ) : isCareCoordinator ? (
     <CareCoordinatorDashboard onSelectPatient={openPatientDrawer} />

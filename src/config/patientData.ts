@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   PATIENT DATA — 1000 synthetic patients w/ full clinical profiles
+   PATIENT DATA — 2,617 synthetic patients w/ full clinical profiles
    ═══════════════════════════════════════════════════════════════ */
 
 export interface Allergy { allergen: string; severity: 'Severe'|'Moderate'|'Mild'; reaction: string; }
@@ -23,9 +23,9 @@ export interface Patient {
   id: string; mrn: string; firstName: string; lastName: string; dob: string; age: number;
   gender: 'Male'|'Female'; phone: string; email: string; address: string; pcp: string;
   memberId: string;
-  organizationId: 'medicaid'|'medicare'|'payer-all'|'acos'|'health-system';
+  organizationId: 'medicaid'|'medicare'|'payer-all'|'acos'|'health-system'|'vancouver-health-authority';
   organizationName: string;
-  lineOfBusiness: 'Medicaid'|'Medicare'|'Commercial'|'ACO'|'Health System';
+  lineOfBusiness: 'Medicaid'|'Medicare'|'Commercial'|'ACO'|'Health System'|'Regional Health Authority';
   pcpOrganization: string;
   city: string;
   state: string;
@@ -56,7 +56,9 @@ const FF=['Mary','Patricia','Jennifer','Linda','Barbara','Elizabeth','Susan','Je
 const LN=['Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Rodriguez','Martinez','Hernandez','Lopez','Gonzalez','Wilson','Anderson','Thomas','Taylor','Moore','Jackson','Martin','Lee','Perez','Thompson','White','Harris','Sanchez','Clark','Ramirez','Lewis','Robinson','Walker','Young','Allen','King','Wright','Scott','Torres','Nguyen','Hill','Flores','Green','Adams','Nelson','Baker','Hall','Rivera','Campbell','Mitchell','Carter','Roberts','Phillips','Evans','Turner','Diaz','Parker','Cruz','Edwards','Collins','Reyes','Stewart','Morris','Morales','Murphy','Cook','Rogers','Gutierrez','Ortiz','Morgan','Cooper','Peterson','Bailey','Reed','Kelly','Howard','Ramos','Kim','Cox','Ward','Richardson','Watson','Brooks','Chavez','Wood','Bennett','Gray','Mendoza','Ruiz','Hughes','Price','Alvarez','Castillo','Sanders','Patel','Myers','Long','Ross','Foster','Jimenez','Powell'];
 const ST=['Oak','Maple','Washington','Main','Cedar','Elm','Pine','Walnut','Birch','Willow','Lake','Park','Highland','Spring','Valley','Sunset','Ridge','Meadow','Forest','Hill'];
 const CT=['Chicago, IL','Des Plaines, IL','Naperville, IL','Evanston, IL','Arlington Heights, IL','Schaumburg, IL','Joliet, IL','Aurora, IL','Elgin, IL','Oak Park, IL','Skokie, IL','Berwyn, IL','Tinley Park, IL','Orland Park, IL','Palatine, IL'];
-const PY=['Teton Health Plan - Medicaid','Tri-City Health Plan - Medicare','Alpine Health Plan - Commercial','Sandhill ACO','Hoback Health System'];
+const BC_CT=['Vancouver, BC','Richmond, BC','North Vancouver, BC','West Vancouver, BC','Squamish, BC','Sechelt, BC','Whistler, BC','Burnaby, BC','Surrey, BC','Delta, BC'];
+const VHA_ORGS=['Vancouver General Hospital','Richmond Community Health','North Shore Health Network','Sea-to-Sky Regional Clinic','Sunshine Coast Health Centre'];
+const PY=['Teton Health Plan - Medicaid','Tri-City Health Plan - Medicare','Alpine Health Plan - Commercial','Sandhill ACO','Hoback Health System','Vancouver Health Authority'];
 const PG=['BHI','PCM','CCM','TCM','RPM','AWV'];
 const DR=['Dr. William Thompson','Dr. Maria Santos','Dr. James Chen','Dr. Sarah Johnson','Dr. Robert Kim','Dr. Lisa Patel','Dr. Michael Brown','Dr. Jennifer Lee','Dr. David Martinez','Dr. Angela Davis','Dr. Thomas Wilson','Dr. Karen Taylor','Dr. Christopher Moore','Dr. Nancy Anderson','Dr. Daniel Garcia'];
 const AL:[string,string,string][]=[['Penicillin','Severe','Anaphylaxis'],['ACE Inhibitors','Severe','Hyperkalemia'],['Sulfonamides','Moderate','Rash'],['Aspirin','Moderate','GI Bleeding'],['Codeine','Severe','Respiratory Depression'],['Latex','Moderate','Contact Dermatitis'],['Ibuprofen','Mild','Nausea'],['Metformin','Moderate','Lactic Acidosis'],['Statins','Mild','Myalgia'],['Amoxicillin','Severe','Urticaria'],['Lisinopril','Moderate','Angioedema'],['Morphine','Severe','Resp. Depression'],['Contrast Dye','Severe','Anaphylactoid'],['Erythromycin','Mild','GI Upset']];
@@ -68,6 +70,7 @@ const CG:[string,string][]=[['BCS','Breast Cancer Screening — Mammogram'],['CO
 const SD=['Food Insecurity','Housing Instability','Transportation','Financial Strain','Social Isolation','Interpersonal Safety','Education/Literacy'];
 const FC=['Northwestern Memorial','Rush University Medical Center','Advocate Christ Medical','Loyola University Medical','UChicago Medicine','Amita Health St. Alexius','Edward-Elmhurst Hospital','NorthShore University Health','Presence Saint Joseph'];
 const AC=[312,630,847,708,773,224];
+const BC_AC=[236,250,604,672,778];
 const CURRENT_YEAR = 2026;
 
 const ORG_DISTRIBUTION = [
@@ -76,6 +79,7 @@ const ORG_DISTRIBUTION = [
   { id: 'payer-all', count: 200, organizationName: 'Alpine Health Plan', lob: 'Commercial', ageMin: 18, ageMax: 74, pcpOrgPrefix: 'Alpine Network Clinic' },
   { id: 'acos', count: 180, organizationName: 'Sandhill ACO', lob: 'ACO', ageMin: 28, ageMax: 86, pcpOrgPrefix: 'Sandhill ACO Network' },
   { id: 'health-system', count: 160, organizationName: 'Hoback Health System', lob: 'Health System', ageMin: 22, ageMax: 92, pcpOrgPrefix: 'Hoback Health System' },
+  { id: 'vancouver-health-authority', count: 1617, organizationName: 'Vancouver Health Authority', lob: 'Regional Health Authority', ageMin: 0, ageMax: 98, pcpOrgPrefix: 'Vancouver Health Authority' },
 ] as const;
 
 const ORG_BY_ID = Object.fromEntries(ORG_DISTRIBUTION.map((org) => [org.id, org])) as Record<typeof ORG_DISTRIBUTION[number]['id'], typeof ORG_DISTRIBUTION[number]>;
@@ -106,23 +110,35 @@ function riskForOrg(orgId: typeof ORG_DISTRIBUTION[number]['id'], r: () => numbe
   if (orgId === 'medicare') return x < 0.34 ? 'HIGH' : x < 0.78 ? 'MEDIUM' : 'LOW';
   if (orgId === 'payer-all') return x < 0.12 ? 'HIGH' : x < 0.50 ? 'MEDIUM' : 'LOW';
   if (orgId === 'acos') return x < 0.25 ? 'HIGH' : x < 0.70 ? 'MEDIUM' : 'LOW';
+  if (orgId === 'vancouver-health-authority') return x < 0.21 ? 'HIGH' : x < 0.67 ? 'MEDIUM' : 'LOW';
   return x < 0.30 ? 'HIGH' : x < 0.75 ? 'MEDIUM' : 'LOW';
+}
+
+function bcPostalCode(r:()=>number){
+  const first='V';
+  const second=String(ri(1,9,r));
+  const third=pk(['A','B','C','E','G','J','K','L','M','N','P','R','T','V','W','X','Y'],r);
+  const fourth=String(ri(1,9,r));
+  const fifth=pk(['A','B','C','E','G','H','J','K','L','M','N','P','R','S','T','V','W','X','Y','Z'],r);
+  const sixth=String(ri(1,9,r));
+  return`${first}${second}${third} ${fourth}${fifth}${sixth}`;
 }
 
 function gp(i:number):Patient{
   const r=sr(i*7919+31);
   const org = orgForIndex(i);
+  const isVancouver = org.id === 'vancouver-health-authority';
   const g:Patient['gender']=r()>0.5?'Male':'Female';
   const fn=g==='Male'?pk(FM,r):pk(FF,r), ln=pk(LN,r);
   const age=ri(org.ageMin, org.ageMax, r);
   const by=CURRENT_YEAR-age, bm=ri(1,12,r), bd=ri(1,28,r);
   const dob=`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][bm-1]} ${bd}, ${by}`;
-  const ac=pk(AC,r);
+  const ac=isVancouver?pk(BC_AC,r):pk(AC,r);
   const phone=`(${ac}) ${ri(200,999,r)}-${String(ri(1000,9999,r)).padStart(4,'0')}`;
   const email=`${fn.toLowerCase()[0]}${ln.toLowerCase()}@${pk(['gmail.com','aol.com','yahoo.com','outlook.com'],r)}`;
-  const cityState = pk(CT,r);
+  const cityState = isVancouver ? pk(BC_CT,r) : pk(CT,r);
   const [city, state] = cityState.split(',').map((v) => v.trim());
-  const addr=`${ri(100,9900,r)} ${pk(ST,r)} ${pk(['Drive','Street','Avenue','Lane','Court'],r)}, ${cityState} ${ri(60001,60699,r)}`;
+  const addr=`${ri(100,9900,r)} ${pk(ST,r)} ${pk(['Drive','Street','Avenue','Lane','Court'],r)}, ${cityState} ${isVancouver ? bcPostalCode(r) : ri(60001,60699,r)}`;
 
   const rl = riskForOrg(org.id, r);
   const raf=rl==='HIGH'?+(1.4+r()*2.5).toFixed(2):rl==='MEDIUM'?+(0.8+r()*0.7).toFixed(2):+(0.3+r()*0.5).toFixed(2);
@@ -196,7 +212,7 @@ function gp(i:number):Patient{
     provider:pk(DR,r),facility:pk(FC,r),diagnosis:conds.length>0?pk(conds,r).name:'Routine',
   }));
 
-  const ne=(org.id==='health-system' && rl!=='LOW')
+  const ne=((org.id==='health-system' || org.id==='vancouver-health-authority') && rl!=='LOW')
     ? (rl==='HIGH' ? ri(2,5,r) : ri(1,3,r))
     : (rl==='HIGH' ? ri(1,4,r) : rl==='MEDIUM' ? ri(0,2,r) : Math.floor(r()*0.4));
   const edIpVisits:EdIpVisit[]=Array.from({length:ne},()=>{
@@ -239,25 +255,25 @@ function gp(i:number):Patient{
   return{
     id:`P${String(i).padStart(6,'0')}`,mrn:`P5000${String(15000+i).padStart(5,'0')}`,
     firstName:fn,lastName:ln,dob,age,gender:g,phone,email,address:addr,pcp:pk(DR,r),
-    memberId:`M${String(700000 + i).padStart(7,'0')}`,
+    memberId:isVancouver?`${ri(7000,9999,r)}-${ri(100,999,r)}-${ri(100,999,r)}`:`M${String(700000 + i).padStart(7,'0')}`,
     organizationId: org.id,
-    organizationName: org.organizationName,
+    organizationName: isVancouver ? pk(VHA_ORGS,r) : org.organizationName,
     lineOfBusiness: org.lob,
-    pcpOrganization: org.pcpOrgPrefix,
+    pcpOrganization: isVancouver ? pk(VHA_ORGS,r) : org.pcpOrgPrefix,
     city,
     state,
     nextAppointmentDate: dt(r,2026,2026),
     outreachStatus: pk(['Not Started','Attempted','Reached','Scheduled','Completed'], r),
     careManagementStatus: pk(['Not Enrolled','Enrolled','In Progress','Escalated','Closed'], r),
     active: r() > 0.04,
-    lastVisit:dt(r,2024,2025),riskLevel:rl,raf,programs:prg,payer:org.id === 'payer-all' ? 'Alpine Health Plan - Commercial' : org.organizationName,
+    lastVisit:dt(r,2024,2025),riskLevel:rl,raf,programs:prg,payer:isVancouver ? 'Vancouver Health Authority' : org.id === 'payer-all' ? 'Alpine Health Plan - Commercial' : org.organizationName,
     allergies,conditions:conds,medications,immunizations,labs,vitals,hccCodes:hccs,
     careGaps,qualityMeasures,sdoh,encounters,edIpVisits,claimsSummary,claimLines,
     careTeam,assessments,
   };
 }
 
-export const PATIENTS:Patient[]=Array.from({length:1000},(_,i)=>gp(i+1));
+export const PATIENTS:Patient[]=Array.from({length:2617},(_,i)=>gp(i+1));
 export const PATIENT_COUNT = PATIENTS.length;
 export const PATIENT_DISTRIBUTION_BY_ORGANIZATION = PATIENTS.reduce<Record<string, number>>((acc, patient) => {
   acc[patient.organizationName] = (acc[patient.organizationName] || 0) + 1;

@@ -155,6 +155,16 @@ interface SerializedPersona {
   navSections: string[]; navSubItems: string[]; qualityPrograms: string[];
 }
 
+function unwrapConfigPayload<T>(raw: unknown): T | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as Record<string, unknown>;
+  if ('data' in record) {
+    const payload = record.data;
+    return (payload && typeof payload === 'object' ? payload : null) as T | null;
+  }
+  return raw as T;
+}
+
 /* -- Serialize (state → API) -- */
 function serializeNavSections(sections: NavSection[]): SerializedNavSection[] {
   return sections.map((s) => ({
@@ -386,6 +396,21 @@ function clonePersonasByMarket(): Record<MarketId, Persona[]> {
     acos: ['executive', 'analytics-director', 'care-coordinator', 'risk-director'],
     // Hoback Health System
     'health-system': ['executive', 'quality-director', 'care-coordinator'],
+    // Vancouver Health Authority
+    'vancouver-health-authority': [
+      'vha-ceo',
+      'vha-chief-medical-officer',
+      'vha-chief-data-analytics-officer',
+      'vha-population-health-director',
+      'vha-care-management-director',
+      'vha-public-health-officer',
+      'vha-population-health-analyst',
+      'vha-quality-analyst',
+      'vha-data-scientist',
+      'vha-primary-care-provider',
+      'vha-hospitalist',
+      'vha-care-coordinator',
+    ],
   };
   for (const market of MARKET_IDS) {
     const base = clonePersonas().filter((persona) => marketPersonaMap[market].includes(persona.id));
@@ -461,27 +486,27 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
 
         // Navigation config
         if (navResult) {
-          const navData = navResult as { navSections?: SerializedNavSection[]; qualityGroups?: SerializedQualityGroup[] };
-          if (Array.isArray(navData.navSections) && navData.navSections.length > 0) {
+          const navData = unwrapConfigPayload<{ navSections?: SerializedNavSection[]; qualityGroups?: SerializedQualityGroup[] }>(navResult);
+          if (navData && Array.isArray(navData.navSections) && navData.navSections.length > 0) {
             setNavSections(deserializeNavSections(navData.navSections));
           }
-          if (Array.isArray(navData.qualityGroups) && navData.qualityGroups.length > 0) {
+          if (navData && Array.isArray(navData.qualityGroups) && navData.qualityGroups.length > 0) {
             setQualityGroups(deserializeQualityGroups(navData.qualityGroups));
           }
         }
 
         // Personas config
         if (personasResult) {
-          const personasData = personasResult as { personasByMarket?: Record<MarketId, SerializedPersona[]> };
-          if (personasData.personasByMarket && typeof personasData.personasByMarket === 'object') {
+          const personasData = unwrapConfigPayload<{ personasByMarket?: Record<MarketId, SerializedPersona[]> }>(personasResult);
+          if (personasData && personasData.personasByMarket && typeof personasData.personasByMarket === 'object') {
             setPersonasByMarket(deserializePersonasByMarket(personasData.personasByMarket));
           }
         }
 
         // AI Models config
         if (modelsResult) {
-          const modelsData = modelsResult as { models?: AIModel[] };
-          if (Array.isArray(modelsData.models) && modelsData.models.length > 0) {
+          const modelsData = unwrapConfigPayload<{ models?: AIModel[] }>(modelsResult);
+          if (modelsData && Array.isArray(modelsData.models) && modelsData.models.length > 0) {
             setAIModels(modelsData.models);
           }
         }
@@ -798,8 +823,8 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
     // Read-after-write keeps UI aligned with what was actually committed.
     const persisted = await configService.get('personas');
     if (persisted) {
-      const personasData = persisted as { personasByMarket?: Record<MarketId, SerializedPersona[]> };
-      if (personasData.personasByMarket && typeof personasData.personasByMarket === 'object') {
+      const personasData = unwrapConfigPayload<{ personasByMarket?: Record<MarketId, SerializedPersona[]> }>(persisted);
+      if (personasData && personasData.personasByMarket && typeof personasData.personasByMarket === 'object') {
         setPersonasByMarket(deserializePersonasByMarket(personasData.personasByMarket));
       }
     }

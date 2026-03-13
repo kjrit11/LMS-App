@@ -59,9 +59,7 @@ export function getAllowedPagesFromAccess(
 
   for (const item of built) {
     const { section, allowedSubs } = item;
-    if (!section.subs || section.isQuality) {
-      pages.add(section.id);
-    }
+    pages.add(section.id);
     for (const sub of allowedSubs) pages.add(sub.id);
   }
 

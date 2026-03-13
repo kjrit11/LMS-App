@@ -5,7 +5,8 @@ export type StableMarketKey =
   | 'tri_city_medicare'
   | 'alpine_commercial'
   | 'sandhill_aco'
-  | 'hoback_health_system';
+  | 'hoback_health_system'
+  | 'vancouver_health_authority';
 
 export type AccessGroupKey =
   | 'core_navigation'
@@ -70,7 +71,8 @@ export function toStableMarketKey(marketId: MarketId): StableMarketKey {
   if (marketId === 'medicare') return 'tri_city_medicare';
   if (marketId === 'payer-all') return 'alpine_commercial';
   if (marketId === 'acos') return 'sandhill_aco';
-  return 'hoback_health_system';
+  if (marketId === 'health-system') return 'hoback_health_system';
+  return 'vancouver_health_authority';
 }
 
 const SECTION_TO_GROUP: Record<string, AccessGroupKey> = {
@@ -89,6 +91,12 @@ const SECTION_TO_GROUP: Record<string, AccessGroupKey> = {
   'data-quality': 'admin_ai_foundry',
   'ai-insights': 'admin_ai_foundry',
   'aco-command-center': 'admin_ai_foundry',
+  'public-health': 'population_health',
+  'mental-health-substance-use': 'population_health',
+  'hospitals-facilities': 'care_management',
+  'community-health-programs': 'population_health',
+  'analytics-reporting': 'admin_ai_foundry',
+  'patient-360': 'care_management',
 };
 
 export function getSectionGroupKey(sectionId: string): AccessGroupKey {

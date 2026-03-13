@@ -8,6 +8,7 @@ import {
   Zap, Settings, Clipboard, TrendingUp, UserCheck, Phone,
   HeartPulse, Building2, ScanLine, Wrench, Trophy,
   Network, Shield, Bot, Cpu, Calendar, ClipboardList,
+  Home, UsersRound,
 } from 'lucide-react';
 import { COLORS, CHART_COLORS } from './tokens';
 import type { DashboardData } from '@/types';
@@ -236,6 +237,242 @@ const cahpsSurvey: DashboardData = {
     ['Rating of Plan', '81.3%', '80.0%', '+1.3pp', '78.7%', 'exceeding'],
     ['Plan Administration', '74.8%', '73.6%', '+1.2pp', '76.2%', 'at-risk'],
   ] },
+};
+
+function buildVancouverDashboard(config: {
+  greeting: string;
+  subtitle: string;
+  kpis: DashboardData['kpis'];
+  charts: DashboardData['charts'];
+  table: DashboardData['table'];
+  alerts?: DashboardData['alerts'];
+  donuts?: DashboardData['donuts'];
+}): DashboardData {
+  return {
+    greeting: config.greeting,
+    subtitle: config.subtitle,
+    kpis: config.kpis,
+    charts: config.charts,
+    table: config.table,
+    alerts: config.alerts,
+    donuts: config.donuts,
+  };
+}
+
+const vancouverPopulationOverview = buildVancouverDashboard({
+  greeting: 'Population Health',
+  subtitle: 'Regional population health performance across chronic disease, access, utilization, and social risk.',
+  kpis: [
+    { label: 'Population Served', value: '1.62M', prev: '1.58M', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Chronic Disease Burden', value: '38.4', prev: '37.6', icon: HeartPulse, trend: 'up', suffix: '%', color: CHART_COLORS.chart5 },
+    { label: 'ED Utilization', value: '214', prev: '227', icon: Activity, trend: 'down', suffix: '/1K', color: CHART_COLORS.chart4 },
+    { label: 'Primary Care Access Rate', value: '81.2', prev: '79.1', icon: UserCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+  ],
+  charts: [
+    { title: 'Chronic Disease Prevalence', type: 'bar', data: [{ disease: 'Diabetes', rate: 9.8 }, { disease: 'Hypertension', rate: 22.4 }, { disease: 'COPD', rate: 6.3 }, { disease: 'CHF', rate: 4.8 }], bars: [{ key: 'rate', color: CHART_COLORS.chart2, name: 'Prevalence %' }] },
+    { title: 'Hospital Admissions & Preventable ED Visits', type: 'line', data: [{ month: 'Q1', admissions: 18.2, ed: 7.8 }, { month: 'Q2', admissions: 17.9, ed: 7.6 }, { month: 'Q3', admissions: 17.5, ed: 7.3 }, { month: 'Q4', admissions: 17.1, ed: 7.0 }], lines: [{ key: 'admissions', color: CHART_COLORS.chart1, name: 'Admissions / 1K' }, { key: 'ed', color: CHART_COLORS.chart4, name: 'Preventable ED / 1K' }] },
+  ],
+  table: {
+    title: 'Regional Population Priorities',
+    headers: ['Focus Area', 'Current', 'Target', 'Delta', 'Primary Region', 'Status'],
+    rows: [
+      ['Diabetes prevalence', '9.8%', '9.0%', '+0.8pp', 'Richmond', 'at-risk'],
+      ['Hypertension control', '67.1%', '72.0%', '-4.9pp', 'North Shore', 'improving'],
+      ['Preventable ED visits', '7.0/1K', '<6.5/1K', '+0.5', 'Sea-to-Sky', 'watch'],
+      ['Primary care attachment', '81.2%', '84.0%', '-2.8pp', 'Sunshine Coast', 'improving'],
+    ],
+  },
+  donuts: [
+    { title: 'Social Risk Indicators', centerLabel: 'High Risk', centerValue: '18.7%', segments: [{ name: 'Housing', value: 31, color: CHART_COLORS.chart5 }, { name: 'Transportation', value: 24, color: CHART_COLORS.chart4 }, { name: 'Food Security', value: 21, color: CHART_COLORS.chart2 }, { name: 'Isolation', value: 24, color: CHART_COLORS.chart6 }] },
+  ],
+});
+
+const vancouverPublicHealth = buildVancouverDashboard({
+  greeting: 'Public Health',
+  subtitle: 'Regional epidemiology, vaccination programs, and preventive outreach across Vancouver Health Authority.',
+  kpis: [
+    { label: 'Infectious Disease Alerts', value: '14', prev: '11', icon: AlertTriangle, trend: 'up', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Vaccination Coverage', value: '87.6', prev: '85.1', icon: ShieldCheck, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Active Outbreaks', value: '3', prev: '4', icon: ScanLine, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Community Outreach Events', value: '126', prev: '112', icon: Megaphone, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+  ],
+  charts: [
+    { title: 'Vaccination Coverage by Region', type: 'bar', data: [{ region: 'Vancouver', rate: 89.4 }, { region: 'Richmond', rate: 90.1 }, { region: 'North Shore', rate: 86.8 }, { region: 'Sea-to-Sky', rate: 82.7 }, { region: 'Sunshine Coast', rate: 84.9 }], bars: [{ key: 'rate', color: CHART_COLORS.chart1, name: 'Coverage %' }] },
+    { title: 'Outbreak Monitoring Trend', type: 'line', data: [{ month: 'Jan', alerts: 5, outbreaks: 2 }, { month: 'Feb', alerts: 8, outbreaks: 3 }, { month: 'Mar', alerts: 6, outbreaks: 2 }, { month: 'Apr', alerts: 7, outbreaks: 3 }], lines: [{ key: 'alerts', color: CHART_COLORS.chart4, name: 'Alerts' }, { key: 'outbreaks', color: CHART_COLORS.chart5, name: 'Outbreaks' }] },
+  ],
+  table: {
+    title: 'Preventive Program Performance',
+    headers: ['Program', 'Reach', 'Coverage', 'Priority Population', 'Owner', 'Status'],
+    rows: [
+      ['Vaccination campaigns', '412K', '87.6%', 'Older adults', 'Public Health', 'active'],
+      ['Screening programs', '128K', '74.2%', 'Cancer screening age bands', 'Population Health', 'active'],
+      ['Harm reduction services', '18.4K', '68.1%', 'Substance use risk', 'Community Health', 'active'],
+      ['Community outreach', '56.8K', '81.4%', 'Underserved neighborhoods', 'Regional Ops', 'expanding'],
+    ],
+  },
+});
+
+const vancouverMentalHealth = buildVancouverDashboard({
+  greeting: 'Mental Health & Substance Use',
+  subtitle: 'Crisis response, treatment engagement, psychiatric utilization, and overdose surveillance.',
+  kpis: [
+    { label: 'Overdose Incidents', value: '428', prev: '451', icon: AlertTriangle, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Psychiatric Admissions', value: '1,284', prev: '1,332', icon: Building2, trend: 'down', suffix: '', color: CHART_COLORS.chart4 },
+    { label: 'Treatment Engagement', value: '63.9', prev: '60.8', icon: CheckCircle2, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+    { label: 'Crisis Interventions', value: '3,912', prev: '3,640', icon: Zap, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+  ],
+  charts: [
+    { title: 'Opioid Crisis Monitoring', type: 'line', data: [{ month: 'Jan', incidents: 118, naloxone: 342 }, { month: 'Feb', incidents: 109, naloxone: 358 }, { month: 'Mar', incidents: 102, naloxone: 371 }, { month: 'Apr', incidents: 99, naloxone: 388 }], lines: [{ key: 'incidents', color: CHART_COLORS.chart5, name: 'Incidents' }, { key: 'naloxone', color: CHART_COLORS.chart2, name: 'Naloxone Kits' }] },
+    { title: 'Program Utilization by Service Line', type: 'bar', data: [{ service: 'Addiction medicine', value: 72 }, { service: 'Crisis stabilization', value: 64 }, { service: 'Community psychiatry', value: 58 }, { service: 'Peer support', value: 49 }], bars: [{ key: 'value', color: CHART_COLORS.chart6, name: 'Utilization Index' }] },
+  ],
+  table: {
+    title: 'Mental Health Program Priorities',
+    headers: ['Service', 'Current Volume', 'Target', 'Delta', 'Lead Region', 'Status'],
+    rows: [
+      ['Opioid crisis monitoring', '428', '<400', '+28', 'Vancouver', 'watch'],
+      ['Addiction treatment engagement', '63.9%', '68.0%', '-4.1pp', 'Richmond', 'improving'],
+      ['Psychiatric admissions', '1,284', '<1,250', '+34', 'North Shore', 'watch'],
+      ['Crisis intervention response', '3,912', '3,800', '+112', 'Sea-to-Sky', 'strong'],
+    ],
+  },
+});
+
+const vancouverHospitals = buildVancouverDashboard({
+  greeting: 'Hospitals & Facilities',
+  subtitle: 'Capacity, wait-time, throughput, and service-line pressure across hospitals, urgent care, clinics, and long-term care.',
+  kpis: [
+    { label: 'Bed Occupancy', value: '86.2', prev: '84.9', icon: Building2, trend: 'up', suffix: '%', color: CHART_COLORS.chart4 },
+    { label: 'Surgical Waitlist', value: '12,840', prev: '13,402', icon: Calendar, trend: 'down', suffix: '', color: CHART_COLORS.chart5 },
+    { label: 'Emergency Wait Time', value: '4.8', prev: '5.1', icon: Timer, trend: 'down', suffix: ' hrs', color: CHART_COLORS.chart2 },
+    { label: 'ICU Capacity', value: '78.4', prev: '75.2', icon: HeartPulse, trend: 'up', suffix: '%', color: CHART_COLORS.chart1 },
+  ],
+  charts: [
+    { title: 'Facility Capacity by Type', type: 'bar', data: [{ type: 'Hospitals', value: 91 }, { type: 'Urgent Care', value: 72 }, { type: 'Community Clinics', value: 68 }, { type: 'Long-Term Care', value: 83 }], bars: [{ key: 'value', color: CHART_COLORS.chart4, name: 'Occupancy %' }] },
+    { title: 'Emergency Throughput Trend', type: 'line', data: [{ week: 'W1', ed: 5.2, icu: 77.1 }, { week: 'W2', ed: 5.0, icu: 76.5 }, { week: 'W3', ed: 4.9, icu: 78.8 }, { week: 'W4', ed: 4.8, icu: 78.4 }], lines: [{ key: 'ed', color: CHART_COLORS.chart2, name: 'ED Wait (hrs)' }, { key: 'icu', color: CHART_COLORS.chart1, name: 'ICU Capacity %' }] },
+  ],
+  table: {
+    title: 'Facility Operations Snapshot',
+    headers: ['Facility', 'Type', 'Occupancy', 'ED Wait', 'Surgery Waitlist', 'Status'],
+    rows: [
+      ['Vancouver General Hospital', 'Hospital', '89.4%', '5.2 hrs', '4,820', 'busy'],
+      ['Richmond Community Health', 'Community Clinic', '68.1%', '1.2 hrs', '120', 'stable'],
+      ['North Shore Health Network', 'Hospital', '84.6%', '4.4 hrs', '3,118', 'watch'],
+      ['Sea-to-Sky Regional Clinic', 'Urgent Care', '73.2%', '2.1 hrs', '82', 'stable'],
+      ['Sunshine Coast Health Centre', 'Long-Term Care', '82.9%', '0.8 hrs', '44', 'stable'],
+    ],
+  },
+});
+
+const vancouverCommunityHealth = buildVancouverDashboard({
+  greeting: 'Community Health Programs',
+  subtitle: 'Community-based program participation, access, and closing social and preventive gaps.',
+  kpis: [
+    { label: 'Programs Active', value: '5', prev: '5', icon: ClipboardList, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Enrolled Members', value: '214.8K', prev: '206.1K', icon: Users, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Home Care Coverage', value: '78.6', prev: '75.4', icon: Heart, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+    { label: 'Housing & Health Closures', value: '6,420', prev: '5,812', icon: Home, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+  ],
+  charts: [
+    { title: 'Program Enrollment Mix', type: 'bar', data: [{ program: 'Indigenous Health', members: 18.2 }, { program: 'Seniors Home Care', members: 74.6 }, { program: 'Maternal Health', members: 26.8 }, { program: 'School Health', members: 41.7 }, { program: 'Housing & Health', members: 53.5 }], bars: [{ key: 'members', color: CHART_COLORS.chart3, name: 'Members (K)' }] },
+    { title: 'Community Outcomes', type: 'line', data: [{ quarter: 'Q1', closures: 1410, visits: 22100 }, { quarter: 'Q2', closures: 1540, visits: 22840 }, { quarter: 'Q3', closures: 1650, visits: 23610 }, { quarter: 'Q4', closures: 1820, visits: 24190 }], lines: [{ key: 'closures', color: CHART_COLORS.chart6, name: 'Needs Closed' }, { key: 'visits', color: CHART_COLORS.chart2, name: 'Program Visits' }] },
+  ],
+  table: {
+    title: 'Community Program Performance',
+    headers: ['Program', 'Enrollment', 'Primary Outcome', 'Current', 'Target', 'Status'],
+    rows: [
+      ['Indigenous Health Programs', '18.2K', 'Follow-up completion', '82.1%', '84.0%', 'improving'],
+      ['Seniors Home Care', '74.6K', 'Home visit completion', '88.4%', '90.0%', 'stable'],
+      ['Maternal Health', '26.8K', 'Postpartum follow-up', '79.8%', '82.0%', 'improving'],
+      ['School Health Programs', '41.7K', 'Immunization compliance', '86.9%', '88.0%', 'stable'],
+      ['Housing & Health initiatives', '53.5K', 'Needs closure', '71.4%', '74.0%', 'improving'],
+    ],
+  },
+});
+
+const vancouverAnalytics = buildVancouverDashboard({
+  greeting: 'Analytics & Reporting',
+  subtitle: 'Cross-regional analytics, benchmark reporting, and predictive surveillance for Vancouver Health Authority.',
+  kpis: [
+    { label: 'Published Reports', value: '48', prev: '43', icon: FileText, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Quality Benchmarks Met', value: '17', prev: '15', icon: Trophy, trend: 'up', suffix: '/24', color: CHART_COLORS.chart1 },
+    { label: 'Predictive Alerts Routed', value: '1,284', prev: '1,110', icon: Sparkles, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+    { label: 'Data Refresh SLA', value: '98.6', prev: '97.4', icon: Database, trend: 'up', suffix: '%', color: CHART_COLORS.chart3 },
+  ],
+  charts: [
+    { title: 'Regional Analytics Requests', type: 'bar', data: [{ team: 'Executive', count: 12 }, { team: 'Public Health', count: 16 }, { team: 'Facilities', count: 9 }, { team: 'Community Programs', count: 11 }], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Requests' }] },
+    { title: 'Predictive Surveillance Accuracy', type: 'line', data: [{ month: 'Jan', precision: 0.71, recall: 0.68 }, { month: 'Feb', precision: 0.74, recall: 0.7 }, { month: 'Mar', precision: 0.77, recall: 0.73 }, { month: 'Apr', precision: 0.79, recall: 0.75 }], lines: [{ key: 'precision', color: CHART_COLORS.chart6, name: 'Precision' }, { key: 'recall', color: CHART_COLORS.chart2, name: 'Recall' }] },
+  ],
+  table: {
+    title: 'Analytics Workstream Summary',
+    headers: ['Workstream', 'Primary Output', 'Current Volume', 'Owner', 'SLA', 'Status'],
+    rows: [
+      ['Regional analytics', 'Population dashboards', '18 active', 'Analytics Office', 'Met', 'stable'],
+      ['Quality benchmark reporting', 'Board scorecards', '14 active', 'Quality Analytics', 'Met', 'stable'],
+      ['Predictive surveillance', 'Escalation alerts', '1,284 alerts', 'Data Science', 'Met', 'scaling'],
+    ],
+  },
+});
+
+const vancouverPatient360 = buildVancouverDashboard({
+  greeting: 'Patient 360',
+  subtitle: 'Use patient search and cohort drill-downs to open full longitudinal patient records in context.',
+  kpis: [
+    { label: 'Patients Available', value: '1,617', prev: '0', icon: UsersRound, trend: 'up', suffix: '', color: CHART_COLORS.chart2 },
+    { label: 'Vaccination Records', value: '5,942', prev: '0', icon: ShieldCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+    { label: 'Community Program Enrollments', value: '2,186', prev: '0', icon: ClipboardList, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+    { label: 'Care Plans Linked', value: '884', prev: '0', icon: FileText, trend: 'up', suffix: '', color: CHART_COLORS.chart6 },
+  ],
+  charts: [
+    { title: 'Patients by Regional Organization', type: 'bar', data: [{ org: 'VGH', count: 421 }, { org: 'Richmond', count: 298 }, { org: 'North Shore', count: 332 }, { org: 'Sea-to-Sky', count: 248 }, { org: 'Sunshine Coast', count: 318 }], bars: [{ key: 'count', color: CHART_COLORS.chart2, name: 'Patients' }] },
+    { title: 'Patient Record Completeness', type: 'line', data: [{ month: 'Jan', complete: 88.2 }, { month: 'Feb', complete: 89.0 }, { month: 'Mar', complete: 90.4 }, { month: 'Apr', complete: 91.1 }], lines: [{ key: 'complete', color: CHART_COLORS.chart1, name: 'Complete Records %' }] },
+  ],
+  table: {
+    title: 'Patient 360 Access Patterns',
+    headers: ['Workflow', 'Primary Use', 'Volume', 'Lead Persona', 'Target', 'Status'],
+    rows: [
+      ['Patient Search', 'Direct record lookup', '4,812', 'Primary Care Provider', 'Growing', 'active'],
+      ['Population Drill-Down', 'Cohort to patient', '2,144', 'Population Health Analyst', 'Growing', 'active'],
+      ['Care Management Review', 'Care plan and follow-up', '1,826', 'Care Coordinator', 'Stable', 'active'],
+    ],
+  },
+});
+
+const VANCOUVER_PAGE_DATA: Record<string, DashboardData> = {
+  'public-health': vancouverPublicHealth,
+  'epidemiology-dashboard': vancouverPublicHealth,
+  'preventive-programs': buildVancouverDashboard({
+    greeting: 'Preventive Programs',
+    subtitle: 'Vaccination campaigns, screening, harm reduction, and community outreach performance.',
+    kpis: [
+      { label: 'Vaccination Campaign Reach', value: '412K', prev: '398K', icon: ShieldCheck, trend: 'up', suffix: '', color: CHART_COLORS.chart1 },
+      { label: 'Screening Completion', value: '74.2', prev: '71.3', icon: Clipboard, trend: 'up', suffix: '%', color: CHART_COLORS.chart2 },
+      { label: 'Harm Reduction Engagement', value: '68.1', prev: '64.8', icon: Heart, trend: 'up', suffix: '%', color: CHART_COLORS.chart6 },
+      { label: 'Community Outreach Touches', value: '56.8K', prev: '51.9K', icon: Megaphone, trend: 'up', suffix: '', color: CHART_COLORS.chart3 },
+    ],
+    charts: vancouverPublicHealth.charts,
+    table: vancouverPublicHealth.table,
+  }),
+  'mental-health-substance-use': vancouverMentalHealth,
+  'opioid-crisis-monitoring': vancouverMentalHealth,
+  'mental-health-utilization': vancouverMentalHealth,
+  'addiction-treatment-engagement': vancouverMentalHealth,
+  'crisis-intervention-services': vancouverMentalHealth,
+  'hospitals-facilities': vancouverHospitals,
+  'facility-capacity': vancouverHospitals,
+  'surgical-waitlists': vancouverHospitals,
+  'emergency-throughput': vancouverHospitals,
+  'icu-capacity': vancouverHospitals,
+  'community-health-programs': vancouverCommunityHealth,
+  'indigenous-health-programs': vancouverCommunityHealth,
+  'seniors-home-care': vancouverCommunityHealth,
+  'maternal-health-programs': vancouverCommunityHealth,
+  'school-health-programs': vancouverCommunityHealth,
+  'housing-health-initiatives': vancouverCommunityHealth,
+  'analytics-reporting': vancouverAnalytics,
+  'regional-analytics': vancouverAnalytics,
+  'quality-benchmark-reporting': vancouverAnalytics,
+  'predictive-surveillance': vancouverAnalytics,
+  'patient-360': vancouverPatient360,
 };
 
 const memberComplaints: DashboardData = {
@@ -1815,4 +2052,6 @@ export const NAV_PAGE_DATA: Record<string, DashboardData> = {
   'ai-quality': aiQuality,
   'ai-activation': aiActivation,
   'ai-endpoints': aiEndpoints,
+  // Vancouver Health Authority
+  ...VANCOUVER_PAGE_DATA,
 };

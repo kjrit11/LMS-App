@@ -26,7 +26,7 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
       if (configType) {
         const { resources } = await container.items
           .query({
-            query: 'SELECT * FROM c WHERE c.configType = @type',
+            query: 'SELECT * FROM c WHERE c.configType = @type ORDER BY c.updatedAt DESC',
             parameters: [{ name: '@type', value: configType }],
           })
           .fetchAll();
@@ -66,7 +66,7 @@ async function appConfigHandler(request: HttpRequest, _context: InvocationContex
       // Check if config already exists
       const { resources: existing } = await container.items
         .query({
-          query: 'SELECT * FROM c WHERE c.configType = @type',
+          query: 'SELECT * FROM c WHERE c.configType = @type ORDER BY c.updatedAt DESC',
           parameters: [{ name: '@type', value: configType }],
         })
         .fetchAll();

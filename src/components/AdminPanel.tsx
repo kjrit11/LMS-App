@@ -1105,8 +1105,8 @@ function SectionAccessTab() {
   const scopeKey = (market: MarketId, personaId: string) => `${market}::${personaId}`;
 
   useEffect(() => {
-    if (!isDirty) setDraftByMarket(cloneSnapshot(personasByMarket));
-  }, [personasByMarket, isDirty]);
+    if (!isDirty && !isSaving) setDraftByMarket(cloneSnapshot(personasByMarket));
+  }, [personasByMarket, isDirty, isSaving]);
 
   useEffect(() => {
     const marketPersonas = draftByMarket[adminMarket] || [];
@@ -1503,6 +1503,7 @@ function SectionAccessTab() {
     'payer-all': 'commercial_quality',
     acos: 'aco_quality_measures',
     'health-system': 'health_system_quality',
+    'vancouver-health-authority': 'health_system_quality',
   };
 
   const orderedQualityFamilies = [

@@ -56,6 +56,7 @@ import {
   ArrowRightLeft,
   FileEdit,
   Receipt,
+  Home,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import type { NavSection, QualityGroup } from '@/types';
@@ -545,6 +546,18 @@ const ALL_PERSONA_IDS = [
   'cfo',
   'analytics-director',
   'care-coordinator',
+  'vha-ceo',
+  'vha-chief-medical-officer',
+  'vha-chief-data-analytics-officer',
+  'vha-population-health-director',
+  'vha-care-management-director',
+  'vha-public-health-officer',
+  'vha-population-health-analyst',
+  'vha-quality-analyst',
+  'vha-data-scientist',
+  'vha-primary-care-provider',
+  'vha-hospitalist',
+  'vha-care-coordinator',
 ];
 
 export const NAV_SECTIONS: NavSection[] = [
@@ -556,7 +569,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: LayoutGrid,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 10,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
   },
   {
     id: 'population-health',
@@ -566,7 +579,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: HeartPulse,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 20,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
     subs: [
       { id: 'cohorts', label: 'Patient Cohorts', icon: UsersRound },
       { id: 'chronic-disease', label: 'Chronic Disease Mgmt', icon: Activity },
@@ -582,7 +595,37 @@ export const NAV_SECTIONS: NavSection[] = [
     isQuality: true,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 30,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
+  },
+  {
+    id: 'public-health',
+    sectionKey: 'publicHealth',
+    displayName: 'Public Health',
+    label: 'Public Health',
+    icon: Globe,
+    allowedPersonas: ALL_PERSONA_IDS,
+    navOrder: 24,
+    allowedMarkets: ['vancouver-health-authority'],
+    subs: [
+      { id: 'epidemiology-dashboard', label: 'Epidemiology Dashboard', icon: Activity },
+      { id: 'preventive-programs', label: 'Preventive Programs', icon: Megaphone },
+    ],
+  },
+  {
+    id: 'mental-health-substance-use',
+    sectionKey: 'mentalHealthSubstanceUse',
+    displayName: 'Mental Health & Substance Use',
+    label: 'Mental Health & Substance Use',
+    icon: Brain,
+    allowedPersonas: ALL_PERSONA_IDS,
+    navOrder: 26,
+    allowedMarkets: ['vancouver-health-authority'],
+    subs: [
+      { id: 'opioid-crisis-monitoring', label: 'Opioid Crisis Monitoring', icon: AlertTriangle },
+      { id: 'mental-health-utilization', label: 'Mental Health Utilization', icon: HeartPulse },
+      { id: 'addiction-treatment-engagement', label: 'Treatment Engagement', icon: Target },
+      { id: 'crisis-intervention-services', label: 'Crisis Intervention Services', icon: Zap },
+    ],
   },
   {
     id: 'cost-utilization',
@@ -602,7 +645,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: Stethoscope,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 40,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
     subs: [
       { id: 'cm-work-queue', label: 'My Work Queue', icon: Inbox },
       { id: 'cm-team-queue', label: 'Team Queue', icon: Users },
@@ -642,6 +685,22 @@ export const NAV_SECTIONS: NavSection[] = [
     allowedMarkets: ['acos'],
   },
   {
+    id: 'hospitals-facilities',
+    sectionKey: 'hospitalsFacilities',
+    displayName: 'Hospitals & Facilities',
+    label: 'Hospitals & Facilities',
+    icon: Building2,
+    allowedPersonas: ALL_PERSONA_IDS,
+    navOrder: 46,
+    allowedMarkets: ['vancouver-health-authority'],
+    subs: [
+      { id: 'facility-capacity', label: 'Facility Capacity', icon: Building2 },
+      { id: 'surgical-waitlists', label: 'Surgical Waitlists', icon: Calendar },
+      { id: 'emergency-throughput', label: 'Emergency Throughput', icon: Timer },
+      { id: 'icu-capacity', label: 'ICU Capacity', icon: HeartPulse },
+    ],
+  },
+  {
     id: 'risk',
     sectionKey: 'risk',
     displayName: 'Risk',
@@ -649,7 +708,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: ShieldAlert,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 50,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
     subs: [
       { id: 'adjustment', label: 'Risk Adjustment', icon: SlidersHorizontal },
       { id: 'care-gaps', label: 'Care Gaps', icon: CircleDot },
@@ -663,7 +722,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: ScrollText,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 60,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
     subs: [
       { id: 'physician-performance', label: 'Physician Performance', icon: Stethoscope },
       { id: 'practice-scorecard', label: 'Practice Scorecard', icon: Building2 },
@@ -689,7 +748,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: ScanLine,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 70,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
     subs: [
       { id: 'completeness', label: 'Data Completeness', icon: PieChart },
       { id: 'conformance', label: 'Conformance', icon: Ruler },
@@ -706,7 +765,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: Sparkles,
     allowedPersonas: ALL_PERSONA_IDS,
     navOrder: 90,
-    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system'],
+    allowedMarkets: ['medicaid', 'medicare', 'payer-all', 'acos', 'health-system', 'vancouver-health-authority'],
     subs: [
       { id: 'ai-core', label: 'Core Infrastructure', icon: Cpu },
       { id: 'ai-ingestion', label: 'Ingestion & Ingress', icon: Cable },
@@ -746,6 +805,48 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
+    id: 'community-health-programs',
+    sectionKey: 'communityHealthPrograms',
+    displayName: 'Community Health Programs',
+    label: 'Community Health Programs',
+    icon: Users,
+    allowedPersonas: ALL_PERSONA_IDS,
+    navOrder: 86,
+    allowedMarkets: ['vancouver-health-authority'],
+    subs: [
+      { id: 'indigenous-health-programs', label: 'Indigenous Health Programs', icon: Globe },
+      { id: 'seniors-home-care', label: 'Seniors Home Care', icon: Heart },
+      { id: 'maternal-health-programs', label: 'Maternal Health', icon: HeartPulse },
+      { id: 'school-health-programs', label: 'School Health Programs', icon: ClipboardList },
+      { id: 'housing-health-initiatives', label: 'Housing & Health', icon: Home },
+    ],
+  },
+  {
+    id: 'analytics-reporting',
+    sectionKey: 'analyticsReporting',
+    displayName: 'Analytics & Reporting',
+    label: 'Analytics & Reporting',
+    icon: BarChart3,
+    allowedPersonas: ALL_PERSONA_IDS,
+    navOrder: 88,
+    allowedMarkets: ['vancouver-health-authority'],
+    subs: [
+      { id: 'regional-analytics', label: 'Regional Analytics', icon: BarChart3 },
+      { id: 'quality-benchmark-reporting', label: 'Quality Benchmark Reporting', icon: Trophy },
+      { id: 'predictive-surveillance', label: 'Predictive Surveillance', icon: Sparkles },
+    ],
+  },
+  {
+    id: 'patient-360',
+    sectionKey: 'patient360',
+    displayName: 'Patient 360',
+    label: 'Patient 360',
+    icon: UsersRound,
+    allowedPersonas: ALL_PERSONA_IDS,
+    navOrder: 89,
+    allowedMarkets: ['vancouver-health-authority'],
+  },
+  {
     id: 'aco-command-center',
     sectionKey: 'acoCommandCenter',
     displayName: 'ACO Command Center',
@@ -768,13 +869,13 @@ export interface NavGroupDefinition {
 
 export const NAV_GROUPS: NavGroupDefinition[] = [
   { id: 'overview', label: '', sectionIds: ['overview'] },
-  { id: 'population-health', label: 'POPULATION HEALTH', sectionIds: ['population-health', 'risk', 'sdoh'] },
+  { id: 'population-health', label: 'POPULATION HEALTH', sectionIds: ['population-health', 'public-health', 'mental-health-substance-use', 'community-health-programs', 'risk', 'sdoh'] },
   { id: 'value-based-performance', label: 'VALUE BASED PERFORMANCE', sectionIds: ['quality-programs', 'cost-utilization'] },
-  { id: 'care-delivery', label: 'CARE DELIVERY', sectionIds: ['care-management', 'patient-engagement'] },
+  { id: 'care-delivery', label: 'CARE DELIVERY', sectionIds: ['care-management', 'hospitals-facilities', 'patient-engagement', 'patient-360'] },
   { id: 'provider-performance', label: 'PROVIDER PERFORMANCE', sectionIds: ['provider-performance'] },
   { id: 'program-management', label: 'PROGRAM MANAGEMENT', sectionIds: ['contract-management', 'attribution'] },
   { id: 'operations', label: 'OPERATIONS', sectionIds: ['operations', 'data-quality'] },
-  { id: 'analytics-ai', label: 'ANALYTICS & AI', sectionIds: ['ai-insights', 'aco-command-center'] },
+  { id: 'analytics-ai', label: 'ANALYTICS & AI', sectionIds: ['analytics-reporting', 'ai-insights', 'aco-command-center'] },
 ];
 
 export const NAV_SECTION_ORDER: string[] = NAV_GROUPS.flatMap((group) => group.sectionIds);

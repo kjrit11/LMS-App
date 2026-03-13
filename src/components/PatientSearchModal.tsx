@@ -3,15 +3,17 @@ import { Search, X, User } from 'lucide-react';
 import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
 import { formatRAF } from '@/lib/formatters';
+import type { MarketId } from '@/types';
 
 interface Props {
   onClose: () => void;
   onSelectPatient: (p: Patient) => void;
+  marketId?: MarketId | null;
 }
 
 const RISK_COLORS = { HIGH: '#c94a3a', MEDIUM: '#d09020', LOW: '#08776a' };
 
-export default function PatientSearchModal({ onClose, onSelectPatient }: Props) {
+export default function PatientSearchModal({ onClose, onSelectPatient, marketId = null }: Props) {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [dob, setDob] = useState('');
@@ -37,7 +39,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
 
   const results = useMemo(() => {
     if (!hasQuery) return [];
-    let list = PATIENTS;
+    let list = marketId ? PATIENTS.filter((patient) => patient.organizationId === marketId) : PATIENTS;
     const fn = firstName.trim().toLowerCase();
     const ln = lastName.trim().toLowerCase();
     const db = dob.trim();
@@ -49,7 +51,7 @@ export default function PatientSearchModal({ onClose, onSelectPatient }: Props) 
     if (mq) list = list.filter((p) => p.id.toLowerCase().includes(mq) || p.mrn.toLowerCase().includes(mq));
 
     return list.slice(0, 20);
-  }, [firstName, lastName, dob, memberQuery, hasQuery]);
+  }, [firstName, lastName, dob, memberQuery, hasQuery, marketId]);
 
   useEffect(() => {
     setActiveIndex(0);

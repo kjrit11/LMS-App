@@ -4,8 +4,13 @@ import { COLORS, FONTS } from '@/config/tokens';
 import { PATIENTS, type Patient } from '@/config/patientData';
 import AppSelect from '@/components/shared/AppSelect';
 import { formatRAF } from '@/lib/formatters';
+import type { MarketId } from '@/types';
 
-interface Props { onBack: () => void; onSelectPatient: (p: Patient) => void; }
+interface Props {
+  onBack: () => void;
+  onSelectPatient: (p: Patient) => void;
+  marketId?: MarketId | null;
+}
 
 const RISK_COLORS = { HIGH: '#c94a3a', MEDIUM: '#d09020', LOW: '#08776a' };
 const PROGRAM_COLORS: Record<string, { bg: string; fg: string }> = {
@@ -15,7 +20,7 @@ const PROGRAM_COLORS: Record<string, { bg: string; fg: string }> = {
 };
 const PAGE_SIZE = 25;
 
-export default function PatientSearch({ onBack, onSelectPatient }: Props) {
+export default function PatientSearch({ onBack, onSelectPatient, marketId = null }: Props) {
   const [query, setQuery] = useState('');
   const [riskFilter, setRiskFilter] = useState<string>('all');
   const [payerFilter, setPayerFilter] = useState<string>('all');
@@ -23,10 +28,14 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
   const [sortDir, setSortDir] = useState<'asc'|'desc'>('asc');
   const [page, setPage] = useState(0);
 
-  const payers = useMemo(() => [...new Set(PATIENTS.map(p => p.payer))].sort(), []);
+  const marketPatients = useMemo(
+    () => (marketId ? PATIENTS.filter((patient) => patient.organizationId === marketId) : PATIENTS),
+    [marketId],
+  );
+  const payers = useMemo(() => [...new Set(marketPatients.map(p => p.payer))].sort(), [marketPatients]);
 
   const filtered = useMemo(() => {
-    let list = PATIENTS;
+    let list = marketPatients;
     if (query) {
       const q = query.toLowerCase();
       list = list.filter(p =>
@@ -49,7 +58,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
       return sortDir === 'desc' ? -cmp : cmp;
     });
     return list;
-  }, [query, riskFilter, payerFilter, sortField, sortDir]);
+  }, [marketPatients, payerFilter, query, riskFilter, sortDir, sortField]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
   const pageData = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
@@ -86,7 +95,7 @@ export default function PatientSearch({ onBack, onSelectPatient }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 800, color: COLORS.navy, fontFamily: FONTS.head, margin: 0 }}>Patient Registry</h1>
-            <p style={{ fontSize: 13, color: COLORS.slateLight, margin: '2px 0 0', fontFamily: FONTS.body }}>{filtered.length} patients • {PATIENTS.filter(p => p.riskLevel === 'HIGH').length} high risk</p>
+            <p style={{ fontSize: 13, color: COLORS.slateLight, margin: '2px 0 0', fontFamily: FONTS.body }}>{filtered.length} patients • {marketPatients.filter(p => p.riskLevel === 'HIGH').length} high risk</p>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             {/* Search */}
