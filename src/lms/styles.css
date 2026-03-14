@@ -1,0 +1,634 @@
+.ciu-app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  background:
+    radial-gradient(circle at top left, rgba(25, 118, 210, 0.1), transparent 26%),
+    linear-gradient(180deg, #f4f8fb 0%, #ecf1f6 100%);
+  color: #17324d;
+}
+
+.ciu-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: rgba(10, 23, 39, 0.96);
+  color: #f5f9fc;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.ciu-sidebar.is-collapsed {
+  width: 84px;
+}
+
+.ciu-brand,
+.ciu-user-switcher,
+.ciu-nav,
+.ciu-admin-group {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ciu-brand {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.ciu-brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: linear-gradient(135deg, #61c7ff, #2d86ff);
+  color: #031521;
+}
+
+.ciu-brand-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.ciu-brand-subtitle,
+.ciu-muted,
+.ciu-section-heading p,
+.ciu-card p,
+.ciu-header p,
+.ciu-metric-hint {
+  color: #6d7f92;
+}
+
+.ciu-user-switcher label,
+.ciu-input-label {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ciu-user-switcher select,
+.ciu-input,
+.ciu-textarea {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid #cdd9e5;
+  padding: 0.75rem 0.9rem;
+  background: #ffffff;
+  color: #16324a;
+  font: inherit;
+}
+
+.ciu-nav-link,
+.ciu-admin-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #d7e7f4;
+  text-decoration: none;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  transition: 0.2s ease;
+  background: transparent;
+  width: 100%;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ciu-nav-link:hover,
+.ciu-admin-toggle:hover,
+.ciu-nav-link.is-active {
+  background: rgba(97, 199, 255, 0.12);
+  border-color: rgba(97, 199, 255, 0.18);
+}
+
+.ciu-nav-link.is-secondary {
+  margin-left: 0.5rem;
+}
+
+.ciu-admin-toggle {
+  justify-content: space-between;
+}
+
+.ciu-admin-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ciu-collapse-toggle {
+  margin-top: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #d7e7f4;
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ciu-main-shell {
+  padding: 1.5rem 2rem 2rem;
+  overflow: auto;
+}
+
+.ciu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.ciu-header h1,
+.ciu-hero-card h2,
+.ciu-course-hero h2 {
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.ciu-header h1 {
+  font-size: 2rem;
+  color: #0b2239;
+}
+
+.ciu-eyebrow,
+.ciu-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #0d7cad;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.74rem;
+}
+
+.ciu-header-user-card,
+.ciu-card,
+.ciu-hero-card,
+.ciu-metric-card,
+.ciu-toast {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(20, 56, 88, 0.08);
+  box-shadow: 0 18px 40px rgba(23, 50, 77, 0.08);
+}
+
+.ciu-header-user-card {
+  border-radius: 20px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ciu-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0d7cad, #61c7ff);
+  color: white;
+  font-weight: 700;
+}
+
+.ciu-page-section {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.ciu-hero-card,
+.ciu-card,
+.ciu-metric-card {
+  border-radius: 24px;
+  padding: 1.25rem;
+}
+
+.ciu-hero-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ciu-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.ciu-grid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ciu-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ciu-metric-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0b2239;
+}
+
+.ciu-metric-label {
+  font-weight: 700;
+}
+
+.ciu-section-block {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.ciu-section-heading h3,
+.ciu-card h3 {
+  color: #0b2239;
+}
+
+.ciu-course-row-list,
+.ciu-card-grid,
+.ciu-path-grid,
+.ciu-right-rail-stack,
+.ciu-asset-list,
+.ciu-quiz-summary,
+.ciu-attempt-history,
+.ciu-stack-actions,
+.ciu-checkbox-group {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.ciu-card-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ciu-course-card,
+.ciu-course-row-card,
+.ciu-path-course-row,
+.ciu-module-row {
+  text-decoration: none;
+  color: inherit;
+}
+
+.ciu-card-header,
+.ciu-module-row,
+.ciu-course-row-card,
+.ciu-course-hero,
+.ciu-two-column,
+.ciu-module-view,
+.ciu-progress-label-row,
+.ciu-table-actions,
+.ciu-breadcrumbs,
+.ciu-pill-row,
+.ciu-side-summary-grid,
+.ciu-quiz-layout,
+.ciu-admin-layout {
+  display: flex;
+  gap: 1rem;
+}
+
+.ciu-course-row-card,
+.ciu-module-row,
+.ciu-path-course-row {
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #dce6ef;
+  border-radius: 18px;
+  padding: 1rem;
+}
+
+.ciu-course-row-card:hover,
+.ciu-module-row:hover,
+.ciu-path-course-row:hover {
+  border-color: #8bc9eb;
+}
+
+.ciu-pill-row {
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.ciu-pill,
+.ciu-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ciu-pill {
+  background: #edf6fb;
+  color: #0d587d;
+}
+
+.ciu-status-badge {
+  background: #edf1f5;
+  color: #4f6375;
+}
+
+.ciu-status-badge.completed {
+  background: #e5f7ee;
+  color: #157347;
+}
+
+.ciu-status-badge.progress {
+  background: #eaf3ff;
+  color: #165ec9;
+}
+
+.ciu-progress-widget {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ciu-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #dde8f1;
+  overflow: hidden;
+}
+
+.ciu-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0d7cad, #2d86ff);
+}
+
+.ciu-breadcrumbs {
+  align-items: center;
+  font-size: 0.92rem;
+}
+
+.ciu-breadcrumbs a {
+  color: #0d7cad;
+  text-decoration: none;
+}
+
+.ciu-course-hero,
+.ciu-module-view,
+.ciu-admin-layout {
+  align-items: stretch;
+}
+
+.ciu-course-hero > :first-child,
+.ciu-content-panel,
+.ciu-admin-layout > :last-child {
+  flex: 1.5;
+}
+
+.ciu-side-summary,
+.ciu-admin-layout > :first-child {
+  flex: 1;
+}
+
+.ciu-side-summary,
+.ciu-content-panel,
+.ciu-render-placeholder,
+.ciu-transcript {
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(20, 56, 88, 0.08);
+  padding: 1.25rem;
+}
+
+.ciu-side-summary-grid {
+  flex-wrap: wrap;
+}
+
+.ciu-two-column {
+  align-items: flex-start;
+}
+
+.ciu-two-column > :first-child {
+  flex: 2;
+}
+
+.ciu-right-rail-stack {
+  flex: 1;
+}
+
+.ciu-asset-row {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #e1e8f0;
+}
+
+.ciu-asset-row:last-child {
+  border-bottom: none;
+}
+
+.ciu-asset-title,
+.ciu-module-title,
+.ciu-course-row-title,
+.ciu-question-title {
+  font-weight: 700;
+  color: #0b2239;
+}
+
+.ciu-render-panel {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.ciu-video-placeholder {
+  margin-top: 1rem;
+  min-height: 220px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #9fc1d8;
+  background: linear-gradient(135deg, #eff8fd, #f8fcff);
+  color: #41627f;
+}
+
+.ciu-filter-bar,
+.ciu-form-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ciu-input-label-span-2 {
+  grid-column: span 2;
+}
+
+.ciu-form-actions {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.ciu-button,
+.ciu-link-button {
+  border: none;
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ciu-button.primary {
+  background: linear-gradient(135deg, #0d7cad, #2d86ff);
+  color: white;
+}
+
+.ciu-button.secondary {
+  background: #eef6ff;
+  color: #165ec9;
+}
+
+.ciu-button.ghost,
+.ciu-link-button {
+  background: transparent;
+  color: #0d7cad;
+}
+
+.ciu-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ciu-table th,
+.ciu-table td {
+  text-align: left;
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid #e3ebf2;
+  vertical-align: top;
+}
+
+.ciu-quiz-layout {
+  align-items: flex-start;
+}
+
+.ciu-quiz-layout > :first-child {
+  flex: 2;
+}
+
+.ciu-question-card,
+.ciu-attempt-card {
+  border: 1px solid #dce6ef;
+  border-radius: 18px;
+  padding: 1rem;
+}
+
+.ciu-option-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+.ciu-option,
+.ciu-checkbox-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.ciu-empty-state {
+  border: 1px dashed #b8ccdb;
+  border-radius: 18px;
+  padding: 1.1rem;
+  text-align: center;
+  color: #5f7386;
+  background: #f8fbfd;
+}
+
+.ciu-empty-state.is-compact {
+  padding: 0.85rem;
+}
+
+.ciu-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  border-radius: 16px;
+  padding: 0.95rem 1.1rem;
+  z-index: 50;
+}
+
+.ciu-toast.success {
+  border-left: 4px solid #1aa56b;
+}
+
+.ciu-toast.error {
+  border-left: 4px solid #d1495b;
+}
+
+code {
+  display: inline-block;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.8rem;
+  word-break: break-all;
+  color: #24506e;
+  background: #f0f6fb;
+  padding: 0.2rem 0.35rem;
+  border-radius: 8px;
+}
+
+@media (max-width: 1180px) {
+  .ciu-app-shell {
+    grid-template-columns: 96px 1fr;
+  }
+
+  .ciu-card-grid,
+  .ciu-grid-5,
+  .ciu-grid-4,
+  .ciu-filter-bar,
+  .ciu-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ciu-course-hero,
+  .ciu-two-column,
+  .ciu-module-view,
+  .ciu-admin-layout,
+  .ciu-quiz-layout {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .ciu-app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .ciu-sidebar {
+    position: relative;
+    height: auto;
+  }
+
+  .ciu-main-shell {
+    padding: 1rem;
+  }
+
+  .ciu-header,
+  .ciu-hero-card {
+    flex-direction: column;
+  }
+
+  .ciu-card-grid,
+  .ciu-grid-5,
+  .ciu-grid-4,
+  .ciu-filter-bar,
+  .ciu-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ciu-input-label-span-2 {
+    grid-column: span 1;
+  }
+}
